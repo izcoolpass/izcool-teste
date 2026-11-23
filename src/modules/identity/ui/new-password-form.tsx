@@ -39,7 +39,7 @@ export function NewPasswordForm({ action, submitLabel, withTerms = false, withCu
           <Checkbox name="acceptTerms" value="on" aria-describedby="terms-link">
             Li e aceito os Termos de Uso e a Política de Privacidade
           </Checkbox>
-          <Link id="terms-link" href="/termos" target="_blank" className="inline-flex min-h-11 items-center font-semibold text-brand-text">
+          <Link id="terms-link" href="/termos?origem=cadastro" target="_blank" className="inline-flex min-h-11 items-center font-semibold text-brand-text">
             Ler os Termos de Uso e a Política de Privacidade (abre em nova aba)
           </Link>
           {fieldErrors(state, "acceptTerms")?.map((e) => (

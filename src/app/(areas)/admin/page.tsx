@@ -13,6 +13,7 @@ import { formatInteger, formatPercent } from "@/shared/ui/format";
 import { PageHeader } from "@/shared/ui/navigation";
 import { StatCard, StatGrid } from "@/shared/ui/stats";
 import { SecurityCards } from "./_filters/security-cards";
+import { ResolveDialog } from "./seguranca/_components/resolve-dialog";
 import { isSuperAdmin } from "./_filters/viewer";
 
 export const metadata: Metadata = { title: "Visão geral" };
@@ -30,9 +31,22 @@ function Attention({ data }: { data: PlatformOverview }) {
       <CardHeader id="atencao" title="Pede atenção" description="Fotos esperando há mais de 48 h e escolas perto do limite do plano." />
       <ul className="mt-3 flex flex-col divide-y divide-border">
         {data.criticalEvents24h > 0 ? (
-          <li className="flex items-center gap-2 py-3 text-body-md text-denied">
-            <ShieldAlert aria-hidden className="size-4" />
-            {formatInteger(data.criticalEvents24h)} alerta(s) crítico(s) de segurança nas últimas 24 h
+          <li className="flex flex-wrap items-center justify-between gap-2 py-3 text-body-md">
+            <span className="flex items-center gap-2 text-denied">
+              <ShieldAlert aria-hidden className="size-4" />
+              {formatInteger(data.criticalEvents24h)} alerta(s) crítico(s) de segurança nas últimas 24 h
+            </span>
+            <span className="flex flex-wrap items-center gap-2">
+              <Link href={"/admin/seguranca?severity=critical&period=24h" as Route} className="font-semibold text-brand-text">
+                Ver alertas
+              </Link>
+              <ResolveDialog
+                scope="critical"
+                triggerLabel="Marcar como verificados"
+                title="Marcar os alertas críticos como verificados"
+                description="Use quando a equipe já olhou e está tudo certo. Eles saem desta lista; se o problema voltar, aparece um alerta novo."
+              />
+            </span>
           </li>
         ) : null}
         {data.attention.map((a) => (

@@ -1,22 +1,15 @@
 import { Circle, CircleCheck } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
-import { Alert } from "@/shared/ui/alert";
 import { ButtonLink } from "@/shared/ui/button-link";
 import { Card, CardHeader } from "@/shared/ui/card";
 import { ProgressBar } from "@/shared/ui/feedback";
 import type { SchoolOnboarding } from "../domain/school-onboarding";
 
-/** The school's first steps (same shape as the store's). Once all are done it shrinks to one line. */
+/** The school's first steps (same shape as the store's). Onboarding only: once all are done it disappears. */
 export function SchoolChecklist({ onboarding }: { onboarding: SchoolOnboarding }) {
   const { steps, doneCount, next, complete } = onboarding;
-  if (complete) {
-    return (
-      <Alert tone="success" title="Tudo pronto">
-        Os primeiros passos da escola estão feitos. Daqui em diante, acompanhe as filas e os números abaixo.
-      </Alert>
-    );
-  }
+  if (complete) return null;
   const waiting = next ? "" : " O que falta é com a coordenação.";
   return (
     <Card aria-labelledby="primeiros-passos">

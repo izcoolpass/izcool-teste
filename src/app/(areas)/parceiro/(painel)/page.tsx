@@ -31,5 +31,5 @@ export default async function PartnerHome() {
       />
     );
   }
-  return <AreaHome actor={actor} description="Perfil, endereços, atendentes e ofertas da loja. Siga os primeiros passos para começar a registrar descontos." top={checklist} />;
+  return <AreaHome actor={actor} description="Perfil, endereços, atendentes e ofertas da loja." top={checklist} />;
 }

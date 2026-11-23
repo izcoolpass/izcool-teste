@@ -88,6 +88,7 @@ export const AUDIT_ACTION_LABEL: Readonly<Record<string, string>> = {
   "consent.accepted": "Documentos aceitos",
   "legal_document.published": "Documento legal publicado",
   "legal_document.schedule_cancelled": "Agendamento de documento cancelado",
+  "security_event.resolved": "Evento de segurança verificado",
   "plan.created": "Plano criado",
   "plan.updated": "Plano alterado",
   "platform_prices.updated": "Valores da plataforma alterados",

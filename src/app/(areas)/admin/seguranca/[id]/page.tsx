@@ -11,6 +11,7 @@ import { BackLink, PageHeader } from "@/shared/ui/navigation";
 import { whenLabel } from "../../_filters/filter-fields";
 import { isSuperAdmin } from "../../_filters/viewer";
 import { ActorCell, WhereCell } from "../_components/events-table";
+import { ResolveDialog } from "../_components/resolve-dialog";
 import { SeverityBadge } from "../_components/severity-badge";
 
 export const metadata: Metadata = { title: "Evento de segurança" };
@@ -30,7 +31,7 @@ function Facts({ event }: { event: SecurityEventDetail }) {
     ["IP", event.ip ?? "—"],
     ["Aparelho", event.userAgent ?? "—"],
     ["Mensagem", event.message ?? "—"],
-    ["Resolvido em", event.resolvedAt ? whenLabel(event.resolvedAt) : "—"],
+    ["Verificado em", event.resolvedAt ? whenLabel(event.resolvedAt) : "Ainda não"],
   ];
   return (
     <dl className="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-[12rem_1fr]">
@@ -63,7 +64,16 @@ export default async function SecurityEventPage({ params }: { params: Promise<{ 
   const event = result.data;
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title={kindLabel(event.kind)} description={whenLabel(event.lastSeenAt)} back={<BackLink href={"/admin/seguranca" as Route}>Segurança</BackLink>} />
+      <PageHeader
+        title={kindLabel(event.kind)}
+        description={whenLabel(event.lastSeenAt)}
+        back={<BackLink href={"/admin/seguranca" as Route}>Segurança</BackLink>}
+        actions={
+          event.resolvedAt ? null : (
+            <ResolveDialog scope="one" eventId={event.id} triggerLabel="Marcar como verificado" title="Marcar este evento como verificado" description="Use quando a equipe já olhou e está tudo certo. Se o mesmo problema voltar, aparece um evento novo." />
+          )
+        }
+      />
       <Card aria-labelledby="dados">
         <CardHeader id="dados" title="Dados do evento" description="Já sem dados pessoais: o filtro do registro roda antes de gravar." />
         <Facts event={event} />
