@@ -77,9 +77,10 @@ recolhíveis em Segurança e Auditoria. Produção precisa da migração `202611
 Rodada de 2026-11-23, PR A (D127–D129): menu do admin em seções, pasta `docs/stitch/` removida, edição de
 alunos e funcionários pela escola e pelo super admin com quadro de alterações, data de nascimento nos pedidos de
 correção, importação que conserta e-mails e CPFs estragados pelo Excel e prévia legível. Produção precisa da
-migração `20261123000300` antes do código. A cadeia de auditoria do banco de TESTE está quebrada no registro 121
-(cortesia de 21/11) e o teste `legal-documents` falha por uma versão publicada no admin de teste: dados do banco
-de teste, a investigar.
+migração `20261123000300` antes do código. Em 2026-11-23, no banco de TESTE, a cadeia de auditoria acusava quebra no registro 121: era uma sobra de teste
+depois de o banco ser zerado, sem ponto de partida. Foi registrada uma âncora no 121 (mesmo mecanismo da retenção),
+e o teste da cadeia voltou a passar. Resta o teste `legal-documents`, que depende de uma versão publicada no admin
+de teste.
 
 Rodada de 2026-11-23, PR B (D130–D133): textos e imagens do site no admin, ícones por endereço (app, admin, site,
 teste), planos e valores (chave "mostrar preços no site" desligada), Financeiro com estimativa pelo preço de tabela,
@@ -95,6 +96,9 @@ ou convite por pessoa), pedido "sou responsável por um aluno" em Minha conta co
 textos da carteirinha falando do filho para o responsável, menus da escola, da loja e da carteirinha em seções,
 coluna larga em escola, rede e loja e tabelas sem quebra em códigos, CPF e números. Produção precisa da migração
 `20261124000200` antes do código.
+
+Em seguida (2026-11-23): avisos de erro com "Ver detalhes / Ocultar detalhes" (o que aconteceu, o que fazer e os
+códigos para o suporte) em formulários e telas de erro; cadeia de auditoria explicada; subtextos de tabela em uma linha.
 
 ## Semana seguinte ao piloto (DevOps)
 

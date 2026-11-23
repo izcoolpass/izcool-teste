@@ -2,6 +2,7 @@
 
 import { Alert } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
+import { ErrorExplanation } from "@/shared/ui/error-details";
 
 /** Keeps the admin shell when the account tools fail; shows only the support digest. */
 export default function AccountsError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
@@ -9,6 +10,7 @@ export default function AccountsError({ error, reset }: { error: Error & { diges
     <Alert
       tone="danger"
       title="Não foi possível carregar as contas"
+      details={<ErrorExplanation digest={error.digest} />}
       action={
         <Button variant="secondary" onPress={reset}>
           Tentar de novo
@@ -16,7 +18,6 @@ export default function AccountsError({ error, reset }: { error: Error & { diges
       }
     >
       <p>Nada foi alterado. Tente de novo em instantes.</p>
-      {error.digest ? <p className="tabular text-label-sm">Código: {error.digest}</p> : null}
     </Alert>
   );
 }

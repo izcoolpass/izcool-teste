@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { startTransition } from "react";
 import { Alert } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
+import { ErrorExplanation } from "@/shared/ui/error-details";
 
 export type AreaErrorProps = { error: Error & { digest?: string }; reset: () => void };
 
@@ -24,6 +25,7 @@ export function AreaError({ error, reset, where }: AreaErrorProps & { where: str
       <Alert
         tone="danger"
         title="Não foi possível carregar esta página"
+        details={<ErrorExplanation digest={error.digest} />}
         action={
           <Button variant="secondary" onPress={retry}>
             Tentar de novo
@@ -31,7 +33,6 @@ export function AreaError({ error, reset, where }: AreaErrorProps & { where: str
         }
       >
         <p>Algo deu errado ao abrir esta página {where}. Seus dados não foram alterados. Tente de novo em instantes.</p>
-        {error.digest ? <p className="tabular text-label-sm">Código: {error.digest}</p> : null}
       </Alert>
     </div>
   );

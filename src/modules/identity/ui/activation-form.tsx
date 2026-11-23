@@ -26,6 +26,7 @@ function ActivationFields({ action, onRestart }: { action: Action; onRestart: ()
       <Alert
         tone="success"
         title="Falta só confirmar seu e-mail"
+        details={<p>Não chegou? Confira a caixa de spam e a lixeira. Se o e-mail estiver errado, use o botão Usar outro e-mail e tente de novo.</p>}
         action={
           <Button variant="secondary" size="sm" onPress={onRestart}>
             Usar outro e-mail
@@ -33,7 +34,6 @@ function ActivationFields({ action, onRestart }: { action: Action; onRestart: ()
         }
       >
         Enviamos um link para <strong>{maskedEmail}</strong>. Abra o e-mail neste aparelho e toque em Continuar. O link vale por 30 minutos.
-        <span className="mt-2 block text-muted-foreground">Não chegou? Confira a caixa de spam e a lixeira. Se o e-mail estiver errado, tente de novo com outro.</span>
       </Alert>
     );
   }

@@ -4,6 +4,8 @@ import * as Sentry from "@sentry/nextjs";
 import { TriangleAlert } from "lucide-react";
 import { useEffect } from "react";
 import { Button } from "@/shared/ui/button";
+import { DetailsToggle } from "@/shared/ui/details-toggle";
+import { ErrorExplanation } from "@/shared/ui/error-details";
 import { SystemPage } from "@/shared/ui/system-page";
 
 /**
@@ -26,8 +28,10 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
         </Button>
       }
     >
-      <p>Tente de novo em instantes. Se continuar, fale com o suporte e informe o código abaixo.</p>
-      {error.digest ? <p className="tabular text-label-sm font-normal">Código: {error.digest}</p> : null}
+      <p>Tente de novo em instantes. Se continuar, fale com o suporte e informe o código dos detalhes.</p>
+      <DetailsToggle className="text-left font-normal">
+        <ErrorExplanation digest={error.digest} />
+      </DetailsToggle>
     </SystemPage>
   );
 }
