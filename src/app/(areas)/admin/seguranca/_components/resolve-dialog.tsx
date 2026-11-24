@@ -23,6 +23,8 @@ export function ResolveDialog({ scope, eventId, triggerLabel, title, description
   variant?: ButtonVariantProps["variant"];
 }) {
   const [open, setOpen] = useState(false);
+  // An error from an earlier attempt is not shown again when the dialog reopens.
+  const [staleState, setStaleState] = useState<FormState>(null);
   const [state, submit, pending] = useActionState(async (previous: FormState, data: FormData) => {
     const result = await resolveSecurityEventsAction(previous, data);
     if (result?.success) {
@@ -35,7 +37,7 @@ export function ResolveDialog({ scope, eventId, triggerLabel, title, description
 
   return (
     <>
-      <Button variant={variant} size="sm" onPress={() => setOpen(true)}>
+      <Button variant={variant} size="sm" onPress={() => { setStaleState(state); setOpen(true); }}>
         <ShieldCheck aria-hidden />
         {triggerLabel}
       </Button>
@@ -43,7 +45,7 @@ export function ResolveDialog({ scope, eventId, triggerLabel, title, description
         <form action={submit} className="flex flex-col gap-4">
           <input type="hidden" name="scope" value={scope} />
           {eventId ? <input type="hidden" name="eventId" value={eventId} /> : null}
-          <FormError state={state} />
+          <FormError state={state === staleState ? null : state} />
           <TextareaField name="reason" label="O que foi conferido — fica no histórico de auditoria" rows={3} description="Mínimo 10 caracteres." maxLength={300} errors={fieldErrors(state, "reason")} />
           <div className="flex flex-wrap justify-end gap-2 pb-6">
             <Button variant="secondary" onPress={() => setOpen(false)} isDisabled={pending}>

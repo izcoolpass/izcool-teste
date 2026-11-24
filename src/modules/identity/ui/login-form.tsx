@@ -23,6 +23,7 @@ export function LoginForm({ action, next }: { action: Action; next: string | nul
         state={state}
         title="Não foi possível entrar"
         details={
+          state && !state.success && state.error.code !== "UNAUTHENTICATED" ? undefined : (
           <>
             <p>O e-mail, o CPF ou a senha não conferem com uma conta ativa. Por segurança, não dizemos qual dos dois está errado.</p>
             <ul className="list-disc pl-5">
@@ -32,6 +33,7 @@ export function LoginForm({ action, next }: { action: Action; next: string | nul
               <li>Ainda não ativou a conta? Use o código que a escola entregou, em Ativar com código.</li>
             </ul>
           </>
+          )
         }
       />
       <TextField

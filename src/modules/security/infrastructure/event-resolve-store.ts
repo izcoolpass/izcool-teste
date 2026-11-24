@@ -19,10 +19,10 @@ export const eventResolveStore: ResolveStore = {
                where id = ${scope.eventId}::uuid and resolved_at is null returning id`)
           : await exec.execute<{ id: string }>(sql`
               update app.security_events set resolved_at = now(), resolved_by = ${actor.accountId}::uuid
-               where severity = 'critical' and resolved_at is null returning id`);
+               where severity = 'critical' and resolved_at is null and last_seen_at > now() - interval '24 hours' returning id`);
       if (rows.length === 0) return 0;
       // One audit row per use: the event itself for one, the count for the batch. No personal data, only ids and the count.
-      const after = JSON.stringify(scope.kind === "one" ? { severity_scope: "one" } : { severity_scope: "critical", resolved: rows.length });
+      const after = JSON.stringify(scope.kind === "one" ? { severity_scope: "one", resolved_ids: [rows[0]!.id] } : { severity_scope: "critical", window: "24h", resolved: rows.length, resolved_ids: rows.map((r) => r.id) });
       await exec.execute(sql`
         select app.write_audit('security_event.resolved', 'security_event', ${scope.kind === "one" ? rows[0]!.id : null}::uuid, null, null, null,
           ${after}::text::jsonb, ${reason})`);
