@@ -85,11 +85,25 @@ export const memberFields = (today: string) => ({
     }),
 });
 
+/** D138: the suggested validity of a student card, the last day of the school year (31/12), or of the next one once it has passed. ISO date. */
+export function defaultStudentValidUntil(today: string): string {
+  const year = Number(today.slice(0, 4));
+  const end = `${year}-12-31`;
+  return end > today ? end : `${year + 1}-12-31`;
+}
+
+/** The same suggestion as "dd/mm/aaaa", for a form field, from the current day in the platform's time zone. */
+export function suggestedStudentValidity(now: Date = new Date()): string {
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(now);
+  return defaultStudentValidUntil(today).split("-").reverse().join("/");
+}
+
 /**
  * US3.1 / US3.2 — one card holder typed by school staff. `today` is the school's calendar day, so a
  * birth date cannot be in the future and a card cannot be born expired.
  */
-export function memberInput(today: string) {
+export function memberInput(today: string, options: { validUntilRequired?: boolean } = {}) {
+  const validUntilRequired = options.validUntilRequired ?? true;
   const student = z.object({
     kind: z.literal("student"),
     ...memberFields(today),
@@ -97,7 +111,11 @@ export function memberInput(today: string) {
     course: optionalText(120),
     classGroup: optionalText(60),
     validUntil: z.string().transform((v, ctx) => {
-      if (v.trim() === "") return null;
+      if (v.trim() === "") {
+        // D138: a student card needs a validity. Only the CSV import reads it as optional (a new student gets the suggested day).
+        if (validUntilRequired) ctx.addIssue({ code: "custom", message: "Informe a validade da carteirinha (dd/mm/aaaa)." });
+        return null;
+      }
       const date = parseCalendarDate(v);
       if (!date || date <= today || date > addYears(today, 10)) {
         ctx.addIssue({ code: "custom", message: "Use uma data futura, em até 10 anos (dd/mm/aaaa)." });

@@ -63,6 +63,9 @@ Publicado em 2026-11-22 (`git push producao main`, 7 migrations em produção): 
 `admin.izcool.com.br` (sessão própria e verificação em duas etapas), os ajustes de e-mail do Supabase e a
 demonstração em `demo.izcool.com.br` (reset às 3h no repositório `izcool`).
 
+Em andamento (branch `feat/error-details-everywhere`, ainda sem PR): D138, validade obrigatória para aluno
+(cadastro, edição e planilha; sugestão 31/12).
+
 Próximo (D122): a demonstração com fotos e logos e o balcão de ponta a ponta (PIN e CPFs de teste).
 Depois do piloto: o PR #4 do Dependabot (postgres 4), testado primeiro no `izcool-teste`.
 

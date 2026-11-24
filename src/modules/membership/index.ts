@@ -1,4 +1,5 @@
 // Domain
+export { suggestedStudentValidity } from "./domain/member";
 export { listMembersQuery, MEMBER_STATUSES, PAGE_SIZE as MEMBERS_PAGE_SIZE, STATUSES_BY_KIND, type MemberStatus, type RegistrableKind } from "./domain/member";
 export { CHANGE_FIELD_LABEL, type ChangeField } from "./domain/change-request";
 export { photoQueueQuery, REJECTION_LABEL, REJECTION_TIP, type RejectionReason } from "./domain/photo";

@@ -62,6 +62,14 @@ describe("CSV reading (ported from v2)", () => {
 describe("readImport", () => {
   const sheet = (lines: string[]) => enc(["nome;cpf;nascimento;email", ...lines].join("\n"));
 
+  it("a student without validity in the sheet is not an error: a NEW card gets the end of the school year (D138); a given date is kept", () => {
+    const withValidity = enc(["nome;cpf;nascimento;validade", `Ana Souza;${cpf(5)};14/03/2008;`, `Bia Souza;${cpf(6)};14/03/2008;31/12/2027`].join(String.fromCharCode(10)));
+    const out = readImport("student", withValidity, TODAY, digestOf);
+    if (!out.ok) throw new Error(out.message);
+    expect(out.errors).toEqual([]);
+    expect(out.rows.map((r) => [r.input.kind === "student" ? r.input.validUntil : "x", r.createValidUntil])).toEqual([[null, "2026-12-31"], ["2027-12-31", undefined]]);
+  });
+
   it("validates each row with the registration schema and reports errors by line and field", () => {
     const out = readImport("student", sheet([`Ana Souza;${cpf(123)};14/03/2008;`, "Bi;111.111.111-11;31/02/2008;x"]), TODAY, digestOf);
     if (!out.ok) throw new Error(out.message);
@@ -136,7 +144,7 @@ describe("readImport", () => {
 });
 
 describe("planImport", () => {
-  const schema = memberInput(TODAY);
+  const schema = memberInput(TODAY, { validUntilRequired: false });
   const row = (line: number, base: number, extra: Record<string, string> = {}): ValidRow => {
     const input = schema.parse({ kind: "student", fullName: `Pessoa ${line}`, cpf: cpf(base), birthDate: "2008-03-14", email: "", phone: "", enrollmentCode: "", course: "", classGroup: "", validUntil: "", ...extra });
     return { line, digest: digestOf(input.cpf), input };

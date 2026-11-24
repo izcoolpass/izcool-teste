@@ -1,5 +1,5 @@
 import { requireActor } from "@/modules/identity";
-import { MemberForm, type RegistrableKind } from "@/modules/membership";
+import { MemberForm, suggestedStudentValidity, type RegistrableKind } from "@/modules/membership";
 import { BackLink, PageHeader } from "@/shared/ui/navigation";
 import { createMemberAction } from "../actions";
 import { MEMBER_AREA } from "./copy";
@@ -15,7 +15,7 @@ export async function NewMemberPage({ kind }: { kind: RegistrableKind }) {
         title={copy.newLabel}
         description={kind === "student" ? "O código da carteirinha sai na hora; o acesso do aluno vem depois." : "Cargo e setor aparecem só para a escola."}
       />
-      <MemberForm kind={kind} action={createMemberAction} />
+      <MemberForm kind={kind} action={createMemberAction} {...(kind === "student" ? { suggestedValidity: suggestedStudentValidity() } : {})} />
     </div>
   );
 }

@@ -91,7 +91,10 @@ describe("planMemberEdit", () => {
     expect(plan(student, patch({ validUntil: "2026-11-23" }))).toMatchObject({ ok: false, reason: "invalid", fields: { validUntil: [expect.any(String)] } });
     expect(plan(student, patch({ validUntil: "2037-01-01" }))).toMatchObject({ ok: false, reason: "invalid" });
     expect(plan(student, patch({ validUntil: "2027-12-31" }))).toMatchObject({ ok: true, changes: { validUntil: "2027-12-31" } });
-    expect(plan(student, patch({ validUntil: null }))).toMatchObject({ ok: true, changes: { validUntil: null } });
+    // D138: a student's validity can be changed but never cleared.
+    expect(plan(student, patch({ validUntil: null }))).toMatchObject({ ok: false, reason: "invalid", fields: { validUntil: [expect.stringContaining("obrigatória")] } });
+    // A legacy card without validity is not blocked while the field is left alone.
+    expect(plan({ ...student, validUntil: null }, patch({ classGroup: "5A", validUntil: null }))).toMatchObject({ ok: true, changes: { classGroup: "5A" } });
     // Support may record an expired card.
     expect(plan(student, patch({ validUntil: "2026-06-01" }), "admin")).toMatchObject({ ok: true });
   });

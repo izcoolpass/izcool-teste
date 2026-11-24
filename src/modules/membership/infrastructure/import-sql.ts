@@ -92,7 +92,7 @@ export async function applyPlanSql(
     select ${schoolId}, ${kind}::app.member_kind, r.full_name, r.digest, r.sealed, r.birth_date::date, r.email, r.phone, r.valid_until::date
       from jsonb_to_recordset(${json(plan.creates.map((c) => ({
         line: c.line, digest: c.digest, sealed: sealed.get(c.digest), full_name: c.input.fullName, birth_date: c.input.birthDate,
-        email: c.input.email, phone: c.input.phone, valid_until: c.input.kind === "student" ? c.input.validUntil : null,
+        email: c.input.email, phone: c.input.phone, valid_until: c.input.kind === "student" ? (c.input.validUntil ?? c.createValidUntil ?? null) : null,
       })))}) as r(line int, digest text, sealed text, full_name text, birth_date text, email text, phone text, valid_until text)
      order by r.line
     returning id, cpf_digest`);
