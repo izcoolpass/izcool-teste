@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState, type ReactNode } from "react";
+import { startTransition, useActionState, useState, type FormEvent, type ReactNode } from "react";
 import { Form } from "react-aria-components";
 import { formatBrPhone } from "@/shared/domain/phone";
 import { Alert } from "@/shared/ui/alert";
@@ -30,6 +30,13 @@ export function SettingsForm({ school, initial, action, readOnly, logo }: Settin
   const [state, submit, pending] = useActionState(action, null);
   const [color, setColor] = useState(initial.brandColor);
   const previewColor = (brandContrast(color) ?? 0) >= 3 ? color : initial.brandColor;
+  // Sent by hand, not with `<form action>`: React resets the form after an action, and the react-aria color
+  // field answers the reset with the value it was born with, so the screen went back to the old color.
+  const send = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    startTransition(() => submit(data));
+  };
 
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
@@ -38,7 +45,7 @@ export function SettingsForm({ school, initial, action, readOnly, logo }: Settin
           <CardHeader id="carteirinha" title="Carteirinha" description="Como a escola aparece para alunos, famílias e lojas parceiras." />
           <div className="mt-5">{logo}</div>
         </Card>
-        <Form action={submit} className="flex flex-col gap-6">
+        <Form onSubmit={send} className="flex flex-col gap-6">
           <FormError state={state} title="Não foi possível salvar" />
           <Card aria-labelledby="cor">
             <CardHeader id="cor" title="Cor" />

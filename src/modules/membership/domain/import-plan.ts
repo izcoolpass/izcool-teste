@@ -33,6 +33,8 @@ export interface ValidRow {
   line: number;
   digest: string;
   input: MemberInput;
+  /** D138: a student without validity in the sheet; a NEW card gets this suggested day, an existing one keeps its own. ISO date. */
+  createValidUntil?: string;
   /** D135: guardians named on this line (students only), already read and validated. */
   guardians?: readonly GuardianCell[];
 }

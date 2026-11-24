@@ -29,7 +29,7 @@ function Section({ icon, title, description, children }: { icon: ReactNode; titl
 }
 
 /** US3.1 / US3.2 (Stitch 11): one card holder. The server re-validates every field. */
-export function MemberForm({ kind, action }: { kind: RegistrableKind; action: Action }) {
+export function MemberForm({ kind, action, suggestedValidity }: { kind: RegistrableKind; action: Action; /** dd/mm/aaaa: the end of the school year, pre-filled for a student. */ suggestedValidity?: string }) {
   const [state, submit, pending] = useActionState(action, null);
   const err = (field: string) => fieldErrors(state, field);
   const student = kind === "student";
@@ -47,9 +47,9 @@ export function MemberForm({ kind, action }: { kind: RegistrableKind; action: Ac
       </Section>
 
       {student ? (
-        <Section icon={<GraduationCap />} title="Matrícula" description="Tudo opcional. Sem validade, a carteirinha vale enquanto a matrícula estiver ativa.">
+        <Section icon={<GraduationCap />} title="Matrícula" description="A validade é obrigatória: a carteirinha deixa de valer nessa data e a escola renova quando a matrícula for renovada. O resto é opcional.">
           <TextField name="enrollmentCode" label="Número de matrícula" optional errors={err("enrollmentCode")} />
-          <MaskedField mask="date" name="validUntil" label="Validade da carteirinha" optional placeholder="dd/mm/aaaa" errors={err("validUntil")} />
+          <MaskedField mask="date" name="validUntil" label="Validade da carteirinha" placeholder="dd/mm/aaaa" defaultValue={suggestedValidity ?? ""} description="Sugerimos o fim do ano letivo (31/12)." errors={err("validUntil")} />
           <TextField name="course" label="Curso" optional errors={err("course")} />
           <TextField name="classGroup" label="Turma" optional errors={err("classGroup")} />
         </Section>

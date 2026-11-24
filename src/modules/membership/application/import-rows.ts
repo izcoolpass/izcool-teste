@@ -4,7 +4,7 @@ import { canonicalEmail } from "@/shared/domain/email";
 import { repairEmail } from "../domain/email-repair";
 import { MAX_GUARDIAN_EMAILS, readGuardianCells } from "../domain/import-guardians";
 import type { LineError, LineWarning, ValidRow } from "../domain/import-plan";
-import { memberInput, type RegistrableKind } from "../domain/member";
+import { defaultStudentValidUntil, memberInput, type RegistrableKind } from "../domain/member";
 
 export type ReadOutcome =
   | { ok: true; total: number; rows: ValidRow[]; errors: LineError[]; warnings: LineWarning[] }
@@ -42,7 +42,7 @@ export function readImport(kind: RegistrableKind, bytes: Uint8Array, today: stri
     return { ok: false, message: `A planilha tem ${raw.length} linhas; o máximo por arquivo é ${MAX_IMPORT_ROWS[kind]}. Divida em partes.` };
   }
 
-  const schema = memberInput(today);
+  const schema = memberInput(today, { validUntilRequired: false });
   const blank = Object.fromEntries(IMPORT_FIELDS[kind].map((f) => [f.key, ""])) as Record<ImportField, string>;
   const rows: ValidRow[] = [];
   const errors: LineError[] = [];
@@ -84,7 +84,8 @@ export function readImport(kind: RegistrableKind, bytes: Uint8Array, today: stri
     const guardians = kind === "student" ? readGuardianCells(values, notes) : [];
     for (const g of guardians) guardianEmails.add(canonicalEmail(g.email));
     for (const message of notes) warnings.push({ line, name, message });
-    rows.push(guardians.length > 0 ? { line, digest, input, guardians } : { line, digest, input });
+    const createValidUntil = input.kind === "student" && input.validUntil === null ? defaultStudentValidUntil(today) : undefined;
+    rows.push({ line, digest, input, ...(createValidUntil ? { createValidUntil } : {}), ...(guardians.length > 0 ? { guardians } : {}) });
   }
   if (guardianEmails.size > MAX_GUARDIAN_EMAILS) {
     return { ok: false, message: `A planilha tem ${guardianEmails.size} e-mails de responsáveis diferentes; o máximo por arquivo é ${MAX_GUARDIAN_EMAILS}. Divida em partes.` };

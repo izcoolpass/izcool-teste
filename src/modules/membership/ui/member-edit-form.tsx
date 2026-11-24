@@ -120,7 +120,7 @@ export function MemberEditForm({ kind, values, identityLocked, admin, action, do
       {student ? (
         <Section icon={<GraduationCap />} title="Matrícula" description="Atualize turma, curso e a validade quando a matrícula for renovada.">
           <TextField name="enrollmentCode" label="Número de matrícula" optional defaultValue={values.enrollmentCode} errors={err("enrollmentCode")} />
-          <MaskedField mask="date" name="validUntil" label="Validade da carteirinha" optional placeholder="dd/mm/aaaa" defaultValue={values.validUntil} errors={err("validUntil")} />
+          <MaskedField mask="date" name="validUntil" label="Validade da carteirinha" placeholder="dd/mm/aaaa" defaultValue={values.validUntil} description={values.validUntil ? "Obrigatória para aluno." : "Cadastro antigo sem validade: vale enquanto a matrícula estiver ativa. Preencha para a carteirinha vencer no fim do ano letivo."} errors={err("validUntil")} />
           <TextField name="course" label="Curso" optional defaultValue={values.course} errors={err("course")} />
           <TextField name="classGroup" label="Turma" optional defaultValue={values.classGroup} errors={err("classGroup")} />
         </Section>

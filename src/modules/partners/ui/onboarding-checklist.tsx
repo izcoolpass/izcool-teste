@@ -1,23 +1,25 @@
-import { Circle, CircleCheck, Rocket } from "lucide-react";
+import { Circle, CircleCheck } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
-import { Alert } from "@/shared/ui/alert";
 import { ButtonLink } from "@/shared/ui/button-link";
 import { Card, CardHeader } from "@/shared/ui/card";
 import { ProgressBar } from "@/shared/ui/feedback";
 import type { Onboarding } from "../domain/onboarding";
 import { FirstStepsToast } from "./first-steps-toast-effect";
 
-/** The store's first steps: how far along it is, what each open step needs, and one button for the next one. */
+/**
+ * The store's first steps: how far along it is, what each open step needs, and one button for the next one.
+ * Onboarding only: once every step is done the card goes away and the store gets a single "pronta" toast.
+ */
 export function OnboardingChecklist({ onboarding, partnerId }: { onboarding: Onboarding; partnerId?: string }) {
   const { steps, doneCount, next } = onboarding;
+  if (next === null) return partnerId ? <FirstStepsToast partnerId={partnerId} allDone /> : null;
   return (
     <Card aria-labelledby="primeiros-passos">
-      {partnerId ? <FirstStepsToast partnerId={partnerId} allDone={next === null} /> : null}
       <CardHeader
         id="primeiros-passos"
         title="Primeiros passos"
-        description={next ? `${doneCount} de ${steps.length} passos feitos. Falta pouco para registrar o primeiro desconto.` : "Tudo pronto: a loja já pode registrar descontos."}
+        description={`${doneCount} de ${steps.length} passos feitos. Falta pouco para registrar o primeiro desconto.`}
       />
       <div className="mt-3">
         <ProgressBar label="Passos feitos" value={doneCount} max={steps.length} />
@@ -37,16 +39,6 @@ export function OnboardingChecklist({ onboarding, partnerId }: { onboarding: Onb
           </li>
         ))}
       </ul>
-      {next ? null : (
-        <Alert
-          tone="success"
-          title="A loja está pronta"
-          className="mt-3"
-          action={<ButtonLink href="/parceiro/balcao" size="sm"><Rocket aria-hidden />Abrir o balcão</ButtonLink>}
-        >
-          Quando um aluno chegar, abra o turno com o PIN do atendente e registre o desconto.
-        </Alert>
-      )}
     </Card>
   );
 }

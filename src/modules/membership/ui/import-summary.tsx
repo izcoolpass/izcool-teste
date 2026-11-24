@@ -38,12 +38,21 @@ export function ImportSummaryView({ summary, kind, applied, suspendedHref }: { s
         <StatCard label="Linhas com erro" value={n(summary.failed)} hint={`de ${n(summary.total)} linhas`} />
       </StatGrid>
       {summary.suspendedInFile > 0 ? (
-        <Alert tone="warning" title={`${n(summary.suspendedInFile)} ${summary.suspendedInFile === 1 ? "cadastro suspenso continua" : "cadastros suspensos continuam"} suspenso${summary.suspendedInFile === 1 ? "" : "s"}`}>
+        <Alert
+          tone="warning"
+          title={`${n(summary.suspendedInFile)} ${summary.suspendedInFile === 1 ? "cadastro suspenso continua" : "cadastros suspensos continuam"} suspenso${summary.suspendedInFile === 1 ? "" : "s"}`}
+          details={
+            <>
+              <p>
+                Se algum deve voltar, reative manualmente na ficha: {summary.suspendedInFileSample.join(", ")}
+                {summary.suspendedInFile > summary.suspendedInFileSample.length ? ` e mais ${n(summary.suspendedInFile - summary.suspendedInFileSample.length)}` : ""}.
+              </p>
+              <a href={suspendedHref} className="font-semibold text-brand-text underline underline-offset-2">Ver os suspensos</a>
+            </>
+          }
+        >
           A importação nunca reativa ninguém.{" "}
-          {summary.suspendedUpdated > 0 ? `${n(summary.suspendedUpdated)} ${applied ? "tiveram" : "terão"} os dados atualizados, sem mudar a situação. ` : "Os dados deles não foram alterados. "}
-          Se algum deve voltar, reative manualmente na ficha: {summary.suspendedInFileSample.join(", ")}
-          {summary.suspendedInFile > summary.suspendedInFileSample.length ? ` e mais ${n(summary.suspendedInFile - summary.suspendedInFileSample.length)}` : ""}.{" "}
-          <a href={suspendedHref} className="font-semibold text-brand-text underline underline-offset-2">Ver os suspensos</a>
+          {summary.suspendedUpdated > 0 ? `${n(summary.suspendedUpdated)} ${applied ? "tiveram" : "terão"} os dados atualizados, sem mudar a situação.` : "Os dados deles não foram alterados."}
         </Alert>
       ) : null}
       {summary.closed > 0 ? (

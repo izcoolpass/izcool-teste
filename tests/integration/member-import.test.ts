@@ -28,7 +28,7 @@ const executorFor = (tx: Tx): SqlExecutor => ({
   },
 });
 
-const schema = memberInput("2026-09-29");
+const schema = memberInput("2026-09-29", { validUntilRequired: false });
 function row(line: number, kind: RegistrableKind = "student", extra: Record<string, string> = {}): ValidRow {
   const base = { fullName: `Pessoa Importada ${line}`, cpf: "529.982.247-25", birthDate: "2008-03-14", email: "", phone: "" };
   const input = kind === "student"

@@ -26,4 +26,6 @@ export { auditChainStatus, type AuditChainReader, type AuditChainStatus } from "
 export { auditChainReader } from "./infrastructure/privileged-audit-chain";
 export { lastAuditChainStatus, requestAuditChainCheck } from "./infrastructure/audit-chain-last";
 export { AuditChainCard } from "./ui/audit-chain-card";
+export { resolveSecurityEvents, RESOLVE_REASON_MIN, RESOLVE_REASON_MAX, type ResolveActor, type ResolveScope, type ResolveStore } from "./application/resolve-events";
+export { eventResolveStore } from "./infrastructure/event-resolve-store";
 export { AuditChainCheckButton } from "./ui/audit-chain-check-button";

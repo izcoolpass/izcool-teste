@@ -59,7 +59,7 @@ export default async function SchoolHome() {
   return (
     <AreaHome
       actor={actor}
-      description="Acompanhe os primeiros passos, as filas que esperam por você e o uso da carteirinha."
+      description="Acompanhe as filas que esperam por você e o uso da carteirinha."
       top={
         <>
           <Suspense fallback={<Skeleton className="h-64 w-full rounded-card" />}>

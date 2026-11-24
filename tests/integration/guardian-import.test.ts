@@ -42,7 +42,7 @@ async function asSystem<T>(tx: Tx, accountId: string, work: (sp: Tx) => Promise<
   }) as Promise<T>;
 }
 
-const schema = memberInput("2026-11-24");
+const schema = memberInput("2026-11-24", { validUntilRequired: false });
 function row(line: number, guardians: GuardianDraft[], birthDate = "2014-03-14"): ValidRow {
   const input = schema.parse({
     kind: "student", fullName: `Aluno Numero${line}`, cpf: "529.982.247-25", birthDate, email: "", phone: "", enrollmentCode: "", course: "", classGroup: "", validUntil: "",

@@ -140,7 +140,7 @@ export async function filterOptionsSql(tx: SqlExecutor): Promise<FilterOptions> 
 export async function securitySummarySql(tx: SqlExecutor): Promise<SecuritySummary> {
   const [r] = await tx.execute<Record<string, unknown>>(sql`
     select coalesce(sum(occurrences) filter (where kind = 'app.error' and last_seen_at > now() - interval '24 hours'), 0)::int as errors_24h,
-           coalesce(sum(occurrences) filter (where severity = 'critical' and last_seen_at > now() - interval '7 days'), 0)::int as critical_7d
+           coalesce(sum(occurrences) filter (where severity = 'critical' and resolved_at is null and last_seen_at > now() - interval '7 days'), 0)::int as critical_7d
       from app.security_events
      where last_seen_at > now() - interval '7 days'`);
   return { errors24h: n(r?.errors_24h), critical7d: n(r?.critical_7d) };

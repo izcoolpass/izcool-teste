@@ -143,7 +143,9 @@ export function planMemberEdit(current: EditableMember, patch: MemberEditPatch, 
       const date = patch.validUntil;
       // School staff: a future day (the registration rule). Support may also record an expired card.
       const tooEarly = date !== null && (ctx.mode === "admin" ? date < "1900-01-01" : date <= ctx.today);
-      if (date !== null && (tooEarly || date > addYears(ctx.today, 10))) {
+      if (date === null) {
+        invalid.validUntil = ["A validade é obrigatória para aluno. Informe a nova data (dd/mm/aaaa)."];
+      } else if (tooEarly || date > addYears(ctx.today, 10)) {
         invalid.validUntil = [ctx.mode === "admin" ? "Use uma data até 10 anos à frente (dd/mm/aaaa)." : "Use uma data futura, em até 10 anos (dd/mm/aaaa)."];
       } else changes.validUntil = date;
     }
