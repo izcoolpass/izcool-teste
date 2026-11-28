@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { newPasswordSchema, parseLoginIdentifier, passwordSchema } from "@/modules/identity/domain/credentials";
 import { LINK_LOGIN_WINDOW_SECONDS, recentLinkLogin } from "@/modules/identity/domain/link-login";
-import { areaOf, homeOf, profileKey, resolveActiveProfile, type Profile } from "@/modules/identity/domain/profiles";
+import { areaOf, catalogCardsOf, homeOf, profileKey, resolveActiveProfile, type Profile } from "@/modules/identity/domain/profiles";
 
 const admin: Profile = { kind: "role", id: "11111111-1111-4111-8111-111111111111", role: "school_admin", schoolId: "s1", partnerId: null, networkId: null, scopeName: "Escola A" };
 const card: Profile = { kind: "card", id: "22222222-2222-4222-8222-222222222222", memberKind: "student", status: "active", schoolId: "s2", scopeName: "Escola B" };
@@ -64,5 +64,24 @@ describe("profiles (D49, D64)", () => {
     expect(resolveActiveProfile([admin, card], "r:revoked")).toEqual({ kind: "choose", profiles: [admin, card] });
     expect(resolveActiveProfile([admin], "c:stale")).toEqual({ kind: "selected", profile: admin });
     expect(resolveActiveProfile([], null)).toEqual({ kind: "none" });
+  });
+});
+
+describe("catalog cards (D140)", () => {
+  const mk = (id: string, schoolId: string, status: "active" | "cancelled", memberKind: "student" | "employee" = "student"): Profile => ({ kind: "card", id, memberKind, status, schoolId, scopeName: schoolId });
+  const a = mk("a", "s1", "active");
+  const b = mk("b", "s2", "active", "employee");
+  const gone = mk("c", "s3", "cancelled");
+
+  it("a card profile brings the open card plus the other active cards, one audience per school", () => {
+    expect(catalogCardsOf(a, [a, b, gone, admin])).toEqual([{ schoolId: "s1", employee: false }, { schoolId: "s2", employee: true }]);
+    expect(catalogCardsOf(b, [a, b])[0]).toEqual({ schoolId: "s2", employee: true });
+  });
+
+  it("the open card stays even when it is not active; a guardian sees only the ward's card", () => {
+    expect(catalogCardsOf(gone, [a, gone])).toEqual([{ schoolId: "s3", employee: false }, { schoolId: "s1", employee: false }]);
+    const guardian: Profile = { kind: "guardian", id: "g", memberId: "m", schoolId: "s9", scopeName: "x" } as unknown as Profile;
+    expect(catalogCardsOf(guardian, [guardian, a])).toEqual([{ schoolId: "s9", employee: false }]);
+    expect(catalogCardsOf(admin, [admin, a])).toEqual([]);
   });
 });

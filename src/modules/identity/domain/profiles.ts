@@ -61,6 +61,20 @@ export function openCardOf(profile: Profile): OpenCard | null {
   return null;
 }
 
+/**
+ * D140 — the cards whose offers the member sees together: the open card plus the account's other ACTIVE card
+ * profiles (other schools, D49). A guardian profile keeps only the ward's card (D134).
+ */
+export function catalogCardsOf(open: Profile, all: readonly Profile[]): { schoolId: string; employee: boolean }[] {
+  const card = openCardOf(open);
+  if (!card) return [];
+  const cards = [{ id: card.memberId, schoolId: card.schoolId, employee: card.memberKind === "employee" }];
+  if (open.kind === "card") {
+    for (const p of all) if (p.kind === "card" && p.status === "active" && !cards.some((c) => c.id === p.id)) cards.push({ id: p.id, schoolId: p.schoolId, employee: p.memberKind === "employee" });
+  }
+  return cards.map(({ schoolId, employee }) => ({ schoolId, employee }));
+}
+
 /** Scope shown under a guardian profile: "Ana · Escola Modelo". */
 export function guardianScopeName(firstName: string, schoolName: string): string {
   return `${firstName} · ${schoolName}`;

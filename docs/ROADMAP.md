@@ -134,9 +134,9 @@ códigos para o suporte) em formulários e telas de erro; cadeia de auditoria ex
 
 **Próximas funções, nesta ordem** (as três primeiras estão descritas em [BACKLOG.md](BACKLOG.md), seção
 "Próximas evoluções")
-8. **Balcão do balconista:** link da loja com código aleatório e código pessoal de cada balconista, sem acesso ao
+8. **Feito (D139, PR #33):** **Balcão do balconista:** link da loja com código aleatório e código pessoal de cada balconista, sem acesso ao
    painel do dono.
-9. **Aluno em duas escolas:** benefícios das duas escolas numa lista só, e o atendente escolhe a carteirinha no balcão.
+9. **Feito no código (D140, branch `feat/member-two-schools`):** **Aluno em duas escolas:** benefícios das duas escolas numa lista só, e o atendente escolhe a carteirinha no balcão.
 10. **Estatísticas** para loja, escola, rede e super admin (todos os clientes juntos e cada um separado).
 11. Dependentes: o aluno pede, a escola aprova (as tabelas e as regras do banco já existem).
 12. Caixa de notificações do membro.

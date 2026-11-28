@@ -32,7 +32,7 @@ ponto de chamada. Ligar significa escrever o adaptador e configurar a variável.
 Ainda sem D-number: cada uma ganha a sua decisão em [DECISIONS.md](DECISIONS.md) quando for implementada
 (provavelmente D139 para o balcão e D140 para as duas escolas). Ordem em [ROADMAP.md](ROADMAP.md).
 
-### 1. Balcão do balconista: link da loja + código pessoal
+### 1. Feito (D139): Balcão do balconista: link da loja + código pessoal
 
 **Por que existe.** Hoje o balcão só abre com a sessão do dono da loja (D104): quem está no balcão consegue chegar
 ao painel inteiro (ofertas, equipe, histórico, dados da loja). Lojas com vários vendedores também não querem dividir
@@ -62,7 +62,7 @@ um único aparelho logado.
 primeira vez; o PIN abre o turno; `/parceiro` recusa o aparelho do balcão; trocar o link derruba os aparelhos;
 tentativas erradas travam o aparelho e geram alerta, e o dono continua entrando normalmente.
 
-### 2. Aluno em duas escolas com a mesma loja parceira
+### 2. Feito (D140): Aluno em duas escolas com a mesma loja parceira
 
 **Por que existe.** Um aluno da escola X que também estuda na escola de inglês Y tem duas carteirinhas. Se as duas
 escolas têm a mesma loja parceira, a loja precisa saber de qual parceria é o benefício usado naquele momento.
