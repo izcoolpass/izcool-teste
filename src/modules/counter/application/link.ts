@@ -1,7 +1,7 @@
 import { formatWait, RATE_LIMITS, type RateCheck } from "@/modules/security";
 import { deviceLabel, isLinkCode, normaliseAccessCode } from "@/shared/domain/counter-access";
 import { fail, ok, type Result } from "@/shared/kernel/result";
-import type { CounterActor, DeviceActor, LinkContext, LinkDeps, LinkRequest } from "./ports";
+import type { DeviceActor, LinkContext, LinkDeps, LinkRequest } from "./ports";
 
 /**
  * D139 — the store's counter link. Everything here is public: no account, no Supabase session. The only
@@ -26,9 +26,6 @@ export async function openLink(deps: LinkDeps, code: string, request: LinkReques
   if (!known) return { link, actor: null, enrolled: false };
   return { link, actor: { deviceId: known.id, linkId: link.linkId, requestIp: request.requestIp, partnerId: link.partnerId }, enrolled: known.enrolled };
 }
-
-/** The counter actor for the shift cookie, photo links and actions: null while the device is unknown. */
-export const linkActor = (state: LinkState | null): CounterActor | null => state?.actor ?? null;
 
 const CODE_MESSAGE = "Código incorreto.";
 

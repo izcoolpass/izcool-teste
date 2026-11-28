@@ -42,11 +42,6 @@ export function normaliseAccessCode(raw: string): string | null {
 
 /** A device stays released 30 days after its last use (a shift, or an action inside one). */
 export const DEVICE_TTL_DAYS = 30;
-export const DEVICE_TTL_MS = DEVICE_TTL_DAYS * 24 * 60 * 60_000;
-
-export function deviceExpired(lastUsedAt: number, now: number): boolean {
-  return now - lastUsedAt > DEVICE_TTL_MS;
-}
 
 /**
  * "Chrome · Android" from a user agent: only what the owner needs to tell two devices apart, never

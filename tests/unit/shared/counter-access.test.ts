@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  ACCESS_CODE_LENGTH, CODE_ALPHABET, DEVICE_TTL_MS, deviceExpired, deviceLabel, formatAccessCode, isLinkCode, LINK_CODE_LENGTH, newAccessCode, newLinkCode, normaliseAccessCode,
+  ACCESS_CODE_LENGTH, CODE_ALPHABET, deviceLabel, formatAccessCode, isLinkCode, LINK_CODE_LENGTH, newAccessCode, newLinkCode, normaliseAccessCode,
 } from "@/shared/domain/counter-access";
 
 /** A fixed "random" sequence: walks the alphabet so every symbol shows up. */
@@ -55,13 +55,6 @@ describe("the attendant's personal code", () => {
 });
 
 describe("the device (30 days after the last use)", () => {
-  it("expires after exactly 30 days without use", () => {
-    const t0 = 1_900_000_000_000;
-    expect(deviceExpired(t0, t0 + DEVICE_TTL_MS)).toBe(false);
-    expect(deviceExpired(t0, t0 + DEVICE_TTL_MS + 1)).toBe(true);
-    expect(DEVICE_TTL_MS).toBe(30 * 24 * 60 * 60 * 1000);
-  });
-
   it("is labelled by browser and system only, never the raw user agent", () => {
     expect(deviceLabel("Mozilla/5.0 (Linux; Android 14; SM-S911B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36")).toBe("Chrome · Android");
     expect(deviceLabel("Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1")).toBe("Safari · iOS");
