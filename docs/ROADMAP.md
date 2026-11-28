@@ -118,8 +118,9 @@ códigos para o suporte) em formulários e telas de erro; cadeia de auditoria ex
 ## Próximos passos (lista do dono, 2026-11-28)
 
 **Agora**
-1. Publicar em produção o que já está no `main` (PRs #25 a #28, D134 a D138): conferir se a migração
-   `20261124000200` já está em produção, depois o dono roda `git push producao main`.
+1. Publicar em produção o código do PR #28 (D137, D138): o dono roda `git push producao main`. Todas as
+   migrations do repositório (até `20261124000200`) já estão em produção (conferido pelo dono em 2026-11-28), e
+   o PR #28 não traz migração nova.
 2. **Dono:** SMTP próprio no Supabase (sem ele o e-mail de ativação não chega a alunos e lojas), projeto Vercel
    `izcool-teste` (PILOTO §10) e domínio do site `izcool.com.br` (SUBDOMINIOS §2b).
 3. D122: a demonstração com fotos e logos e o balcão de ponta a ponta.
