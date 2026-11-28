@@ -46,6 +46,24 @@ export interface StaffView {
   locationLabel: string | null;
   status: "active" | "suspended";
   lastUsedAt: string | null;
+  /** D139 — when the personal code was last generated; null = no code yet. The code itself is never readable. */
+  accessCodeSetAt: string | null;
+}
+
+/** D139 — the store's active counter link. The code is not the secret, so the owner reads it any time. */
+export interface CounterLinkView {
+  id: string;
+  code: string;
+  createdAt: string;
+}
+
+/** D139 — one device released for one attendant. */
+export interface StaffDeviceView {
+  staffId: string;
+  deviceId: string;
+  label: string | null;
+  enrolledAt: string;
+  lastUsedAt: string;
 }
 
 /** A parceria seen by the store. */

@@ -19,7 +19,7 @@ const approved: ConfirmOutcome = { approved: true, redemptionId: "r1", saving: {
 const confirmForm = (extra: Record<string, string> = {}) => ({ memberId: MEMBER, benefitId: BENEFIT, method: "member_code", photoChecked: "on", purchase: "", courtesy: "", ...extra });
 
 function deps(options: { shift?: Partial<Shift> | null; attendant?: Attendant | null; pin?: Attendant | null; exhausted?: boolean; locksAfterFailure?: boolean; hitsBlocked?: boolean; lookup?: LookupOutcome; confirm?: ConfirmOutcome; cancel?: "ok" | "not_found" | "too_late"; photo?: Uint8Array<ArrayBuffer> | null } = {}) {
-  const shift: Shift | null = options.shift === null ? null : { accountId: ACCOUNT, partnerId: PARTNER, staffId: STAFF, startedAt: NOW - 1000, lastAt: NOW - 1000, ...options.shift };
+  const shift: Shift | null = options.shift === null ? null : { origin: { kind: "account", id: ACCOUNT }, partnerId: PARTNER, staffId: STAFF, startedAt: NOW - 1000, lastAt: NOW - 1000, ...options.shift };
   let hits = 0;
   const d = {
     store: {
@@ -55,8 +55,8 @@ describe("startShift (US8.1)", () => {
   it("opens a shift with the PIN of an active attendant, spends nothing from the budget and uses the digest bound to the store", async () => {
     const d = deps();
     expect(await startShift(d, actor, { pin: "4827" })).toEqual({ success: true, data: { attendant: "Ana" } });
-    expect(d.store.attendantByPin).toHaveBeenCalledWith(PARTNER, `${PARTNER}:4827`);
-    expect(d.shifts.write).toHaveBeenCalledWith({ accountId: ACCOUNT, partnerId: PARTNER, staffId: STAFF, startedAt: NOW, lastAt: NOW });
+    expect(d.store.attendantByPin).toHaveBeenCalledWith(PARTNER, `${PARTNER}:4827`, null);
+    expect(d.shifts.write).toHaveBeenCalledWith({ origin: { kind: "account", id: ACCOUNT }, partnerId: PARTNER, staffId: STAFF, startedAt: NOW, lastAt: NOW });
     expect(d.limiter.peek).toHaveBeenCalledWith(expect.arrayContaining([expect.objectContaining({ key: PARTNER }), expect.objectContaining({ key: ACCOUNT })]), { failClosed: true });
     expect(d.limiter.hit).not.toHaveBeenCalled();
     expect(d.events.record).not.toHaveBeenCalled();
@@ -110,7 +110,7 @@ describe("the live shift", () => {
   it("is valid for this device, this store and this account, and while the attendant is still active", async () => {
     expect(await currentAttendant(deps(), actor)).toEqual(ana);
     expect(await currentAttendant(deps({ shift: null }), actor)).toBeNull();
-    expect(await currentAttendant(deps({ shift: { accountId: "99999999-9999-4999-8999-999999999999" } }), actor)).toBeNull();
+    expect(await currentAttendant(deps({ shift: { origin: { kind: "account", id: "99999999-9999-4999-8999-999999999999" } } }), actor)).toBeNull();
     expect(await currentAttendant(deps({ shift: { partnerId: "99999999-9999-4999-8999-999999999999" } }), actor)).toBeNull();
     expect(await currentAttendant(deps({ shift: { lastAt: NOW - SHIFT_IDLE_MS - 1 } }), actor)).toBeNull();
     expect(await currentAttendant(deps({ attendant: null }), actor)).toBeNull();

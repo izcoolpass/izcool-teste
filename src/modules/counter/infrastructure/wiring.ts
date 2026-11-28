@@ -2,12 +2,15 @@ import "server-only";
 import type { Actor } from "@/modules/identity";
 import { analytics } from "@/shared/infrastructure/analytics";
 import { rateLimiter, securityEvents } from "@/modules/security";
-import type { CounterActor, CounterDeps } from "../application/ports";
+import { counterAccess } from "@/shared/infrastructure/crypto/counter-access";
+import type { CounterActor, CounterDeps, LinkDeps } from "../application/ports";
+import { linkPhotoPrefix } from "../domain/shift";
 import { counterDigests } from "./digests";
 import { counterStore } from "./privileged-counter-store";
 import { readCounterPhoto } from "./privileged-counter-photo";
 import { readPhotoLink, signPhotoLink } from "./photo-link";
-import { shiftCookie } from "./shift-cookie";
+import { linkStore } from "./privileged-link-store";
+import { deviceCookie, linkShiftCookie, shiftCookie } from "./shift-cookie";
 
 export function counterDeps(): CounterDeps {
   return {
@@ -16,13 +19,29 @@ export function counterDeps(): CounterDeps {
     pinDigest: counterDigests.pin,
     inputDigest: counterDigests.input,
     cpfDigest: counterDigests.cpf,
-    photoLink: (photoId, partnerId, staffId) => signPhotoLink(photoId, partnerId, staffId, Date.now()),
-    parsePhotoLink: readPhotoLink,
+    photoLink: (photoId, partnerId, staffId) => signPhotoLink(photoId, partnerId, staffId, Date.now(), "account"),
+    parsePhotoLink: (token) => readPhotoLink(token, "account"),
     readPhoto: readCounterPhoto,
     now: () => Date.now(),
     limiter: rateLimiter,
     events: securityEvents,
     analytics: analytics(),
+  };
+}
+
+/** D139 — the deps of one counter link: the shift cookie and the photo links live under `/balcao/<code>`. */
+export function counterLinkDeps(code: string): LinkDeps {
+  const base = counterDeps();
+  return {
+    ...base,
+    shifts: linkShiftCookie(code),
+    photoLink: (photoId, partnerId, staffId) => signPhotoLink(photoId, partnerId, staffId, Date.now(), "device", linkPhotoPrefix(code)),
+    parsePhotoLink: (token) => readPhotoLink(token, "device"),
+    links: linkStore,
+    deviceCookie,
+    newDeviceToken: counterAccess.deviceToken,
+    deviceTokenDigest: counterAccess.deviceTokenDigest,
+    accessCodeDigest: counterAccess.accessCodeDigest,
   };
 }
 

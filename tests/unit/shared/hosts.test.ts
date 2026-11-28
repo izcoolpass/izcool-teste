@@ -192,3 +192,22 @@ describe("marketing address (D124)", () => {
     }
   });
 });
+
+describe("the counter link /balcao/<code> (D139)", () => {
+  const path = "/balcao/k7m29qxa4b";
+
+  it("opens on the app address (and in single mode), never on the admin address", () => {
+    expect(hostDecision("app", path, "production", config.adminUrl)).toEqual({ action: "next" });
+    expect(hostDecision("single", path, "production")).toEqual({ action: "next" });
+    expect(hostDecision("admin", path, "production", config.adminUrl)).toEqual({ action: "notFound" });
+  });
+
+  it("is not a marketing page: the marketing address answers its own 404, with no redirect to the app", () => {
+    const decision = hostDecision("marketing", path, "production", config.adminUrl, "", "https://izcool.com.br", config.appUrl);
+    expect(decision).toEqual({ action: "rewrite", to: `/site${path}` });
+  });
+
+  it("the demo does not touch it", () => {
+    expect(demoDecision(true, path)).toBeNull();
+  });
+});

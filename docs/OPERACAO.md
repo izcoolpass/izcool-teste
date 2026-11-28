@@ -234,6 +234,24 @@ Algo está fora do ar, errado ou vazando. Mantenha a calma e siga a ordem:
    ## O que muda (ações, com responsável e prazo)
    ```
 
+### Balcão pelo link (D139)
+
+Cada loja tem um link `/balcao/<código>` (na tela **Atendentes** do dono) e cada atendente, um código pessoal
+de 8 caracteres que o dono gera e vê **uma vez só**. Quem entra pelo link não tem conta nem acessa o painel.
+
+- **Aparelho perdido ou atendente que saiu:** o dono abre **Atendentes**, e em **N aparelhos** toca em
+  **Desligar** (só aquele aparelho daquele atendente), ou em **Gerar código de acesso** (o código antigo
+  morre e os aparelhos dele saem). Para tirar todo mundo de uma vez: **Trocar link**.
+- **Suspeita de que o link vazou:** **Trocar link**. O antigo passa a responder como inexistente. Quem
+  só tem o link não entra sem um código pessoal.
+- **Alerta crítico "Link do balcão bloqueado por código" ou "Balcão bloqueado por PIN":** alguém
+  errou muitas vezes (5 códigos em 15 min por IP, 20 tentativas de PIN em 15 min por aparelho). O alerta traz a loja; confirme com o dono.
+  A trava passa sozinha em 15 minutos.
+- **Link travado por códigos errados** (30 em 15 min no link, 5 por IP): o dono usa **Trocar link** e o balcão volta
+  na hora; os atendentes digitam o código de novo no link novo.
+- **Depois desta publicação:** os turnos abertos no balcão do dono terminam uma vez, e o PIN é digitado de novo.
+- A auditoria registra link criado e trocado, código gerado, aparelho liberado e atendente desligado de um aparelho.
+
 ## 7. Migrations de produção
 
 Continuam um passo **manual e interativo seu**, no terminal, como em [PILOTO.md](PILOTO.md) §7: o

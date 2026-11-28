@@ -5,12 +5,23 @@ import type { Shift } from "../domain/shift";
 import type { DenyReason, CourtesyReason, OfferKind } from "../domain/verdict";
 import type { Saving } from "../domain/savings";
 
-/** The store's device session behind the active profile. `partnerId` comes from the profile, never from input. */
-export interface CounterActor {
+/** The store's own session behind the active profile (the counter inside the panel). `partnerId` comes from the profile, never from input. */
+export interface OwnerActor {
   accountId: string;
   requestIp: string | null;
   partnerId: string | null;
 }
+
+/** D139 — a device released on the store's counter link: no account, no Supabase session. Everything here was resolved in the database. */
+export interface DeviceActor {
+  deviceId: string;
+  linkId: string;
+  requestIp: string | null;
+  partnerId: string;
+}
+
+export type CounterActor = OwnerActor | DeviceActor;
+/** The actor once its store is known: the shape every counter statement takes. */
 export type CounterDevice = CounterActor & { partnerId: string };
 
 export interface Attendant {
@@ -105,9 +116,14 @@ export interface LookupDigests {
 }
 
 export interface CounterStore {
-  attendantByPin(partnerId: string, pinDigest: string): Promise<Attendant | null>;
-  /** The attendant, only while still active in a store that is itself active. */
-  attendant(partnerId: string, staffId: string): Promise<Attendant | null>;
+  /** With `deviceId` (D139) only an attendant released on that device, while its link and the device are valid. */
+  attendantByPin(partnerId: string, pinDigest: string, deviceId: string | null): Promise<Attendant | null>;
+  /**
+   * The attendant, only while still active in a store that is itself active. With `deviceId` (D139) the
+   * same query also checks the link, the device (not revoked, used in the last 30 days) and the enrolment,
+   * and bumps the device's last use.
+   */
+  attendant(partnerId: string, staffId: string, deviceId: string | null): Promise<Attendant | null>;
   /** Logs the attempt (HMAC of the input only) and answers, or blocks a scan (5 misses in 15 min, 120 lookups in an hour). */
   lookup(device: CounterDevice, attendant: Attendant, target: CounterTarget, digests: LookupDigests): Promise<LookupOutcome>;
   confirm(device: CounterDevice, attendant: Attendant, request: ConfirmRequest): Promise<ConfirmOutcome>;
@@ -141,4 +157,62 @@ export interface CounterDeps {
   events: SecurityEventSink;
   /** Product metrics (anonymous, no personal data). Optional so tests can omit it. */
   analytics?: Analytics;
+}
+
+// ---------------------------------------------------------------------------------------------
+// D139 — the counter link
+// ---------------------------------------------------------------------------------------------
+
+/** An ACTIVE link of an ACTIVE store, resolved from the code in the URL. */
+export interface LinkContext {
+  linkId: string;
+  partnerId: string;
+  storeName: string;
+  code: string;
+}
+
+/** What the browser of the request is, as far as the link is concerned. */
+export interface LinkRequest {
+  requestIp: string | null;
+  userAgent: string | null;
+}
+
+export interface EnrollInput {
+  link: LinkContext;
+  /** HMAC(store + normalised personal code): the attendant is found and locked INSIDE the enrolment transaction. */
+  digest: string;
+  /** The device of the cookie, already resolved; null when there is none. */
+  deviceId: string | null;
+  /** Used only when a device has to be created. */
+  newTokenDigest: string;
+  label: string;
+  requestIp: string | null;
+}
+
+export interface LinkStore {
+  /** Unknown, rotated and paused all answer null: they look the same from outside. */
+  linkByCode(code: string): Promise<LinkContext | null>;
+  /** The device behind a cookie token of THIS link: not revoked, used in the last 30 days. `enrolled` = at least one live enrolment. */
+  deviceByTokenDigest(linkId: string, tokenDigest: string): Promise<{ id: string; enrolled: boolean } | null>;
+  /**
+   * ONE transaction: link and store still active, the attendant holding the code found and LOCKED (a code
+   * regenerated meanwhile cannot enrol), device reused or created, enrolment (re)opened, audit.
+   */
+  enroll(input: EnrollInput): Promise<{ attendant: Attendant; deviceId: string; created: boolean } | "wrong_code" | "gone">;
+}
+
+/** The device cookie of a link (path `/balcao/<code>`): a signed random token, nothing else. */
+export interface DeviceCookie {
+  /** The verified token of the one cookie the browser sent (its path already limits it to this link). */
+  read(): Promise<string | null>;
+  write(code: string, token: string): Promise<void>;
+}
+
+export interface LinkDeps extends CounterDeps {
+  links: LinkStore;
+  deviceCookie: DeviceCookie;
+  newDeviceToken(): string;
+  deviceTokenDigest(token: string): string;
+  /** HMAC(store ‖ normalised personal code). */
+  accessCodeDigest(partnerId: string, code: string): string;
 }

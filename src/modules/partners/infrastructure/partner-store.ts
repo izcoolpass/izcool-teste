@@ -2,7 +2,8 @@ import "server-only";
 import { executorOf } from "@/shared/infrastructure/db/executor";
 import { toLogoWebp } from "@/shared/infrastructure/image/logo";
 import { withUserTransaction } from "@/shared/infrastructure/db/session";
-import type { LocationStore, PartnerProfileStore, PartnershipStore, StaffStore } from "../application/ports";
+import type { CounterLinkStore, LocationStore, PartnerProfileStore, PartnershipStore, StaffStore } from "../application/ports";
+import { createLinkSql, revokeDeviceSql, rotateLinkSql, setAccessCodeSql } from "./counter-link-sql";
 import { conflictOf, pgErrorOf } from "./pg-errors";
 import { PARTNER_LOGO_MIN_SOURCE, PARTNER_LOGO_OUTPUT } from "../domain/profile";
 import {
@@ -47,6 +48,32 @@ export const staffStore: StaffStore = {
   update: (actor, id, input) => withConflict(() => withUserTransaction(identity(actor), (tx) => updateStaffSql(executorOf(tx), actor.partnerId, id, input))),
   setPin: (actor, id, pinDigest) => withConflict(() => withUserTransaction(identity(actor), (tx) => setStaffPinSql(executorOf(tx), actor.partnerId, id, pinDigest))),
   setStatus: (actor, id, status) => withConflict(() => withUserTransaction(identity(actor), (tx) => setStaffStatusSql(executorOf(tx), actor.partnerId, id, status))),
+};
+
+/** A unique violation on the random code means "draw another": the use case retries in a fresh transaction (this one is aborted). */
+async function withCodeTaken<T>(work: () => Promise<T>): Promise<T | "code_taken" | "exists"> {
+  try {
+    return await work();
+  } catch (error) {
+    const e = pgErrorOf(error);
+    if (e.code === "23505" && (e.constraint_name === "counter_links_code_key" || e.constraint_name === "partner_staff_access_code_key")) return "code_taken";
+    if (e.code === "23505" && e.constraint_name === "counter_links_active_key") return "exists";
+    throw error;
+  }
+}
+
+export const counterLinkStore: CounterLinkStore = {
+  create: (actor, code) => withCodeTaken(() => withUserTransaction(identity(actor), (tx) => createLinkSql(executorOf(tx), actor.partnerId, actor.accountId, code))),
+  async rotate(actor, code) {
+    const outcome = await withCodeTaken(() => withUserTransaction(identity(actor), (tx) => rotateLinkSql(executorOf(tx), actor.partnerId, actor.accountId, code)));
+    // A concurrent rotation that committed first leaves no active link to revoke on the second: same answer as "no link".
+    return outcome === "exists" ? "no_link" : outcome;
+  },
+  async setAccessCode(actor, staffId, digest) {
+    const outcome = await withCodeTaken(() => withUserTransaction(identity(actor), (tx) => setAccessCodeSql(executorOf(tx), actor.partnerId, staffId, digest)));
+    return outcome === "exists" ? "code_taken" : outcome;
+  },
+  revokeDevice: (actor, staffId, deviceId) => withUserTransaction(identity(actor), (tx) => revokeDeviceSql(executorOf(tx), actor.partnerId, staffId, deviceId)),
 };
 
 export const partnershipStore: PartnershipStore = {

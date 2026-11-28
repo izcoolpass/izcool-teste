@@ -1,5 +1,6 @@
 import { fail, ok, type Result } from "@/shared/kernel/result";
-import { shiftLive } from "../domain/shift";
+import { sameOrigin, shiftLive } from "../domain/shift";
+import { deviceIdOf, originOf } from "./origin";
 import type { CounterActor, CounterDeps } from "./ports";
 
 /**
@@ -13,8 +14,8 @@ export async function counterPhotoFile(deps: CounterDeps, actor: CounterActor, t
   const shift = await deps.shifts.read();
   const now = deps.now();
   if (!link || !actor.partnerId || !shift || link.expiresAt <= now) return fail("NOT_FOUND");
-  if (shift.accountId !== actor.accountId || shift.partnerId !== actor.partnerId || shift.staffId !== link.staffId || link.partnerId !== actor.partnerId || !shiftLive(shift, now)) return fail("NOT_FOUND");
-  if (!(await deps.store.attendant(actor.partnerId, shift.staffId))) return fail("NOT_FOUND");
+  if (!sameOrigin(shift.origin, originOf(actor)) || shift.partnerId !== actor.partnerId || shift.staffId !== link.staffId || link.partnerId !== actor.partnerId || !shiftLive(shift, now)) return fail("NOT_FOUND");
+  if (!(await deps.store.attendant(actor.partnerId, shift.staffId, deviceIdOf(actor)))) return fail("NOT_FOUND");
   const webp = await deps.readPhoto(actor.partnerId, link.photoId);
   return webp ? ok({ webp }) : fail("NOT_FOUND");
 }

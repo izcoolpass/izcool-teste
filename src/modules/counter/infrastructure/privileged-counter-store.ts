@@ -13,8 +13,8 @@ const run = <T>(purpose: string, device: Pick<CounterDevice, "requestIp"> | null
   withSystemTransaction({ actorAccountId: null, requestIp: device?.requestIp ?? undefined, purpose: `counter: ${purpose}` }, work);
 
 export const counterStore: CounterStore = {
-  attendantByPin: (partnerId, pinDigest) => run("open shift", null, (tx) => attendantByPinSql(executorOf(tx), partnerId, pinDigest)),
-  attendant: (partnerId, staffId) => run("check attendant", null, (tx) => attendantSql(executorOf(tx), partnerId, staffId)),
+  attendantByPin: (partnerId, pinDigest, deviceId) => run("open shift", null, (tx) => attendantByPinSql(executorOf(tx), partnerId, pinDigest, deviceId)),
+  attendant: (partnerId, staffId, deviceId) => run("check attendant", null, (tx) => attendantSql(executorOf(tx), partnerId, staffId, deviceId)),
   lookup: (device, attendant, target, digest) => run("lookup", device, (tx) => lookupSql(executorOf(tx), device, attendant, target, digest)),
   confirm: (device, attendant, request) => run("confirm use", device, (tx) => confirmSql(executorOf(tx), device, attendant, request)),
   cancel: (device, attendant, id, reason) => run("cancel use", device, (tx) => cancelSql(executorOf(tx), device, attendant, id, reason)),

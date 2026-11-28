@@ -65,7 +65,7 @@ describe("analytics events from the counter", () => {
     const deps = {
       analytics,
       store: { attendant: vi.fn(async () => ana), confirm: vi.fn(async () => confirm), cancel: vi.fn(async () => "ok" as const) },
-      shifts: { read: vi.fn(async () => ({ accountId: actor.accountId, partnerId: PARTNER, staffId: ana.id, startedAt: NOW - 1000, lastAt: NOW - 1000 })), write: vi.fn(), clear: vi.fn() },
+      shifts: { read: vi.fn(async () => ({ origin: { kind: "account", id: actor.accountId }, partnerId: PARTNER, staffId: ana.id, startedAt: NOW - 1000, lastAt: NOW - 1000 })), write: vi.fn(), clear: vi.fn() },
       now: () => NOW,
       limiter: { hit: vi.fn(async () => ({ allowed: true, retryAfterSeconds: 0 })), peek: vi.fn(async () => ({ allowed: true, retryAfterSeconds: 0 })) },
       events: { record: vi.fn() },

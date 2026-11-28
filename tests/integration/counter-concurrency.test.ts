@@ -74,12 +74,15 @@ it("one person cannot use a once-a-day offer at two counters at the same moment"
  * A courtesy writes an audit row, and the audit chain hashes the school and the store: deleting
  * them afterwards would break the chain. So this one test keeps a FIXED school and store across
  * runs and removes only what it created (cards, offers, uses); the chain stays valid.
+ * Someone may pause or cancel that school or store in the test admin: then a new fixed world is made.
  */
 const FIXED_STORE = "Loja fixa dos testes de concorrência (cortesia)";
 
 async function fixedWorld(tx: Tx): Promise<CounterWorld> {
   const [found] = await tx<{ partner: string; school: string; partnership: string }[]>`
-    select p.id as partner, ps.school_id as school, ps.id as partnership from app.partners p join app.partnerships ps on ps.partner_id = p.id where p.trade_name = ${FIXED_STORE}`;
+    select p.id as partner, ps.school_id as school, ps.id as partnership from app.partners p join app.partnerships ps on ps.partner_id = p.id join app.schools s on s.id = ps.school_id
+     where p.trade_name = ${FIXED_STORE} and p.status = 'active' and ps.status = 'active' and s.status = 'active'
+     order by p.created_at desc limit 1`;
   const world = found ?? (await (async () => {
     const created = await counterWorld(tx);
     await tx`update app.partners set trade_name = ${FIXED_STORE} where id = ${created.partner}`;

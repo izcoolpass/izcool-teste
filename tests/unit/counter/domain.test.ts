@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { parseCounterInput } from "@/modules/counter/domain/identifier";
 import { denyText } from "@/modules/counter/domain/messages";
 import { computeSaving, maxPurchaseCents, parsePurchase, purchaseMissing } from "@/modules/counter/domain/savings";
-import { decodeShift, encodeShift, shiftLive, SHIFT_IDLE_MS, SHIFT_MAX_MS } from "@/modules/counter/domain/shift";
+import { decodeShift, encodeShift, shiftLive, SHIFT_IDLE_MS, SHIFT_MAX_MS, type Shift } from "@/modules/counter/domain/shift";
 import { audienceFits, benefitVerdict, cardProblems, courtesyFor, type CardFacts, type OfferFacts } from "@/modules/counter/domain/verdict";
 
 const NOW = new Date("2030-06-10T15:00:00Z");
@@ -178,7 +178,7 @@ describe("the purchase in real mode (D15)", () => {
 
 describe("the shift (US8.1)", () => {
   const ids = ["11111111-1111-4111-8111-111111111111", "22222222-2222-4222-8222-222222222222", "33333333-3333-4333-8333-333333333333"] as const;
-  const shift = (startedAt: number, lastAt: number) => ({ accountId: ids[0], partnerId: ids[1], staffId: ids[2], startedAt, lastAt });
+  const shift = (startedAt: number, lastAt: number): Shift => ({ origin: { kind: "account", id: ids[0] }, partnerId: ids[1], staffId: ids[2], startedAt, lastAt });
 
   it("ends after 30 idle minutes or 12 hours in total", () => {
     const t0 = 1_900_000_000_000;
@@ -193,7 +193,7 @@ describe("the shift (US8.1)", () => {
   it("round-trips and refuses anything malformed", () => {
     const s = shift(1_900_000_000_000, 1_900_000_060_000);
     expect(decodeShift(encodeShift(s))).toEqual(s);
-    for (const bad of [null, "", "a|b", `${ids[0]}|${ids[1]}|${ids[2]}|x|1`, `nao-uuid|${ids[1]}|${ids[2]}|1|2`, `${ids[0]}|${ids[1]}|${ids[2]}|1|2|3`]) expect(decodeShift(bad), String(bad)).toBeNull();
+    for (const bad of [null, "", "a|b", `a:${ids[0]}|${ids[1]}|${ids[2]}|x|1`, `a:nao-uuid|${ids[1]}|${ids[2]}|1|2`, `a:${ids[0]}|${ids[1]}|${ids[2]}|1|2|3`, `${ids[0]}|${ids[1]}|${ids[2]}|1|2`, `x:${ids[0]}|${ids[1]}|${ids[2]}|1|2`, `a:b:${ids[0]}|${ids[1]}|${ids[2]}|1|2`]) expect(decodeShift(bad), String(bad)).toBeNull();
   });
 });
 

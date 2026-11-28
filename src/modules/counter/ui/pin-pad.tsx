@@ -1,7 +1,7 @@
 "use client";
 
 import { Delete, LockKeyhole } from "lucide-react";
-import { useActionState, useRef, useState, useTransition } from "react";
+import { useActionState, useRef, useState, useTransition, type ReactNode } from "react";
 import { Button } from "@/shared/ui/button";
 import { FormError, fieldErrors, type FormState } from "@/shared/ui/form-status";
 import { DemoPinNote } from "./demo-cases";
@@ -14,7 +14,7 @@ const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9"] as const;
  * US8.1 — the attendant's 4-digit PIN, typed on big keys. It is sent as soon as the fourth digit
  * lands; the PIN lives only in this component's state and in that one request, never in the URL.
  */
-export function PinPad({ action, demo = false }: { action: Action; demo?: boolean }) {
+export function PinPad({ action, demo = false, footer }: { action: Action; demo?: boolean; footer?: ReactNode }) {
   const [state, submit, pending] = useActionState(action, null);
   const [, startTransition] = useTransition();
   const [pin, setPin] = useState("");
@@ -68,6 +68,7 @@ export function PinPad({ action, demo = false }: { action: Action; demo?: boolea
           else setPin(digits);
         }}
       />
+      {footer}
     </form>
   );
 }

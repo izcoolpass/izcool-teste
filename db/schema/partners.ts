@@ -1,4 +1,4 @@
-import { boolean, char, integer, jsonb, numeric, smallint, text, time, timestamp, uuid } from "drizzle-orm/pg-core";
+import { boolean, char, integer, jsonb, numeric, primaryKey, smallint, text, time, timestamp, uuid } from "drizzle-orm/pg-core";
 import {
   app, benefitAudience, benefitStatus, citext, createdAt, discountType, limitRule, limitScope, offerType, partnerStatus,
   partnershipStatus, reviewStatus, staffStatus, updatedAt,
@@ -62,9 +62,43 @@ export const partnerStaff = app.table("partner_staff", {
   failedAttempts: smallint().notNull().default(0),
   lockedUntil: timestamp({ withTimezone: true }),
   lastUsedAt: timestamp({ withTimezone: true }),
+  /** D139 — HMAC(store ‖ personal code). Never readable by a session (column grant). */
+  accessCodeDigest: text(),
+  accessCodeSetAt: timestamp({ withTimezone: true }),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 });
+
+/** D139 — the store's counter link `/balcao/<code>`: one active per store; the code is not the secret, so it is readable. */
+export const counterLinks = app.table("counter_links", {
+  id: uuid().primaryKey().defaultRandom(),
+  partnerId: uuid().notNull(),
+  code: text().notNull(),
+  createdBy: uuid(),
+  createdAt: createdAt(),
+  revokedAt: timestamp({ withTimezone: true }),
+});
+
+/** D139 — a browser released on a link. Only the HMAC of its cookie token is stored (never readable by a session). */
+export const counterDevices = app.table("counter_devices", {
+  id: uuid().primaryKey().defaultRandom(),
+  partnerId: uuid().notNull(),
+  linkId: uuid().notNull(),
+  tokenDigest: text().notNull(),
+  label: text(),
+  createdAt: createdAt(),
+  lastUsedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  revokedAt: timestamp({ withTimezone: true }),
+});
+
+/** D139 — which attendants released themselves on which device. */
+export const counterDeviceStaff = app.table("counter_device_staff", {
+  deviceId: uuid().notNull(),
+  staffId: uuid().notNull(),
+  partnerId: uuid().notNull(),
+  enrolledAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  revokedAt: timestamp({ withTimezone: true }),
+}, (t) => [primaryKey({ columns: [t.deviceId, t.staffId] })]);
 
 export const partnerships = app.table("partnerships", {
   id: uuid().primaryKey().defaultRandom(),

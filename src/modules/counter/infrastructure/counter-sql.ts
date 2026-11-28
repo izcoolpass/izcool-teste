@@ -1,4 +1,5 @@
 import { sql } from "drizzle-orm";
+import { DEVICE_TTL_DAYS } from "@/shared/domain/counter-access";
 import type { SqlExecutor } from "@/shared/infrastructure/db/executor";
 import type { Attendant, CancelOutcome, ConfirmOutcome, ConfirmRequest, CounterDevice, LookupDigests, LookupOutcome, Method, RecentUse } from "../application/ports";
 import type { CounterTarget } from "../domain/identifier";
@@ -20,21 +21,47 @@ export const HOURLY_LIMIT = 120;
 export const STORE_MISS_LIMIT = 20;
 export const STORE_HOURLY_LIMIT = 600;
 
+/** Days a released device stays valid after its last use (D139); the domain constant is `DEVICE_TTL_DAYS`. */
+const DEVICE_TTL = sql.raw(`interval '${DEVICE_TTL_DAYS} days'`);
+
+/**
+ * D139 — the device must be valid right now: not revoked, used in the last 30 days, on an ACTIVE link, with
+ * a live enrolment for this attendant. Joined to the attendant query, so one statement answers all of it.
+ */
+const onDevice = (deviceId: string | null) =>
+  deviceId === null
+    ? sql``
+    : sql`
+      join app.counter_devices d on d.id = ${deviceId} and d.partner_id = ps.partner_id and d.revoked_at is null and d.last_used_at > now() - ${DEVICE_TTL}
+      join app.counter_links l on l.id = d.link_id and l.partner_id = d.partner_id and l.revoked_at is null
+      join app.counter_device_staff e on e.device_id = d.id and e.staff_id = ps.id and e.revoked_at is null`;
+
+/** The device's last use moves forward, at most once an hour: reads and actions never write on every request. */
+async function touchDevice(tx: SqlExecutor, deviceId: string | null, force: boolean): Promise<void> {
+  if (deviceId === null) return;
+  await tx.execute(force
+    ? sql`update app.counter_devices set last_used_at = now() where id = ${deviceId}`
+    : sql`update app.counter_devices set last_used_at = now() where id = ${deviceId} and last_used_at < now() - interval '1 hour'`);
+}
+
 /** The attendant works only while their store is itself active: a paused or blocked store opens no shift and keeps none. */
-export async function attendantByPinSql(tx: SqlExecutor, partnerId: string, pinDigest: string): Promise<Attendant | null> {
+export async function attendantByPinSql(tx: SqlExecutor, partnerId: string, pinDigest: string, deviceId: string | null = null): Promise<Attendant | null> {
   const [row] = await tx.execute<{ id: string; name: string; location_id: string | null }>(sql`
-    select ps.id, ps.display_name::text as name, ps.location_id from app.partner_staff ps join app.partners p on p.id = ps.partner_id
+    select ps.id, ps.display_name::text as name, ps.location_id from app.partner_staff ps join app.partners p on p.id = ps.partner_id ${onDevice(deviceId)}
      where ps.partner_id = ${partnerId} and ps.pin_digest = ${pinDigest} and ps.status = 'active' and p.status = 'active' and (ps.locked_until is null or ps.locked_until <= now())`);
   if (!row) return null;
   await tx.execute(sql`update app.partner_staff set last_used_at = now() where id = ${row.id}`);
+  await touchDevice(tx, deviceId, true);
   return { id: row.id, name: row.name, locationId: row.location_id };
 }
 
-export async function attendantSql(tx: SqlExecutor, partnerId: string, staffId: string): Promise<Attendant | null> {
+export async function attendantSql(tx: SqlExecutor, partnerId: string, staffId: string, deviceId: string | null = null): Promise<Attendant | null> {
   const [row] = await tx.execute<{ id: string; name: string; location_id: string | null }>(sql`
-    select ps.id, ps.display_name::text as name, ps.location_id from app.partner_staff ps join app.partners p on p.id = ps.partner_id
+    select ps.id, ps.display_name::text as name, ps.location_id from app.partner_staff ps join app.partners p on p.id = ps.partner_id ${onDevice(deviceId)}
      where ps.id = ${staffId} and ps.partner_id = ${partnerId} and ps.status = 'active' and p.status = 'active'`);
-  return row ? { id: row.id, name: row.name, locationId: row.location_id } : null;
+  if (!row) return null;
+  await touchDevice(tx, deviceId, false);
+  return { id: row.id, name: row.name, locationId: row.location_id };
 }
 
 const ipOf = (ip: string | null) => sql`(case when ${ip}::text ~ '^[0-9a-fA-F:.]{3,45}$' then ${ip}::text::inet end)`;
@@ -118,7 +145,7 @@ async function courtesyUsed(tx: SqlExecutor, memberId: string): Promise<boolean>
 /** The second step (US8.3/US8.4): lock the offer, repeat the verdict, record the use and count it. */
 export async function confirmSql(tx: SqlExecutor, device: CounterDevice, attendant: Attendant, request: ConfirmRequest): Promise<ConfirmOutcome> {
   // Suspended since the shift began, or the store itself no longer active: the screen goes back to the PIN pad.
-  if (!(await attendantSql(tx, device.partnerId, attendant.id))) return { rejected: "no_shift" };
+  if (!(await attendantSql(tx, device.partnerId, attendant.id, "deviceId" in device ? device.deviceId : null))) return { rejected: "no_shift" };
   const card = await cardById(tx, device.partnerId, request.memberId);
   if (!card) return { rejected: "benefit_not_found" };
   const offer = await lockedOffer(tx, device.partnerId, request.benefitId, card);

@@ -1,10 +1,14 @@
 export { cancelUse, confirmUse, currentAttendant, endShift, lookupMember, recentUses, startShift, type LookupCardView, type LookupView } from "./application/counter";
 export { counterPhotoFile } from "./application/photo";
+export { enrollWithCode, linkActor, openLink, renewDeviceCookie, type LinkState } from "./application/link";
 export type { Attendant, LookupCard, OfferLine, OfferVerdictView, RecentUse, UseResult } from "./application/ports";
 export { parseCounterInput } from "./domain/identifier";
 export { computeSaving, maxPurchaseCents, parsePurchase } from "./domain/savings";
+export { isLinkCode } from "@/shared/domain/counter-access";
+export { linkPath, LINK_BASE_PATH } from "./domain/shift";
 export { denyText } from "./domain/messages";
-export { counterActor, counterDeps } from "./infrastructure/wiring";
+export { counterActor, counterDeps, counterLinkDeps } from "./infrastructure/wiring";
+export { AccessCodeForm } from "./ui/access-code-form";
 export { CounterScreen } from "./ui/counter-screen";
 export { PinPad } from "./ui/pin-pad";
 export { RecentList } from "./ui/recent-list";

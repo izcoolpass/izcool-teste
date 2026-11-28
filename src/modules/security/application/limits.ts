@@ -102,6 +102,15 @@ export const RATE_LIMITS = {
   // 5 misses in 15 minutes per attendant) live in the database next to the attempts log.
   counterPinPartner: { bucket: "counter_pin.partner", limit: 10, windowSeconds: 15 * MIN },
   counterPinAccount: { bucket: "counter_pin.account", limit: 20, windowSeconds: 15 * MIN },
+  // Link counter (D139). A wrong PERSONAL CODE counts per client IP (5), per device (when its cookie is valid) and per link
+  // (30: the link is the store, so this is only the ceiling against many IPs). The PIN on a released device counts ONLY per
+  // device and EVERY attempt, right or wrong, in one atomic hit before the PIN is read; the lock bucket (1 per window)
+  // lets the attempt that crosses the limit raise the one critical alert of the window.
+  counterCodeLink: { bucket: "counter_code.link", limit: 30, windowSeconds: 15 * MIN },
+  counterCodeIp: { bucket: "counter_code.ip", limit: 5, windowSeconds: 15 * MIN },
+  counterCodeDevice: { bucket: "counter_code.device", limit: 5, windowSeconds: 15 * MIN },
+  counterPinDevice: { bucket: "counter_pin.device", limit: 20, windowSeconds: 15 * MIN },
+  counterPinLockDevice: { bucket: "counter_pin_lock.device", limit: 1, windowSeconds: 15 * MIN },
   counterWriteStaff: { bucket: "counter_write.staff", limit: 120, windowSeconds: HOUR },
 } as const satisfies Record<string, RateRule>;
 

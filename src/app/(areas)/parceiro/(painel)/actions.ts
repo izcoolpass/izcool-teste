@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireActor, type FormState } from "@/modules/identity";
 import {
-  changePartnershipAsPartner, createStaff, LOCATION_FORM_FIELDS, partnerActor, partnersDeps, removeLocation, removePartnerLogo, resetStaffPin, saveLocation, setStaffStatus, updatePartnerProfile, updateStaff, uploadPartnerLogo,
+  changePartnershipAsPartner, createCounterLink, createStaff, generateAccessCode, LOCATION_FORM_FIELDS, partnerActor, partnersDeps, removeLocation, removePartnerLogo, resetStaffPin, revokeCounterDevice, rotateCounterLink, saveLocation, setStaffStatus, updatePartnerProfile, updateStaff, uploadPartnerLogo,
 } from "@/modules/partners";
 import { createBenefit, offerOwner, offersDeps, setBenefitStatus, updateBenefit } from "@/modules/offers";
 import { formText } from "@/shared/kernel/form-data";
@@ -69,6 +69,32 @@ export async function resetPinAction(_: FormState, data: FormData): Promise<Form
 export async function staffStatusAction(_: FormState, data: FormData): Promise<FormState> {
   const result = await setStaffStatus(partnersDeps(), partnerActor(await requireActor("parceiro")), fields(data, ["staffId", "status"]));
   if (result.success) revalidatePath("/parceiro", "layout");
+  return result;
+}
+
+/** D139 - the counter link, the attendants personal codes and their devices. */
+export async function createCounterLinkAction(): Promise<FormState> {
+  const result = await createCounterLink(partnersDeps(), partnerActor(await requireActor("parceiro")));
+  if (result.success) revalidatePath("/parceiro/equipe");
+  return result;
+}
+
+export async function rotateCounterLinkAction(): Promise<FormState> {
+  const result = await rotateCounterLink(partnersDeps(), partnerActor(await requireActor("parceiro")));
+  if (result.success) revalidatePath("/parceiro/equipe");
+  return result;
+}
+
+/** The code travels back to the dialog once, in this response; nothing about it is revalidated or kept. */
+export async function accessCodeAction(_: FormState, data: FormData): Promise<FormState> {
+  const result = await generateAccessCode(partnersDeps(), partnerActor(await requireActor("parceiro")), fields(data, ["staffId"]));
+  if (result.success) revalidatePath("/parceiro/equipe");
+  return result;
+}
+
+export async function revokeDeviceAction(_: FormState, data: FormData): Promise<FormState> {
+  const result = await revokeCounterDevice(partnersDeps(), partnerActor(await requireActor("parceiro")), fields(data, ["staffId", "deviceId"]));
+  if (result.success) revalidatePath("/parceiro/equipe");
   return result;
 }
 
