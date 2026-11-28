@@ -1,7 +1,7 @@
 // Domain
 export { activationRatio, ATTENTION, unitAlerts, type UnitAlert } from "./domain/network-health";
 export { partnershipState, type PartnershipState } from "./domain/partnership-state";
-export { COMPARE_METRICS, compareUnits, NETWORK_PERIODS, networkViewQuery, periodPhrase, type CompareMetric, type NetworkPeriod, type NetworkView } from "./domain/network-report";
+export { COMPARE_METRICS, compareUnits, NETWORK_PERIODS, networkViewQuery, periodPhrase, REPORT_TIME_ZONE, type CompareMetric, type NetworkPeriod, type NetworkView } from "./domain/network-report";
 export { BRAND_PRESETS, brandContrast, VALUE_CAPTURE_MODES, type ValueCaptureMode } from "./domain/settings";
 export { schoolOnboarding, type SchoolOnboarding, type SchoolOnboardingFacts } from "./domain/school-onboarding";
 export { listSchoolsQuery, PAGE_SIZE, SCHOOL_STATUS_LABEL, SCHOOL_TRANSITIONS, slugify, suggestPrefix, UF, type SchoolStatus } from "./domain/school";
@@ -24,7 +24,7 @@ export { networkReportDeps, settingsActor, settingsDeps, tenancyActor, tenancyDe
 export { LogoForm } from "./ui/logo-form";
 export { NetworkAttention, UnitAlertList, unitAlertText } from "./ui/network-attention";
 export { UnitFacts, UnitMembers, UnitStaffList } from "./ui/network-unit";
-export { networkHref, PeriodLinks, UnitComparison } from "./ui/network-views";
+export { ChipLinks, networkHref, PeriodLinks, UnitComparison } from "./ui/network-views";
 export { NetworkPartnerList, TopBenefitList, UnitPartnerList } from "./ui/network-partners";
 export { PrintButton } from "./ui/print-button";
 export { SchoolChecklist } from "./ui/school-checklist";

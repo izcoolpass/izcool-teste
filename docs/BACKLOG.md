@@ -106,6 +106,33 @@ revisão de segurança.
 **Como validar.** Os totais batem com o histórico (D105) no mesmo período; a soma das telas individuais do super
 admin bate com a visão geral; escola, loja e rede não veem números de outro cliente.
 
+### 4. Histórico de pausas das parcerias, com BI (próximo, D142)
+
+**Por que existe.** O dono quer saber quando uma parceria foi pausada, quando voltou, por quanto tempo ficou parada e se
+a loja está pausada em todas as escolas ou só em algumas.
+
+**O que já existe.** Toda mudança de status de parceria já vai para a auditoria (`partnership.status`, com antes, depois,
+quem fez e a escola); a loja pausada ou bloqueada pelo admin também é auditada.
+
+**Como fica.** Tabela própria de histórico de status (parceria e loja), gravada na mesma transação de cada mudança e
+preenchida com o que a auditoria já tem. Nas estatísticas do admin: pausadas agora com "desde quando", quantas voltaram
+no período, tempo médio de pausa, lojas pausadas em todas as escolas e lojas pausadas só em algumas.
+
+**O que trava.** Migration (tabela, RLS, índices, carga a partir da auditoria) e nova decisão D142.
+
+**Como validar.** Pausar e retomar no TESTE: o histórico tem as duas linhas e as estatísticas mostram a pausa e a volta.
+
+### 5. Nomenclatura neutra por tipo de cliente (depois da D142)
+
+**Por que existe.** Vender o izcool pass para empresas e fábricas, não só escolas ("izcool" também lembra "is cool").
+
+**Como fica.** Cada cliente tem um tipo, Escola ou Empresa. As telas usam as palavras do tipo: Escola → alunos e
+funcionários; Empresa → colaboradores e dependentes. No admin e no site, "instituição". As escolas atuais não mudam.
+Só o texto da tela muda; código e endereços (`/escola`) ficam como estão.
+
+**Tamanho.** Cerca de 530 textos com "escola" em 175 arquivos e 230 com "aluno". A troca mecânica dos textos vai para o
+Haiku (pedido do dono); o tipo do cliente, a função de rótulos e a revisão ficam com Opus/Sonnet.
+
 ### ⚠️ Pré-requisito que não é backlog: SMTP próprio no Supabase
 
 O e-mail embutido do Supabase **só entrega para endereços da equipe do projeto**. Convites, redefinição de

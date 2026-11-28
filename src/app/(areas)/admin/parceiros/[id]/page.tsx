@@ -1,4 +1,4 @@
-import { CirclePause, Pencil } from "lucide-react";
+import { BarChart3, CirclePause, Pencil } from "lucide-react";
 import type { Metadata, Route } from "next";
 import { notFound } from "next/navigation";
 import { z } from "zod";
@@ -70,16 +70,22 @@ export default async function AdminPartnerPage({ params }: PageProps<"/admin/par
         title={partner.tradeName}
         description={<Badge tone={TONE[partner.status]}>{PARTNER_STATUS_LABEL[partner.status]}</Badge>}
         actions={
-          <StatusReasonDialog
-            triggerLabel="Alterar situação"
-            title="Alterar situação da loja"
-            description={partner.tradeName}
-            icon={<CirclePause />}
-            statuses={PARTNER_ADMIN_TARGETS[partner.status].map((s) => ({ value: s, label: PARTNER_STATUS_LABEL[s] }))}
-            fields={{ partnerId: partner.id }}
-            action={changePartnerStatusAction}
-            successMessage="Situação da loja atualizada."
-          />
+          <div className="flex flex-wrap gap-2">
+            <ButtonLink href={`/admin/estatisticas?loja=${partner.id}` as Route} variant="secondary">
+              <BarChart3 aria-hidden />
+              Ver estatísticas
+            </ButtonLink>
+            <StatusReasonDialog
+              triggerLabel="Alterar situação"
+              title="Alterar situação da loja"
+              description={partner.tradeName}
+              icon={<CirclePause />}
+              statuses={PARTNER_ADMIN_TARGETS[partner.status].map((s) => ({ value: s, label: PARTNER_STATUS_LABEL[s] }))}
+              fields={{ partnerId: partner.id }}
+              action={changePartnerStatusAction}
+              successMessage="Situação da loja atualizada."
+            />
+          </div>
         }
       />
       <Card aria-labelledby="dados">

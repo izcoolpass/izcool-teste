@@ -1,0 +1,99 @@
+import { afterAll, describe, expect, it } from "vitest";
+import { adminStatistics } from "@/modules/statistics/application/statistics";
+import type { StatisticsActor, StatisticsStore } from "@/modules/statistics/application/ports";
+import { isSuperAdminSql, statisticsSql } from "@/modules/statistics/infrastructure/statistics-sql";
+import { testUserIds } from "./support/auth-users";
+import { card, counterWorld, executorFor, offer, type CounterWorld } from "./support/counter";
+import { sql, withRollback, type Tx } from "./support/db";
+import { assignRole, createAccount, createMember, createNetwork } from "./support/fixtures";
+
+/** D141 aggregates, through the real SQL. Each test builds its world inside a transaction that is rolled back. */
+afterAll(() => sql.end({ timeout: 2 }));
+
+async function addUse(tx: Tx, w: CounterWorld, benefit: string, o: { status?: "approved" | "cancelled"; saved?: string; courtesy?: boolean; daysAgo?: number } = {}) {
+  const status = o.status ?? "approved";
+  await tx`
+    insert into app.redemptions (created_at, school_id, partner_id, benefit_id, member_kind, staff_id, method, status, saved_amount, photo_confirmed, courtesy, courtesy_reason, cancelled_by, cancelled_at, cancel_reason)
+    values (now() - make_interval(days => ${o.daysAgo ?? 0}), ${w.school}, ${w.partner}, ${benefit}, 'student', ${w.ana.id}, 'member_code', ${status}::app.redemption_status, ${o.saved ?? "10"}, true,
+            ${o.courtesy ?? false}, ${o.courtesy ? "aluno_suspenso" : null}::app.deny_reason,
+            ${status === "cancelled" ? w.ana.id : null}, (case when ${status} = 'cancelled' then now() end), ${status === "cancelled" ? "Cliente desistiu" : null})`;
+}
+
+/** Two schools of one network, one store each. School A: 3 uses (one a courtesy) + 1 cancelled + 1 in the previous period; school B: 1 use. */
+async function world(tx: Tx) {
+  const networkId = await createNetwork(tx);
+  const a = await counterWorld(tx);
+  const b = await counterWorld(tx);
+  await tx`update app.schools set network_id = ${networkId} where id in (${a.school}, ${b.school})`;
+  const offerA = await offer(tx, a, { title: "Oferta A" });
+  const offerB = await offer(tx, b, { title: "Oferta B" });
+  await addUse(tx, a, offerA, { saved: "10.50" });
+  await addUse(tx, a, offerA, { saved: "4.50" });
+  await addUse(tx, a, offerA, { saved: "0", courtesy: true });
+  await addUse(tx, a, offerA, { status: "cancelled", saved: "99" });
+  await addUse(tx, a, offerA, { saved: "20", daysAgo: 40 });
+  await addUse(tx, b, offerB, { saved: "7" });
+  const [accountId] = await testUserIds();
+  await createAccount(tx, accountId!);
+  await card(tx, a.school);
+  await createMember(tx, a.school, { accountId: accountId! });
+  return { networkId, a, b, offerA, offerB };
+}
+
+describe("admin statistics (D141)", () => {
+  it("refuses a caller that is not a super admin, in the use case and inside the transaction", () =>
+    withRollback(async (tx) => {
+      const [id] = await testUserIds();
+      await createAccount(tx, id!);
+      expect(await isSuperAdminSql(executorFor(tx), id!)).toBe(false);
+      await assignRole(tx, id!, "super_admin");
+      expect(await isSuperAdminSql(executorFor(tx), id!)).toBe(true);
+      const store: StatisticsStore = { read: async () => "forbidden" };
+      const actor: StatisticsActor = { accountId: id!, isSuperAdmin: false };
+      expect(await adminStatistics({ store }, actor, {})).toMatchObject({ success: false, error: { code: "FORBIDDEN" } });
+    }));
+
+  it("counts a network's two schools: approved only, courtesies, savings and the previous period", () =>
+    withRollback(async (tx) => {
+      const w = await world(tx);
+      const stats = await statisticsSql(executorFor(tx), "30d", { kind: "rede", id: w.networkId });
+      expect(stats).not.toBeNull();
+      expect(stats!.clients).toBeNull();
+      expect(stats!.usage.uses).toEqual({ current: 4, previous: 1 });
+      expect(stats!.usage.courtesies).toEqual({ current: 1, previous: 0 });
+      expect(stats!.usage.savedCents).toEqual({ current: 2200, previous: 2000 });
+      expect(stats!.cards).toEqual({ active: 2, activated: 1, withPhoto: 1 });
+    }));
+
+  it("a school scope leaves the other school out, a store scope only its own uses", () =>
+    withRollback(async (tx) => {
+      const w = await world(tx);
+      const school = await statisticsSql(executorFor(tx), "30d", { kind: "escola", id: w.a.school });
+      expect(school!.usage.uses.current).toBe(3);
+      expect(school!.ranking.schools.map((r) => r.id)).toEqual([w.a.school]);
+      const store = await statisticsSql(executorFor(tx), "30d", { kind: "loja", id: w.b.partner });
+      expect(store!.usage.uses).toEqual({ current: 1, previous: 0 });
+      expect(store!.scopeName).toMatch(/^Loja /);
+      expect(store!.ranking.stores.map((r) => r.id)).toEqual([w.b.partner]);
+    }));
+
+  it("ranks schools, stores and offers by approved uses, best first, with the store named on an offer", () =>
+    withRollback(async (tx) => {
+      const w = await world(tx);
+      const { ranking } = (await statisticsSql(executorFor(tx), "30d", { kind: "rede", id: w.networkId }))!;
+      expect(ranking.schools.map((r) => [r.id, r.uses])).toEqual([[w.a.school, 3], [w.b.school, 1]]);
+      expect(ranking.stores.map((r) => [r.id, r.uses])).toEqual([[w.a.partner, 3], [w.b.partner, 1]]);
+      expect(ranking.offers.map((r) => [r.name, r.uses])).toEqual([["Oferta A", 3], ["Oferta B", 1]]);
+      expect(ranking.offers[0]!.detail).toMatch(/^Loja /);
+    }));
+
+  it("counts partnerships and offers waiting for approval, and answers null for a client that does not exist", () =>
+    withRollback(async (tx) => {
+      const w = await world(tx);
+      await tx`update app.benefits set approval_status = 'pending' where id = ${w.offerB}`;
+      await tx`update app.partnerships set status = 'paused' where id = ${w.b.partnership}`;
+      const stats = await statisticsSql(executorFor(tx), "7d", { kind: "escola", id: w.b.school });
+      expect(stats!.partnerships).toMatchObject({ paused: 1, pendingOffers: 1 });
+      expect(await statisticsSql(executorFor(tx), "mes", { kind: "rede", id: "00000000-0000-4000-8000-00000000dead" })).toBeNull();
+    }));
+});

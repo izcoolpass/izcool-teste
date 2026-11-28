@@ -1,7 +1,7 @@
 import type { Metadata, Route } from "next";
 import { notFound } from "next/navigation";
 import { z } from "zod";
-import { Pencil } from "lucide-react";
+import { BarChart3, Pencil } from "lucide-react";
 import { requireActor, SubmitForm } from "@/modules/identity";
 import { CoordinatorEmailDialog, inviteStatuses, schoolDetail, schoolEditStore, SchoolStatusBadge, SchoolStatusDialog, type InviteStatus, type SchoolDetail } from "@/modules/tenancy";
 import { formatBrPhone } from "@/shared/domain/phone";
@@ -64,7 +64,15 @@ export default async function SchoolDetailPage({ params, searchParams }: PagePro
       <PageHeader
         title={school.name}
         description={<SchoolStatusBadge status={school.status} />}
-        actions={<SchoolStatusDialog schoolId={school.id} schoolName={school.name} status={school.status} action={changeSchoolStatusAction} />}
+        actions={
+          <div className="flex flex-wrap gap-2">
+            <ButtonLink href={`/admin/estatisticas?escola=${school.id}` as Route} variant="secondary">
+              <BarChart3 aria-hidden />
+              Ver estatísticas
+            </ButtonLink>
+            <SchoolStatusDialog schoolId={school.id} schoolName={school.name} status={school.status} action={changeSchoolStatusAction} />
+          </div>
+        }
       />
       {justCreated ? (
         <Alert tone="success" title="Escola cadastrada">

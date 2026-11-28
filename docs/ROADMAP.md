@@ -136,8 +136,9 @@ códigos para o suporte) em formulários e telas de erro; cadeia de auditoria ex
 "Próximas evoluções")
 8. **Feito (D139, PR #33):** **Balcão do balconista:** link da loja com código aleatório e código pessoal de cada balconista, sem acesso ao
    painel do dono.
-9. **Feito no código (D140, branch `feat/member-two-schools`):** **Aluno em duas escolas:** benefícios das duas escolas numa lista só, e o atendente escolhe a carteirinha no balcão.
-10. **Estatísticas** para loja, escola, rede e super admin (todos os clientes juntos e cada um separado).
+9. **Feito (D140, PR #34):** **Aluno em duas escolas:** benefícios das duas escolas numa lista só, e o atendente escolhe a carteirinha no balcão.
+10. **Estatísticas:** super admin feito no código (D141, branch `feat/statistics`); depois loja, escola e rede.
+10b. **Histórico de pausas das parcerias com BI** (D142) e, em seguida, **nomenclatura neutra por tipo de cliente** (Escola ou Empresa), ver [BACKLOG.md](BACKLOG.md) itens 4 e 5.
 11. Dependentes: o aluno pede, a escola aprova (as tabelas e as regras do banco já existem).
 12. Caixa de notificações do membro.
 13. Tela para criar rede e administrador de rede (hoje só o seed de testes cria; ver PILOTO.md §9).
