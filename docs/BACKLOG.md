@@ -93,11 +93,18 @@ produto.
 
 **Como fica.** Loja: usos e economia por período, por dia da semana e horário, benefício e balconista mais usados.
 Escola: alunos ativos, carteirinhas com foto, economia dos alunos e as lojas mais usadas. Rede: o mesmo por unidade.
+**Super admin** (`/admin`): a visão geral de todos os clientes (escolas, lojas e redes ativas, carteirinhas ativas,
+usos e economia no período, crescimento mês a mês, parcerias novas e encerradas) e a mesma tela **filtrada por um
+cliente** (uma escola, uma loja ou uma rede), aberta pela lista de escolas e de parceiros. Números agregados, sem
+listar alunos; abrir um cliente fica registrado na auditoria.
 Nunca CPF, nome ou foto de aluno para a loja (D105).
 
 **O que trava.** Definir os números de cada perfil com o dono; consultas agregadas com índices (sem somar no JS).
+A visão do super admin lê todas as escolas, então passa pelo caminho privilegiado já usado pelo admin, com
+revisão de segurança.
 
-**Como validar.** Os totais batem com o histórico (D105) no mesmo período.
+**Como validar.** Os totais batem com o histórico (D105) no mesmo período; a soma das telas individuais do super
+admin bate com a visão geral; escola, loja e rede não veem números de outro cliente.
 
 ### ⚠️ Pré-requisito que não é backlog: SMTP próprio no Supabase
 

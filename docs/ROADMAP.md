@@ -63,8 +63,8 @@ Publicado em 2026-11-22 (`git push producao main`, 7 migrations em produção): 
 `admin.izcool.com.br` (sessão própria e verificação em duas etapas), os ajustes de e-mail do Supabase e a
 demonstração em `demo.izcool.com.br` (reset às 3h no repositório `izcool`).
 
-Em andamento (branch `feat/error-details-everywhere`, ainda sem PR): D138, validade obrigatória para aluno
-(cadastro, edição e planilha; sugestão 31/12).
+Mergeado em 2026-11-28 (PR #28, sem migração nova): D137 e D138, validade obrigatória para aluno (cadastro,
+edição e planilha; sugestão 31/12).
 
 Próximo (D122): a demonstração com fotos e logos e o balcão de ponta a ponta (PIN e CPFs de teste).
 Depois do piloto: o PR #4 do Dependabot (postgres 4), testado primeiro no `izcool-teste`.
@@ -118,23 +118,25 @@ códigos para o suporte) em formulários e telas de erro; cadeia de auditoria ex
 ## Próximos passos (lista do dono, 2026-11-28)
 
 **Agora**
-1. Fechar o D138 (validade obrigatória do aluno): abrir o PR da branch `feat/error-details-everywhere`.
+1. Publicar em produção o que já está no `main` (PRs #25 a #28, D134 a D138): conferir se a migração
+   `20261124000200` já está em produção, depois o dono roda `git push producao main`.
 2. **Dono:** SMTP próprio no Supabase (sem ele o e-mail de ativação não chega a alunos e lojas), projeto Vercel
    `izcool-teste` (PILOTO §10) e domínio do site `izcool.com.br` (SUBDOMINIOS §2b).
 3. D122: a demonstração com fotos e logos e o balcão de ponta a ponta.
+4. Dependabot: PRs #29 (pacotes menores), #30 (CLI do Supabase 3) e #31 (posthog-node 6), testados primeiro no
+   `izcool-teste`.
 
 **Semana DevOps** (detalhes na seção acima)
-4. Backup diário no R2 e verificação depois de cada publicação.
-5. `/api/health`, Sentry e PostHog sem dado pessoal.
-6. Marca v1.1 e o Zeca.
+5. Backup diário no R2 e verificação depois de cada publicação.
+6. `/api/health`, Sentry e PostHog sem dado pessoal.
+7. Marca v1.1 e o Zeca.
 
 **Próximas funções, nesta ordem** (as três primeiras estão descritas em [BACKLOG.md](BACKLOG.md), seção
 "Próximas evoluções")
-7. **Balcão do balconista:** link da loja com código aleatório e código pessoal de cada balconista, sem acesso ao
+8. **Balcão do balconista:** link da loja com código aleatório e código pessoal de cada balconista, sem acesso ao
    painel do dono.
-8. **Aluno em duas escolas:** benefícios das duas escolas numa lista só, e o atendente escolhe a carteirinha no balcão.
-9. **Estatísticas** para loja, escola e rede.
-10. Tela de eventos de segurança do super admin (os eventos já são gravados; falta a tela).
+9. **Aluno em duas escolas:** benefícios das duas escolas numa lista só, e o atendente escolhe a carteirinha no balcão.
+10. **Estatísticas** para loja, escola, rede e super admin (todos os clientes juntos e cada um separado).
 11. Dependentes: o aluno pede, a escola aprova (as tabelas e as regras do banco já existem).
 12. Caixa de notificações do membro.
 13. Tela para criar rede e administrador de rede (hoje só o seed de testes cria; ver PILOTO.md §9).
