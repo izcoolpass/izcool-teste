@@ -1,10 +1,12 @@
 import "server-only";
 import { sql } from "drizzle-orm";
 import { withUserTransaction, type SessionIdentity } from "@/shared/infrastructure/db/session";
-import type { CategoryOption, LocationView, PartnerProfileView, SchoolPartnershipView, StaffView, StorePartnershipView, StoreStatusName } from "../application/read-models";
+import { executorOf } from "@/shared/infrastructure/db/executor";
+import type { CategoryOption, CounterLinkView, StaffDeviceView, LocationView, PartnerProfileView, SchoolPartnershipView, StaffView, StorePartnershipView, StoreStatusName } from "../application/read-models";
 import type { PartnershipStatusName } from "../application/ports";
 import type { OpeningHours } from "../domain/location";
 import { partnerLogoUrl } from "../domain/profile";
+import { activeLinkSql, staffDevicesSql } from "./counter-link-sql";
 
 /** Read models for the store and school screens. Every query runs as the viewer's session (RLS decides what is visible). */
 
@@ -40,12 +42,21 @@ export async function partnerLocations(viewer: SessionIdentity, partnerId: strin
 
 export async function partnerStaff(viewer: SessionIdentity, partnerId: string): Promise<StaffView[]> {
   const rows = await withUserTransaction(viewer, (tx) =>
-    tx.execute<{ id: string; display_name: string; location_id: string | null; label: string | null; status: "active" | "suspended"; last_used_at: string | null }>(sql`
-      select s.id, s.display_name::text as display_name, s.location_id, l.label, s.status::text as status, s.last_used_at::text as last_used_at
+    tx.execute<{ id: string; display_name: string; location_id: string | null; label: string | null; status: "active" | "suspended"; last_used_at: string | null; access_code_set_at: string | null }>(sql`
+      select s.id, s.display_name::text as display_name, s.location_id, l.label, s.status::text as status, s.last_used_at::text as last_used_at,
+             s.access_code_set_at::text as access_code_set_at
         from app.partner_staff s left join app.partner_locations l on l.id = s.location_id
        where s.partner_id = ${partnerId} order by (s.status = 'active') desc, s.display_name`),
   );
-  return rows.map((r) => ({ id: r.id, displayName: r.display_name, locationId: r.location_id, locationLabel: r.label, status: r.status, lastUsedAt: r.last_used_at }));
+  return rows.map((r) => ({ id: r.id, displayName: r.display_name, locationId: r.location_id, locationLabel: r.label, status: r.status, lastUsedAt: r.last_used_at, accessCodeSetAt: r.access_code_set_at }));
+}
+
+/** D139 — the store's active counter link and its attendants' devices, as the owner's session. */
+export async function counterLink(viewer: SessionIdentity, partnerId: string): Promise<{ link: CounterLinkView | null; devices: StaffDeviceView[] }> {
+  return withUserTransaction(viewer, async (tx) => {
+    const exec = executorOf(tx);
+    return { link: await activeLinkSql(exec, partnerId), devices: await staffDevicesSql(exec, partnerId) };
+  });
 }
 
 /** The store's parcerias, pending ones first (they wait for its answer). */

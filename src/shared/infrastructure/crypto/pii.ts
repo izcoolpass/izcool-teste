@@ -50,7 +50,7 @@ export function keyIdOf(sealed: string): string | undefined {
  * Deterministic HMAC-SHA256 hex digest. `domain` separates uses so a CPF digest can never be
  * replayed as an activation-code or rate-limit digest.
  */
-export function digest(value: string, hmacKey: string, domain: "cpf" | "activation_code" | "pin" | "rate_limit" | "counter_input" | "subject" | "mfa_recovery"): string {
+export function digest(value: string, hmacKey: string, domain: "cpf" | "activation_code" | "pin" | "rate_limit" | "counter_input" | "subject" | "mfa_recovery" | "counter_access_code" | "counter_device"): string {
   const key = Buffer.from(hmacKey, "base64");
   if (key.length !== 32) throw new Error("HMAC key must be 32 bytes");
   return createHmac("sha256", key).update(`${domain}\u0000${value}`, "utf8").digest("hex");

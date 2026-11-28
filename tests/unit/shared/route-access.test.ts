@@ -57,8 +57,8 @@ describe("route-access map (fail closed)", () => {
   });
 
   it("D124: every app page is either sent to the app address from the marketing address, or deliberately not", () => {
-    // Served by the marketing address itself (site pages, files, health), shared infrastructure, or 404 there on purpose.
-    const handledElsewhere = ["/", "/site", "/api", "/admin", "/robots.txt", "/sitemap.xml", "/manifest.webmanifest", "/manutencao", "/design-system", "/sentry-tunnel", "/favicon.ico"];
+    // Served by the marketing address itself (site pages, files, health), shared infrastructure, or 404 there on purpose (D139: the counter link opens only on the app address).
+    const handledElsewhere = ["/", "/site", "/api", "/admin", "/robots.txt", "/sitemap.xml", "/manifest.webmanifest", "/manutencao", "/design-system", "/sentry-tunnel", "/favicon.ico", "/balcao"];
     const top = new Set(servedRoutes().map((p) => `/${p.split("/")[1] ?? ""}`).filter((p) => p !== "/" || false));
     const missing = [...top].filter((p) => !handledElsewhere.includes(p) && !APP_PATHS_ON_MARKETING.includes(p as (typeof APP_PATHS_ON_MARKETING)[number]));
     expect(missing).toEqual([]);

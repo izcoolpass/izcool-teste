@@ -24,6 +24,7 @@ export const ROUTE_ACCESS: readonly RouteRule[] = [
   { prefix: "/muitas-tentativas", access: PUBLIC },
   { prefix: "/manutencao", access: PUBLIC },
   { prefix: "/manifest.webmanifest", access: PUBLIC },
+  { prefix: "/balcao", access: PUBLIC }, // D139: the attendant's counter link /balcao/<code>; no session by design, the link, device cookie, personal code and shift are checked in each page, action and handler
   { prefix: "/design-system", access: PUBLIC }, // renders notFound() unless APP_ENV=local
   { prefix: "/robots.txt", access: PUBLIC },
   { prefix: "/sitemap.xml", access: PUBLIC }, // D124: the marketing pages (empty on every other address)

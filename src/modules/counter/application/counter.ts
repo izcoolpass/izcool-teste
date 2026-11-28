@@ -3,8 +3,9 @@ import { fail, failFromZod, ok, type Result } from "@/shared/kernel/result";
 import { z } from "zod";
 import { parseCounterInput } from "../domain/identifier";
 import { parsePurchase } from "../domain/savings";
-import { shiftLive, type Shift } from "../domain/shift";
-import type { Attendant, CancelOutcome, CounterActor, CounterDeps, CounterDevice, LookupCard, Method, RecentUse, UseResult } from "./ports";
+import { sameOrigin, shiftLive, type Shift } from "../domain/shift";
+import { deviceIdOf, eventWho, originOf } from "./origin";
+import type { Attendant, CancelOutcome, CounterActor, CounterDeps, CounterDevice, DeviceActor, LookupCard, Method, RecentUse, UseResult } from "./ports";
 
 const DEVICE_ONLY = "O balcão só abre no aparelho da loja.";
 const NO_SHIFT = "O turno acabou. Digite o PIN para continuar.";
@@ -18,8 +19,8 @@ const device = (actor: CounterActor): CounterDevice | null => (actor.partnerId ?
 /** The attendant of the live shift, or null. The cookie says who; the database says whether they are still active. */
 async function liveShift(deps: CounterDeps, actor: CounterDevice): Promise<{ shift: Shift; attendant: Attendant } | null> {
   const shift = await deps.shifts.read();
-  if (!shift || shift.accountId !== actor.accountId || shift.partnerId !== actor.partnerId || !shiftLive(shift, deps.now())) return null;
-  const attendant = await deps.store.attendant(actor.partnerId, shift.staffId);
+  if (!shift || !sameOrigin(shift.origin, originOf(actor)) || shift.partnerId !== actor.partnerId || !shiftLive(shift, deps.now())) return null;
+  const attendant = await deps.store.attendant(actor.partnerId, shift.staffId, deviceIdOf(actor));
   return attendant ? { shift, attendant } : null;
 }
 
@@ -40,23 +41,48 @@ const pinInput = z.object({ pin: z.string().regex(/^\d{4}$/, "O PIN tem 4 númer
 export async function startShift(deps: CounterDeps, actor: CounterActor, raw: { pin: string }): Promise<Result<{ attendant: string }>> {
   const d = device(actor);
   if (!d) return fail("FORBIDDEN", { message: DEVICE_ONLY });
+  if ("deviceId" in d) return startDeviceShift(deps, d, raw);
   const budget = [{ rule: RATE_LIMITS.counterPinPartner, key: d.partnerId }, { rule: RATE_LIMITS.counterPinAccount, key: d.accountId }];
   const open = await deps.limiter.peek(budget, { failClosed: true });
   if (!open.allowed) return fail("RATE_LIMITED", { message: `Muitas tentativas de PIN. Aguarde ${formatWait(open.retryAfterSeconds)}.`, retryAfterSeconds: open.retryAfterSeconds });
   const parsed = pinInput.safeParse(raw);
   if (!parsed.success) return failFromZod(parsed.error);
-  const attendant = await deps.store.attendantByPin(d.partnerId, deps.pinDigest(d.partnerId, parsed.data.pin));
+  const attendant = await deps.store.attendantByPin(d.partnerId, deps.pinDigest(d.partnerId, parsed.data.pin), null);
   if (!attendant) {
     await deps.limiter.hit(budget, { failClosed: true });
-    await deps.events.record({ kind: "counter.pin_failed", severity: "warning", statusCode: 403, actorAccountId: d.accountId, partnerId: d.partnerId, ip: d.requestIp });
+    await deps.events.record({ kind: "counter.pin_failed", severity: "warning", statusCode: 403, partnerId: d.partnerId, ip: d.requestIp, ...eventWho(d) });
     // The failure that fills the budget starts the lockout: security hears about it once, not on every blocked try.
     if (!(await deps.limiter.peek(budget, { failClosed: true })).allowed) {
-      await deps.events.record({ kind: "counter.pin_lockout", severity: "critical", statusCode: 429, actorAccountId: d.accountId, partnerId: d.partnerId, ip: d.requestIp });
+      await deps.events.record({ kind: "counter.pin_lockout", severity: "critical", statusCode: 429, partnerId: d.partnerId, ip: d.requestIp, ...eventWho(d) });
     }
     return fail("FORBIDDEN", { message: "PIN incorreto.", fields: { pin: ["PIN incorreto."] } });
   }
   const now = deps.now();
-  await deps.shifts.write({ accountId: d.accountId, partnerId: d.partnerId, staffId: attendant.id, startedAt: now, lastAt: now });
+  await deps.shifts.write({ origin: originOf(d), partnerId: d.partnerId, staffId: attendant.id, startedAt: now, lastAt: now });
+  return ok({ attendant: attendant.name });
+}
+
+/**
+ * D139 — the PIN on a released device. ONE budget per device (20 in 15 minutes) and EVERY attempt counts, right or
+ * wrong: the hit is atomic and happens before the PIN is read, so parallel tries cannot pass the limit. The attempt
+ * that crosses it raises the window's one critical alert (the lock bucket admits one hit per window).
+ */
+async function startDeviceShift(deps: CounterDeps, d: CounterDevice & DeviceActor, raw: { pin: string }): Promise<Result<{ attendant: string }>> {
+  const verdict = await deps.limiter.hit([{ rule: RATE_LIMITS.counterPinDevice, key: d.deviceId }], { failClosed: true });
+  if (!verdict.allowed) {
+    const first = await deps.limiter.hit([{ rule: RATE_LIMITS.counterPinLockDevice, key: d.deviceId }], { failClosed: true });
+    if (first.allowed) await deps.events.record({ kind: "counter.pin_lockout", severity: "critical", statusCode: 429, partnerId: d.partnerId, ip: d.requestIp, ...eventWho(d) });
+    return fail("RATE_LIMITED", { message: `Muitas tentativas de PIN. Aguarde ${formatWait(verdict.retryAfterSeconds)}.`, retryAfterSeconds: verdict.retryAfterSeconds });
+  }
+  const parsed = pinInput.safeParse(raw);
+  if (!parsed.success) return failFromZod(parsed.error);
+  const attendant = await deps.store.attendantByPin(d.partnerId, deps.pinDigest(d.partnerId, parsed.data.pin), d.deviceId);
+  if (!attendant) {
+    await deps.events.record({ kind: "counter.pin_failed", severity: "warning", statusCode: 403, partnerId: d.partnerId, ip: d.requestIp, ...eventWho(d) });
+    return fail("FORBIDDEN", { message: "PIN incorreto.", fields: { pin: ["PIN incorreto."] } });
+  }
+  const now = deps.now();
+  await deps.shifts.write({ origin: originOf(d), partnerId: d.partnerId, staffId: attendant.id, startedAt: now, lastAt: now });
   return ok({ attendant: attendant.name });
 }
 
@@ -81,7 +107,7 @@ async function withShift<T>(deps: CounterDeps, actor: CounterActor, work: (d: Co
 async function writeBudget(deps: CounterDeps, d: CounterDevice, attendant: Attendant): Promise<Result<never> | null> {
   const verdict = await deps.limiter.hit([{ rule: RATE_LIMITS.counterWriteStaff, key: attendant.id }]);
   if (verdict.allowed) return null;
-  await deps.events.record({ kind: "rate_limit.counter_write", severity: "warning", statusCode: 429, actorAccountId: d.accountId, partnerId: d.partnerId, ip: d.requestIp });
+  await deps.events.record({ kind: "rate_limit.counter_write", severity: "warning", statusCode: 429, partnerId: d.partnerId, ip: d.requestIp, ...eventWho(d) });
   return fail("RATE_LIMITED", { message: `Muitos registros seguidos. Aguarde ${formatWait(verdict.retryAfterSeconds)}.`, retryAfterSeconds: verdict.retryAfterSeconds });
 }
 
@@ -98,8 +124,8 @@ export async function lookupMember(deps: CounterDeps, actor: CounterActor, raw: 
     const outcome = await deps.store.lookup(d, attendant, target, digests);
     if ("blocked" in outcome) {
       await deps.events.record({
-        kind: "counter.scan_blocked", severity: "critical", statusCode: 429, actorAccountId: d.accountId, partnerId: d.partnerId, ip: d.requestIp,
-        metadata: { reason: outcome.blocked.reason, staff: attendant.id },
+        kind: "counter.scan_blocked", severity: "critical", statusCode: 429, partnerId: d.partnerId, ip: d.requestIp,
+        ...eventWho(d), metadata: { ...eventWho(d).metadata, reason: outcome.blocked.reason, staff: attendant.id },
       });
       return fail("RATE_LIMITED", { message: `Muitas consultas sem resultado. Aguarde ${formatWait(outcome.blocked.retryAfterSeconds)} ou chame o responsável pela loja.`, retryAfterSeconds: outcome.blocked.retryAfterSeconds });
     }
