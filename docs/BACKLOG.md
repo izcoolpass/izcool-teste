@@ -27,6 +27,78 @@ ponto de chamada. Ligar significa escrever o adaptador e configurar a variável.
 | **Configurações da escola: campos extras da tela Stitch 18** (decidido em 2026-10-18, fora do piloto) | `/escola/config` (D91) | **Nome de exibição e subtítulo** (decidir onde cada nome aparece) · **"Mostrar economia acumulada"** (com a Fase 9) · **economia somada da família** (com dependentes) · **valor estimado para benefício sem preço** (com a Fase 8, por loja, não por escola) · **e-mail e horário de atendimento**. Nunca: demonstrativo de economia de exemplo, QR/NFC (D01, D69), selo "ICP-Brasil" (não temos essa certificação) |
 | **Tipos de promoção restantes** (decidido em 2026-10-18) | Enum `offer_type` já tem os 9 | Fase 7b entrega permanente, relâmpago, aniversário e primeira visita; ficam estoque limitado, evento, reconquista, horário morto e progressiva |
 
+## 🚀 Próximas evoluções (pedido do dono, 2026-11-28)
+
+Ainda sem D-number: cada uma ganha a sua decisão em [DECISIONS.md](DECISIONS.md) quando for implementada
+(provavelmente D139 para o balcão e D140 para as duas escolas). Ordem em [ROADMAP.md](ROADMAP.md).
+
+### 1. Balcão do balconista: link da loja + código pessoal
+
+**Por que existe.** Hoje o balcão só abre com a sessão do dono da loja (D104): quem está no balcão consegue chegar
+ao painel inteiro (ofertas, equipe, histórico, dados da loja). Lojas com vários vendedores também não querem dividir
+um único aparelho logado.
+
+**Como fica.**
+- **Link da loja com código aleatório**, nunca o nome: `app.izcool.com.br/balcao/az4D51xq` (10 ou mais
+  caracteres). O dono vê e copia o link em "Equipe" e pode **trocar o link**: o antigo e os aparelhos ligados a ele
+  deixam de funcionar.
+- **Primeira vez num aparelho:** o balconista digita o **código pessoal** (6 a 8 caracteres, gerado pelo dono e
+  mostrado uma vez só, guardado como HMAC). O aparelho fica lembrado para aquele balconista: um cookie só do balcão,
+  preso ao link, por 30 dias.
+- **No dia a dia:** só o **PIN de 4 números** abre o turno, como hoje. O código não é pedido de novo naquele
+  aparelho. Cada vendedor pode usar o próprio celular, e um aparelho compartilhado continua trocando de pessoa pelo
+  PIN. Os dois juntos não frustram porque cada um aparece num momento diferente.
+- **Sem painel:** a sessão do balcão não é uma conta de login e só abre `/balcao/<código>`.
+- **O dono nunca fica travado:** o login dele não muda, o balcão continua dentro do painel dele, e ele desliga um
+  aparelho ou um balconista a qualquer momento. As estatísticas (item 3) continuam só no painel do dono.
+- **Segurança:** limites por link, por aparelho e por IP; trava por balconista e por aparelho, não a loja toda (quem
+  tenta adivinhar não derruba o balcão inteiro); alerta para o dono e para o super admin; auditoria de aparelho
+  liberado e revogado. Os limites de busca de D66 e D104 continuam valendo por balconista e por loja.
+
+**O que trava.** Nova decisão, migration (código do link da loja, aparelhos do balcão, HMAC do código pessoal em
+`partner_staff`), revisão de segurança (Opus) e entrada no mapa de acesso às rotas.
+
+**Como validar.** Abrir o link em dois celulares com balconistas diferentes; o código pessoal é pedido só na
+primeira vez; o PIN abre o turno; `/parceiro` recusa o aparelho do balcão; trocar o link derruba os aparelhos;
+tentativas erradas travam o aparelho e geram alerta, e o dono continua entrando normalmente.
+
+### 2. Aluno em duas escolas com a mesma loja parceira
+
+**Por que existe.** Um aluno da escola X que também estuda na escola de inglês Y tem duas carteirinhas. Se as duas
+escolas têm a mesma loja parceira, a loja precisa saber de qual parceria é o benefício usado naquele momento.
+
+**O que já existe.** D49 já permite uma carteirinha por escola na mesma conta ("Trocar perfil"), e o código de
+ativação da escola Y já liga o cartão novo à conta existente (D80). O balcão já encontra até 10 cartões pelo CPF
+(`src/modules/counter/infrastructure/counter-facts.ts`), mas a tela escolhe sozinha o primeiro utilizável (função
+`lead` em `src/modules/counter/ui/counter-screen.tsx`).
+
+**Como fica.**
+- **App do aluno:** "Benefícios" reúne as ofertas de todas as carteirinhas ativas da conta, cada uma com o nome e a
+  cor da escola. A carteirinha e o histórico continuam por perfil (D105).
+- **Balcão:** a busca por CPF com mais de um cartão mostra os cartões lado a lado (escola, foto, validade,
+  benefícios de cada um). O aluno diz qual quer e o **atendente toca nele**. O código da carteirinha continua indo
+  direto ao cartão dele.
+- **Registro:** o uso fica no cartão escolhido (já é assim), e o histórico da loja mostra a escola.
+
+**O que trava.** Nova decisão; conferir que escolher entre os cartões não conta como uma nova busca nos limites de
+D66. Não deve precisar de migration.
+
+**Como validar.** Seed com uma pessoa em duas escolas parceiras da mesma loja: o app mostra os benefícios das duas,
+o balcão mostra as duas carteirinhas, o uso registrado aparece no histórico da escola escolhida e não no da outra.
+
+### 3. Estatísticas
+
+**Por que existe.** O dono da loja, a escola e a rede precisam de números para renovar parcerias e vender o
+produto.
+
+**Como fica.** Loja: usos e economia por período, por dia da semana e horário, benefício e balconista mais usados.
+Escola: alunos ativos, carteirinhas com foto, economia dos alunos e as lojas mais usadas. Rede: o mesmo por unidade.
+Nunca CPF, nome ou foto de aluno para a loja (D105).
+
+**O que trava.** Definir os números de cada perfil com o dono; consultas agregadas com índices (sem somar no JS).
+
+**Como validar.** Os totais batem com o histórico (D105) no mesmo período.
+
 ### ⚠️ Pré-requisito que não é backlog: SMTP próprio no Supabase
 
 O e-mail embutido do Supabase **só entrega para endereços da equipe do projeto**. Convites, redefinição de

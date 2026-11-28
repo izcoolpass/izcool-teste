@@ -1,6 +1,6 @@
 # Roadmap — o que está pronto, o que falta para o piloto e o que vem depois
 
-Atualizado em 2026-11-21. Este arquivo substitui o "plano de implementação" que o código e o
+Atualizado em 2026-11-28. Este arquivo substitui o "plano de implementação" que o código e o
 `CLAUDE.md` citavam como "plan §N" / "plan Phase N" e que nunca esteve no repositório. As regras de
 cada entrega estão em [DECISIONS.md](DECISIONS.md); a arquitetura, em
 [SPECKS/REBUILD-BLUEPRINT.md](../SPECKS/REBUILD-BLUEPRINT.md) §3.
@@ -115,12 +115,35 @@ códigos para o suporte) em formulários e telas de erro; cadeia de auditoria ex
    no repositório; para abrir em `izcool.com.br` o dono adiciona o domínio na Vercel e define `MARKETING_SITE_URL`
    (passo a passo em [SUBDOMINIOS.md](SUBDOMINIOS.md) §2b).
 
-## Depois do piloto, nesta ordem
+## Próximos passos (lista do dono, 2026-11-28)
 
-1. Tela de eventos de segurança do super admin (os eventos já são gravados; falta a tela).
-2. Dependentes: o aluno pede, a escola aprova (as tabelas e as regras do banco já existem).
-3. Caixa de notificações do membro.
-4. Tela para criar rede e administrador de rede (hoje só o seed de testes cria; ver PILOTO.md §9).
+**Agora**
+1. Fechar o D138 (validade obrigatória do aluno): abrir o PR da branch `feat/error-details-everywhere`.
+2. **Dono:** SMTP próprio no Supabase (sem ele o e-mail de ativação não chega a alunos e lojas), projeto Vercel
+   `izcool-teste` (PILOTO §10) e domínio do site `izcool.com.br` (SUBDOMINIOS §2b).
+3. D122: a demonstração com fotos e logos e o balcão de ponta a ponta.
+
+**Semana DevOps** (detalhes na seção acima)
+4. Backup diário no R2 e verificação depois de cada publicação.
+5. `/api/health`, Sentry e PostHog sem dado pessoal.
+6. Marca v1.1 e o Zeca.
+
+**Próximas funções, nesta ordem** (as três primeiras estão descritas em [BACKLOG.md](BACKLOG.md), seção
+"Próximas evoluções")
+7. **Balcão do balconista:** link da loja com código aleatório e código pessoal de cada balconista, sem acesso ao
+   painel do dono.
+8. **Aluno em duas escolas:** benefícios das duas escolas numa lista só, e o atendente escolhe a carteirinha no balcão.
+9. **Estatísticas** para loja, escola e rede.
+10. Tela de eventos de segurança do super admin (os eventos já são gravados; falta a tela).
+11. Dependentes: o aluno pede, a escola aprova (as tabelas e as regras do banco já existem).
+12. Caixa de notificações do membro.
+13. Tela para criar rede e administrador de rede (hoje só o seed de testes cria; ver PILOTO.md §9).
+
+**Sugestões do assistente:** revisão jurídica dos textos legais (D43); uma segunda pessoa com acesso às contas;
+teste automático do balcão de ponta a ponta no Playwright; a escola ver quais lojas os alunos mais usam
+(argumento de venda para renovar a parceria).
 
 O restante está em [BACKLOG.md](BACKLOG.md), com as portas já prontas no código (D73): MFA, Upstash,
-Turnstile, API do Resend, cobrança (Asaas), push, modo offline do balcão, impersonação.
+Turnstile, API do Resend, cobrança (Asaas), push, modo offline do balcão, impersonação, módulos por escola,
+vitrine pública, dono da loja cancela registro de qualquer atendente, os outros tipos de promoção e o PR #4 do
+Dependabot (postgres 4), testado primeiro no `izcool-teste`.
