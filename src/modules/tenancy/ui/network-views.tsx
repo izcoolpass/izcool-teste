@@ -19,7 +19,7 @@ export function networkHref(path: string, view: NetworkView): Route {
 }
 
 /** Single-choice chips as plain links: no JavaScript, back button and sharing work (manual § Chips). */
-function ChipLinks({ label, items }: { label: string; items: ReadonlyArray<{ key: string; text: ReactNode; href: Route; current: boolean }> }) {
+export function ChipLinks({ label, items }: { label: string; items: ReadonlyArray<{ key: string; text: ReactNode; href: Route; current: boolean }> }) {
   return (
     <nav aria-label={label} className="flex flex-wrap gap-2 print:hidden">
       {items.map((i) => (

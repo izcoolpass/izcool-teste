@@ -44,7 +44,7 @@ export function CatalogDetailView({ offer }: { offer: CatalogDetail }) {
           </span>
           <div className="min-w-0">
             <p className="font-semibold">{p.tradeName}</p>
-            <p className="text-body-md text-muted-foreground">{p.category}</p>
+            <p className="text-body-md text-muted-foreground">{p.category} · {offer.schoolName}</p>
           </div>
         </div>
         <h2 id="oferta" className="mt-4 text-title-md">{offer.title}</h2>

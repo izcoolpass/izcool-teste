@@ -23,7 +23,7 @@ export function CardChooser({ cards, onPick, onBack }: { cards: readonly LookupC
                 <span className="block truncate text-title-md text-foreground">{c.schoolName}</span>
                 <span className="block truncate text-body-md text-muted-foreground">{c.name}{c.validUntil ? ` · válida até ${formatDate(c.validUntil, "UTC")}` : ""}</span>
                 <span className="mt-2 block">
-                  {withPendency(c) ? <Badge tone="warning">Com pendência</Badge> : <Badge tone={usableOffers(c) > 0 ? "success" : "neutral"}>{plural(usableOffers(c))}</Badge>}
+                  {withPendency(c) ? <Badge tone="warning">{c.courtesy ? "Com pendência · cortesia possível" : "Com pendência"}</Badge> : <Badge tone={usableOffers(c) > 0 ? "success" : "neutral"}>{plural(usableOffers(c))}</Badge>}
                 </span>
               </span>
               <ChevronRight aria-hidden className="size-5 shrink-0 text-subtle-foreground" />
