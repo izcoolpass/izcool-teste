@@ -14,7 +14,7 @@ export type { ConfirmAction } from "./confirm-form";
  * or RED with the reason, each as a coloured verdict band over a light sheet with who and what to do. The courtesy path (US8.4) is the red screen's one action when the only
  * problem is administrative and the card has not used it yet.
  */
-export function CardVerdict({ card, method, action, onResult, onBack }: { card: LookupCardView; method: Method; action: ConfirmAction; onResult: (use: UseResult) => void; onBack: () => void }) {
+export function CardVerdict({ card, method, action, onResult, onBack, onSwitch }: { card: LookupCardView; method: Method; action: ConfirmAction; onResult: (use: UseResult) => void; onBack: () => void; onSwitch?: () => void }) {
   const [courtesy, setCourtesy] = useState(false);
   const usable = card.offers.some((o) => o.verdict.ok);
   const refused = card.problems.length > 0;
@@ -35,6 +35,7 @@ export function CardVerdict({ card, method, action, onResult, onBack }: { card: 
         actions={
           <ActionCard tone="green" title="Conceder o benefício">
             <ConfirmForm card={card} method={method} courtesy={false} action={action} onResult={onResult} />
+            {onSwitch ? <Button variant="outline" size="lg" block onPress={onSwitch}>Trocar carteirinha</Button> : null}
             <Button variant="secondary" size="lg" block onPress={onBack}>Nova consulta</Button>
           </ActionCard>
         }
@@ -58,6 +59,7 @@ export function CardVerdict({ card, method, action, onResult, onBack }: { card: 
         <ActionCard tone="red" title="O que fazer">
           {canWaive && !courtesy ? <Button variant="outline" size="lg" block onPress={() => setCourtesy(true)}>Conceder cortesia única</Button> : null}
           {canWaive && courtesy ? <ConfirmForm card={card} method={method} courtesy action={action} onResult={onResult} /> : null}
+          {onSwitch ? <Button variant="outline" size="lg" block onPress={onSwitch}>Trocar carteirinha</Button> : null}
           <Button variant={canWaive ? "secondary" : "primary"} size="counter" onPress={onBack}>Nova consulta</Button>
         </ActionCard>
       }

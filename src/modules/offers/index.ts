@@ -11,7 +11,7 @@ export { filterStoreBenefits, OFFER_STATUS_FILTER_LABEL, OFFER_STATUS_FILTERS, p
 export { offerPartnerships, schoolBenefits, storeBenefits } from "./infrastructure/benefit-queries";
 export { catalog, catalogDetail } from "./infrastructure/catalog-queries";
 export { offersAwaitingReviewSql, offersReturnedSql } from "./infrastructure/pending-sql";
-export { memberCard, offerModerator, offerOwner, offersDeps } from "./infrastructure/wiring";
+export { memberCards, offerModerator, offerOwner, offersDeps } from "./infrastructure/wiring";
 export { BenefitForm } from "./ui/benefit-form";
 export { CatalogDetailView } from "./ui/catalog-detail";
 export { CatalogList, type CategoryChip } from "./ui/catalog-list";

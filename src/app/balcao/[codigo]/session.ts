@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { cache } from "react";
-import { counterLinkDeps, currentAttendant, isLinkCode, linkActor, openLink } from "@/modules/counter";
+import { counterLinkDeps, currentAttendant, isLinkCode, openLink } from "@/modules/counter";
 import { requestContext } from "@/shared/infrastructure/http/request-context";
 
 /**
@@ -16,7 +16,7 @@ export const linkSession = cache(async (code: string) => {
   const request = { requestIp: context.ip, userAgent: context.userAgent };
   const deps = counterLinkDeps(code);
   const state = await openLink(deps, code, request);
-  return { deps, state, actor: linkActor(state), request };
+  return { deps, state, actor: state?.actor ?? null, request };
 });
 
 export type LinkSession = Awaited<ReturnType<typeof linkSession>>;

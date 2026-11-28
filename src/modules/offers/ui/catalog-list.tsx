@@ -50,8 +50,8 @@ function Highlight({ offer }: { offer: CatalogBenefit }) {
   return null;
 }
 
-/** US7.2 — the catalog of the active card's school. */
-export function CatalogList({ offers, filters, categories }: { offers: readonly CatalogBenefit[]; filters: CatalogFilters; categories: readonly CategoryChip[] }) {
+/** US7.2 — the catalog of the member's card(s); D140: with more than one school, each offer names its school. */
+export function CatalogList({ offers, filters, categories, showSchool = false }: { offers: readonly CatalogBenefit[]; filters: CatalogFilters; categories: readonly CategoryChip[]; showSchool?: boolean }) {
   const filtered = filters.q !== "" || filters.category !== "";
   return (
     <div className="flex flex-col gap-5">
@@ -81,6 +81,7 @@ export function CatalogList({ offers, filters, categories }: { offers: readonly 
                     <div className="min-w-0">
                       <p className="truncate font-semibold text-foreground">{o.partner.tradeName}</p>
                       <p className="text-body-md text-muted-foreground">{o.partner.category}</p>
+                      {showSchool ? <p className="truncate text-body-md text-muted-foreground">{o.schoolName}</p> : null}
                     </div>
                   </div>
                   <p className="text-title-md text-foreground">{o.title}</p>

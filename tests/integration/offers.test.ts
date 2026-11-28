@@ -2,13 +2,14 @@ import { randomUUID } from "node:crypto";
 import type { SQL } from "drizzle-orm";
 import { PgDialect } from "drizzle-orm/pg-core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { catalogSql } from "@/modules/offers/infrastructure/catalog-queries";
 import { benefitInput, type BenefitInput } from "@/modules/offers/domain/benefit";
 import { createBenefitSql, reviewBenefitSql, setBenefitStatusSql, updateBenefitSql } from "@/modules/offers/infrastructure/benefit-sql";
 import { refusalOf } from "@/modules/offers/infrastructure/pg-errors";
 import type { SqlExecutor } from "@/shared/infrastructure/db/executor";
 import { testUserIds } from "./support/auth-users";
 import { asUser, attempt, sql, withRollback, type Tx } from "./support/db";
-import { assignRole, createAccount, createMember, createPartner, createPartnership, createSchool } from "./support/fixtures";
+import { assignRole, createAccount, createBenefit, createMember, createPartner, createPartnership, createSchool } from "./support/fixtures";
 
 /** D103 — offers: the four launch types, approval, moderation, the monthly cap and the catalog (migration 0029). Every test rolls back. */
 let users: string[] = [];
@@ -244,5 +245,31 @@ describe("status and the member's catalog (US7.2)", () => {
       // The partnership ends: nothing is left for the member.
       await tx`update app.partnerships set status = 'ended' where id = ${w.partnership}`;
       expect(await seen()).toEqual([]);
+    }));
+});
+
+describe("one account, cards at two schools (D140)", () => {
+  it("lists the offers of every card passed, each with its own audience and school (the cancelled card at school C is not passed: catalogCardsOf leaves it out)", () =>
+    withRollback(async (tx) => {
+      const account = users[0]!;
+      await createAccount(tx, account);
+      const partner = await createPartner(tx);
+      const [a, b, c] = [await createSchool(tx), await createSchool(tx), await createSchool(tx)] as [string, string, string];
+      const partnership = { [a]: await createPartnership(tx, a, partner), [b]: await createPartnership(tx, b, partner), [c]: await createPartnership(tx, c, partner) };
+      for (const [school, audience] of [[a, "alunos"], [a, "funcionarios"], [b, "funcionarios"], [b, "alunos"], [c, "todos"]] as const) {
+        const id = await createBenefit(tx, partnership[school]!, school, partner);
+        await tx`update app.benefits set audience = ${audience}::app.benefit_audience, title = ${audience + "-" + (school === a ? "A" : school === b ? "B" : "C")} where id = ${id}`;
+      }
+      await createMember(tx, a, { kind: "student", accountId: account });
+      await createMember(tx, b, { kind: "employee", accountId: account });
+      await createMember(tx, c, { kind: "student", accountId: account, status: "cancelled" });
+      const cards = [{ schoolId: a, employee: false }, { schoolId: b, employee: true }];
+      const seen = await as(tx, account, (e) => catalogSql(e, cards, { q: "", category: "" }));
+      expect(seen.map((o) => o.title).sort()).toEqual(["alunos-A", "funcionarios-B"]);
+      expect(new Set(seen.map((o) => o.schoolName)).size).toBe(2);
+      // A paused partnership hides its offers, even where another role of the account could read them.
+      await tx`update app.partnerships set status = 'paused' where id = ${partnership[b]!}`;
+      const afterPause = await as(tx, account, (e) => catalogSql(e, cards, { q: "", category: "" }));
+      expect(afterPause.map((o) => o.title)).toEqual(["alunos-A"]);
     }));
 });

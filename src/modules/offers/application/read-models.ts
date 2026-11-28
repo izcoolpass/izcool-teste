@@ -73,6 +73,7 @@ export interface CatalogBenefit extends OfferTerms {
   id: string;
   title: string;
   timeZone: string;
+  schoolName: string;
   partner: CatalogPartner;
 }
 

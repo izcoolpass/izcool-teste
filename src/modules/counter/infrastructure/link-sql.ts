@@ -8,7 +8,8 @@ import type { Attendant, EnrollInput, LinkContext } from "../application/ports";
  * counter has no session. Every statement re-checks the link, the store and the attendant in SQL.
  */
 
-const TTL = sql.raw(`interval '${DEVICE_TTL_DAYS} days'`);
+/** Days a released device stays valid after its last use (D139). */
+export const DEVICE_TTL = sql.raw(`interval '${DEVICE_TTL_DAYS} days'`);
 
 /** An ACTIVE link of an ACTIVE store: unknown, rotated and paused answer the same (null). */
 export async function linkByCodeSql(tx: SqlExecutor, code: string): Promise<LinkContext | null> {
@@ -23,15 +24,15 @@ export async function deviceByTokenDigestSql(tx: SqlExecutor, linkId: string, to
     select d.id, exists (select 1 from app.counter_device_staff e join app.partner_staff ps on ps.id = e.staff_id and ps.partner_id = e.partner_id
                           where e.device_id = d.id and e.revoked_at is null and ps.status = 'active') as enrolled
       from app.counter_devices d
-     where d.token_digest = ${tokenDigest} and d.link_id = ${linkId} and d.revoked_at is null and d.last_used_at > now() - ${TTL}`);
+     where d.token_digest = ${tokenDigest} and d.link_id = ${linkId} and d.revoked_at is null and d.last_used_at > now() - ${DEVICE_TTL}`);
   return row ?? null;
 }
 
-export async function staffByAccessCodeSql(tx: SqlExecutor, partnerId: string, digest: string, lock = false): Promise<Attendant | null> {
+export async function staffByAccessCodeSql(tx: SqlExecutor, partnerId: string, digest: string): Promise<Attendant | null> {
   const [row] = await tx.execute<{ id: string; name: string; location_id: string | null }>(sql`
     select ps.id, ps.display_name::text as name, ps.location_id from app.partner_staff ps join app.partners p on p.id = ps.partner_id
      where ps.partner_id = ${partnerId} and ps.access_code_digest = ${digest} and ps.status = 'active' and p.status = 'active'
-     ${lock ? sql`for share of ps` : sql``}`);
+     for share of ps`);
   return row ? { id: row.id, name: row.name, locationId: row.location_id } : null;
 }
 
@@ -54,7 +55,7 @@ async function lockLink(tx: SqlExecutor, input: { link: LinkContext }): Promise<
  */
 export async function enrollSql(tx: SqlExecutor, input: EnrollInput): Promise<{ attendant: Attendant; deviceId: string; created: boolean } | "wrong_code" | "gone"> {
   if (!(await lockLink(tx, input))) return "gone";
-  const attendant = await staffByAccessCodeSql(tx, input.link.partnerId, input.digest, true);
+  const attendant = await staffByAccessCodeSql(tx, input.link.partnerId, input.digest);
   if (!attendant) return "wrong_code";
   return { attendant, ...(await enrollRows(tx, { ...input, staffId: attendant.id })) };
 }
@@ -64,7 +65,7 @@ async function enrollRows(tx: SqlExecutor, input: Rows): Promise<{ deviceId: str
   if (input.deviceId) {
     const [reused] = await tx.execute<{ id: string }>(sql`
       update app.counter_devices set last_used_at = now()
-       where id = ${input.deviceId} and link_id = ${input.link.linkId} and partner_id = ${input.link.partnerId} and revoked_at is null and last_used_at > now() - ${TTL}
+       where id = ${input.deviceId} and link_id = ${input.link.linkId} and partner_id = ${input.link.partnerId} and revoked_at is null and last_used_at > now() - ${DEVICE_TTL}
       returning id`);
     deviceId = reused?.id ?? null;
   }

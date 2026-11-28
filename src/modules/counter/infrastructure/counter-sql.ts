@@ -1,8 +1,8 @@
 import { sql } from "drizzle-orm";
-import { DEVICE_TTL_DAYS } from "@/shared/domain/counter-access";
 import type { SqlExecutor } from "@/shared/infrastructure/db/executor";
 import type { Attendant, CancelOutcome, ConfirmOutcome, ConfirmRequest, CounterDevice, LookupDigests, LookupOutcome, Method, RecentUse } from "../application/ports";
 import type { CounterTarget } from "../domain/identifier";
+import { DEVICE_TTL } from "./link-sql";
 import { computeSaving, maxPurchaseCents, purchaseMissing, type Saving } from "../domain/savings";
 import { audienceFits, benefitVerdict, cardProblems, courtesyFor } from "../domain/verdict";
 import { cardById, cardFactsOf, cardsByCode, cardsByCpf, lockedOffer, lookupCardOf, offerFactsOf, offersForCards } from "./counter-facts";
@@ -21,8 +21,6 @@ export const HOURLY_LIMIT = 120;
 export const STORE_MISS_LIMIT = 20;
 export const STORE_HOURLY_LIMIT = 600;
 
-/** Days a released device stays valid after its last use (D139); the domain constant is `DEVICE_TTL_DAYS`. */
-const DEVICE_TTL = sql.raw(`interval '${DEVICE_TTL_DAYS} days'`);
 
 /**
  * D139 — the device must be valid right now: not revoked, used in the last 30 days, on an ACTIVE link, with

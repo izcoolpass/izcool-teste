@@ -11,6 +11,7 @@ import { TextField } from "@/shared/ui/text-field";
 import type { LookupCardView, LookupView } from "../application/counter";
 import type { Method, UseResult } from "../application/ports";
 import { parseCounterInput } from "../domain/identifier";
+import { CardChooser } from "./card-chooser";
 import { CardVerdict, type ConfirmAction } from "./card-verdict";
 import { DemoCases } from "./demo-cases";
 import { FlippedScreen, NotFoundScreen, UsedScreen } from "./result-screens";
@@ -19,12 +20,9 @@ type Action = (state: FormState, data: FormData) => Promise<FormState>;
 
 type Phase =
   | { kind: "input" }
-  | { kind: "result"; cards: LookupCardView[]; method: Method }
+  | { kind: "result"; cards: LookupCardView[]; method: Method; picked: LookupCardView | null }
   | { kind: "used"; use: Extract<UseResult, { approved: true }>; card: LookupCardView }
   | { kind: "flipped"; use: Extract<UseResult, { approved: false }>; card: LookupCardView };
-
-/** The card to lead with: the first with something usable, else the first found. */
-const lead = (cards: readonly LookupCardView[]) => cards.find((c) => c.problems.length === 0 && c.offers.some((o) => o.verdict.ok)) ?? cards[0]!;
 
 /** US8.2 — one field for a CPF or a member code. The answer is the server's verdict, never a CPF. */
 const OFFLINE_MESSAGE = "Sem conexão. Confira a internet e tente de novo.";
@@ -76,13 +74,15 @@ export function CounterScreen({ lookupAction, confirmAction, demo = false }: { l
 
   switch (phase.kind) {
     case "input":
-      return <LookupForm action={lookupAction} demo={demo} onFound={(view, method) => setPhase({ kind: "result", cards: view.cards, method })} />;
+      return <LookupForm action={lookupAction} demo={demo} onFound={(view, method) => setPhase({ kind: "result", cards: view.cards, method, picked: view.cards.length === 1 ? view.cards[0]! : null })} />;
     case "result": {
       if (phase.cards.length === 0) return <NotFoundScreen onBack={reset} />;
-      const card = lead(phase.cards);
+      const card = phase.picked;
+      if (!card) return <CardChooser cards={phase.cards} onPick={(picked) => setPhase({ ...phase, picked })} onBack={reset} />;
       return (
         <CardVerdict
           key={card.memberId} card={card} method={phase.method} action={confirmAction} onBack={reset}
+          onSwitch={phase.cards.length > 1 ? () => setPhase({ ...phase, picked: null }) : undefined}
           onResult={(use) => setPhase(use.approved ? { kind: "used", use, card } : { kind: "flipped", use, card })}
         />
       );
