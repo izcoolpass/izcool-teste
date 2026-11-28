@@ -1,6 +1,6 @@
 # Roadmap — o que está pronto, o que falta para o piloto e o que vem depois
 
-Atualizado em 2026-11-21. Este arquivo substitui o "plano de implementação" que o código e o
+Atualizado em 2026-11-28. Este arquivo substitui o "plano de implementação" que o código e o
 `CLAUDE.md` citavam como "plan §N" / "plan Phase N" e que nunca esteve no repositório. As regras de
 cada entrega estão em [DECISIONS.md](DECISIONS.md); a arquitetura, em
 [SPECKS/REBUILD-BLUEPRINT.md](../SPECKS/REBUILD-BLUEPRINT.md) §3.
@@ -63,8 +63,8 @@ Publicado em 2026-11-22 (`git push producao main`, 7 migrations em produção): 
 `admin.izcool.com.br` (sessão própria e verificação em duas etapas), os ajustes de e-mail do Supabase e a
 demonstração em `demo.izcool.com.br` (reset às 3h no repositório `izcool`).
 
-Em andamento (branch `feat/error-details-everywhere`, ainda sem PR): D138, validade obrigatória para aluno
-(cadastro, edição e planilha; sugestão 31/12).
+Mergeado em 2026-11-28 (PR #28, sem migração nova): D137 e D138, validade obrigatória para aluno (cadastro,
+edição e planilha; sugestão 31/12).
 
 Próximo (D122): a demonstração com fotos e logos e o balcão de ponta a ponta (PIN e CPFs de teste).
 Depois do piloto: o PR #4 do Dependabot (postgres 4), testado primeiro no `izcool-teste`.
@@ -115,12 +115,38 @@ códigos para o suporte) em formulários e telas de erro; cadeia de auditoria ex
    no repositório; para abrir em `izcool.com.br` o dono adiciona o domínio na Vercel e define `MARKETING_SITE_URL`
    (passo a passo em [SUBDOMINIOS.md](SUBDOMINIOS.md) §2b).
 
-## Depois do piloto, nesta ordem
+## Próximos passos (lista do dono, 2026-11-28)
 
-1. Tela de eventos de segurança do super admin (os eventos já são gravados; falta a tela).
-2. Dependentes: o aluno pede, a escola aprova (as tabelas e as regras do banco já existem).
-3. Caixa de notificações do membro.
-4. Tela para criar rede e administrador de rede (hoje só o seed de testes cria; ver PILOTO.md §9).
+**Agora**
+1. Publicar em produção o código do PR #28 (D137, D138): o dono roda `git push producao main`. Todas as
+   migrations do repositório (até `20261124000200`) já estão em produção (conferido pelo dono em 2026-11-28), e
+   o PR #28 não traz migração nova.
+2. **Dono:** SMTP próprio no Supabase (sem ele o e-mail de ativação não chega a alunos e lojas), projeto Vercel
+   `izcool-teste` (PILOTO §10) e domínio do site `izcool.com.br` (SUBDOMINIOS §2b).
+3. D122: a demonstração com fotos e logos e o balcão de ponta a ponta.
+4. Dependabot: PRs #29 (pacotes menores), #30 (CLI do Supabase 3) e #31 (posthog-node 6), testados primeiro no
+   `izcool-teste`.
+
+**Semana DevOps** (detalhes na seção acima)
+5. Backup diário no R2 e verificação depois de cada publicação.
+6. `/api/health`, Sentry e PostHog sem dado pessoal.
+7. Marca v1.1 e o Zeca.
+
+**Próximas funções, nesta ordem** (as três primeiras estão descritas em [BACKLOG.md](BACKLOG.md), seção
+"Próximas evoluções")
+8. **Balcão do balconista:** link da loja com código aleatório e código pessoal de cada balconista, sem acesso ao
+   painel do dono.
+9. **Aluno em duas escolas:** benefícios das duas escolas numa lista só, e o atendente escolhe a carteirinha no balcão.
+10. **Estatísticas** para loja, escola, rede e super admin (todos os clientes juntos e cada um separado).
+11. Dependentes: o aluno pede, a escola aprova (as tabelas e as regras do banco já existem).
+12. Caixa de notificações do membro.
+13. Tela para criar rede e administrador de rede (hoje só o seed de testes cria; ver PILOTO.md §9).
+
+**Sugestões do assistente:** revisão jurídica dos textos legais (D43); uma segunda pessoa com acesso às contas;
+teste automático do balcão de ponta a ponta no Playwright; a escola ver quais lojas os alunos mais usam
+(argumento de venda para renovar a parceria).
 
 O restante está em [BACKLOG.md](BACKLOG.md), com as portas já prontas no código (D73): MFA, Upstash,
-Turnstile, API do Resend, cobrança (Asaas), push, modo offline do balcão, impersonação.
+Turnstile, API do Resend, cobrança (Asaas), push, modo offline do balcão, impersonação, módulos por escola,
+vitrine pública, dono da loja cancela registro de qualquer atendente, os outros tipos de promoção e o PR #4 do
+Dependabot (postgres 4), testado primeiro no `izcool-teste`.
