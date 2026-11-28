@@ -9,7 +9,7 @@ export {
 } from "./domain/types";
 export { filterStoreBenefits, OFFER_STATUS_FILTER_LABEL, OFFER_STATUS_FILTERS, parseStoreOfferFilters, type OfferStatusFilter, type StoreOfferFilters } from "./domain/store-filter";
 export { offerPartnerships, schoolBenefits, storeBenefits } from "./infrastructure/benefit-queries";
-export { catalog, catalogDetail, catalogSql } from "./infrastructure/catalog-queries";
+export { catalog, catalogDetail } from "./infrastructure/catalog-queries";
 export { offersAwaitingReviewSql, offersReturnedSql } from "./infrastructure/pending-sql";
 export { memberCards, offerModerator, offerOwner, offersDeps } from "./infrastructure/wiring";
 export { BenefitForm } from "./ui/benefit-form";

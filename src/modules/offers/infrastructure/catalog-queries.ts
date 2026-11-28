@@ -36,13 +36,15 @@ function toBenefit(r: CatalogRow): CatalogBenefit {
 
 const COLUMNS = sql`b.id, b.title, s.time_zone, s.name as school_name, p.id as partner_id, p.trade_name, p.category_id, c.name as category, p.logo_path, ${TERMS_COLUMNS}`;
 const FROM = sql`from app.benefits b join app.partners p on p.id = b.partner_id join app.partner_categories c on c.id = p.category_id join app.schools s on s.id = b.school_id`;
+// The member's own catalog rule (active partnership, active store): staff or store-owner roles of the same account would otherwise widen RLS (D140).
+const LIVE = sql`b.partnership_id in (select app.catalog_partnership_ids())`;
 
 export async function catalogSql(exec: SqlExecutor, cards: readonly CatalogCard[], filters: CatalogFilters): Promise<CatalogBenefit[]> {
   if (cards.length === 0) return [];
   const q = filters.q === "" ? null : likePattern(filters.q);
   const rows = await exec.execute<CatalogRow>(sql`
       select ${COLUMNS} ${FROM}
-       where ${ofCards(cards)} and b.status = 'active' and b.approval_status = 'approved'
+       where ${ofCards(cards)} and ${LIVE} and b.status = 'active' and b.approval_status = 'approved'
          and (b.ends_at is null or b.ends_at > now())
          and (${filters.category}::text = '' or p.category_id = ${filters.category})
          and (${q}::text is null or b.title ilike ${q} escape '\\' or p.trade_name ilike ${q} escape '\\')
@@ -64,7 +66,7 @@ export async function catalogDetail(viewer: SessionIdentity, cards: readonly Cat
   const { row, locations } = await withUserTransaction(viewer, async (tx) => {
     const [row] = await tx.execute<DetailRow>(sql`
       select ${COLUMNS}, b.description, b.terms, p.description as partner_description, p.phone, p.whatsapp, p.instagram, p.website ${FROM}
-       where b.id = ${benefitId} and ${ofCards(cards)} and b.status = 'active' and b.approval_status = 'approved'
+       where b.id = ${benefitId} and ${ofCards(cards)} and ${LIVE} and b.status = 'active' and b.approval_status = 'approved'
          and (b.ends_at is null or b.ends_at > now())`);
     if (!row) return { row: null, locations: [] };
     const locations = await tx.execute<{ id: string; label: string; address: string; street_number: string | null; complement: string | null; neighborhood: string | null; city: string; state: string; is_primary: boolean; opening_hours: CatalogLocation["openingHours"] }>(sql`

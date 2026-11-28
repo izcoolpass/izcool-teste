@@ -249,7 +249,7 @@ describe("status and the member's catalog (US7.2)", () => {
 });
 
 describe("one account, cards at two schools (D140)", () => {
-  it("lists the offers of both schools with each card's audience, and leaves out a school with only a cancelled card", () =>
+  it("lists the offers of every card passed, each with its own audience and school (the cancelled card at school C is not passed: catalogCardsOf leaves it out)", () =>
     withRollback(async (tx) => {
       const account = users[0]!;
       await createAccount(tx, account);
@@ -267,5 +267,9 @@ describe("one account, cards at two schools (D140)", () => {
       const seen = await as(tx, account, (e) => catalogSql(e, cards, { q: "", category: "" }));
       expect(seen.map((o) => o.title).sort()).toEqual(["alunos-A", "funcionarios-B"]);
       expect(new Set(seen.map((o) => o.schoolName)).size).toBe(2);
+      // A paused partnership hides its offers, even where another role of the account could read them.
+      await tx`update app.partnerships set status = 'paused' where id = ${partnership[b]!}`;
+      const afterPause = await as(tx, account, (e) => catalogSql(e, cards, { q: "", category: "" }));
+      expect(afterPause.map((o) => o.title)).toEqual(["alunos-A"]);
     }));
 });

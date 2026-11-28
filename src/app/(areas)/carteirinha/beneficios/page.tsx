@@ -26,7 +26,7 @@ export default async function BenefitsPage({ searchParams }: PageProps<"/carteir
   return (
     <div className="flex flex-col gap-6">
       <PageHeader title="Benefícios" description={child ? `Descontos das lojas parceiras da escola de ${child}. Mostre a carteirinha no balcão para usar.` : `Descontos das lojas parceiras ${new Set(cards.map((c) => c.schoolId)).size > 1 ? "das suas escolas" : "da sua escola"}. Mostre a carteirinha no balcão para usar.`} />
-      <CatalogList showSchool={new Set(offers.map((o) => o.schoolName)).size > 1} offers={offers} filters={{ q: params.q, category: params.categoria }} categories={categories} />
+      <CatalogList showSchool={new Set(cards.map((c) => c.schoolId)).size > 1} offers={offers} filters={{ q: params.q, category: params.categoria }} categories={categories} />
     </div>
   );
 }
