@@ -28,7 +28,7 @@ function looksAdult(birthDate: string): boolean {
 }
 
 /** D144 — the holder asks for a dependent. The lock warning comes before the button; the school's WhatsApp comes after sending (D38). */
-export function DependentRequestForm({ action, org, staff, whatsapp }: { action: Action; org: string; staff: string; whatsapp: string | null }) {
+export function DependentRequestForm({ action, org, staff, whatsapp, canAsk }: { action: Action; org: string; staff: string; whatsapp: string | null; canAsk: boolean }) {
   const [sent, setSent] = useState<{ name: string; adult: boolean; round: number } | null>(null);
   const [adult, setAdult] = useState(false);
   const [relationship, setRelationship] = useState("");
@@ -56,23 +56,27 @@ export function DependentRequestForm({ action, org, staff, whatsapp }: { action:
           ) : null}
         </Alert>
       ) : null}
-      <Form key={sent?.round ?? 0} action={submit} className="flex flex-col gap-4">
-        <FormError state={state} title="Não foi possível enviar o pedido" />
-        <TextField name="fullName" label="Nome completo" autoComplete="off" isRequired errors={fieldErrors(state, "fullName")} />
-        <MaskedField mask="cpf" name="cpf" label="CPF" autoComplete="off" isRequired errors={fieldErrors(state, "cpf")} />
-        <MaskedField mask="date" name="birthDate" label="Data de nascimento" placeholder="dd/mm/aaaa" autoComplete="off" isRequired onValueChange={(v) => setAdult(looksAdult(v))} errors={fieldErrors(state, "birthDate")} />
-        <SelectField name="relationship" label="Parentesco" options={OPTIONS} isRequired onChange={setRelationship} errors={fieldErrors(state, "relationship")} />
-        {relationship === "outro" ? <TextField name="relationshipNote" label="Descreva o parentesco" maxLength={80} isRequired errors={fieldErrors(state, "relationshipNote")} /> : null}
-        {adult ? (
-          <TextField name="email" type="email" label="E-mail da pessoa" description="Quem tem 18 anos ou mais entra com login próprio: o convite vai para este e-mail." autoComplete="off" isRequired errors={fieldErrors(state, "email")} />
-        ) : null}
-        <Alert tone="warning" title="A vaga fica travada por 6 meses">
-          Depois que a {org} aprovar, a vaga fica presa por 6 meses, mesmo se você remover a pessoa. Confira os dados antes de enviar.
-        </Alert>
-        <Button type="submit" loading={pending} className="self-start">
-          Enviar pedido
-        </Button>
-      </Form>
+      {canAsk ? (
+        <Form key={sent?.round ?? 0} action={submit} className="flex flex-col gap-4">
+          <FormError state={state} title="Não foi possível enviar o pedido" />
+          <TextField name="fullName" label="Nome completo" autoComplete="off" isRequired errors={fieldErrors(state, "fullName")} />
+          <MaskedField mask="cpf" name="cpf" label="CPF" autoComplete="off" isRequired errors={fieldErrors(state, "cpf")} />
+          <MaskedField mask="date" name="birthDate" label="Data de nascimento" placeholder="dd/mm/aaaa" autoComplete="off" isRequired onValueChange={(v) => setAdult(looksAdult(v))} errors={fieldErrors(state, "birthDate")} />
+          <SelectField name="relationship" label="Parentesco" options={OPTIONS} isRequired onChange={setRelationship} errors={fieldErrors(state, "relationship")} />
+          {relationship === "outro" ? <TextField name="relationshipNote" label="Descreva o parentesco" maxLength={80} isRequired errors={fieldErrors(state, "relationshipNote")} /> : null}
+          {adult ? (
+            <TextField name="email" type="email" label="E-mail da pessoa" description="Quem tem 18 anos ou mais entra com login próprio: o convite vai para este e-mail." autoComplete="off" isRequired errors={fieldErrors(state, "email")} />
+          ) : null}
+          <Alert tone="warning" title="A vaga fica travada por 6 meses">
+            Depois que a {org} aprovar, a vaga fica presa por 6 meses, mesmo se você remover a pessoa. Confira os dados antes de enviar.
+          </Alert>
+          <Button type="submit" loading={pending} className="self-start">
+            Enviar pedido
+          </Button>
+        </Form>
+      ) : (
+        <p className="text-body-md text-muted-foreground">Nenhuma vaga grátis livre agora. Quando uma vaga for liberada ou terminar a trava de 6 meses, o formulário volta a aparecer.</p>
+      )}
     </div>
   );
 }

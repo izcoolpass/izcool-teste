@@ -82,10 +82,9 @@ export function OwnDependents({ view, request, remove }: { view: OwnDependentsVi
         <CardHeader id="pedir" title="Pedir um dependente" description={`A ${t.staff} confere o pedido e responde por e-mail.`} action={<UsersRound aria-hidden className="size-5 text-muted-foreground" />} />
         {!view.enabled ? (
           <p className="text-body-md text-muted-foreground">{`Esta ${t.org} não aceita pedidos novos de dependentes agora. Quem já está na lista continua aqui e pode ser removido.`}</p>
-        ) : canAsk ? (
-          <DependentRequestForm action={request} org={t.org} staff={t.staff} whatsapp={view.schoolWhatsapp} />
         ) : (
-          <p className="text-body-md text-muted-foreground">Nenhuma vaga grátis livre agora. Quando uma vaga for liberada ou terminar a trava de 6 meses, o formulário volta a aparecer.</p>
+          // Stays mounted when the request takes the last slot, so "Pedido enviado" and the WhatsApp button survive the refresh.
+          <DependentRequestForm action={request} org={t.org} staff={t.staff} whatsapp={view.schoolWhatsapp} canAsk={canAsk} />
         )}
       </Card>
     </div>

@@ -17,7 +17,7 @@ pouco; **histórico** = registro congelado, só para consulta.
 
 | Documento | O que é | Estado |
 |---|---|---|
-| [PRD.md](PRD.md) | Requisitos do produto (v1.0); quando diverge, vale DECISIONS.md | Base |
+| [PRD.md](PRD.md) | Requisitos do produto (v1.1: a situação de cada seção está no §0); quando diverge, vale DECISIONS.md | Base |
 | [other-skills.md](other-skills.md) | Regras por papel (backend, banco, frontend, AppSec, qualidade) que o CLAUDE.md resume | Base |
 | [design-system/](design-system/) | Manual visual (`izcool-pass-design-system.html`, o bloco `:root` manda) e o guia para IA (`DESIGN-SYSTEM-IA.md`) | Base |
 | [../SPECKS/](../SPECKS/) | Auditorias e plano da reconstrução v3 (arquitetura, dados, segurança V01–V34); nomes antigos (unipass) ficaram como estavam | Histórico |

@@ -20,6 +20,8 @@ try {
   let [partner] = await sql`select id from app.partners where trade_name = 'Loja Demo'`;
   partner ??= (await sql`insert into app.partners (trade_name, category_id, status, avg_ticket) values ('Loja Demo', 'alimentacao', 'active', 45) returning id`)[0];
   await sql`insert into app.partnerships (school_id, partner_id, status) values (${schoolA}, ${partner.id}, 'active') on conflict do nothing`;
+  // D144: school A lets holders ask for dependents (the e2e "Aprovar dependente" flow uses its 2 free slots).
+  await sql`update app.school_settings set dependents_enabled = true where school_id = ${schoolA}`;
 
   const logins = [];
   const superAdmin = await account("seed-admin@unipass.test", "Ana Administradora");
@@ -45,6 +47,11 @@ try {
   const student = await account("seed-aluno@unipass.test", "Bruno Aluno");
   await card(schoolA, student.id, "Bruno Aluno");
   logins.push(["Aluno (A)", student]);
+
+  // Asks for dependents in the e2e run; kept apart from "Bruno Aluno", whose single-card screens other specs check.
+  const holder = await account("seed-titular@unipass.test", "Tiago Titular");
+  await card(schoolA, holder.id, "Tiago Titular");
+  logins.push(["Titular com dependentes (A)", holder]);
 
   const multi = await account("seed-multi@unipass.test", "Marina Dois Perfis");
   await card(schoolA, multi.id, "Marina Dois Perfis");
