@@ -32,18 +32,20 @@ export async function register() {
  */
 export const onRequestError: Instrumentation.onRequestError = async (error, request, context) => {
   Sentry.captureRequestError(error, request, context);
-  if (process.env.NEXT_RUNTIME !== "nodejs") return;
-  const { securityEvents } = await import("@/modules/security");
-  const digest = typeof error === "object" && error && "digest" in error ? String((error as { digest: unknown }).digest) : undefined;
-  const name = error instanceof Error ? error.name : "Error";
-  await securityEvents.record({
-    kind: "app.error",
-    severity: "warning",
-    statusCode: 500,
-    method: request.method,
-    path: request.path.split("?")[0]!.slice(0, 300),
-    message: `${name} em ${context.routeType} ${context.routePath}`,
-    ...(digest ? { digest } : {}),
-    metadata: { renderSource: context.renderSource ?? null },
-  });
+  // Positive check with the import inside: the edge bundle drops it only then (it reaches node:crypto).
+  if (process.env.NEXT_RUNTIME === "nodejs") {
+    const { securityEvents } = await import("@/modules/security");
+    const digest = typeof error === "object" && error && "digest" in error ? String((error as { digest: unknown }).digest) : undefined;
+    const name = error instanceof Error ? error.name : "Error";
+    await securityEvents.record({
+      kind: "app.error",
+      severity: "warning",
+      statusCode: 500,
+      method: request.method,
+      path: request.path.split("?")[0]!.slice(0, 300),
+      message: `${name} em ${context.routeType} ${context.routePath}`,
+      ...(digest ? { digest } : {}),
+      metadata: { renderSource: context.renderSource ?? null },
+    });
+  }
 };
