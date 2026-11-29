@@ -31,7 +31,8 @@ test("auth cookies are HttpOnly and the session reaches the student's card", asy
   test.skip(!student.email || !student.password, "E2E_STUDENT_* not set");
   await signIn(page, student.email!, student.password!);
   await expect(page).toHaveURL(/\/carteirinha$/);
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Olá, Bruno");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Carteirinha");
+  await expect(page.getByText("Bruno Aluno").first()).toBeVisible();
   const authCookies = (await context.cookies()).filter((c) => /^sb-.+-auth-token/.test(c.name));
   expect(authCookies.length).toBeGreaterThan(0);
   for (const c of authCookies) {
@@ -58,6 +59,8 @@ test("an account with two profiles picks one, and the choice is enforced", async
   await page.getByRole("button", { name: /Carteirinha de aluno/ }).click();
   await expect(page).toHaveURL(/\/carteirinha$/);
 
+  // The member shell keeps "Sair" inside the account menu.
+  await page.getByRole("button", { name: "Abrir menu" }).click();
   await page.getByRole("button", { name: "Sair" }).first().click();
   await expect(page).toHaveURL(/\/login$/);
   await page.goto("/carteirinha");

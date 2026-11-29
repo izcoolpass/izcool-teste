@@ -27,14 +27,14 @@ test("super admin creates a school with its coordinator, then activates it", asy
   await expect(page).toHaveURL(/\/admin$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Visão geral");
 
-  await page.getByRole("link", { name: "Cadastrar escola" }).first().click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Nova escola");
-  await page.getByLabel("Nome da escola").fill(name);
+  await page.getByRole("link", { name: "Cadastrar instituição" }).first().click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Nova instituição");
+  await page.getByLabel("Nome", { exact: true }).fill(name);
   await expect(page.getByLabel("Identificador")).toHaveValue(`colegio-e2e-${tag}`);
   await page.getByLabel("Prefixo do código da carteirinha").fill(`E${tag.toUpperCase()}`.slice(0, 6));
   await page.getByLabel("Nome completo").fill("Coordenadora E2E");
   await page.getByLabel("E-mail").fill(`coord-${tag}@example.com`);
-  await page.getByRole("button", { name: "Cadastrar escola e convidar coordenador" }).click();
+  await page.getByRole("button", { name: "Cadastrar instituição e convidar o responsável" }).click();
 
   await expect(page).toHaveURL(/\/admin\/escolas\/[0-9a-f-]{36}\?criada=1$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(name);
@@ -44,7 +44,7 @@ test("super admin creates a school with its coordinator, then activates it", asy
   await page.getByRole("button", { name: "Alterar situação" }).click();
   await page.getByLabel("Motivo — fica no histórico de auditoria").fill("Contrato assinado no teste E2E");
   await page.getByRole("button", { name: "Confirmar" }).click();
-  await expect(page.getByText("Situação da escola atualizada.")).toBeVisible();
+  await expect(page.getByText("Situação da instituição atualizada.")).toBeVisible();
   await expect(page.getByText("Ativa", { exact: true })).toBeVisible();
 
   await page.goto(`/admin/escolas?q=${encodeURIComponent(name)}`);
@@ -55,12 +55,12 @@ test("duplicate identifiers come back as field errors", async ({ page }) => {
   test.skip(!admin.email || !admin.password, "E2E_ADMIN_* not set");
   await signIn(page, admin.email!, admin.password!);
   await page.goto("/admin/escolas/nova");
-  await page.getByLabel("Nome da escola").fill("Colégio Demo A");
+  await page.getByLabel("Nome", { exact: true }).fill("Colégio Demo A");
   await page.getByLabel("Identificador").fill("escola-demo-a");
   await page.getByLabel("Prefixo do código da carteirinha").fill("DEMOA");
   await page.getByLabel("Nome completo").fill("Pessoa Qualquer");
   await page.getByLabel("E-mail").fill("pessoa@example.com");
-  await page.getByRole("button", { name: "Cadastrar escola e convidar coordenador" }).click();
+  await page.getByRole("button", { name: "Cadastrar instituição e convidar o responsável" }).click();
   await expect(page.getByText("Este identificador já é usado por outra escola.")).toBeVisible();
   await expect(page.getByText("Este prefixo já é usado por outra escola.")).toBeVisible();
 });
@@ -101,7 +101,7 @@ test("on phones the panel has a menu drawer and a bottom bar", async ({ page, is
   await signIn(page, admin.email!, admin.password!);
   const shortcuts = page.getByRole("navigation", { name: "Atalhos" });
   await expect(shortcuts.getByRole("link")).toHaveCount(4);
-  await shortcuts.getByRole("link", { name: "Escolas" }).click();
+  await shortcuts.getByRole("link", { name: "Instituições" }).click();
   await expect(page).toHaveURL(/\/admin\/escolas$/);
   await page.getByRole("button", { name: "Abrir menu" }).click();
   const drawer = page.getByRole("dialog", { name: "Menu" });
