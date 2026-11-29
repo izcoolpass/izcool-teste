@@ -150,7 +150,8 @@ describe("own statistics of a school or a store (backlog item 3)", () => {
   it("re-checks the role behind the scope: a school role holds its school only, the owner its store only", () =>
     withRollback(async (tx) => {
       const w = await world(tx);
-      const [schoolUser, owner] = await testUserIds();
+      // The world already uses the first test user as a member's account.
+      const [, schoolUser, owner] = await testUserIds();
       await createAccount(tx, schoolUser!);
       await createAccount(tx, owner!);
       await assignRole(tx, schoolUser!, "school_staff", { schoolId: w.a.school });
@@ -180,11 +181,12 @@ describe("own statistics of a school or a store (backlog item 3)", () => {
     withRollback(async (tx) => {
       const w = await world(tx);
       const own = (await ownStatisticsSql(executorFor(tx), "30d", { kind: "escola", id: w.a.school }))!;
-      expect(own.cards).toEqual({ active: 1, activated: 1, withPhoto: 1 });
+      // Same school A as the network test: the photo card plus the card with a login.
+      expect(own.cards).toEqual({ active: 2, activated: 1, withPhoto: 1 });
       expect(own.usage.uses.current).toBe(3);
       expect(own.ranking.stores.map((r) => r.id)).toEqual([w.a.partner]);
       expect([own.ranking.staff, own.rhythm]).toEqual([[], null]);
-      // D144: no dependents in this world; the 3 uses are all the holder's.
-      expect(own.dependents).toEqual({ enabled: false, active: 0, pending: 0, free: 0, paid: 0, usage: { dependents: { uses: 0, savedCents: 0 }, holders: { uses: 3, savedCents: expect.any(Number) } } });
+      // D144: no dependents in this world. The world's uses carry no member_id, so neither side counts them.
+      expect(own.dependents).toEqual({ enabled: false, active: 0, pending: 0, free: 0, paid: 0, usage: { dependents: { uses: 0, savedCents: 0 }, holders: { uses: 0, savedCents: 0 } } });
     }));
 });

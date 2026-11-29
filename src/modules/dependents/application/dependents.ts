@@ -157,6 +157,8 @@ function approveRefusal(outcome: Exclude<ApproveOutcome, "ok">, t: ClientTerms):
       return fail("PRECONDITION_FAILED", { message: `Esta conta já tem outra carteirinha nesta ${t.org}. Recuse o pedido explicando o motivo.` });
     case "card_inactive":
       return fail("PRECONDITION_FAILED", { message: "A carteirinha do dependente não está ativa. Reative-a na ficha do dependente ou recuse o pedido." });
+    case "email_taken":
+      return fail("CONFLICT", { message: "O e-mail deste pedido já é usado por outra carteirinha. Recuse o pedido explicando o motivo." });
     case "login_required":
       return fail("CONFLICT", { message: "O dependente completou 18 anos agora e o pedido precisa de um e-mail. Abra o pedido de novo para aprovar." });
     default:

@@ -3,9 +3,14 @@ import { sql } from "drizzle-orm";
 import { executorOf } from "@/shared/infrastructure/db/executor";
 import { withSystemTransaction } from "@/shared/infrastructure/db/privileged";
 import { withUserTransaction } from "@/shared/infrastructure/db/session";
-import type { DependentStore, InviteOutcome, RequestOutcome } from "../application/ports";
+import type { ApproveOutcome, DependentStore, InviteOutcome, RequestOutcome } from "../application/ports";
 import { approveDependentSql, inviteContactSql, inviteDependentSql, pendingContactSql, reactivateDependentSql, rejectDependentSql, removeDependentSql } from "./decision-sql";
 import { requestDependentSql } from "./dependent-sql";
+
+function emailTaken(error: unknown): boolean {
+  const e = ((error as { cause?: unknown })?.cause ?? error) as { code?: string; constraint_name?: string };
+  return e.code === "23505" && e.constraint_name === "members_school_email_key";
+}
 
 /**
  * A dependent card, its link and its slots are written by no session (the holder has no right over the
@@ -58,12 +63,19 @@ export const privilegedDependentStore: DependentStore = {
     try {
       return await withSystemTransaction(context(staff, "dependent: invite"), (tx) => inviteDependentSql(executorOf(tx), staff, memberId, email, login));
     } catch (error) {
-      const e = ((error as { cause?: unknown })?.cause ?? error) as { code?: string; constraint_name?: string };
-      if (e.code === "23505" && e.constraint_name === "members_school_email_key") return "email_taken" satisfies InviteOutcome;
+      if (emailTaken(error)) return "email_taken" satisfies InviteOutcome;
       throw error;
     }
   },
-  approve: (staff, memberId, login) => withSystemTransaction(context(staff, "dependent: approve"), (tx) => approveDependentSql(executorOf(tx), staff, memberId, login)),
+  async approve(staff, memberId, login) {
+    try {
+      return await withSystemTransaction(context(staff, "dependent: approve"), (tx) => approveDependentSql(executorOf(tx), staff, memberId, login));
+    } catch (error) {
+      // The adult's e-mail went to another card of the school after the request.
+      if (emailTaken(error)) return "email_taken" satisfies ApproveOutcome;
+      throw error;
+    }
+  },
   reject: (staff, memberId, reason) => withSystemTransaction(context(staff, "dependent: reject"), (tx) => rejectDependentSql(executorOf(tx), staff, memberId, reason)),
   remove: (by, memberId, reason) =>
     withSystemTransaction(context(by.by === "holder" ? by.holder : by.staff, "dependent: remove"), (tx) => removeDependentSql(executorOf(tx), by, memberId, reason)),

@@ -95,10 +95,10 @@ describe("requesting", () => {
       expect(m).toEqual({ kind: "dependent", status: "active", school_id: w.schoolA });
       const [l] = await tx`select l.status, l.holder_member_id, s.slot_index from app.dependent_links l join app.dependent_slots s on s.id = l.slot_id where l.member_id = ${id}`;
       expect(l).toEqual({ status: "pending", holder_member_id: w.student.id, slot_index: 1 });
-      const audits = await tx`select action, after from app.audit_logs where action = 'dependent.requested'`;
+      const audits = await tx`select action, after from app.audit_logs where action = 'dependent.requested' and school_id = ${w.schoolA}`;
       expect(audits).toHaveLength(1);
       expect(JSON.stringify(audits)).not.toMatch(/Ana|Souza|52998224725/);
-      const notices = await tx`select payload from app.outbox where topic = 'email.notice' and payload->>'kind' = 'dependent_requested'`;
+      const notices = await tx`select payload from app.outbox where topic = 'email.notice' and payload->>'kind' = 'dependent_requested' and payload->'data'->>'schoolName' = (select name from app.schools where id = ${w.schoolA})`;
       expect(notices).toHaveLength(1);
       expect(notices[0]?.payload).toMatchObject({ data: { clientKind: "school" } });
     }));
@@ -158,8 +158,8 @@ describe("deciding", () => {
       const [row] = await tx`select l.status, l.decided_by, s.cpf_locked_until > now() + interval '179 days' as locked
         from app.dependent_links l join app.dependent_slots s on s.id = l.slot_id where l.member_id = ${id}`;
       expect(row).toEqual({ status: "approved", decided_by: w.staffA, locked: true });
-      expect(JSON.stringify(await tx`select after from app.audit_logs where action = 'dependent.approved'`)).not.toMatch(/Ana|@/);
-      expect(await tx`select 1 from app.outbox where payload->>'kind' = 'dependent_approved'`).toHaveLength(1);
+      expect(JSON.stringify(await tx`select after from app.audit_logs where action = 'dependent.approved' and school_id = ${w.schoolA}`)).not.toMatch(/Ana|@/);
+      expect(await tx`select 1 from app.outbox where payload->>'kind' = 'dependent_approved' and payload->'data'->>'schoolName' = (select name from app.schools where id = ${w.schoolA})`).toHaveLength(1);
       expect(await approve(tx, w.staff(w.staffA, w.schoolA), id)).toBe("already_decided");
     }));
 
@@ -184,7 +184,7 @@ describe("deciding", () => {
       expect(await reject(tx, w.staff(w.staffA, w.schoolA), id)).toBe("ok");
       expect(await tx`select status, rejection_reason from app.dependent_links where member_id = ${id}`).toEqual([{ status: "rejected", rejection_reason: "Documento ilegível" }]);
       expect(await tx`select cpf_locked_until from app.dependent_slots where holder_member_id = ${w.student.id} and cpf_locked_until is not null`).toHaveLength(0);
-      expect(await tx`select 1 from app.outbox where payload->>'kind' = 'dependent_rejected'`).toHaveLength(1);
+      expect(await tx`select 1 from app.outbox where payload->>'kind' = 'dependent_rejected' and payload->'data'->>'schoolName' = (select name from app.schools where id = ${w.schoolA})`).toHaveLength(1);
     }));
 
   it("a rejected person may ask again: the member row is reused and the request is pending again", () =>
@@ -243,6 +243,8 @@ describe("deciding", () => {
       const adult = created(await request(tx, h, draft({ birthDate: "2000-01-01", adult: true, email: "bia@exemplo.com" })));
       const s = w.staff(w.staffA, w.schoolA);
       expect(await approve(tx, s, adult, { plan: { kind: "activate", accountId: w.otherAcc }, accountId: w.otherAcc })).toBe("account_has_card");
+      // invite_new means the login does not exist yet: the world created it as active.
+      await tx`delete from app.accounts where id = ${w.adultAcc}`;
       expect(await approve(tx, s, adult, { plan: { kind: "invite_new" }, accountId: w.adultAcc })).toBe("ok");
       expect(await tx`select account_id from app.members where id = ${adult}`).toEqual([{ account_id: w.adultAcc }]);
       expect(await tx`select status from app.accounts where id = ${w.adultAcc}`).toEqual([{ status: "invited" }]);
@@ -261,7 +263,7 @@ describe("removing and the 6-month lock", () => {
       expect(await remove(tx, { by: "holder", holder: w.holder(w.other, w.otherAcc) }, id)).toBe("not_found");
       expect(await remove(tx, { by: "holder", holder: h }, id)).toBe("ok");
       expect(await tx`select status from app.members where id = ${id}`).toEqual([{ status: "cancelled" }]);
-      const audit = await tx`select after, justification from app.audit_logs where action = 'dependent.removed'`;
+      const audit = await tx`select after, justification from app.audit_logs where action = 'dependent.removed' and school_id = ${w.schoolA}`;
       expect(audit).toHaveLength(1);
       expect(audit[0]?.justification).toBe("Mudou de cidade");
       // The lock belongs to the slot (D10), not to the person: the same holder asks again on the other free slot, the old card is reused.
@@ -328,7 +330,7 @@ describe("reactivation and the access invite (D144)", () => {
       expect(await reactivate(tx, w.staff(w.holderAcc, w.schoolA), dep)).toBe("own_household");
       expect(await reactivate(tx, s, dep)).toBe("ok");
       expect(await tx`select status from app.members where id = ${dep}`).toEqual([{ status: "active" }]);
-      const audit = await tx`select after from app.audit_logs where action = 'dependent.reactivated'`;
+      const audit = await tx`select after from app.audit_logs where action = 'dependent.reactivated' and school_id = ${w.schoolA}`;
       expect(audit).toHaveLength(1);
       expect(audit[0]?.after).toEqual({ member_id: dep, holder_member_id: w.student.id });
     }));
@@ -358,7 +360,7 @@ describe("reactivation and the access invite (D144)", () => {
       expect(await invite(tx, s, minor, "novo@exemplo.com", { plan: { kind: "invite_new" }, accountId: w.adultAcc })).toBe("ok");
       expect(await tx`select account_id, email from app.members where id = ${minor}`).toEqual([{ account_id: w.adultAcc, email: "novo@exemplo.com" }]);
       expect(await tx`select 1 from app.outbox where topic = 'auth.invite' and payload->>'account_id' = ${w.adultAcc}`).toHaveLength(1);
-      expect((await tx`select after from app.audit_logs where action = 'dependent.invited'`)[0]?.after).toEqual({ member_id: minor, holder_member_id: w.student.id });
+      expect((await tx`select after from app.audit_logs where action = 'dependent.invited' and school_id = ${w.schoolA}`)[0]?.after).toEqual({ member_id: minor, holder_member_id: w.student.id });
       expect(await invite(tx, s, minor, "outro@exemplo.com", { plan: { kind: "invite_new" }, accountId: w.adultAcc })).toBe("has_login");
       expect(await invite(tx, w.staff(w.staffB, w.schoolB), minor, "z@exemplo.com", { plan: { kind: "invite_new" }, accountId: w.adultAcc })).toBe("not_found");
     }));
