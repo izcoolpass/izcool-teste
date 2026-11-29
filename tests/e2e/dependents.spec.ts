@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { hasRole, sessionOf, stateFile } from "./roles";
 
 /**
@@ -14,6 +14,18 @@ function randomCpf(): string {
   return [...base, first, check([...base, first])].join("");
 }
 
+/**
+ * Opens a holder page. An approved minor is a second card on the login (D144), so the app may ask which
+ * card to open first: on CI the desktop run approves one before the mobile run starts.
+ */
+async function openAsHolder(page: Page, path: string): Promise<void> {
+  await page.goto(path);
+  if (new URL(page.url()).pathname !== "/escolher-perfil") return;
+  await page.getByRole("button", { name: /^Carteirinha de aluno/ }).click();
+  await page.waitForURL((url) => url.pathname !== "/escolher-perfil");
+  if (new URL(page.url()).pathname !== path) await page.goto(path);
+}
+
 test.describe("dependents", () => {
   test.use(sessionOf("HOLDER"));
   test.skip(!hasRole("HOLDER") || !hasRole("COORDINATOR"), "E2E_HOLDER_* and E2E_COORDINATOR_* not set");
@@ -24,7 +36,7 @@ test.describe("dependents", () => {
     const first = `Dep${Array.from({ length: 6 }, () => String.fromCharCode(97 + Math.floor(Math.random() * 26))).join("")}`;
     const name = `${first} Teste`;
 
-    await page.goto("/carteirinha/dependentes");
+    await openAsHolder(page, "/carteirinha/dependentes");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Dependentes");
     test.skip(await page.getByText("Nenhuma vaga grátis livre agora.").isVisible(), "no free slot left in this database");
 
@@ -55,9 +67,7 @@ test.describe("dependents", () => {
       await school.close();
     }
 
-    // The approved minor is a second card on the login (D144), so the app asks which card to open.
-    await page.goto("/carteirinha/notificacoes");
-    if (new URL(page.url()).pathname === "/escolher-perfil") await page.getByRole("button", { name: /^Carteirinha de aluno/ }).click();
+    await openAsHolder(page, "/carteirinha/notificacoes");
     await expect(page.getByText(`O pedido para incluir ${first} como dependente foi aprovado.`)).toBeVisible();
   });
 });
