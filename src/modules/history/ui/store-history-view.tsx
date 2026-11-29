@@ -1,5 +1,6 @@
 import { Receipt } from "lucide-react";
 import type { Route } from "next";
+import type { ReactNode } from "react";
 import { formatBrl } from "@/shared/domain/money";
 import { Alert } from "@/shared/ui/alert";
 import { DataTable, type Column } from "@/shared/ui/data-table";
@@ -41,10 +42,12 @@ interface Props {
   status: UseStatus | undefined;
   page: number;
   pageCount: number;
+  /** D147: the owner's "Cancelar" for a use still cancellable; the page passes it so this module stays free of the counter. */
+  cancelFor?: (use: StoreUse, label: string) => ReactNode;
 }
 
 /** US9.2 — the summary of the range, the filters, the uses and the spreadsheet. No CPF, name or photo of any member. */
-export function StoreHistoryView({ history, period, status, page, pageCount }: Props) {
+export function StoreHistoryView({ history, period, status, page, pageCount, cancelFor }: Props) {
   const params = (extra: Record<string, string>) => new URLSearchParams({ de: period.from, ate: period.to, ...(status ? { situacao: status } : {}), ...extra }).toString();
   const range = `de ${dayLabel(period.from)} a ${dayLabel(period.to)}`;
   return (
@@ -61,7 +64,7 @@ export function StoreHistoryView({ history, period, status, page, pageCount }: P
       <StoreHistoryFilters from={period.from} to={period.to} status={status} exportHref={`/parceiro/historico/exportar?${params({})}`} />
       <DataTable
         caption="Usos de benefícios na loja"
-        columns={columns}
+        columns={cancelFor ? [...columns, { key: "actions", header: <span className="sr-only">Ações</span>, cell: (u) => (u.cancellable ? cancelFor(u, `${u.memberCode ?? ERASED_MEMBER_LABEL} em ${when(u)}`) : null) }] : columns}
         rows={history.rows}
         rowKey={(u) => u.id}
         cardTitle={(u) => <span className="tabular">{when(u)}</span>}

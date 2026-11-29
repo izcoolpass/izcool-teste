@@ -23,6 +23,7 @@ import {
   type FormState,
 } from "@/modules/identity";
 import { counterDeps, endShift } from "@/modules/counter";
+import { accountDeletionDeps, confirmAccountDeletion, requestAccountDeletionCode } from "@/modules/membership";
 import { AREAS } from "@/shared/domain/access";
 import { serverEnv } from "@/shared/infrastructure/env";
 import { currentHostKind } from "@/shared/infrastructure/http/current-host";
@@ -149,4 +150,19 @@ export async function signOutAction(): Promise<FormState> {
   await endShift(counterDeps());
   await endSession();
   redirect("/login");
+}
+
+/** D148 — step 1 of "Excluir conta": a code to the account's own e-mail. */
+export async function requestAccountDeletionCodeAction(): Promise<FormState> {
+  const actor = await requireActor(AREAS);
+  return requestAccountDeletionCode(accountDeletionDeps(), { accountId: actor.accountId, requestIp: actor.requestIp });
+}
+
+/** D148 — step 2: the right code erases the account; the person lands on the login page, signed out. */
+export async function confirmAccountDeletionAction(_: FormState, data: FormData): Promise<FormState> {
+  const actor = await requireActor(AREAS);
+  await endShift(counterDeps());
+  const result = await confirmAccountDeletion(accountDeletionDeps(), { accountId: actor.accountId, requestIp: actor.requestIp }, { code: formText(data, "code") });
+  if (!result.success) return result;
+  redirect("/login?motivo=conta-excluida");
 }

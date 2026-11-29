@@ -47,6 +47,11 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
           Por segurança, entre de novo. Isso acontece quando a senha muda ou a conta é encerrada em outro aparelho.
         </Alert>
       ) : null}
+      {params.motivo === "conta-excluida" ? (
+        <Alert tone="success" title="Sua conta foi excluída">
+          Seus dados foram apagados. Se quiser voltar um dia, a instituição faz um novo cadastro.
+        </Alert>
+      ) : null}
       <LoginForm action={loginAction} next={next} />
       <p className="text-center text-body-md text-muted-foreground">
         Recebeu um código da {INSTITUTION.one}?{" "}

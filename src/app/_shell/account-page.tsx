@@ -2,6 +2,7 @@ import { Repeat } from "lucide-react";
 import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
 import { GuardianClaim } from "@/modules/guardianship";
+import { accountDeletionBlocker, accountDeletionDeps, DeleteAccount } from "@/modules/membership";
 import { AccountEmail, accountProfileDeps, AccountProfileForm, formatEmailChangeDate, nextEmailChangeAt, NewPasswordForm, profileKey, profileLabel, readAccountProfile, requireActor } from "@/modules/identity";
 import type { Area } from "@/shared/domain/access";
 import { formatBrPhone } from "@/shared/domain/phone";
@@ -11,7 +12,7 @@ import { ButtonLink } from "@/shared/ui/button-link";
 import { Card } from "@/shared/ui/card";
 import { InstallAppPrompt } from "@/shared/ui/install/install-app-prompt";
 import { PageHeader } from "@/shared/ui/navigation";
-import { changePasswordAction, requestEmailChangeAction, updateAccountProfileAction } from "../(auth)/actions";
+import { changePasswordAction, confirmAccountDeletionAction, requestAccountDeletionCodeAction, requestEmailChangeAction, updateAccountProfileAction } from "../(auth)/actions";
 import { cancelGuardianRequestAction, claimGuardianAction } from "./guardian-request-actions";
 
 /**
@@ -24,6 +25,7 @@ export async function AccountPage({ area, emailOutcome, after }: { area: Area; e
   if (!account) notFound();
   const active = profileKey(actor.profile);
   const nextEmailChange = nextEmailChangeAt(account.emailChangedAt, new Date());
+  const deletion = await accountDeletionBlocker(accountDeletionDeps(), { accountId: actor.accountId, requestIp: actor.requestIp });
   return (
     <div className="@container flex flex-col gap-6">
       <PageHeader title="Minha conta" description="Seus dados, os perfis que você usa e a senha de acesso." />
@@ -74,6 +76,9 @@ export async function AccountPage({ area, emailOutcome, after }: { area: Area; e
         </Section>
         {after}
         <InstallAppPrompt variant="inline" />
+        <Section id="excluir" title="Excluir conta" description="Apaga a sua conta e todos os seus dados de uma vez. Pedimos um código enviado ao seu e-mail para confirmar.">
+          <DeleteAccount email={account.email} blocked={deletion.blocked} requestCode={requestAccountDeletionCodeAction} confirm={confirmAccountDeletionAction} />
+        </Section>
       </div>
     </div>
   );

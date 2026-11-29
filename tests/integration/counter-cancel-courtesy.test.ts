@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, describe, expect, it } from "vitest";
-import { cancelSql, recentSql } from "@/modules/counter/infrastructure/counter-sql";
+import { cancelSql, ownerCancelSql, recentSql } from "@/modules/counter/infrastructure/counter-sql";
 import { testUserIds } from "./support/auth-users";
 import { sql, withRollback } from "./support/db";
 import { assignRole, createAccount } from "./support/fixtures";
@@ -43,6 +43,35 @@ describe("cancel (US8.5, D13, D67)", () => {
       const list = await recentSql(executorFor(tx), w.device, w.ana);
       expect(list.map((r) => r.id)).toEqual([mine]);
       expect(list[0]).toMatchObject({ memberCode: m.member_code, benefitTitle: "Almoço 20%", savedCents: 1000, status: "approved", cancellable: true, timeZone: "America/Manaus" });
+    }));
+});
+
+describe("owner cancel (D147)", () => {
+  it("the store owner cancels any attendant's use of THEIR store within 24 hours; the quota comes back", () =>
+    withRollback(async (tx) => {
+      const users = await testUserIds();
+      const w = await counterWorld(tx);
+      const other = await counterWorld(tx);
+      await createAccount(tx, users[0]!);
+      await assignRole(tx, users[0]!, "partner_owner", { partnerId: w.partner });
+      await createAccount(tx, users[1]!);
+      await assignRole(tx, users[1]!, "partner_owner", { partnerId: other.partner });
+      const m = await card(tx, w.school);
+      const b = await offer(tx, w, { limitRule: "unlimited" });
+      const id = redemptionIdOf(await confirmUse(tx, w, m.id, b));
+      const exec = executorFor(tx);
+      // Another store's owner, even naming their own store, never reaches this use.
+      expect(await ownerCancelSql(exec, users[1]!, other.partner, id, "Não é minha")).toBe("not_found");
+      expect(await ownerCancelSql(exec, users[1]!, w.partner, id, "Não sou dono")).toBe("not_found");
+      await tx`update app.redemptions set created_at = now() - interval '25 hours' where id = ${id}`;
+      expect(await ownerCancelSql(exec, users[0]!, w.partner, id, "Tarde demais")).toBe("too_late");
+      await tx`update app.redemptions set created_at = now() - interval '2 hours' where id = ${id}`;
+      expect(await ownerCancelSql(exec, users[0]!, w.partner, id, "Registro errado")).toBe("ok");
+      const [r] = await tx`select status::text as status, cancelled_by, cancel_reason from app.redemptions where id = ${id}`;
+      expect(r).toEqual({ status: "cancelled", cancelled_by: null, cancel_reason: "Registro errado" });
+      expect(await usesCounted(tx, b)).toBe(0);
+      const [a] = await tx`select after from app.audit_logs where action = 'redemption.cancel' and entity_id = ${id}`;
+      expect(a!.after).toMatchObject({ by: "owner", owner_account_id: users[0], staff_id: w.ana.id });
     }));
 });
 

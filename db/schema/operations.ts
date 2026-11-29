@@ -188,3 +188,12 @@ export const mfaRecoveryCodes = app.table("mfa_recovery_codes", {
   createdAt: createdAt(),
   usedAt: timestamp({ withTimezone: true }),
 });
+
+/** D148 — the pending "delete my account" code of an account, as a keyed digest; privileged connection only. */
+export const accountDeletionCodes = app.table("account_deletion_codes", {
+  accountId: uuid().primaryKey(),
+  codeDigest: text().notNull(),
+  expiresAt: timestamp({ withTimezone: true }).notNull(),
+  attempts: smallint().notNull().default(0),
+  createdAt: createdAt(),
+});

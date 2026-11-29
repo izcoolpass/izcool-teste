@@ -6,6 +6,7 @@ import { requireActor, type FormState } from "@/modules/identity";
 import {
   changePartnershipAsPartner, createCounterLink, createStaff, generateAccessCode, LOCATION_FORM_FIELDS, partnerActor, partnersDeps, removeLocation, removePartnerLogo, resetStaffPin, revokeCounterDevice, rotateCounterLink, saveLocation, setStaffStatus, updatePartnerProfile, updateStaff, uploadPartnerLogo,
 } from "@/modules/partners";
+import { cancelUseAsOwner, counterActor, ownerCancelDeps } from "@/modules/counter";
 import { createBenefit, offerOwner, offersDeps, setBenefitStatus, updateBenefit } from "@/modules/offers";
 import { formText } from "@/shared/kernel/form-data";
 import { fail } from "@/shared/kernel/result";
@@ -126,6 +127,13 @@ export async function updateBenefitAction(_: FormState, data: FormData): Promise
 
 export async function benefitStatusAction(_: FormState, data: FormData): Promise<FormState> {
   const result = await setBenefitStatus(offersDeps(), offerOwner(await requireActor("parceiro")), fields(data, ["benefitId", "status"]));
+  if (result.success) revalidatePath("/parceiro", "layout");
+  return result;
+}
+
+/** D147 — the owner cancels any use of the store within 24 h, from "Histórico". */
+export async function cancelUseAsOwnerAction(_: FormState, data: FormData): Promise<FormState> {
+  const result = await cancelUseAsOwner(ownerCancelDeps(), counterActor(await requireActor("parceiro")), { redemptionId: formText(data, "redemptionId"), reason: formText(data, "reason") });
   if (result.success) revalidatePath("/parceiro", "layout");
   return result;
 }

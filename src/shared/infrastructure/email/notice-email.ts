@@ -4,7 +4,7 @@ import { clientTerms } from "@/shared/domain/client-terms";
 /** Outcome of one delivery attempt, as the outbox worker settles it. `code` tags a failure the operator should see as an event. */
 export type NoticeOutcome = { kind: "sent" } | { kind: "retry"; error: string } | { kind: "failed"; error: string; code?: "not_configured" };
 
-export const NOTICE_KINDS = ["alert", "support_email_changed", "support_account_suspended", "support_account_reactivated", "support_signed_out", "mfa_changed", "site_contact", "guardian_linked", "guardian_request_approved", "guardian_request_rejected", "dependent_requested", "dependent_approved", "dependent_rejected", "dependent_linked"] as const;
+export const NOTICE_KINDS = ["alert", "support_email_changed", "support_account_suspended", "support_account_reactivated", "support_signed_out", "mfa_changed", "site_contact", "guardian_linked", "guardian_request_approved", "guardian_request_rejected", "dependent_requested", "dependent_approved", "dependent_rejected", "dependent_linked", "account_deletion_code"] as const;
 
 /** `email.notice` rows in `app.outbox`: who gets it (one address or a short list), what it is, and the values the template needs. */
 export const noticePayload = z.object({
@@ -206,6 +206,20 @@ function siteContactMail(data: Record<string, string>, siteUrl: string): NoticeM
   return { subject: `[Izcool pass] Contato pelo site: ${school}`, html, text };
 }
 
+/** D148: the code that confirms deleting one's own account. Sent directly (never queued): the code must not rest in the outbox. */
+function accountDeletionCodeMail(data: Record<string, string>, siteUrl: string): NoticeMail | null {
+  const code = oneLine(data.code, 6);
+  if (!/^\d{6}$/.test(code)) return null;
+  const title = `Seu código para excluir a conta: ${code}`;
+  const lines = [
+    `Digite ${code} na tela Minha conta para confirmar a exclusão. O código vale por 15 minutos.`,
+    "Depois de confirmar, todos os seus dados são excluídos: carteirinhas, fotos, dependentes e o login. Não dá para recuperar.",
+    `Se não foi você que pediu, ignore este e-mail e troque a sua senha. Dúvidas: ${SUPPORT_CONTACT}.`,
+  ];
+  const { html, text } = page(siteUrl, title, lines);
+  return { subject: title, html, text };
+}
+
 /** pt-BR subject and body for a notice. Every interpolated value is HTML-escaped; null when a required value is missing. */
 export function buildNotice(payload: NoticePayload, siteUrl: string): NoticeMail | null {
   switch (payload.kind) {
@@ -228,6 +242,8 @@ export function buildNotice(payload: NoticePayload, siteUrl: string): NoticeMail
     case "dependent_rejected":
     case "dependent_linked":
       return dependentMail(payload.kind, payload.data, siteUrl);
+    case "account_deletion_code":
+      return accountDeletionCodeMail(payload.data, siteUrl);
     default:
       return accountNotice(payload.kind, siteUrl);
   }

@@ -48,6 +48,8 @@ export interface StoreUse {
   status: UseStatus;
   courtesy: boolean;
   cancelReason: string | null;
+  /** D147: approved and under 24 h old, so the owner may still cancel it. */
+  cancellable: boolean;
 }
 
 export interface StoreHistory {

@@ -4,7 +4,7 @@ import type { StoreUse } from "@/modules/history/domain/types";
 
 const use = (over: Partial<StoreUse> = {}): StoreUse => ({
   id: "r1", at: new Date("2026-11-15T17:30:00Z"), timeZone: "America/Sao_Paulo", schoolName: "Colégio Aurora", memberCode: "AUR-7F4K2", memberKind: "student",
-  benefitTitle: "20% no almoço", attendant: "Sérgio", purchaseCents: 4500, discountCents: 900, savedCents: 900, status: "approved", courtesy: false, cancelReason: null, ...over,
+  benefitTitle: "20% no almoço", attendant: "Sérgio", purchaseCents: 4500, discountCents: 900, savedCents: 900, status: "approved", courtesy: false, cancelReason: null, cancellable: false, ...over,
 });
 
 const lines = (csv: string) => csv.replace(/^﻿/, "").split("\r\n").filter(Boolean);
