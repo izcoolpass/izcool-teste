@@ -1,8 +1,106 @@
-# izcool pass — PRD v1.0
+# izcool pass — PRD v1.1
 ### Carteirinha Digital de Estudante + Rede de Parceiros Verificada
 
-**Data:** 10/09/2026 · **Status:** decisões fechadas, pronto para implementação
-**Piloto:** 1 unidade KNN Idiomas, ~50 alunos · **Prazo do piloto:** 7 dias
+**v1.0:** 10/09/2026 (decisões fechadas, pronto para implementação) · **v1.1:** 29/11/2026 (conferido contra o
+código e as decisões até D146) · **Piloto:** 1 unidade KNN Idiomas, ~50 alunos, **em produção desde 22/11/2026**
+
+**Como ler.** O §0 diz o que está entregue, o que mudou e o que falta, seção por seção. Do §1 em diante fica o
+texto da v1.0, que explica o porquê de cada regra; onde uma decisão posterior mudou a regra, uma nota
+**→ Dnnn** aponta para ela. Quando o texto e o [DECISIONS.md](DECISIONS.md) divergem, vale o DECISIONS.md. O
+andamento semana a semana está no [ROADMAP.md](ROADMAP.md); o que ainda não foi feito, no [BACKLOG.md](BACKLOG.md).
+
+---
+
+## 0. Onde estamos (29/11/2026)
+
+### 0.1 Situação por seção
+
+✅ entregue · 🔄 entregue com regra diferente da v1.0 · 🟡 parcial · ⏳ backlog · ⛔ fora do v1
+
+| § | Tema | Situação | Onde está a regra |
+|---|---|---|---|
+| 1.1 | Sem QR code, CPF ou código + foto | ✅ | D01, D06 |
+| 1.2 | Marca em um arquivo, carteirinha white-label | ✅ Nome definido: izcool pass; identidade v1.3 | D34, D35, D86, D123 |
+| 2 | Tenancy com rede opcional, parceiro fora do tenant | ✅ Redes criadas pelo super admin | D02, D146 |
+| 2 | Papéis | 🔄 Papéis de conta: `super_admin`, `network_admin`, `school_admin`, `school_staff`, `partner_owner`. Aluno, funcionário e dependente são carteirinhas; atendente é PIN, não conta. Novos: funcionário, responsável, cliente Empresa | D48, D64, D134, D143 |
+| 2.1 | Atendente por PIN | ✅ Mais o link do balcão com código pessoal, sem o painel do dono | D104, D139 |
+| 2.1 | Impersonação | ⏳ | D73 |
+| 3 | Mapa de telas | 🔄 Rotas reais no §0.3 | — |
+| 4.1 | Onboarding da escola | ✅ Contrato da escola aceito no primeiro acesso | D83, D126 |
+| 4.2 | Importação CSV idempotente, `full_sync` | ✅ Também funcionários e responsáveis; conserta o que o Excel estraga | D11, D129, D135 |
+| 4.2 | Google Planilha | ⏳ | D37 |
+| 4.3 | Primeiro acesso, foto, moderação com motivo | ✅ Convite por e-mail ou código de ativação; link nunca aparece para operador | D71, D80, D89 |
+| 4.4 | Dependentes com fila da escola | 🔄 Funcionário também tem; o super admin liga por instituição; vagas pagas "EM BREVE" | D144 |
+| 4.5 | Suspensão em cascata | ✅ No banco e nos avisos (D145); a ciência na tela de pagamento depende da cobrança | D18, D144, D145 |
+| 5.1–5.2 | Balcão: PIN → CPF ou código → servidor decide | ✅ Busca por CPF com mais de uma carteirinha mostra todas | D104, D140 |
+| 5.3 | Foto grande, nascimento na tela | ✅ O toque extra "conferi a foto" a cada N usos não foi feito (cada confirmação grava `photo_confirmed`) | D40, D108 |
+| 5.4 | Checagens no servidor | ✅ "Escola adimplente" ainda não existe (sem cobrança) | D31, D104 |
+| 5.5 | Tela verde/vermelha | 🔄 A cor emoldura o conteúdo em vez de cobrir a tela; foto não desbota | D54, D68, D108 |
+| 5.6 | Cancelamento em 24h | 🔄 Só o atendente que registrou; o dono cancelar qualquer um está no backlog | D13, D67 |
+| 5.7 | Modo offline | ⏳ Colunas já existem; a carteirinha salva mostra o cartão sem internet | D19, D93 |
+| 6.1 | Regras de limite de uso | ✅ As 9 regras e escopo `member`/`family` | D103 |
+| 6.2 | Tipos de oferta | 🟡 Permanente, relâmpago, aniversariante, primeira visita; faltam 5 | D103 |
+| 6.3 | Aprovação e teto de promoções | ✅ Teto de push ⏳ (sem push) | D16, D70, D103 |
+| 7 | Modelo de dados | 🔄 Nomes e RLS mudaram; ver §7 | D62, D63, D76, D97 |
+| 8.1 | Dados do super admin | 🟡 Totais, ranking, parcerias e pausas; faltam MRR real, health score, filtros por região | D141, D142 |
+| 8.2–8.3 | Dados da escola e da loja | ✅ Só números somados | D105, estatísticas da escola e da loja |
+| 8.4 | "Você já economizou" | ✅ | D105 |
+| 8.5 | PDF mensal, NPS, heatmap | ⏳ | — |
+| 9 | Aceites versionados, parceiro sem CPF | ✅ Textos editados no admin com versão agendada | D42, D126 |
+| 9 | Retenção | 🔄 12 meses depois do fim da matrícula, apaga a linha, fica a lápide | D56–D60, D100 |
+| 9 | Revisão jurídica | ⏳ Antes do lançamento comercial | D43 |
+| 10 | Planos e preços | 🟡 Configurados no admin, sem cobrança | D132 |
+| 10.2 | Pacote de dependentes (Asaas) | ⏳ | D25, D73 |
+| 12 | Roadmap | Substituído pelo [ROADMAP.md](ROADMAP.md) | — |
+| 15 | Aceite do dia 7 | ✅ Roteiro em [ACEITE.md](ACEITE.md); item 13 segue D66 (5 buscas sem resultado em 15 min ou 120 por hora) | D66 |
+| 16 | Pendências de terceiros | Domínio resolvido; jurídico e API da KNN seguem | D124 |
+
+### 0.2 Entregue além da v1.0
+
+- **Funcionários** com carteirinha; a mesma pessoa em duas escolas, com os benefícios juntos no app (D48, D49, D140).
+- **Responsável** pelo aluno menor: até 2, ligado pela escola, pela planilha ou a pedido (D134–D136).
+- **Cliente Empresa**: colaboradores e RH com as mesmas telas (D143).
+- **Cortesia** no balcão: uma vez por pessoa, com aviso à escola (D104).
+- **Caixa de avisos** do membro e avisos da escola (D145; é a `/notificacoes` da v1.0, sem push).
+- **Super admin**: endereço próprio com verificação em duas etapas, contas, segurança, auditoria, edição de
+  escolas e parceiros, planos, textos legais, textos do site, ícones, redes e estatísticas (D116–D120, D126,
+  D130–D133, D141, D146).
+- **Site de apresentação** em `izcool.com.br` e **demonstração** em `demo.izcool.com.br` (D121, D122, D124).
+- **PWA** instalável e carteirinha salva no aparelho (D92, D93, D109).
+- **Retenção LGPD** e partições anuais de `redemptions` e `audit_logs` (D97, D100, D101).
+
+### 0.3 Rotas da v1.0 → rotas reais
+
+| v1.0 | Hoje |
+|---|---|
+| `/convite/[token]` | `/convite` (o link do e-mail passa por `/auth/confirm`, D79) |
+| `/carteira` | `/escolher-perfil` (um perfil por carteirinha, D49, D64) |
+| `/beneficios`, `/historico`, `/dependentes`, `/notificacoes` | `/carteirinha/beneficios`, `/carteirinha/historico`, `/carteirinha/dependentes`, `/carteirinha/notificacoes` |
+| `/perfil` | `/carteirinha/conta`, `/carteirinha/dados` (pedido de correção), `/carteirinha/foto` |
+| `/validar`, `/validar/registros` | `/parceiro/balcao` (aparelho do dono) e `/balcao/<código>` (aparelho do atendente), cada um com `/registros` |
+| `/parceiro/beneficios`, `/parceiro/promocoes` | `/parceiro/ofertas` |
+| `/parceiro` dashboard | `/parceiro` e `/parceiro/estatisticas` |
+| `/escola/relatorios`, `/escola` dashboard | `/escola` e `/escola/estatisticas` |
+| `/escola/comunicacao` | `/escola/avisos` (só na caixa do app, sem push nem e-mail em massa) |
+| — | `/escola/funcionarios`, `/escola/codigos`, `/escola/dependentes`, `/escola/ofertas` |
+| `/admin/usuarios` | `/admin/contas` |
+| `/admin/config` | `/admin/planos`, `/admin/marca`, `/admin/site`, `/admin/documentos` |
+| — | `/admin/redes`, `/admin/estatisticas`, `/admin/seguranca`, `/admin/retencao` |
+| `/` landing | site em `izcool.com.br` (D124) |
+| `/e/[slug]` | ⏳ backlog |
+
+### 0.4 O que falta para cumprir a v1.0
+
+Em ordem de impacto no negócio (§10.3 diz que o pacote de dependentes é o modelo de negócio):
+
+1. **Cobrança (Asaas):** pacote de dependentes, inadimplência, "escola adimplente" no balcão, aviso de perda sem
+   estorno na tela de pagamento (§4.5, §5.4, §10). Precisa da conta Asaas do dono.
+2. **Revisão jurídica** dos textos legais (D43), antes do lançamento comercial.
+3. **Push** com o teto semanal (§6.3), e os tipos de oferta que dependem dele: evento, estoque limitado,
+   reconquista, horário morto, progressiva (§6.2).
+4. **Dados:** MRR e health score do super admin (§8.1), PDF mensal e NPS (§8.5).
+5. **Dono da loja cancela qualquer registro** (D67), **impersonação** (§2.1), **modo offline** (§5.7),
+   **vitrine `/e/[slug]`**, **Google Planilha**, toque extra de "conferi a foto" (§5.3).
 
 ---
 
@@ -76,6 +174,11 @@ restaurante atender KNN, Wizard e a faculdade da cidade — e é o que faz a red
 | `partner_owner` | Perfil, benefícios, promoções, equipe, dashboard, validar |
 | `partner_staff` | **Só validar + ver e cancelar os próprios registros** |
 
+> **→ D48, D64, D134, D143.** Os papéis de conta hoje são `super_admin`, `network_admin`, `school_admin`,
+> `school_staff` e `partner_owner`. Aluno, funcionário e dependente são carteirinhas (`members`) ligadas a uma
+> conta; o atendente é um PIN em `partner_staff`, sem conta. O responsável por aluno menor abre a carteirinha do
+> filho (D134). No cliente Empresa, aluno e funcionário viram colaborador e a coordenação vira RH (D143).
+
 ### 2.1 Atendentes por PIN
 
 O dispositivo do balcão fica logado no parceiro; cada atendente digita um **PIN de 4 dígitos** antes de
@@ -85,13 +188,18 @@ Isso não é conveniência, é requisito: a regra "o atendente só cancela o reg
 se cada atendente for identificável. Com um login coletivo, não existe "ele mesmo".
 
 **Impersonação** (suporte) é exclusiva do `super_admin`, exige justificativa escrita, mostra banner vermelho
-permanente, expira em 30 minutos e vai inteira para a auditoria.
+permanente, expira em 30 minutos e vai inteira para a auditoria. **→ Backlog (D73).**
+
+> **→ D139.** Além do aparelho logado do dono, cada loja tem um link `/balcao/<código>`: o atendente libera o
+> aparelho uma vez com um código pessoal e depois só digita o PIN, sem acesso ao painel da loja.
 
 ---
 
 ## 3. Mapa de telas
 
 `[S1]` = semana 1 (piloto) · `[S2]` = semanas 2–3 · `[BL]` = backlog
+
+> **→ §0.3.** Estas são as rotas planejadas na v1.0; as rotas reais e a correspondência estão no §0.3.
 
 ### 3.1 Público
 
@@ -239,6 +347,11 @@ aprovação de template, verificação do número). A solução é o **aluno** c
 já preenchida no momento em que envia o pedido — quem dispara é ele, não o servidor. Custo zero, e o aluno
 tem todo o interesse em avisar. O e-mail automático para a escola acontece em paralelo, como garantia.
 
+> **→ D144.** Todo titular pede dependentes, aluno ou funcionário/colaborador (revoga a parte de D48). O super
+> admin liga a função por instituição; as vagas grátis vêm das configurações da escola e as pagas mostram
+> "EM BREVE" até a cobrança. A escola ou o RH aprova em `/escola/dependentes`, e o titular é avisado na caixa de
+> avisos (D145).
+
 ### 4.5 Perda de benefícios em cascata
 
 **Aluno suspenso → todos os dependentes suspensos junto, inclusive os pagos, sem estorno.**
@@ -307,7 +420,8 @@ a pessoa tiver mudado de visual. O sistema não obriga nada e não expõe dado n
 digita).
 
 **Diligência registrada:** a cada N validações o sistema pede um segundo toque de *"confirmo que conferi a
-foto"* e registra. Vira prova se houver disputa.
+foto"* e registra. Vira prova se houver disputa. **→ Não feito:** cada confirmação grava
+`photo_confirmed`, mas o toque extra a cada N usos está no §0.4.
 
 ### 5.4 O servidor decide — sempre
 
@@ -358,11 +472,17 @@ Lida em 2 segundos, por alguém apressado, com o cliente na frente. Legível a u
   uma métrica de desistência no balcão que nenhum concorrente tem.
 - **Motivo sempre explícito**, apontando para a escola e nunca acusando o cliente na frente da fila.
 
+> **→ D108.** A pedido do dono, a cor do veredito emoldura os cartões em vez de cobrir a tela, e a foto não
+> desbota na recusa (o rosto precisa continuar comparável).
+
 ### 5.6 Cancelamento
 
 Janela de **24h**. `partner_staff` cancela **apenas** registros com `validated_by` = ele mesmo;
 `partner_owner` cancela qualquer um da loja. Nada é apagado: vira `result = cancelled` com `cancelled_by`,
 `cancelled_at` e motivo. As métricas descontam; a auditoria mantém.
+
+> **→ D67.** Hoje só o atendente que registrou cancela, em até 24h. O dono da loja cancelar qualquer registro
+> está no backlog.
 
 ### 5.7 Modo offline [S2]
 
@@ -417,6 +537,9 @@ Opção `family` para o parceiro que achar 4 cotas separadas caro demais.
 Os três em negrito só são possíveis **porque temos o log de validações**. Nenhum concorrente de carteirinha
 oferece promoção automática de aniversário ou de reconquista — é o que prende o parceiro na rede.
 
+> **→ D103.** Entregues: permanente, relâmpago (até 14 dias), aniversariante e primeira visita. Os outros cinco
+> estão no backlog.
+
 ### 6.3 Aprovação e tetos
 
 Configurável por escola; **default: o parceiro publica sozinho** e a escola pode remover depois. Promoção
@@ -434,6 +557,14 @@ vira notificação.
 ---
 
 ## 7. Modelo de dados (Supabase / Postgres)
+
+> **→ D62, D63, D75, D76, D97.** O esboço abaixo é o da v1.0. A fonte da verdade são as migrations em
+> `supabase/migrations/` (espelho tipado em `db/schema/`). Diferenças principais: tabelas no schema `app`, fora da
+> Data API, e o navegador nunca fala com o banco; `profiles` virou `accounts` + `role_assignments`;
+> `validations` e `validation_attempts` viraram `redemptions` e `redemption_attempts`; `redemptions` e
+> `audit_logs` são particionadas por ano; RLS consulta `role_assignments`/`members` por funções `SECURITY DEFINER`,
+> sem claims no JWT; CPF guardado cifrado + HMAC (D72, D77); as estatísticas são consultas somadas com índices, sem
+> views materializadas.
 
 ```
 networks             id, name, slug, logo_url, status
@@ -612,8 +743,10 @@ mudar, o aceite é pedido de novo — sem isso o consentimento não prova nada.
 - O parceiro vê: foto, nome, escola, status, código, data de nascimento e histórico de visitas **naquele
   parceiro**. Nada mais. Nunca e-mail, telefone ou CPF completo.
 - Fotos em bucket privado, servidas só pela rota do app que confere o acesso a cada pedido (D90). Nunca bucket público.
-- **Retenção: 5 anos anonimizados.** Membro cancelado tem os dados pessoais anonimizados; `validations`
-  permanece com o vínculo quebrado, como dado estatístico.
+- ~~**Retenção: 5 anos anonimizados.**~~ **→ D56–D60, D100:** 12 meses depois do fim da matrícula o cadastro é
+  apagado (a linha, não os campos), o histórico de uso sobrevive e fica uma lápide com o HMAC do CPF.
+- **→ D126:** os textos legais são editados em `/admin/documentos` (Termos de Uso, Política de Privacidade,
+  Contrato da escola, Termo do parceiro), com versão agendada e novo aceite escolhido a cada publicação.
 - Rate limit e `validation_attempts` (§5.2) são o controle que prova que não permitimos varredura da base.
 
 ---
@@ -628,6 +761,8 @@ mudar, o aceite é pedido de novo — sem isso o consentimento não prova nada.
 | Crescimento | até 500 | R$ 120 |
 | Rede | até 1.000 | R$ 220 |
 | Rede+ | acima de 1.000 | sob consulta |
+
+> **→ D132.** Os planos e valores são configurados em `/admin/planos`; ainda não há cobrança.
 
 **O parceiro nunca paga.** É a contrapartida do desconto que ele concede, e é o que mantém a rede crescendo
 sem esforço comercial.
@@ -674,6 +809,9 @@ comunicação em massa · destaque patrocinado.
 ---
 
 ## 12. Roadmap
+
+> **→ [ROADMAP.md](ROADMAP.md).** O plano abaixo é o da v1.0 e está cumprido, com outra ordem (fases 1–10 do
+> ROADMAP). O que falta está no §0.4 e no ROADMAP.
 
 ### Semana 1 — piloto no ar (50 alunos, 1 unidade KNN)
 
@@ -746,7 +884,8 @@ Testados manualmente, ponta a ponta, **em produção**:
 10. Mesmo aluno no mesmo dia → **`limite_atingido`** com a data de liberação
 11. Tentativa às 16h → **`fora_do_horario`** · aluno suspenso → **`aluno_suspenso`**
 12. Atendente A **não** cancela o registro de B; cancela o próprio dentro de 24h
-13. 25 CPFs inexistentes seguidos → atendente bloqueado, escola alertada
+13. 25 CPFs inexistentes seguidos → atendente bloqueado, escola alertada **(→ D66: 5 buscas sem resultado em
+    15 min ou 120 por hora)**
 14. Importação de 50 alunos; **reimportar o mesmo arquivo não duplica nada**
 15. Escola A não enxerga **nenhum** dado da escola B *(automatizado)*
 16. Carteirinha instala na tela de início do iPhone e do Android; Lighthouse >=90 em 4G real
@@ -758,6 +897,6 @@ motivo de recusa) · idempotência da importação · cada `limit_rule` · trava
 
 ## 16. Decisões pendentes de terceiros
 
-- **Domínio** — o nome é "izcool pass" (D86); o produto opera em subdomínio da Vercel até lá; a marca vive só em `config/brand.ts`
+- ~~**Domínio**~~ — resolvido: `izcool.com.br` (site), `app.izcool.com.br`, `admin.izcool.com.br` (D119, D124)
 - **Revisão jurídica** dos 6 documentos do §9, antes do lançamento comercial
 - **API da KNN** para sincronizar matrículas — se surgir, o schema já está preparado (`external_id`, `source`)

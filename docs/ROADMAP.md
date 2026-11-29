@@ -149,6 +149,14 @@ códigos para o suporte) em formulários e telas de erro; cadeia de auditoria ex
     e avisos da escola.
 13. **Feito (D146):** a super admin cria redes e administradoras de rede em `/admin/redes` (criar, renomear, unidades, adicionar, remover, reenviar convite, corrigir e-mail).
 
+14. **Feito no código (branch `docs/prd-v1-1`):** [PRD.md](PRD.md) v1.1, com a situação de cada seção, as rotas reais e o
+    que falta para cumprir a v1.0 (§0); D110–D146 voltaram para o log do DECISIONS.md (estavam na tabela "a revisitar").
+    E2E de dependentes (o titular pede, a coordenação aprova, o aviso chega), com o login de teste próprio
+    `seed-titular`. Correção: "Pedido enviado" e o botão do WhatsApp (D38) sumiam quando o pedido ocupava a última vaga.
+
+**O que falta para cumprir o PRD** está no [PRD.md](PRD.md) §0.4: cobrança (Asaas), revisão jurídica, push e os
+outros tipos de oferta, MRR e health score, e os itens menores (dono cancela, impersonação, offline, vitrine).
+
 **Sugestões do assistente:** revisão jurídica dos textos legais (D43); uma segunda pessoa com acesso às contas;
 teste automático do balcão de ponta a ponta no Playwright; a escola ver quais lojas os alunos mais usam
 (argumento de venda para renovar a parceria).
