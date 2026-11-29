@@ -22,6 +22,7 @@ export { networkReportDeps, settingsActor, settingsDeps, tenancyActor, tenancyDe
 
 // UI
 export { LogoForm } from "./ui/logo-form";
+export { INVITE_LABEL } from "./ui/invite-label";
 export { NetworkAttention, UnitAlertList, unitAlertText } from "./ui/network-attention";
 export { UnitFacts, UnitMembers, UnitStaffList } from "./ui/network-unit";
 export { ChipLinks, networkHref, PeriodLinks, UnitComparison } from "./ui/network-views";
@@ -40,3 +41,14 @@ export type { SchoolEditView } from "./application/edit-ports";
 export { schoolEditStore } from "./infrastructure/school-edit-store";
 export { schoolEditDeps } from "./infrastructure/wiring";
 export { SchoolEditForm } from "./ui/school-edit-form";
+
+// D146 · the super admin creates and manages networks and their administrators
+export { addNetworkAdmin, correctNetworkAdminEmail, createNetwork, removeNetworkAdmin, renameNetwork, resendNetworkAdminInvite } from "./application/networks";
+export type { NetworkAdminDetail, NetworkAdminRow, NetworkRow } from "./application/read-models";
+export { NETWORK_STATUS_LABEL } from "./domain/network";
+export { listNetworks, networkAdminDetail } from "./infrastructure/network-admin-queries";
+export { networkDeps } from "./infrastructure/wiring";
+export { NetworkAdminsCard } from "./ui/network-admins-card";
+export { RenameNetworkDialog } from "./ui/network-dialogs";
+export { NetworkForm } from "./ui/network-form";
+export { NetworkStatusBadge } from "./ui/network-status-badge";

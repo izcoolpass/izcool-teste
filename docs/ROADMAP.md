@@ -147,7 +147,7 @@ códigos para o suporte) em formulários e telas de erro; cadeia de auditoria ex
     dependentes (as tabelas e as regras do banco já existem).
 12. **Feito (D145, PR de `feat/member-notifications`, depois do PR de dependentes):** caixa de notificações do membro
     e avisos da escola.
-13. Tela para criar rede e administrador de rede (hoje só o seed de testes cria; ver PILOTO.md §9).
+13. **Feito (D146):** a super admin cria redes e administradoras de rede em `/admin/redes` (criar, renomear, unidades, adicionar, remover, reenviar convite, corrigir e-mail).
 
 **Sugestões do assistente:** revisão jurídica dos textos legais (D43); uma segunda pessoa com acesso às contas;
 teste automático do balcão de ponta a ponta no Playwright; a escola ver quais lojas os alunos mais usam

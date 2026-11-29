@@ -126,3 +126,28 @@ export interface FormOptions {
   plans: Array<{ id: string; name: string; maxMembers: number }>;
   networks: Array<{ id: string; name: string }>;
 }
+
+/** D146 - one network in the super admin's list. */
+export interface NetworkRow {
+  id: string;
+  name: string;
+  slug: string;
+  status: "active" | "suspended" | "cancelled";
+  units: number;
+  admins: number;
+}
+
+export interface NetworkAdminRow {
+  accountId: string;
+  fullName: string;
+  email: string;
+  accountStatus: "invited" | "active" | "suspended";
+  /** Other active roles or cards on the account: its e-mail is then not this network's to change (D113). */
+  otherRoles: number;
+}
+
+export interface NetworkAdminDetail extends NetworkRow {
+  createdAt: string;
+  schools: Array<{ id: string; name: string; status: "trial" | "active" | "suspended" | "cancelled" }>;
+  adminRows: NetworkAdminRow[];
+}

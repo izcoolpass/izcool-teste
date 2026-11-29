@@ -4,7 +4,7 @@ import { z } from "zod";
 import { BarChart3, Pencil } from "lucide-react";
 import { dependentsEnabledOf } from "@/modules/dependents";
 import { requireActor, SubmitForm } from "@/modules/identity";
-import { CoordinatorEmailDialog, inviteStatuses, schoolDetail, schoolEditStore, SchoolStatusBadge, SchoolStatusDialog, type InviteStatus, type SchoolDetail } from "@/modules/tenancy";
+import { CoordinatorEmailDialog, INVITE_LABEL, inviteStatuses, schoolDetail, schoolEditStore, SchoolStatusBadge, SchoolStatusDialog, type SchoolDetail } from "@/modules/tenancy";
 import { CLIENT_KIND_LABEL, clientTerms } from "@/shared/domain/client-terms";
 import { formatBrPhone } from "@/shared/domain/phone";
 import { Alert } from "@/shared/ui/alert";
@@ -19,13 +19,6 @@ import { changeSchoolStatusAction, correctCoordinatorEmailAction, resendInviteAc
 import { AdminMemberList } from "./_member-list";
 
 export const metadata: Metadata = { title: "Instituição" };
-
-const INVITE_LABEL: Record<InviteStatus["status"], { text: string; tone: "info" | "success" | "warning" | "danger" }> = {
-  pending: { text: "Convite na fila de envio", tone: "info" },
-  sent: { text: "Convite enviado", tone: "success" },
-  failed: { text: "Convite não entregue", tone: "danger" },
-  dead: { text: "Convite não entregue", tone: "danger" },
-};
 
 function Facts({ school, dependents }: { school: SchoolDetail; dependents: boolean }) {
   const t = clientTerms(school.kind);

@@ -4,6 +4,7 @@ import { executorOf, type SqlExecutor } from "@/shared/infrastructure/db/executo
 import { withSystemTransaction } from "@/shared/infrastructure/db/privileged";
 import type { TenancyStore } from "../application/ports";
 import type { InviteStatus } from "../application/read-models";
+import { requeueInvitedSql, schoolScope } from "./invite-scope-sql";
 import { findInvitedCoordinator, insertSchoolWithCoordinator, replaceCoordinatorEmailSql } from "./school-sql";
 
 const TAKEN_SLUG = ["Este identificador já é usado por outra escola."];
@@ -19,20 +20,8 @@ export function conflictFromError(error: unknown): Record<string, string[]> | nu
   return null;
 }
 
-/** Retires older pending invites for the account, then queues a fresh one (one pending invite at a time). */
-export async function requeueInviteSql(tx: SqlExecutor, schoolId: string, accountId: string): Promise<"queued" | "not_invited"> {
-  const [target] = await tx.execute<{ email: string; full_name: string }>(sql`
-    select a.email::text as email, a.full_name from app.accounts a
-      join app.role_assignments ra on ra.account_id = a.id and ra.school_id = ${schoolId} and ra.role = 'school_admin' and ra.status = 'active'
-     where a.id = ${accountId} and a.status = 'invited'`);
-  if (!target) return "not_invited";
-  await tx.execute(sql`update app.outbox set status = 'failed', processed_at = now(), last_error = 'Substituído por um novo envio.'
-    where topic = 'auth.invite' and status = 'pending' and payload->>'account_id' = ${accountId}`);
-  await tx.execute(sql`insert into app.outbox (topic, payload) values ('auth.invite',
-    ${JSON.stringify({ account_id: accountId, email: target.email, full_name: target.full_name })}::text::jsonb)`);
-  await tx.execute(sql`select app.write_audit('school.invite_resend', 'account', ${accountId}::uuid, ${schoolId}::uuid, null, null, null, null)`);
-  return "queued";
-}
+/** Retires older pending invites for the account, then queues a fresh one; audit `school.invite_resend`. */
+export const requeueInviteSql = (tx: SqlExecutor, schoolId: string, accountId: string) => requeueInvitedSql(tx, schoolScope(schoolId), accountId);
 
 /**
  * School onboarding writes the coordinator's account row (no session may create accounts), so it
