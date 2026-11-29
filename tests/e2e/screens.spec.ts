@@ -11,7 +11,7 @@ const axePath = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
 
 const ROLES = {
   public: { env: null, routes: ["/login", "/site"] },
-  ADMIN: { env: "ADMIN", routes: ["/admin", "/admin/escolas"] },
+  ADMIN: { env: "ADMIN", routes: ["/admin", "/admin/escolas", "/admin/redes"] },
   NETWORK: { env: "NETWORK", routes: ["/rede"] },
   COORDINATOR: { env: "COORDINATOR", routes: ["/escola", "/escola/dependentes", "/escola/avisos"] },
   STUDENT: { env: "STUDENT", routes: ["/carteirinha", "/carteirinha/notificacoes", "/carteirinha/dependentes"] },
