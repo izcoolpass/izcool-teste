@@ -19,6 +19,8 @@ supabase/.temp
 # tests
 playwright-report
 test-results
+# Playwright saved sessions (login cookies): never commit
+playwright/.auth/
 blob-report
 
 # os / editor
