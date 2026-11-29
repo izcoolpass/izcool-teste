@@ -35,8 +35,8 @@ describe("site content domain (D130)", () => {
   });
 
   it("keeps the hard-coded copy as the default of every editable key", () => {
-    expect(DEFAULT_COPY["home.title"]).toBe("A sua escola\nabre {portas}\nno bairro.");
-    expect(DEFAULT_COPY["footer.tagline"]).toBe("A sua escola abre portas no bairro.");
+    expect(DEFAULT_COPY["home.title"]).toBe("A carteirinha que\nabre {portas}\nno bairro.");
+    expect(DEFAULT_COPY["footer.tagline"]).toBe("A carteirinha que abre portas no bairro.");
     expect(DEFAULT_COPY["contact.email"]).toBe("contato@izcool.com.br");
     expect(DEFAULT_COPY["contact.whatsapp"]).toBe("");
     expect(SITE_KEYS).toHaveLength(4 * 6 + 3);

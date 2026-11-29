@@ -3,7 +3,7 @@ import { NETWORK_PERIODS, REPORT_TIME_ZONE, type NetworkPeriod } from "@/modules
 import { decimalStringToCents } from "@/shared/domain/money";
 import type { SqlExecutor } from "@/shared/infrastructure/db/executor";
 export { isSuperAdminSql } from "@/shared/infrastructure/db/is-super-admin";
-import type { Pair, RankRow, StatisticsData } from "../application/ports";
+import type { OwnStatisticsData, Pair, RankRow, StatisticsData } from "../application/ports";
 import type { StatisticsScope } from "../domain/statistics";
 
 /** Aggregate reads of D141. Each function runs inside the caller's transaction; nothing is summed in JS. */
@@ -165,4 +165,52 @@ export async function statisticsSql(tx: SqlExecutor, period: NetworkPeriod, scop
     pausesSql(tx, period, scope),
   ]);
   return { scopeName, clients, cards, usage, ranking, partnerships, pauses };
+}
+
+/** The role behind an own-statistics read is still active (a school role for a school, the owner for a store). */
+export async function holdsScopeSql(tx: SqlExecutor, accountId: string, scope: StatisticsScope): Promise<boolean> {
+  const role = scope.kind === "escola"
+    ? sql`ra.school_id = ${scope.id}::uuid and ra.role in ('school_admin', 'school_staff')`
+    : scope.kind === "loja" ? sql`ra.partner_id = ${scope.id}::uuid and ra.role = 'partner_owner'` : sql`false`;
+  const [r] = await tx.execute<{ ok: boolean }>(sql`
+    select exists (select 1 from app.role_assignments ra where ra.account_id = ${accountId}::uuid and ra.status = 'active' and ${role}) as ok`);
+  return r?.ok === true;
+}
+
+/** Store only: approved uses per ISO weekday and per 3-hour band in the period, São Paulo time, counted in SQL. */
+async function rhythmSql(tx: SqlExecutor, period: NetworkPeriod, partnerId: string): Promise<NonNullable<OwnStatisticsData["rhythm"]>> {
+  const where = sql`r.status = 'approved' and r.created_at >= ${windows(period).cs} and r.partner_id = ${partnerId}::uuid`;
+  const local = sql`(r.created_at at time zone ${REPORT_TIME_ZONE})`;
+  const [days, bands] = await Promise.all([
+    tx.execute<{ k: number; uses: number }>(sql`select extract(isodow from ${local})::int as k, count(*)::int as uses from app.redemptions r where ${where} group by 1`),
+    tx.execute<{ k: number; uses: number }>(sql`select (extract(hour from ${local})::int / 3) as k, count(*)::int as uses from app.redemptions r where ${where} group by 1`),
+  ]);
+  const byWeekday = Array.from({ length: 7 }, () => 0);
+  const byBand = Array.from({ length: 8 }, () => 0);
+  for (const d of days) byWeekday[n(d.k) - 1] = n(d.uses);
+  for (const b of bands) byBand[n(b.k)] = n(b.uses);
+  return { byWeekday, byBand };
+}
+
+async function staffRankingSql(tx: SqlExecutor, period: NetworkPeriod, partnerId: string): Promise<RankRow[]> {
+  const rows = await tx.execute<{ id: string; name: string; uses: number }>(sql`
+    select st.id, st.display_name::text as name, count(*)::int as uses
+      from app.redemptions r join app.partner_staff st on st.id = r.staff_id
+     where r.status = 'approved' and r.created_at >= ${windows(period).cs} and r.partner_id = ${partnerId}::uuid
+     group by st.id, st.display_name order by uses desc, name limit 5`);
+  return rows.map((r) => ({ id: r.id, name: r.name, detail: null, uses: n(r.uses) }));
+}
+
+/** A school's or a store's own numbers (null when the client does not exist). A store never gets card counts. */
+export async function ownStatisticsSql(tx: SqlExecutor, period: NetworkPeriod, scope: StatisticsScope): Promise<OwnStatisticsData | null> {
+  const scopeName = await scopeNameSql(tx, scope);
+  if (scopeName === null) return null;
+  if (scope.kind === "loja") {
+    const [usage, ranking, rhythm, staff] = await Promise.all([
+      usageSql(tx, period, scope), rankingSql(tx, period, scope), rhythmSql(tx, period, scope.id), staffRankingSql(tx, period, scope.id),
+    ]);
+    return { scopeName, usage, cards: null, ranking: { schools: ranking.schools, stores: [], offers: ranking.offers, staff }, rhythm };
+  }
+  const [cards, usage, ranking] = await Promise.all([cardsSql(tx, scope), usageSql(tx, period, scope), rankingSql(tx, period, scope)]);
+  return { scopeName, usage, cards, ranking: { schools: [], stores: ranking.stores, offers: ranking.offers, staff: [] }, rhythm: null };
 }

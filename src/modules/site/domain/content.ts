@@ -13,10 +13,10 @@ export type PageField = (typeof PAGE_FIELDS)[number];
 
 export type SiteKey = `${CopyPage}.${PageField}` | "footer.tagline" | "contact.email" | "contact.whatsapp";
 
-export const PAGE_TITLE: Record<CopyPage, string> = { home: "Página inicial", alunos: "Alunos", escolas: "Escolas", lojas: "Lojas" };
+export const PAGE_TITLE: Record<CopyPage, string> = { home: "Página inicial", alunos: "Alunos", escolas: "Escolas e empresas", lojas: "Lojas" };
 
 export const SITE_LEAD = "Conte um pouco sobre a escola ou a empresa. A gente responde pelo e-mail ou pelo WhatsApp que você deixar.";
-export const SITE_TAGLINE = "A sua escola abre portas no bairro.";
+export const SITE_TAGLINE = "A carteirinha que abre portas no bairro.";
 
 const pageCopy = (c: Record<PageField, string>, page: CopyPage) => PAGE_FIELDS.map((f) => [`${page}.${f}`, c[f]] as const);
 
@@ -24,10 +24,10 @@ export const DEFAULT_COPY: Record<SiteKey, string> = Object.fromEntries([
   ...pageCopy(
     {
       eyebrow: "clube de benefícios do bairro",
-      title: "A sua escola\nabre {portas}\nno bairro.",
-      subtitle: "Os alunos mostram a carteirinha digital da escola nas lojas perto dela. A escola escolhe as lojas, e a loja confere o aluno no balcão.",
-      ctaLabel: "Quero levar para minha escola",
-      finalTitle: "Leve o Izcool pass para a sua escola",
+      title: "A carteirinha que\nabre {portas}\nno bairro.",
+      subtitle: "Alunos e colaboradores mostram a carteirinha digital nas lojas perto da escola ou da empresa. A instituição escolhe as lojas, e a loja confere a pessoa no balcão.",
+      ctaLabel: "Quero na minha escola ou empresa",
+      finalTitle: "Leve o Izcool pass para a sua escola ou empresa",
       finalText: SITE_LEAD,
     },
     "home",
@@ -45,11 +45,11 @@ export const DEFAULT_COPY: Record<SiteKey, string> = Object.fromEntries([
   ),
   ...pageCopy(
     {
-      eyebrow: "para escolas",
-      title: "Uma rede de benefícios\n{da sua escola}",
-      subtitle: "O Izcool pass entrega a carteirinha digital dos alunos e uma rede própria de lojas parceiras, com um painel para a escola cuidar de tudo.",
-      ctaLabel: "Quero levar para minha escola",
-      finalTitle: "Vamos conversar sobre\na sua escola?",
+      eyebrow: "para escolas e empresas",
+      title: "Uma rede de benefícios\n{da sua instituição}",
+      subtitle: "O Izcool pass entrega a carteirinha digital de alunos ou colaboradores e uma rede própria de lojas parceiras, com um painel para a escola ou o RH cuidar de tudo.",
+      ctaLabel: "Quero na minha escola ou empresa",
+      finalTitle: "Vamos conversar sobre\na sua instituição?",
       finalText: SITE_LEAD,
     },
     "escolas",
@@ -57,11 +57,11 @@ export const DEFAULT_COPY: Record<SiteKey, string> = Object.fromEntries([
   ...pageCopy(
     {
       eyebrow: "para lojas",
-      title: "Alunos do bairro,\nconferidos no {balcão}",
-      subtitle: "A loja entra por convite da escola, cria os benefícios e confere o aluno com o CPF ou o código, sem leitor de QR code.",
+      title: "Clientes do bairro,\nconferidos no {balcão}",
+      subtitle: "Atenda o público de escolas e empresas parceiras. A loja entra por convite, cria os benefícios e confere a pessoa com o CPF ou o código, sem leitor de QR code.",
       ctaLabel: "Falar com a gente",
-      finalTitle: "A escola do seu bairro\njá usa o Izcool pass?",
-      finalText: "A loja entra por convite da escola. Se a escola ainda não usa, fale com a gente.",
+      finalTitle: "Uma escola ou empresa\nperto já usa o Izcool pass?",
+      finalText: "A loja entra por convite de uma escola ou empresa. Se nenhuma perto de você usa ainda, fale com a gente.",
     },
     "lojas",
   ),
@@ -157,7 +157,7 @@ export function diffContent(before: StoredContent, after: StoredContent): { befo
 export const IMAGE_META: Record<ImageKey, { label: string; hint: string }> = {
   home: { label: "Imagem do topo da página inicial", hint: "Até 1600 px de largura, no mínimo 800 px." },
   alunos: { label: "Imagem do topo da página de alunos", hint: "Até 1600 px de largura, no mínimo 800 px." },
-  escolas: { label: "Imagem do topo da página de escolas", hint: "Até 1600 px de largura, no mínimo 800 px." },
+  escolas: { label: "Imagem do topo da página de escolas e empresas", hint: "Até 1600 px de largura, no mínimo 800 px." },
   lojas: { label: "Imagem do topo da página de lojas", hint: "Até 1600 px de largura, no mínimo 800 px." },
   og: { label: "Imagem de compartilhamento", hint: "Aparece quando o link do site é compartilhado. Vira 1200 × 630 px; envie uma imagem de pelo menos esse tamanho." },
 };

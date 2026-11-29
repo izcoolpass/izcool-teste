@@ -132,7 +132,10 @@ códigos para o suporte) em formulários e telas de erro; cadeia de auditoria ex
 
 **Próximas funções, nesta ordem** (descritas em [BACKLOG.md](BACKLOG.md), seção "Próximas evoluções")
 8. **Feito:** balcão do balconista (D139, PR #33), aluno em duas escolas (D140, PR #34) e estatísticas do super
-   admin (D141, PR #35). Falta: estatísticas da loja, da escola e da rede.
+   admin (D141, PR #35). **Feito no código (branch `feat/client-statistics`):** `/escola/estatisticas` (carteirinhas,
+   uso e economia, lojas e ofertas mais usadas) e `/parceiro/estatisticas` (uso e economia, instituições, ofertas e
+   atendentes mais usados, dias e horários de movimento), só números somados. A rede já tinha os números por
+   unidade (D94–D96). O site fala com escolas e empresas (D143).
 9. **Feito no código (D142):** histórico de pausas das parcerias, com o bloco "Pausas das parcerias" nas estatísticas.
 10. **Feito no código (D143):** tipo do cliente, Escola ou Empresa, com as palavras de cada tipo nas telas.
 11. Dependentes: o aluno ou colaborador pede, a escola ou o RH aprova, e a escola ou o RH escolhe se libera

@@ -1,7 +1,7 @@
 import { afterAll, describe, expect, it } from "vitest";
 import { adminStatistics } from "@/modules/statistics/application/statistics";
 import type { StatisticsActor, StatisticsStore } from "@/modules/statistics/application/ports";
-import { isSuperAdminSql, statisticsSql } from "@/modules/statistics/infrastructure/statistics-sql";
+import { holdsScopeSql, isSuperAdminSql, ownStatisticsSql, statisticsSql } from "@/modules/statistics/infrastructure/statistics-sql";
 import { testUserIds } from "./support/auth-users";
 import { card, counterWorld, executorFor, offer, type CounterWorld } from "./support/counter";
 import { sql, withRollback, type Tx } from "./support/db";
@@ -48,7 +48,7 @@ describe("admin statistics (D141)", () => {
       expect(await isSuperAdminSql(executorFor(tx), id!)).toBe(false);
       await assignRole(tx, id!, "super_admin");
       expect(await isSuperAdminSql(executorFor(tx), id!)).toBe(true);
-      const store: StatisticsStore = { read: async () => "forbidden" };
+      const store: StatisticsStore = { read: async () => "forbidden", readOwn: async () => "forbidden" };
       const actor: StatisticsActor = { accountId: id!, isSuperAdmin: false };
       expect(await adminStatistics({ store }, actor, {})).toMatchObject({ success: false, error: { code: "FORBIDDEN" } });
     }));
@@ -143,5 +143,45 @@ describe("partnership pause history (D142)", () => {
     withRollback(async (tx) => {
       const [row] = await tx`select has_table_privilege('authenticated', 'app.partnership_status_history', 'select') as can`;
       expect(row).toEqual({ can: false });
+    }));
+});
+
+describe("own statistics of a school or a store (backlog item 3)", () => {
+  it("re-checks the role behind the scope: a school role holds its school only, the owner its store only", () =>
+    withRollback(async (tx) => {
+      const w = await world(tx);
+      const [schoolUser, owner] = await testUserIds();
+      await createAccount(tx, schoolUser!);
+      await createAccount(tx, owner!);
+      await assignRole(tx, schoolUser!, "school_staff", { schoolId: w.a.school });
+      await assignRole(tx, owner!, "partner_owner", { partnerId: w.b.partner });
+      const x = executorFor(tx);
+      expect(await holdsScopeSql(x, schoolUser!, { kind: "escola", id: w.a.school })).toBe(true);
+      expect(await holdsScopeSql(x, schoolUser!, { kind: "escola", id: w.b.school })).toBe(false);
+      expect(await holdsScopeSql(x, owner!, { kind: "loja", id: w.b.partner })).toBe(true);
+      expect(await holdsScopeSql(x, owner!, { kind: "loja", id: w.a.partner })).toBe(false);
+      expect(await holdsScopeSql(x, schoolUser!, { kind: "rede", id: w.networkId })).toBe(false);
+    }));
+
+  it("a store gets its uses, top attendants and when uses happen, and never card counts", () =>
+    withRollback(async (tx) => {
+      const w = await world(tx);
+      const own = (await ownStatisticsSql(executorFor(tx), "30d", { kind: "loja", id: w.a.partner }))!;
+      expect(own.cards).toBeNull();
+      expect(own.usage.uses).toEqual({ current: 3, previous: 1 });
+      expect(own.ranking.staff.map((r) => [r.name, r.uses])).toEqual([["Ana", 3]]);
+      expect(own.ranking.schools.map((r) => r.id)).toEqual([w.a.school]);
+      expect(own.rhythm!.byWeekday.reduce((a, b) => a + b, 0)).toBe(3);
+      expect(own.rhythm!.byBand.reduce((a, b) => a + b, 0)).toBe(3);
+    }));
+
+  it("a school gets its cards, uses and top stores, and no attendants", () =>
+    withRollback(async (tx) => {
+      const w = await world(tx);
+      const own = (await ownStatisticsSql(executorFor(tx), "30d", { kind: "escola", id: w.a.school }))!;
+      expect(own.cards).toEqual({ active: 1, activated: 1, withPhoto: 1 });
+      expect(own.usage.uses.current).toBe(3);
+      expect(own.ranking.stores.map((r) => r.id)).toEqual([w.a.partner]);
+      expect([own.ranking.staff, own.rhythm]).toEqual([[], null]);
     }));
 });

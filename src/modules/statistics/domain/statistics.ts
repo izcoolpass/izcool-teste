@@ -17,6 +17,18 @@ export function pickScope(raw: Record<string, unknown>): StatisticsScope | null 
   return null;
 }
 
+/** The client a staff profile may see its own numbers of: a school role → its school, a store owner → its store. */
+export function ownScope(profile: { kind: string; role?: string; schoolId?: string | null; partnerId?: string | null }): StatisticsScope | null {
+  if (profile.kind !== "role") return null;
+  if ((profile.role === "school_admin" || profile.role === "school_staff") && profile.schoolId) return { kind: "escola", id: profile.schoolId };
+  if (profile.role === "partner_owner" && profile.partnerId) return { kind: "loja", id: profile.partnerId };
+  return null;
+}
+
+/** Weekday names for `rhythm.byWeekday` (ISO order) and the 3-hour band labels for `rhythm.byBand`. */
+export const WEEKDAYS = ["Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo"] as const;
+export const HOUR_BANDS = Array.from({ length: 8 }, (_, i) => `${String(i * 3).padStart(2, "0")}h–${String(i * 3 + 3).padStart(2, "0")}h`);
+
 /** A pause length in words (D142): days from 1 day up, hours below, "menos de 1 hora" under an hour. */
 export function pauseDuration(seconds: number): string {
   const days = Math.floor(seconds / 86_400);

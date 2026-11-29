@@ -86,7 +86,7 @@ D66. Não deve precisar de migration.
 **Como validar.** Seed com uma pessoa em duas escolas parceiras da mesma loja: o app mostra os benefícios das duas,
 o balcão mostra as duas carteirinhas, o uso registrado aparece no histórico da escola escolhida e não no da outra.
 
-### 3. Estatísticas
+### 3. Feito: Estatísticas (super admin D141; escola e loja na branch `feat/client-statistics`; rede já tinha D94–D96)
 
 **Por que existe.** O dono da loja, a escola e a rede precisam de números para renovar parcerias e vender o
 produto.

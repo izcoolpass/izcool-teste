@@ -117,6 +117,7 @@ export const NAV_BY_AREA: Record<Area, readonly NavGroup[]> = {
     {
       title: "Escola",
       items: [
+        { href: "/escola/estatisticas", label: "Estatísticas", icon: <BarChart3 /> },
         { href: "/escola/codigos", label: "Códigos de ativação", icon: <KeyRound /> },
         { href: "/escola/config", label: "Configurações", icon: <Settings /> },
       ],
@@ -129,6 +130,7 @@ export const NAV_BY_AREA: Record<Area, readonly NavGroup[]> = {
       items: [
         { href: "/parceiro/balcao", label: "Balcão", icon: <ScanLine /> },
         { href: "/parceiro/historico", label: "Histórico", icon: <History /> },
+        { href: "/parceiro/estatisticas", label: "Estatísticas", icon: <BarChart3 /> },
       ],
     },
     {

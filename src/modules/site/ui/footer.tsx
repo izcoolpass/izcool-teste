@@ -6,7 +6,7 @@ import { A } from "./links";
 import { CONTAINER } from "./parts";
 
 const COLUMNS: readonly { title: string; links: readonly (readonly [string, LinkTarget])[] }[] = [
-  { title: "Produto", links: [["Para escolas", "site:/escolas"], ["Para lojas", "site:/lojas"], ["Para alunos e famílias", "site:/alunos"], ["Segurança e privacidade", "site:/seguranca"]] },
+  { title: "Produto", links: [["Para escolas e empresas", "site:/escolas"], ["Para lojas", "site:/lojas"], ["Para alunos e famílias", "site:/alunos"], ["Segurança e privacidade", "site:/seguranca"]] },
   { title: "Acesso", links: [["Ver demonstração", "demo"], ["Entrar", "app:/login"], ["Ativar com código", "app:/ativar"], ["Falar com a gente", "site:/contato"]] },
   { title: "Legal", links: [["Termos de uso", "app:/termos"], ["Privacidade", "site:/seguranca"]] },
 ];

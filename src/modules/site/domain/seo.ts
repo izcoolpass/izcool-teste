@@ -3,16 +3,16 @@ import type { SitePage } from "./links";
 /** Title and description of each page, taken from the page's own copy. Pure, so the SEO text is tested. */
 export const PAGE_META: Record<SitePage, { title: string; description: string }> = {
   "/": {
-    title: "Izcool pass: a sua escola abre portas no bairro",
-    description: "Os alunos mostram a carteirinha digital da escola nas lojas perto dela. A escola escolhe as lojas, e a loja confere o aluno no balcão.",
+    title: "Izcool pass: a carteirinha que abre portas no bairro",
+    description: "Alunos e colaboradores mostram a carteirinha digital nas lojas perto da escola ou da empresa. A instituição escolhe as lojas, e a loja confere a pessoa no balcão.",
   },
   "/escolas": {
-    title: "Para escolas | Izcool pass",
-    description: "O Izcool pass entrega a carteirinha digital dos alunos e uma rede própria de lojas parceiras, com um painel para a escola cuidar de tudo.",
+    title: "Para escolas e empresas | Izcool pass",
+    description: "O Izcool pass entrega a carteirinha digital de alunos ou colaboradores e uma rede própria de lojas parceiras, com um painel para a escola ou o RH cuidar de tudo.",
   },
   "/lojas": {
     title: "Para lojas | Izcool pass",
-    description: "A loja entra por convite da escola, cria os benefícios e confere o aluno com o CPF ou o código, sem leitor de QR code.",
+    description: "Atenda o público de escolas e empresas parceiras. A loja entra por convite, cria os benefícios e confere a pessoa com o CPF ou o código, sem leitor de QR code.",
   },
   "/alunos": {
     title: "Para alunos e famílias | Izcool pass",
@@ -28,4 +28,4 @@ export const PAGE_META: Record<SitePage, { title: string; description: string }>
   },
 };
 
-export const OG_IMAGE = { url: "/brand/og-image.png", width: 1200, height: 630, alt: "Izcool pass: a sua escola abre portas no bairro" } as const;
+export const OG_IMAGE = { url: "/brand/og-image.png", width: 1200, height: 630, alt: "Izcool pass: a carteirinha que abre portas no bairro" } as const;

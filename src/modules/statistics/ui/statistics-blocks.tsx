@@ -38,7 +38,7 @@ export function ClientsBlock({ stats }: { stats: AdminStatistics }) {
   );
 }
 
-export function UsageBlock({ stats }: { stats: AdminStatistics }) {
+export function UsageBlock({ stats }: { stats: Pick<AdminStatistics, "usage" | "period"> }) {
   const { uses, savedCents, courtesies } = stats.usage;
   const span = periodPhrase(stats.period);
   return (
@@ -53,7 +53,7 @@ export function UsageBlock({ stats }: { stats: AdminStatistics }) {
   );
 }
 
-function RankList({ title, rows }: { title: string; rows: RankRow[] }) {
+export function RankList({ title, rows }: { title: string; rows: RankRow[] }) {
   return (
     <Card>
       <CardHeader title={title} />
