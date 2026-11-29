@@ -1,0 +1,56 @@
+import { z } from "zod";
+import type { ClientTerms } from "@/shared/domain/client-terms";
+
+/** D145 — member notifications and the school's notice. Pure rules; the automatic copy and the recipients live in SQL, in the decision's transaction. */
+
+export const NOTIFICATIONS_PAGE_SIZE = 20;
+/** Notices a school may send in any 7 days (the database enforces it too). */
+export const NOTICE_WEEKLY_CAP = 3;
+
+export const NOTICE_AUDIENCES = ["all", "students", "employees", "dependents"] as const;
+export type NoticeAudience = (typeof NOTICE_AUDIENCES)[number];
+
+export const TITLE_MAX = 120;
+export const BODY_MAX = 500;
+
+export function audienceLabel(audience: NoticeAudience, t: Pick<ClientTerms, "Students" | "Employees">): string {
+  switch (audience) {
+    case "all": return "Todos os membros";
+    case "students": return t.Students;
+    case "employees": return t.Employees;
+    case "dependents": return "Dependentes";
+  }
+}
+
+export function audienceHint(audience: NoticeAudience, t: Pick<ClientTerms, "students">): string {
+  switch (audience) {
+    case "all": return `Membros ativos com acesso ao app. Os responsáveis dos ${t.students} menores recebem junto.`;
+    case "students": return `Só ${t.students}. Os responsáveis dos menores recebem junto.`;
+    case "employees": return "Só quem trabalha aqui e tem acesso ao app.";
+    case "dependents": return "Dependentes com acesso ao app e os titulares dos dependentes menores.";
+  }
+}
+
+const text = (min: number, max: number, what: string) =>
+  z.string().trim().min(min, `${what} precisa de pelo menos ${min} caracteres.`).max(max, `${what} aceita até ${max} caracteres.`);
+
+export const noticeInput = z.object({
+  title: text(2, TITLE_MAX, "O título"),
+  body: text(2, BODY_MAX, "O texto"),
+  audience: z.enum(NOTICE_AUDIENCES, "Escolha quem recebe o aviso."),
+});
+export type NoticeInput = z.infer<typeof noticeInput>;
+
+/** One id (mark that notice) or none (mark all). */
+export const markReadInput = z.object({ id: z.uuid().optional() });
+
+/** `?page=` → a whole page number of at least 1. */
+export function pageOf(value: string | string[] | undefined): number {
+  const n = Number(Array.isArray(value) ? value[0] : value);
+  return Number.isInteger(n) && n >= 1 && n <= 10_000 ? n : 1;
+}
+
+/** A notice's link only goes to an internal path: the same pattern as `notifications_deep_link_check` (no `//host`, at most 200 characters after the slash). */
+export function internalLink(link: string | null): string | null {
+  return link !== null && /^\/([A-Za-z0-9_\-?=&.][A-Za-z0-9/_\-?=&.]{0,199})?$/.test(link) ? link : null;
+}

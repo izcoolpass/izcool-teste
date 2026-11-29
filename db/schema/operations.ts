@@ -65,6 +65,17 @@ export const notifications = app.table("notifications", {
   createdAt: createdAt(),
 });
 
+/** D145 — what a school sent; the audit row carries only the count and audience. */
+export const schoolNotices = app.table("school_notices", {
+  id: uuid().primaryKey().defaultRandom(),
+  schoolId: uuid().notNull(),
+  createdBy: uuid(),
+  title: text().notNull(),
+  audience: text().notNull(),
+  recipientCount: integer().notNull(),
+  createdAt: createdAt(),
+});
+
 export type OutboxTopic = "auth.invite" | "auth.recovery" | "auth.verify_email" | "email.notice";
 
 export const outbox = app.table("outbox", {
