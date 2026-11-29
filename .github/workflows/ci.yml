@@ -126,6 +126,64 @@ jobs:
       # Times on a CI runner are not production times; compare DB trips, and times only run to run.
       - run: node scripts/perf-pages.mjs --summary "$GITHUB_STEP_SUMMARY"
 
+  e2e:
+    name: E2E · screens · accessibility (ephemeral Supabase)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: verify
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
+        with:
+          version: 2.118.0
+      - name: Start local Supabase (applies migrations)
+        run: supabase start -x realtime,studio,imgproxy,edge-runtime,logflare,vector,supavisor
+      - name: Point the app at it (throwaway keys, made per run)
+        run: |
+          eval "$(supabase status -o env)"
+          {
+            echo "DATABASE_URL=$DB_URL"
+            echo "DIRECT_DATABASE_URL=$DB_URL"
+            echo "NEXT_PUBLIC_SUPABASE_URL=$API_URL"
+            echo "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=$PUBLISHABLE_KEY"
+            echo "SUPABASE_SECRET_KEY=$SECRET_KEY"
+            echo "NEXT_PUBLIC_SITE_URL=http://127.0.0.1:3100"
+            echo "COOKIE_KEYS={\"ci\":\"$(openssl rand -base64 32)\"}"
+            echo "COOKIE_ACTIVE_KID=ci"
+            echo "PII_KEYS={\"ci\":\"$(openssl rand -base64 32)\"}"
+            echo "PII_ACTIVE_KID=ci"
+            echo "PII_HMAC_KEY=$(openssl rand -base64 32)"
+          } >> "$GITHUB_ENV"
+      - run: npm run build
+      # The seed prints random passwords once: mask them, hand them to Playwright, never log them.
+      - name: Seed and export the logins
+        run: |
+          node scripts/seed-test.mjs > seed.txt
+          for pair in ADMIN:seed-admin NETWORK:seed-rede COORDINATOR:seed-coordenacao STUDENT:seed-aluno MULTI:seed-multi; do
+            var="${pair%%:*}"; email="${pair#*:}@unipass.test"
+            pw="$(grep -F " $email " seed.txt | awk '{print $NF}')"
+            test -n "$pw" || { echo "no password for $email"; exit 1; }
+            echo "::add-mask::$pw"
+            { echo "E2E_${var}_EMAIL=$email"; echo "E2E_${var}_PASSWORD=$pw"; } >> "$GITHUB_ENV"
+          done
+          rm seed.txt
+      - name: Start the app
+        run: |
+          npm run start -- -p 3100 > app.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://127.0.0.1:3100/api/health > /dev/null && exit 0; sleep 2; done
+          cat app.log; exit 1
+      - run: npx playwright test
+        env:
+          E2E_BASE_URL: http://127.0.0.1:3100
+
   security:
     name: Secret scan · dependency audit
     runs-on: ubuntu-latest
