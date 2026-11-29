@@ -41,7 +41,9 @@ export type ApproveOutcome =
   /** The dependent card is not active (suspended or cancelled): reactivate it first. */
   | "card_inactive"
   /** The dependent turned 18 after the use case read the request: no login was prepared, try again. */
-  | "login_required";
+  | "login_required"
+  /** The adult's e-mail is on another card of the school now. */
+  | "email_taken";
 export type RejectOutcome = "ok" | "not_found" | "already_decided" | "own_household";
 export type RemoveOutcome = "ok" | "not_found" | "own_household";
 export type ReactivateOutcome = "ok" | "not_found" | "own_household" | "not_suspended" | "holder_inactive";

@@ -107,7 +107,7 @@ export function requestDependentInput(today: string) {
 const reason = z.string().trim().min(REASON_MIN, `Explique o motivo (mínimo ${REASON_MIN} caracteres).`).max(REASON_MAX, `Use até ${REASON_MAX} caracteres.`);
 
 export const decideDependentInput = z
-  .object({ memberId: z.uuid(), decision: z.enum(["approve", "reject"], "Escolha aprovar ou recusar."), reason: z.string().trim().max(REASON_MAX, `Use até ${REASON_MAX} caracteres.`) })
+  .object({ memberId: z.uuid(), decision: z.enum(["approve", "reject"], "Escolha aprovar ou recusar."), reason: z.string().trim().max(REASON_MAX, `Use até ${REASON_MAX} caracteres.`).default("") })
   .superRefine((v, ctx) => {
     if (v.decision === "reject" && v.reason.length < REASON_MIN) ctx.addIssue({ code: "custom", path: ["reason"], message: `Explique o motivo (mínimo ${REASON_MIN} caracteres).` });
   });

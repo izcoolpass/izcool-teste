@@ -63,6 +63,9 @@ describe("decide, remove and switch inputs", () => {
     expect(decideDependentInput.safeParse({ memberId: MEMBER, decision: "reject", reason: "no" }).success).toBe(false);
     expect(decideDependentInput.safeParse({ memberId: MEMBER, decision: "reject", reason: "Documento ilegível" }).success).toBe(true);
     expect(decideDependentInput.safeParse({ memberId: MEMBER, decision: "approve", reason: "" }).success).toBe(true);
+    // The approve dialog sends no reason field at all (formTexts skips absent names).
+    expect(decideDependentInput.safeParse({ memberId: MEMBER, decision: "approve" }).success).toBe(true);
+    expect(decideDependentInput.safeParse({ memberId: MEMBER, decision: "reject" }).success).toBe(false);
     expect(decideDependentInput.safeParse({ memberId: "x", decision: "approve", reason: "" }).success).toBe(false);
   });
 

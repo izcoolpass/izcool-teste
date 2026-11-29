@@ -136,6 +136,8 @@ describe("decideDependent", () => {
     expect(await decideDependent(inactive.deps, STAFF, { memberId: MEMBER, decision: "approve", reason: "" })).toMatchObject({ success: false, error: { code: "PRECONDITION_FAILED" } });
     const card = setup({ approve: "account_has_card" });
     expect(await decideDependent(card.deps, { ...STAFF, clientKind: "company" }, { memberId: MEMBER, decision: "approve", reason: "" })).toMatchObject({ success: false, error: { message: expect.stringContaining("empresa") } });
+    const taken = setup({ approve: "email_taken" });
+    expect(await decideDependent(taken.deps, STAFF, { memberId: MEMBER, decision: "approve", reason: "" })).toMatchObject({ success: false, error: { code: "CONFLICT" } });
   });
 
   it("cheap refusals come before any account work: no orphan Auth user, no approval", async () => {
