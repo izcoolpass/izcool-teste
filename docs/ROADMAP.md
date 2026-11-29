@@ -134,8 +134,6 @@ códigos para o suporte) em formulários e telas de erro; cadeia de auditoria ex
 > **2026-11-29:** as 5 migrations de D142–D145 estão no banco de TESTE; testes de integração, build, browser check
 > (390 e 1280 px), revisão de acessibilidade, `code-review` e `security-review` feitos. PRs: `feat/dependents`
 > (D142–D144) primeiro, depois `feat/member-notifications` (D145).
-> **Nesta máquina `npm run dev` quebrou** (também na `main`): toda página dá 500 com `node:crypto … Unhandled scheme`
-> ao compilar a instrumentação. `npm run build && npm start` funciona; investigar.
 
 **Próximas funções, nesta ordem** (descritas em [BACKLOG.md](BACKLOG.md), seção "Próximas evoluções")
 8. **Feito:** balcão do balconista (D139, PR #33), aluno em duas escolas (D140, PR #34) e estatísticas do super
