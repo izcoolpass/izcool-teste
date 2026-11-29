@@ -1,7 +1,7 @@
 import { formatWait, RATE_LIMITS } from "@/modules/security";
 import { clientTerms } from "@/shared/domain/client-terms";
 import { fail, failFromZod, ok, type Result } from "@/shared/kernel/result";
-import { audienceInput, markReadInput, noticeInput, NOTICE_WEEKLY_CAP } from "../domain/notification";
+import { markReadInput, noticeInput, NOTICE_WEEKLY_CAP } from "../domain/notification";
 import type { NoticeActor, NotificationDeps, Viewer } from "./ports";
 
 const limited = (seconds: number) => fail("RATE_LIMITED", { message: `Muitas operações seguidas. Aguarde ${formatWait(seconds)} e tente de novo.`, retryAfterSeconds: seconds });
@@ -19,10 +19,10 @@ export async function markNotificationsRead(deps: NotificationDeps, viewer: View
   return ok({ marked: await deps.store.markRead(viewer, parsed.data.id ?? null) });
 }
 
-/** How many accounts a notice to this audience reaches right now, shown before the coordination confirms. */
+/** How many accounts a notice to this audience reaches right now, shown before the coordination confirms. The whole notice is checked first, so the dialog never opens for a send that would fail. */
 export async function previewSchoolNoticeAudience(deps: NotificationDeps, actor: NoticeActor, raw: Record<string, string>): Promise<Result<{ recipients: number }>> {
   if (!actor.schoolId || !actor.canWrite) return fail("FORBIDDEN", { message: coordinationOnly(actor) });
-  const parsed = audienceInput.safeParse(raw);
+  const parsed = noticeInput.safeParse(raw);
   if (!parsed.success) return failFromZod(parsed.error);
   const verdict = await deps.limiter.hit([{ rule: RATE_LIMITS.schoolNoticePreviewAccount, key: actor.accountId }]);
   if (!verdict.allowed) return limited(verdict.retryAfterSeconds);

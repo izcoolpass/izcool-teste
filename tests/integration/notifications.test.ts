@@ -9,7 +9,7 @@ import { closeDatabase } from "@/shared/infrastructure/db/connection";
 import { testUserIds } from "./support/auth-users";
 import { executorFor } from "./support/counter";
 import { asUser, expectPgError, PERMISSION_DENIED, sql, withRollback, type Tx } from "./support/db";
-import { assignRole, createAccount, createMember, createSchool, hex64 } from "./support/fixtures";
+import { assignRole, createAccount, createMember, createNetwork, createSchool, hex64 } from "./support/fixtures";
 
 /** D145 — the automatic notices ride the decision's own transaction (database triggers); the school notice is one definer function. */
 
@@ -140,6 +140,16 @@ describe("the automatic notices are written in the decision's transaction", () =
       }
     }));
 
+  it("the school's own session decides a photo and the notice is still written; the session cannot edit notifications", () =>
+    withRollback(async (tx) => {
+      const w = await world(tx);
+      const [photo] = await tx<{ id: string }[]>`insert into app.member_photos (member_id, school_id, storage_path) values (${w.adult.id}, ${w.school}, ${`${w.adult.id}/${randomUUID()}.webp`}) returning id`;
+      await asUser(tx, w.owner, (sp) => sp`update app.member_photos set status = 'pending' where id = ${photo!.id}`);
+      await asUser(tx, w.staff, (sp) => sp`update app.member_photos set status = 'approved' where id = ${photo!.id}`);
+      expect((await inbox(tx, w.owner)).map((n) => n.kind)).toEqual(["photo_approved"]);
+      await expectPgError(asUser(tx, w.owner, (sp) => sp`update app.notifications set title = 'Falso' where account_id = ${w.owner}`), PERMISSION_DENIED);
+    }));
+
   it("correction request approved or refused", () =>
     withRollback(async (tx) => {
       const w = await world(tx);
@@ -228,6 +238,13 @@ describe("school notice", () => {
       await expectPgError(notice(tx, w.staff, w.school, "all"), PERMISSION_DENIED);
       await expectPgError(notice(tx, w.outsider, w.school, "all"), PERMISSION_DENIED);
       await expectPgError(preview(tx, w.staff, w.school, "all"), PERMISSION_DENIED);
+      // The network admin and the super admin are not the school's coordination either.
+      const networkId = await createNetwork(tx);
+      await tx`update app.schools set network_id = ${networkId} where id = ${w.school}`;
+      await assignRole(tx, w.other, "network_admin", { networkId });
+      await expectPgError(notice(tx, w.other, w.school, "all"), PERMISSION_DENIED);
+      await assignRole(tx, w.guardianA, "super_admin");
+      await expectPgError(notice(tx, w.guardianA, w.school, "all"), PERMISSION_DENIED);
       await expectPgError(asUser(tx, w.admin, (sp) => sp`select * from app.send_school_notice(null::uuid, 'Titulo', 'Texto', 'all')`), PERMISSION_DENIED);
       await expectPgError(asUser(tx, w.admin, (sp) => sp`select * from app.send_school_notice(${w.school}::uuid, null, 'Texto', 'all')`), "22023");
       await expectPgError(asUser(tx, w.admin, (sp) => sp`select * from app.send_school_notice(${w.school}::uuid, 'Titulo', null, 'all')`), "22023");

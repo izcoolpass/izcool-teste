@@ -27,11 +27,10 @@ export function SchoolNoticeForm({ terms, usedThisWeek, preview, send }: { terms
   const [sending, startSend] = useTransition();
   const capped = usedThisWeek >= NOTICE_WEEKLY_CAP;
 
+  // onSubmit, not `action`: a function form action makes React reset the fields, losing the draft on cancel or failure.
   const review = (form: FormData) =>
     startCheck(async () => {
-      const probe = new FormData();
-      probe.set("audience", String(form.get("audience") ?? ""));
-      const result = await preview(null, probe);
+      const result = await preview(null, form);
       setState(result);
       if (result?.success) {
         setRecipients((result.data as { recipients: number }).recipients);
@@ -57,7 +56,7 @@ export function SchoolNoticeForm({ terms, usedThisWeek, preview, send }: { terms
     <Card aria-labelledby="notice-form-title">
       <CardHeader id="notice-form-title" title="Novo aviso" description={`Chega na caixa de avisos do app. Sem link e sem e-mail. ${NOTICE_WEEKLY_CAP} por semana (${usedThisWeek} nos últimos 7 dias).`} />
       {capped ? <Alert tone="warning" title="Limite da semana atingido">Quando o aviso mais antigo passar de 7 dias, você pode enviar outro.</Alert> : null}
-      <form key={formKey} action={review} className="flex flex-col gap-4">
+      <form key={formKey} onSubmit={(e) => { e.preventDefault(); review(new FormData(e.currentTarget)); }} className="flex flex-col gap-4">
         <FormError state={draft ? null : state} title="Não foi possível enviar" />
         <TextField name="title" label="Título" maxLength={TITLE_MAX} isDisabled={capped} errors={fieldErrors(state, "title")} />
         <TextareaField name="body" label="Texto" rows={4} maxLength={BODY_MAX} isDisabled={capped} errors={fieldErrors(state, "body")} />

@@ -41,8 +41,6 @@ export const noticeInput = z.object({
 });
 export type NoticeInput = z.infer<typeof noticeInput>;
 
-export const audienceInput = z.object({ audience: z.enum(NOTICE_AUDIENCES, "Escolha quem recebe o aviso.") });
-
 /** One id (mark that notice) or none (mark all). */
 export const markReadInput = z.object({ id: z.uuid().optional() });
 
@@ -52,7 +50,7 @@ export function pageOf(value: string | string[] | undefined): number {
   return Number.isInteger(n) && n >= 1 && n <= 10_000 ? n : 1;
 }
 
-/** A notice's link only goes to an internal path (the database refuses most else; `//host` passes its pattern, so it is refused here too). */
+/** A notice's link only goes to an internal path: the same pattern as `notifications_deep_link_check` (no `//host`, at most 200 characters after the slash). */
 export function internalLink(link: string | null): string | null {
-  return link !== null && !link.startsWith("//") && /^\/[A-Za-z0-9/_\-?=&.]{0,200}$/.test(link) ? link : null;
+  return link !== null && /^\/([A-Za-z0-9_\-?=&.][A-Za-z0-9/_\-?=&.]{0,199})?$/.test(link) ? link : null;
 }
