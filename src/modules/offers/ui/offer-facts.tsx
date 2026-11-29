@@ -6,7 +6,7 @@ import { dateTimeLabel, discountLabel, limitLabel, scheduleLabel } from "../doma
 import { AUDIENCE_LABEL, OFFER_TYPE_LABEL, type BenefitStatus, type ReviewStatus } from "../domain/types";
 
 const APPROVAL: Record<ReviewStatus, { text: string; tone: BadgeTone }> = {
-  pending: { text: "Aguardando a escola", tone: "warning" },
+  pending: { text: "Aguardando aprovação", tone: "warning" },
   approved: { text: "Aprovada", tone: "success" },
   rejected: { text: "Recusada", tone: "danger" },
 };

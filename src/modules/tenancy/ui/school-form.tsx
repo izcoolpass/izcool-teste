@@ -7,6 +7,7 @@ import { Alert } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
 import { Card, CardHeader } from "@/shared/ui/card";
 import { FormError, fieldErrors, type FormState } from "@/shared/ui/form-status";
+import { CLIENT_KIND_LABEL, CLIENT_KINDS } from "@/shared/domain/client-terms";
 import { MaskedField } from "@/shared/ui/masked-field";
 import { SelectField } from "@/shared/ui/select-field";
 import { TextField } from "@/shared/ui/text-field";
@@ -36,11 +37,20 @@ export function SchoolForm({ action, options }: { action: Action; options: FormO
 
   return (
     <Form action={submit} className="flex flex-col gap-6">
-      <FormError state={state} title="Não foi possível cadastrar a escola" />
+      <FormError state={state} title="Não foi possível cadastrar a instituição" />
       <Card>
-        <SectionTitle icon={<Building2 />} title="Dados da escola" description="Identificação do tenant e do prefixo da carteirinha." />
+        <SectionTitle icon={<Building2 />} title="Dados da instituição" description="Identificação do tenant e do prefixo da carteirinha." />
         <div className="grid gap-4 sm:grid-cols-2">
-          <TextField name="name" label="Nome da escola" className="sm:col-span-2" value={name} onChange={setName} errors={err("name")} />
+          <SelectField
+            name="kind"
+            label="Tipo de cliente"
+            description="Empresa troca as palavras das telas: colaboradores no lugar de alunos e funcionários, RH no lugar de coordenação."
+            className="sm:col-span-2"
+            defaultValue="school"
+            options={CLIENT_KINDS.map((k) => ({ value: k, label: CLIENT_KIND_LABEL[k] }))}
+            errors={err("kind")}
+          />
+          <TextField name="name" label="Nome" className="sm:col-span-2" value={name} onChange={setName} errors={err("name")} />
           <TextField
             name="slug"
             label="Identificador"
@@ -80,19 +90,19 @@ export function SchoolForm({ action, options }: { action: Action; options: FormO
       </Card>
 
       <Card>
-        <SectionTitle icon={<UserCog />} title="Primeiro coordenador" description="Quem administra o painel da escola." />
+        <SectionTitle icon={<UserCog />} title="Primeiro responsável" description="Coordenador da escola ou gestor de RH da empresa: quem administra o painel." />
         <div className="grid gap-4 sm:grid-cols-2">
           <TextField name="coordinatorName" label="Nome completo" autoComplete="off" errors={err("coordinatorName")} />
           <TextField name="coordinatorEmail" type="email" label="E-mail" autoComplete="off" spellCheck="false" errors={err("coordinatorEmail")} />
         </div>
       </Card>
 
-      <Alert tone="info" title="O convite vai direto para o e-mail do coordenador">
-        Ninguém vê nem copia o link. A escola começa em teste; você ativa quando o contrato estiver assinado.
+      <Alert tone="info" title="O convite vai direto para o e-mail do responsável">
+        Ninguém vê nem copia o link. A instituição começa em teste; você ativa quando o contrato estiver assinado.
       </Alert>
       <div className="flex justify-end">
         <Button type="submit" size="lg" loading={pending}>
-          Cadastrar escola e convidar coordenador
+          Cadastrar instituição e convidar o responsável
         </Button>
       </div>
     </Form>

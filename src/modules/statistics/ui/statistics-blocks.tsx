@@ -25,7 +25,7 @@ export function ClientsBlock({ stats }: { stats: AdminStatistics }) {
       <StatGrid>
         {clients ? (
           <>
-            <StatCard label="Escolas ativas e em teste" value={formatInteger(clients.schools)} icon={<Building2 />} />
+            <StatCard label="Instituições ativas e em teste" value={formatInteger(clients.schools)} icon={<Building2 />} />
             <StatCard label="Lojas ativas" value={formatInteger(clients.stores)} icon={<Store />} />
             <StatCard label="Redes ativas" value={formatInteger(clients.networks)} icon={<Network />} />
           </>
@@ -83,7 +83,7 @@ export function RankingBlock({ stats }: { stats: AdminStatistics }) {
     <section aria-labelledby="stats-ranking" className="flex flex-col gap-3">
       <h2 id="stats-ranking" className="text-title-md">Ranking ({span})</h2>
       <div className="grid gap-4 lg:grid-cols-3">
-        <RankList title="Escolas com mais usos" rows={stats.ranking.schools} />
+        <RankList title="Instituições com mais usos" rows={stats.ranking.schools} />
         <RankList title="Lojas com mais usos" rows={stats.ranking.stores} />
         <RankList title="Ofertas com mais usos" rows={stats.ranking.offers} />
       </div>

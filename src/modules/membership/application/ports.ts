@@ -1,6 +1,7 @@
 import type { GuardianImportPort, GuardianPlan } from "@/modules/guardianship";
 import type { RateLimiter, SecurityEventSink } from "@/modules/security";
 import type { Analytics } from "@/shared/domain/analytics";
+import type { ClientKind } from "@/shared/domain/client-terms";
 import type { IssueCodesInput } from "../domain/activation-codes";
 import type { ChangeField } from "../domain/change-request";
 import type { ErasureReason } from "../domain/erasure";
@@ -13,6 +14,8 @@ export interface MembershipActor {
   accountId: string;
   requestIp: string | null;
   schoolId: string | null;
+  /** D143: the words of the messages (escola or empresa). Missing reads as a school. */
+  clientKind?: ClientKind | null;
 }
 
 /** What a registration needs from the PII layer (D72): the lookup digest and the sealed value. */

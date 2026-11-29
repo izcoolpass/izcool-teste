@@ -1,5 +1,5 @@
 // Domain
-export { growth, pickScope, SCOPE_KINDS, type ScopeKind, type StatisticsScope } from "./domain/statistics";
+export { growth, pauseDuration, pickScope, SCOPE_KINDS, type ScopeKind, type StatisticsScope } from "./domain/statistics";
 
 // Use cases (called by the admin page with `statisticsDeps()` / `statisticsActor()`)
 export { adminStatistics, parseStatisticsQuery } from "./application/statistics";
@@ -10,3 +10,4 @@ export { statisticsActor, statisticsDeps } from "./infrastructure/wiring";
 
 // UI
 export { ClientsBlock, PartnershipsBlock, RankingBlock, UsageBlock } from "./ui/statistics-blocks";
+export { PausesBlock } from "./ui/pause-blocks";

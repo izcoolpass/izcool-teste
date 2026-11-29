@@ -16,7 +16,7 @@ export default async function EditPlanPage({ params }: { params: Promise<{ id: s
   return (
     <div className="flex flex-col gap-6">
       <BackLink href="/admin/planos">Planos e valores</BackLink>
-      <PageHeader title={plan.name} description={`Identificador: ${plan.id} · ${plan.schools} escola(s) neste plano.`} />
+      <PageHeader title={plan.name} description={`Identificador: ${plan.id} · ${plan.schools} instituição(ões) neste plano.`} />
       <PlanForm
         mode="edit"
         action={updatePlanAction.bind(null, plan.id)}

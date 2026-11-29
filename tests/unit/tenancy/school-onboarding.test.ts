@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { schoolOnboarding, type SchoolOnboardingFacts } from "@/modules/tenancy/domain/school-onboarding";
+import { clientTerms } from "@/shared/domain/client-terms";
 
 const nothing: SchoolOnboardingFacts = { hasLogo: false, registered: 0, activated: 0, activePartners: 0, approvedPhoto: false };
 const done: SchoolOnboardingFacts = { hasLogo: true, registered: 30, activated: 4, activePartners: 1, approvedPhoto: true };
@@ -61,5 +62,14 @@ describe("schoolOnboarding", () => {
         expect(`${step.label}${step.hint}`).not.toContain("!");
       }
     }
+  });
+
+  it("speaks of the company and its RH for a company client (D143)", () => {
+    const o = schoolOnboarding(nothing, office, clientTerms("company"));
+    const text = o.steps.map((s) => `${s.label} ${s.hint}`).join(" ");
+    expect(text).toContain("empresa");
+    expect(text).toContain("colaboradores");
+    expect(text).toContain("Peça ao RH:");
+    expect(text).not.toMatch(/escola|aluno|coordenação/);
   });
 });

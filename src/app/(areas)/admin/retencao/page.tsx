@@ -25,7 +25,7 @@ export const metadata: Metadata = { title: "Retenção de dados" };
 // Never the name or the CPF: school, code, kind and when the link ended (D100).
 const columns: readonly Column<RetentionCandidate>[] = [
   { key: "code", header: "Código", hideOnCard: true, cell: (c) => <span className="tabular font-semibold">{c.memberCode}</span> },
-  { key: "school", header: "Escola", cell: (c) => c.schoolName },
+  { key: "school", header: "Instituição", cell: (c) => c.schoolName },
   { key: "kind", header: "Tipo", cell: (c) => ERASURE_KIND_LABEL[c.kind] },
   { key: "status", header: "Fim do vínculo", cell: (c) => MEMBER_STATUS_LABEL[c.status] },
   { key: "closed", header: "Encerrado em", align: "right", cell: (c) => formatDate(c.closedAt) },

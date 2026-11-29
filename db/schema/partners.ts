@@ -113,6 +113,19 @@ export const partnerships = app.table("partnerships", {
   updatedAt: updatedAt(),
 });
 
+/** D142: one row per status change; written by triggers, read only on the privileged connection. */
+export const partnershipStatusHistory = app.table("partnership_status_history", {
+  id: uuid().primaryKey().defaultRandom(),
+  partnerId: uuid().notNull(),
+  partnershipId: uuid(),
+  schoolId: uuid(),
+  status: text().notNull(),
+  previous: text(),
+  changedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  changedBy: uuid(),
+  source: text().notNull().default("trigger"),
+});
+
 export const benefits = app.table("benefits", {
   id: uuid().primaryKey().defaultRandom(),
   partnershipId: uuid().notNull(),

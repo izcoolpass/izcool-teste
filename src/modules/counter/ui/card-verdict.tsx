@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { clientTerms } from "@/shared/domain/client-terms";
 import { Button } from "@/shared/ui/button";
 import type { LookupCardView } from "../application/counter";
 import type { Method, UseResult } from "../application/ports";
@@ -52,7 +53,7 @@ export function CardVerdict({ card, method, action, onResult, onBack, onSwitch }
       tone="red"
       verdict={
         <Refusal reason={reason} nextAt={denial?.nextAt ?? null} detail={denial?.detail ?? null} timeZone={card.timeZone}
-          extra={!refused && !denial ? <p className="text-body-md">A loja não tem oferta ativa para esta escola agora.</p> : null} />
+          extra={!refused && !denial ? <p className="text-body-md">A loja não tem oferta ativa para esta {clientTerms(card.clientKind).org} agora.</p> : null} />
       }
       who={who}
       actions={

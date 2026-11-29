@@ -17,6 +17,7 @@ export const updatedAt = () => timestamp({ withTimezone: true }).notNull().defau
 // Enums (mirror 0001_foundation.sql)
 export const networkStatus = app.enum("network_status", ["active", "suspended", "cancelled"]);
 export const schoolStatus = app.enum("school_status", ["trial", "active", "suspended", "cancelled"]);
+export const clientKind = app.enum("client_kind", ["school", "company"]);
 export const accountStatus = app.enum("account_status", ["invited", "active", "suspended"]);
 export const appRole = app.enum("app_role", ["super_admin", "network_admin", "school_admin", "school_staff", "partner_owner"]);
 export const assignmentStatus = app.enum("assignment_status", ["active", "revoked"]);

@@ -38,12 +38,12 @@ export function ContactForm({ action, home, demo }: { action: Action; home: stri
       <FormError state={state} title="Não foi possível enviar" />
       <div className="grid gap-4 md:grid-cols-2 md:gap-5">
         <TextField name="name" label="Nome" placeholder="Seu nome" autoComplete="name" size="lg" errors={fieldErrors(state, "name")} />
-        <TextField name="school" label="Escola" placeholder="Nome da escola" autoComplete="organization" size="lg" errors={fieldErrors(state, "school")} />
+        <TextField name="school" label="Instituição" placeholder="Nome da escola ou da empresa" autoComplete="organization" size="lg" errors={fieldErrors(state, "school")} />
         <TextField name="city" label="Cidade" placeholder="Cidade e estado" autoComplete="address-level2" size="lg" errors={fieldErrors(state, "city")} />
         <TextField name="email" type="email" label="E-mail" placeholder="voce@escola.com.br" autoComplete="email" spellCheck="false" size="lg" leadingIcon={<Mail />} errors={fieldErrors(state, "email")} />
         <TextField name="whatsapp" type="tel" inputMode="tel" label="WhatsApp" placeholder="(00) 00000-0000" autoComplete="tel" size="lg" leadingIcon={<MessageCircle />} errors={fieldErrors(state, "whatsapp")} />
       </div>
-      <TextareaField name="message" label="Mensagem" optional rows={4} maxLength={1000} placeholder="Quantos alunos a escola tem? Quer ver uma demonstração?" errors={fieldErrors(state, "message")} />
+      <TextareaField name="message" label="Mensagem" optional rows={4} maxLength={1000} placeholder="Quantas pessoas a instituição tem? Quer ver uma demonstração?" errors={fieldErrors(state, "message")} />
       {/* Honeypot: people never see or reach it; a bot that fills it is told it worked and nothing is sent. */}
       <div aria-hidden className="sr-only">
         <label>

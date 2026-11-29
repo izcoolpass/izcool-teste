@@ -14,7 +14,7 @@ const clean = (max: number) => z.string().trim().max(max, `Use até ${max} carac
 
 export const contactSchema = z.object({
   name: clean(100).min(2, "Informe o seu nome."),
-  school: clean(120).min(2, "Informe o nome da escola."),
+  school: clean(120).min(2, "Informe o nome da instituição."),
   city: clean(80).min(2, "Informe a cidade."),
   email: z.string().trim().toLowerCase().min(1, "Informe o seu e-mail.").max(160, "Use até 160 caracteres.").pipe(z.email("Informe um e-mail válido.")),
   // Brazilian numbers: 10 or 11 digits, with or without the country code.

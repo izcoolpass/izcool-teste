@@ -1,4 +1,5 @@
 import { AREA_HOME, type Area } from "@/shared/domain/access";
+import { clientTerms, memberKindWord, type ClientKind } from "@/shared/domain/client-terms";
 
 /**
  * Profiles (D64): one account may hold several role assignments and several member cards (D49 — a
@@ -19,6 +20,8 @@ export interface RoleProfile {
   partnerId: string | null;
   networkId: string | null;
   scopeName: string;
+  /** D143: the kind of the role's school; null for roles without a school (admin, network, store). */
+  clientKind: ClientKind | null;
 }
 
 export interface CardProfile {
@@ -28,6 +31,7 @@ export interface CardProfile {
   status: MemberStatus;
   schoolId: string;
   scopeName: string;
+  clientKind: ClientKind;
 }
 
 /**
@@ -43,6 +47,7 @@ export interface GuardianProfile {
   memberStatus: MemberStatus;
   firstName: string;
   scopeName: string;
+  clientKind: ClientKind;
 }
 
 export type Profile = RoleProfile | CardProfile | GuardianProfile;
@@ -109,15 +114,16 @@ const ROLE_LABEL: Record<StaffRole, string> = {
   partner_owner: "Loja parceira",
 };
 
-const CARD_LABEL: Record<MemberKind, string> = {
-  student: "Carteirinha de aluno",
-  employee: "Carteirinha de funcionário",
-  dependent: "Carteirinha de dependente",
-};
-
+/** Profile names in the switcher; school words follow the client kind (D143). */
 export function profileLabel(profile: Profile): string {
   if (profile.kind === "guardian") return `Carteirinha de ${profile.firstName}`;
-  return profile.kind === "role" ? ROLE_LABEL[profile.role] : CARD_LABEL[profile.memberKind];
+  const t = clientTerms(profile.clientKind);
+  if (profile.kind === "role") {
+    if (profile.role === "school_admin") return t.Admin;
+    if (profile.role === "school_staff") return t.Staff;
+    return ROLE_LABEL[profile.role];
+  }
+  return `Carteirinha de ${memberKindWord(t, profile.memberKind)}`;
 }
 
 export type ProfileResolution =

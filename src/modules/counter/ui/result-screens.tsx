@@ -44,7 +44,7 @@ export function UsedScreen({ use, card, onNext }: { use: Extract<UseResult, { ap
         </WhoCard>
         <ActionCard tone="green" title="Próximo passo">
           {use.duplicate ? <p className="text-body-md text-subtle-foreground">Este uso já tinha sido registrado agora há pouco.</p> : null}
-          {use.courtesy ? <p className="text-body-md text-subtle-foreground">Cortesia única usada. A escola foi avisada.</p> : null}
+          {use.courtesy ? <p className="text-body-md text-subtle-foreground">Cortesia única usada. A instituição foi avisada.</p> : null}
           <Button variant="primary" size="counter" onPress={onNext}>Próximo cliente</Button>
         </ActionCard>
       </VerdictColumns>

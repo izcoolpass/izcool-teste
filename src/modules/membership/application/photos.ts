@@ -78,9 +78,9 @@ export async function reviewPhoto(deps: MembershipDeps, actor: MembershipActor, 
 
   const outcome = await deps.photos.review(schoolId, parsed.data, actor);
   if (outcome === "not_found") return fail("NOT_FOUND", { message: "Esta foto não está mais na fila." });
-  if (outcome === "already_decided") return fail("CONFLICT", { message: "Esta foto já foi decidida por outra pessoa da escola." });
+  if (outcome === "already_decided") return fail("CONFLICT", { message: "Esta foto já foi decidida por outra pessoa da equipe." });
   if (outcome === "replaced") return fail("CONFLICT", { message: "O membro enviou outra foto no lugar desta. Atualize a fila." });
-  if (outcome === "own_photo") return fail("FORBIDDEN", { message: "Ninguém aprova a própria foto. Peça para outra pessoa da escola." });
+  if (outcome === "own_photo") return fail("FORBIDDEN", { message: "Ninguém aprova a própria foto. Peça para outra pessoa da equipe." });
   await deps.photoFiles.purgeRetired(outcome.memberId);
   deps.analytics?.track("photo_reviewed", { school_id: schoolId, decision: parsed.data.decision === "approve" ? "approved" : "rejected" });
   return ok({ decision: parsed.data.decision });

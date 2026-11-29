@@ -29,6 +29,18 @@ export interface StatisticsData {
   usage: { uses: Pair; savedCents: Pair; courtesies: Pair };
   ranking: { schools: RankRow[]; stores: RankRow[]; offers: RankRow[] };
   partnerships: { started: number; ended: number; paused: number; pendingOffers: number };
+  /** D142. `resumed` and `avgPauseSeconds` are for the period; the rest is "now". */
+  pauses: {
+    resumed: number;
+    avgPauseSeconds: number | null;
+    /** Stores whose every live partnership (active or paused) is paused. */
+    pausedEverywhere: number;
+    /** Stores paused in some schools and active in others. */
+    pausedSomewhere: number;
+    storesPausedByAdmin: number;
+    /** Oldest first, at most 10. `since` is a Postgres timestamptz string. */
+    pausedNow: { id: string; store: string; school: string; since: string }[];
+  };
 }
 
 export interface AdminStatistics extends StatisticsData {

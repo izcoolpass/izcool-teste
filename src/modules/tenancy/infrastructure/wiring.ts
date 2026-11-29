@@ -52,7 +52,7 @@ export function settingsDeps(): SettingsDeps {
 export function settingsActor(actor: Actor): SettingsActor {
   const p = actor.profile;
   const staff = p.kind === "role" && (p.role === "school_admin" || p.role === "school_staff");
-  return { accountId: actor.accountId, requestIp: actor.requestIp, schoolId: staff ? p.schoolId : null, isCoordinator: staff && p.role === "school_admin" };
+  return { accountId: actor.accountId, requestIp: actor.requestIp, schoolId: staff ? p.schoolId : null, isCoordinator: staff && p.role === "school_admin", clientKind: p.clientKind };
 }
 
 /** D133: what the super admin's school edit needs. */

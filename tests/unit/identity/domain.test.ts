@@ -3,8 +3,8 @@ import { newPasswordSchema, parseLoginIdentifier, passwordSchema } from "@/modul
 import { LINK_LOGIN_WINDOW_SECONDS, recentLinkLogin } from "@/modules/identity/domain/link-login";
 import { areaOf, catalogCardsOf, homeOf, profileKey, resolveActiveProfile, type Profile } from "@/modules/identity/domain/profiles";
 
-const admin: Profile = { kind: "role", id: "11111111-1111-4111-8111-111111111111", role: "school_admin", schoolId: "s1", partnerId: null, networkId: null, scopeName: "Escola A" };
-const card: Profile = { kind: "card", id: "22222222-2222-4222-8222-222222222222", memberKind: "student", status: "active", schoolId: "s2", scopeName: "Escola B" };
+const admin: Profile = { kind: "role", id: "11111111-1111-4111-8111-111111111111", role: "school_admin", schoolId: "s1", partnerId: null, networkId: null, scopeName: "Escola A", clientKind: "school" };
+const card: Profile = { kind: "card", id: "22222222-2222-4222-8222-222222222222", memberKind: "student", status: "active", schoolId: "s2", scopeName: "Escola B", clientKind: "school" };
 
 describe("login identifier (US2.1)", () => {
   it("accepts an email (normalized) or a valid CPF with or without mask", () => {
@@ -68,7 +68,7 @@ describe("profiles (D49, D64)", () => {
 });
 
 describe("catalog cards (D140)", () => {
-  const mk = (id: string, schoolId: string, status: "active" | "cancelled", memberKind: "student" | "employee" = "student"): Profile => ({ kind: "card", id, memberKind, status, schoolId, scopeName: schoolId });
+  const mk = (id: string, schoolId: string, status: "active" | "cancelled", memberKind: "student" | "employee" = "student"): Profile => ({ kind: "card", id, memberKind, status, schoolId, scopeName: schoolId, clientKind: "school" });
   const a = mk("a", "s1", "active");
   const b = mk("b", "s2", "active", "employee");
   const gone = mk("c", "s3", "cancelled");

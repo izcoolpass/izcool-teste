@@ -11,7 +11,7 @@ import { PageHeader } from "@/shared/ui/navigation";
 
 export const metadata: Metadata = { title: "Documentos" };
 
-const AUDIENCE = { school_admin: "quem administra uma escola", partner_owner: "quem é dono de um parceiro" } as const;
+const AUDIENCE = { school_admin: "quem administra uma instituição", partner_owner: "quem é dono de um parceiro" } as const;
 
 function DocumentCard({ doc }: { doc: DocumentOverview }) {
   const meta = DOC_META[doc.docType];

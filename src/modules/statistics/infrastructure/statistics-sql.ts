@@ -108,16 +108,61 @@ async function partnershipsSql(tx: SqlExecutor, period: NetworkPeriod, scope: St
   return { started: n(r?.started), ended: n(r?.ended), paused: n(r?.paused), pendingOffers: n(b?.pending) };
 }
 
+/** D142: pauses read from app.partnership_status_history (written by triggers on every status change). */
+async function pausesSql(tx: SqlExecutor, period: NetworkPeriod, scope: StatisticsScope | null): Promise<StatisticsData["pauses"]> {
+  const { cs } = windows(period);
+  const ps = scoped(scope, sql`ps.school_id`, sql`ps.partner_id`);
+  const [closed, coverage, admin, now] = await Promise.all([
+    // A pause closes when the next change leaves 'paused'; its length is the gap to the row that opened it.
+    tx.execute(sql`
+      with t as (
+        select h.status, h.previous, h.changed_at,
+               lag(h.status) over w as prev_status, lag(h.changed_at) over w as prev_at
+          from app.partnership_status_history h
+         where h.partnership_id is not null and ${scoped(scope, sql`h.school_id`, sql`h.partner_id`)}
+        window w as (partition by h.partnership_id order by h.changed_at))
+      select (count(*) filter (where previous = 'paused' and status = 'active'))::int as resumed,
+             extract(epoch from avg(changed_at - prev_at) filter (where prev_status = 'paused' and status <> 'paused'))::float8 as avg_seconds
+        from t where changed_at >= ${cs}`),
+    tx.execute(sql`
+      select (count(*) filter (where paused > 0 and active = 0))::int as everywhere, (count(*) filter (where paused > 0 and active > 0))::int as somewhere
+        from (select ps.partner_id, count(*) filter (where ps.status = 'paused') as paused, count(*) filter (where ps.status = 'active') as active
+                from app.partnerships ps
+               -- The stores in scope, counted over ALL their partnerships: paused at this school but active at another is "some".
+               where ps.partner_id in (select ps.partner_id from app.partnerships ps where ${ps}) group by ps.partner_id) x`),
+    tx.execute(sql`
+      select count(*)::int as paused from app.partners p
+       where p.status = 'paused' and ${scope ? sql`exists (select 1 from app.partnerships ps where ps.partner_id = p.id and ${ps})` : sql`true`}`),
+    tx.execute<{ id: string; store: string; school: string; since: string }>(sql`
+      select ps.id, p.trade_name as store, s.name as school,
+             to_char(coalesce((select max(h.changed_at) from app.partnership_status_history h where h.partnership_id = ps.id and h.status = 'paused'), ps.updated_at)
+                     at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') as since
+        from app.partnerships ps join app.partners p on p.id = ps.partner_id join app.schools s on s.id = ps.school_id
+       where ps.status = 'paused' and ${ps}
+       order by since, p.trade_name limit 10`),
+  ]);
+  const avg = closed[0]?.avg_seconds;
+  return {
+    resumed: n(closed[0]?.resumed),
+    avgPauseSeconds: avg === null || avg === undefined ? null : Number(avg),
+    pausedEverywhere: n(coverage[0]?.everywhere),
+    pausedSomewhere: n(coverage[0]?.somewhere),
+    storesPausedByAdmin: n(admin[0]?.paused),
+    pausedNow: now.map((r) => ({ id: r.id, store: r.store, school: r.school, since: r.since })),
+  };
+}
+
 /** Null when the chosen client does not exist. */
 export async function statisticsSql(tx: SqlExecutor, period: NetworkPeriod, scope: StatisticsScope | null): Promise<StatisticsData | null> {
   const scopeName = scope ? await scopeNameSql(tx, scope) : null;
   if (scope && scopeName === null) return null;
-  const [clients, cards, usage, ranking, partnerships] = await Promise.all([
+  const [clients, cards, usage, ranking, partnerships, pauses] = await Promise.all([
     scope ? Promise.resolve(null) : clientsSql(tx),
     cardsSql(tx, scope),
     usageSql(tx, period, scope),
     rankingSql(tx, period, scope),
     partnershipsSql(tx, period, scope),
+    pausesSql(tx, period, scope),
   ]);
-  return { scopeName, clients, cards, usage, ranking, partnerships };
+  return { scopeName, clients, cards, usage, ranking, partnerships, pauses };
 }

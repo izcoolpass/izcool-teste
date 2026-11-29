@@ -65,7 +65,7 @@ export function membershipErrorOf(error: unknown): { conflicts: Record<string, s
   const e = pgErrorOf(error);
   if (e.code === "P0001" && e.hint === "member_limit_reached") return "member_limit";
   if (e.code !== "23505") return null;
-  if (e.constraint_name === "members_school_cpf_key") return { conflicts: { cpf: ["Este CPF já tem carteirinha nesta escola."] } };
-  if (e.constraint_name === "members_school_email_key") return { conflicts: { email: ["Este e-mail já é usado por outro membro desta escola."] } };
+  if (e.constraint_name === "members_school_cpf_key") return { conflicts: { cpf: ["Este CPF já tem carteirinha aqui."] } };
+  if (e.constraint_name === "members_school_email_key") return { conflicts: { email: ["Este e-mail já é usado por outro membro."] } };
   return null;
 }

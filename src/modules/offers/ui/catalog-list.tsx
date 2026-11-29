@@ -50,8 +50,11 @@ function Highlight({ offer }: { offer: CatalogBenefit }) {
   return null;
 }
 
-/** US7.2 — the catalog of the member's card(s); D140: with more than one school, each offer names its school. */
-export function CatalogList({ offers, filters, categories, showSchool = false }: { offers: readonly CatalogBenefit[]; filters: CatalogFilters; categories: readonly CategoryChip[]; showSchool?: boolean }) {
+/**
+ * US7.2 — the catalog of the member's card(s); D140: with more than one school, each offer names its school.
+ * `scope` (D143) names whose partners these are: "da sua escola", "da sua empresa", "das suas instituições".
+ */
+export function CatalogList({ offers, filters, categories, scope, showSchool = false }: { offers: readonly CatalogBenefit[]; filters: CatalogFilters; categories: readonly CategoryChip[]; scope: string; showSchool?: boolean }) {
   const filtered = filters.q !== "" || filters.category !== "";
   return (
     <div className="flex flex-col gap-5">
@@ -61,7 +64,7 @@ export function CatalogList({ offers, filters, categories, showSchool = false }:
           zeca={!filtered}
           icon={<Ticket />}
           title={filtered ? "Nenhum benefício com esses filtros" : "Nenhum benefício por enquanto"}
-          reason={filtered ? "Tente outra palavra ou escolha “Todas” nas categorias." : "Quando as lojas parceiras da sua escola publicarem benefícios, eles aparecem aqui."}
+          reason={filtered ? "Tente outra palavra ou escolha “Todas” nas categorias." : `Quando as lojas parceiras ${scope} publicarem benefícios, eles aparecem aqui.`}
         />
       ) : (
         <ul className="flex flex-col gap-4">

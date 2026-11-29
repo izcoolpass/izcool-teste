@@ -3,6 +3,7 @@
 import { Printer } from "lucide-react";
 import { useActionState, useEffect, useState } from "react";
 import { Form } from "react-aria-components";
+import type { ClientTerms } from "@/shared/domain/client-terms";
 import type { Result } from "@/shared/kernel/result";
 import { Alert } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
@@ -20,13 +21,14 @@ import { ActivationSlips } from "./activation-slips";
 export type CodeBatchState = Result<CodeBatch> | null;
 
 /** US3.5 (Stitch 13): choose who gets a code, generate, print. The plaintext lives only in this state. */
-export function ActivationCodeForm({ action, withoutAccount, classGroups, schoolName, brandName, activateUrl }: {
+export function ActivationCodeForm({ action, withoutAccount, classGroups, schoolName, brandName, activateUrl, terms: t }: {
   action: (state: CodeBatchState, data: FormData) => Promise<CodeBatchState>;
   withoutAccount: Record<RegistrableKind, number>;
   classGroups: readonly string[];
   schoolName: string;
   brandName: string;
   activateUrl: string;
+  terms: ClientTerms;
 }) {
   const [state, submit, pending] = useActionState(action, null);
   const [kind, setKind] = useState<RegistrableKind>("student");
@@ -55,8 +57,8 @@ export function ActivationCodeForm({ action, withoutAccount, classGroups, school
             value={kind}
             onChange={(v) => setKind(v === "employee" ? "employee" : "student")}
             options={[
-              { value: "student", label: `Alunos sem acesso (${formatInteger(withoutAccount.student)})` },
-              { value: "employee", label: `Funcionários sem acesso (${formatInteger(withoutAccount.employee)})` },
+              { value: "student", label: `${t.Students} sem acesso (${formatInteger(withoutAccount.student)})` },
+              { value: "employee", label: `${t.Employees} sem acesso (${formatInteger(withoutAccount.employee)})` },
             ]}
             errors={err("kind")}
           />

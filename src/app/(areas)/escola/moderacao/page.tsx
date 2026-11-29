@@ -2,6 +2,7 @@ import { Camera } from "lucide-react";
 import type { Metadata, Route } from "next";
 import { requireActor } from "@/modules/identity";
 import { membershipActor, PhotoFrame, photoQueue, photoQueueQuery, PhotoReview, QUEUE_PAGE_SIZE, type QueuedPhoto } from "@/modules/membership";
+import { clientTerms, type ClientTerms } from "@/shared/domain/client-terms";
 import { EmptyState } from "@/shared/ui/feedback";
 import { formatDateTimeShort } from "@/shared/ui/format";
 import { PageHeader, Pagination } from "@/shared/ui/navigation";
@@ -9,9 +10,7 @@ import { reviewPhotoAction } from "../actions";
 
 export const metadata: Metadata = { title: "Fotos" };
 
-const KIND_LABEL = { student: "Aluno", employee: "Funcionário" } as const;
-
-function QueueCard({ photo }: { photo: QueuedPhoto }) {
+function QueueCard({ photo, t }: { photo: QueuedPhoto; t: ClientTerms }) {
   const thumbnails = (
     <div className={photo.currentUrl ? "grid grid-cols-2 gap-2" : "mx-auto w-full max-w-48"}>
       <figure className="flex flex-col gap-1">
@@ -32,7 +31,7 @@ function QueueCard({ photo }: { photo: QueuedPhoto }) {
         <div className="flex flex-col">
           <h2 className="font-display font-semibold">{photo.fullName}</h2>
           <p className="tabular text-label-sm text-muted-foreground">
-            {KIND_LABEL[photo.kind]} · {photo.memberCode}
+            {photo.kind === "student" ? t.Student : t.Employee} · {photo.memberCode}
             {photo.detail ? ` · ${photo.detail}` : ""}
           </p>
           <p className="tabular text-label-sm text-muted-foreground">Enviada em {formatDateTimeShort(photo.submittedAt)}</p>
@@ -46,6 +45,7 @@ function QueueCard({ photo }: { photo: QueuedPhoto }) {
 export default async function PhotoQueuePage({ searchParams }: PageProps<"/escola/moderacao">) {
   const actor = await requireActor("escola");
   const { schoolId } = membershipActor(actor);
+  const t = clientTerms(actor.profile.clientKind);
   const { page } = photoQueueQuery.parse(await searchParams);
   const queue = schoolId ? await photoQueue({ accountId: actor.accountId }, schoolId, page) : { rows: [], total: 0 };
 
@@ -60,7 +60,7 @@ export default async function PhotoQueuePage({ searchParams }: PageProps<"/escol
       ) : (
         <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {queue.rows.map((photo) => (
-            <QueueCard key={photo.id} photo={photo} />
+            <QueueCard key={photo.id} photo={photo} t={t} />
           ))}
         </ul>
       )}

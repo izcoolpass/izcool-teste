@@ -2,6 +2,7 @@
 
 import { startTransition, useActionState, useState, type FormEvent, type ReactNode } from "react";
 import { Form } from "react-aria-components";
+import type { ClientTerms } from "@/shared/domain/client-terms";
 import { formatBrPhone } from "@/shared/domain/phone";
 import { Alert } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
@@ -23,10 +24,12 @@ export interface SettingsFormProps {
   readOnly: boolean;
   /** The logo card (its own form: forms cannot nest). */
   logo: ReactNode;
+  /** D143: the words of the client's kind. */
+  terms: ClientTerms;
 }
 
 /** Stitch 18 (layout only, D69) — the card settings with a live preview of the real card. */
-export function SettingsForm({ school, initial, action, readOnly, logo }: SettingsFormProps) {
+export function SettingsForm({ school, initial, action, readOnly, logo, terms: t }: SettingsFormProps) {
   const [state, submit, pending] = useActionState(action, null);
   const [color, setColor] = useState(initial.brandColor);
   const previewColor = (brandContrast(color) ?? 0) >= 3 ? color : initial.brandColor;
@@ -42,7 +45,7 @@ export function SettingsForm({ school, initial, action, readOnly, logo }: Settin
     <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
       <div className="flex flex-col gap-6">
         <Card aria-labelledby="carteirinha">
-          <CardHeader id="carteirinha" title="Carteirinha" description="Como a escola aparece para alunos, famílias e lojas parceiras." />
+          <CardHeader id="carteirinha" title="Carteirinha" description={`Como a ${t.org} aparece na carteirinha e para as lojas parceiras.`} />
           <div className="mt-5">{logo}</div>
         </Card>
         <Form onSubmit={send} className="flex flex-col gap-6">
@@ -50,11 +53,11 @@ export function SettingsForm({ school, initial, action, readOnly, logo }: Settin
           <Card aria-labelledby="cor">
             <CardHeader id="cor" title="Cor" />
             <div className="mt-4">
-              <BrandColorField value={color} onChange={setColor} errors={fieldErrors(state, "brandColor")} disabled={readOnly} />
+              <BrandColorField value={color} onChange={setColor} errors={fieldErrors(state, "brandColor")} disabled={readOnly} terms={t} />
             </div>
           </Card>
           <Card aria-labelledby="economia">
-            <CardHeader id="economia" title="Economia do aluno" description="Como cada validação no balcão registra quanto o aluno economizou." />
+            <CardHeader id="economia" title={`Economia do ${t.student}`} description={`Como cada validação no balcão registra quanto o ${t.student} economizou.`} />
             <RadioGroup name="valueCaptureMode" label="Registro do valor" defaultValue={initial.valueCaptureMode} isDisabled={readOnly} errors={fieldErrors(state, "valueCaptureMode")} className="mt-4">
               <Radio value="estimated">
                 <strong className="font-semibold">Estimado (recomendado).</strong> O atendente não digita nada: a economia é calculada pelo ticket médio da loja.
@@ -69,16 +72,16 @@ export function SettingsForm({ school, initial, action, readOnly, logo }: Settin
             <MaskedField
               mask="phone"
               name="whatsapp"
-              label="WhatsApp da coordenação"
+              label={`WhatsApp ${t.ofAdmin}`}
               optional
               defaultValue={initial.whatsapp ? formatBrPhone(initial.whatsapp) : ""}
-              description="Aparece na carteirinha como “Falar com a escola”. Nunca mostramos o celular de alunos."
+              description={`Aparece na carteirinha como “Falar com a ${t.org}”. Nunca mostramos o celular de ${t.students}.`}
               isDisabled={readOnly}
               errors={fieldErrors(state, "whatsapp")}
               className="mt-4 max-w-xs"
             />
           </Card>
-          {state?.success ? <Alert tone="success" title="Configurações salvas">A carteirinha de todos os alunos já usa as novas configurações.</Alert> : null}
+          {state?.success ? <Alert tone="success" title="Configurações salvas">A carteirinha de todos os {t.students} já usa as novas configurações.</Alert> : null}
           {readOnly ? null : (
             <div className="flex justify-end">
               <Button type="submit" size="lg" loading={pending}>
@@ -92,7 +95,7 @@ export function SettingsForm({ school, initial, action, readOnly, logo }: Settin
         <p className="text-label-sm font-semibold text-muted-foreground">Prévia da carteirinha</p>
         <MemberCard
           school={{ name: school.name, accentColor: previewColor, logoUrl: school.logoUrl }}
-          member={{ fullName: "Nome do Aluno", roleLabel: "Aluno", memberCode: `${school.prefix}-7K3QX`, maskedCpf: "***.456.789-**", validUntil: "31/12/2027" }}
+          member={{ fullName: `Nome do ${t.Student}`, roleLabel: t.Student, memberCode: `${school.prefix}-7K3QX`, maskedCpf: "***.456.789-**", validUntil: "31/12/2027" }}
           status="active"
         />
       </aside>

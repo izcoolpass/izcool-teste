@@ -97,3 +97,51 @@ describe("admin statistics (D141)", () => {
       expect(await statisticsSql(executorFor(tx), "mes", { kind: "rede", id: "00000000-0000-4000-8000-00000000dead" })).toBeNull();
     }));
 });
+
+describe("partnership pause history (D142)", () => {
+  it("every status change writes a history row in the same transaction, store-level ones included", () =>
+    withRollback(async (tx) => {
+      const w = await world(tx);
+      await tx`update app.partnerships set status = 'paused' where id = ${w.a.partnership}`;
+      await tx`update app.partnerships set status = 'active' where id = ${w.a.partnership}`;
+      const rows = await tx`select status, previous, school_id from app.partnership_status_history
+                             where partnership_id = ${w.a.partnership} order by changed_at`;
+      expect(rows.slice(-2)).toEqual([
+        { status: "paused", previous: "active", school_id: w.a.school },
+        { status: "active", previous: "paused", school_id: w.a.school },
+      ]);
+      await tx`select set_config('app.partner_status_change', 'allowed', true)`;
+      await tx`update app.partners set status = 'paused' where id = ${w.b.partner}`;
+      const [store] = await tx`select status, previous, partnership_id from app.partnership_status_history
+                                where partner_id = ${w.b.partner} and partnership_id is null`;
+      expect(store).toEqual({ status: "paused", previous: "active", partnership_id: null });
+    }));
+
+  it("counts resumes and the average pause, and splits stores paused everywhere from paused in some schools", () =>
+    withRollback(async (tx) => {
+      const w = await world(tx);
+      // Store A is also a partner of school B, so it can be paused in one school and active in the other.
+      await tx`insert into app.partnerships (school_id, partner_id, status) values (${w.b.school}, ${w.a.partner}, 'pending')`;
+      await tx`update app.partnerships set status = 'active' where school_id = ${w.b.school} and partner_id = ${w.a.partner}`;
+      await tx`update app.partnerships set status = 'paused' where id = ${w.a.partnership}`;
+      await tx`update app.partnerships set status = 'active' where id = ${w.a.partnership}`;
+      // The pause lasted 2 days: move its opening row back.
+      await tx`update app.partnership_status_history set changed_at = now() - interval '2 days'
+                where partnership_id = ${w.a.partnership} and status = 'paused'`;
+      await tx`update app.partnerships set status = 'paused' where id = ${w.a.partnership}`;
+      await tx`update app.partnerships set status = 'paused' where id = ${w.b.partnership}`;
+      const { pauses } = (await statisticsSql(executorFor(tx), "30d", { kind: "rede", id: w.networkId }))!;
+      expect(pauses.resumed).toBe(1);
+      expect(Math.round(pauses.avgPauseSeconds! / 3600)).toBe(48);
+      expect(pauses.pausedSomewhere).toBe(1); // store A: paused in school A, active in school B
+      expect(pauses.pausedEverywhere).toBe(1); // store B: its only partnership is paused
+      expect(pauses.pausedNow.map((r) => r.id).sort()).toEqual([w.a.partnership, w.b.partnership].sort());
+      expect(pauses.pausedNow[0]!.since).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/);
+    }));
+
+  it("sessions cannot read the history", () =>
+    withRollback(async (tx) => {
+      const [row] = await tx`select has_table_privilege('authenticated', 'app.partnership_status_history', 'select') as can`;
+      expect(row).toEqual({ can: false });
+    }));
+});

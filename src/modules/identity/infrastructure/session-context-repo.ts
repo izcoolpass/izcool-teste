@@ -4,9 +4,12 @@ import { z } from "zod";
 import { brand } from "@/shared/config/brand";
 import { withUserTransaction } from "@/shared/infrastructure/db/session";
 import type { AuthClaims, SessionContext } from "../application/ports";
+import { CLIENT_KINDS } from "@/shared/domain/client-terms";
 import { guardianScopeName, STAFF_ROLES, type Profile } from "../domain/profiles";
 
 const uuid = z.uuid();
+/** D143: absent before the migration, so a school. */
+const clientKind = z.enum(CLIENT_KINDS).default("school");
 const contextSchema = z.object({
   account: z.object({
     id: uuid,
@@ -24,6 +27,7 @@ const contextSchema = z.object({
       school_id: uuid.nullable(),
       partner_id: uuid.nullable(),
       scope_name: z.string().nullable(),
+      client_kind: z.enum(CLIENT_KINDS).nullable().default(null),
     }),
   ),
   cards: z.array(
@@ -33,6 +37,7 @@ const contextSchema = z.object({
       status: z.enum(["active", "suspended", "cancelled", "graduated", "dismissed"]),
       school_id: uuid,
       scope_name: z.string(),
+      client_kind: clientKind,
     }),
   ),
   /** D134: open wards of a responsável (absent before the migration: none). */
@@ -45,6 +50,7 @@ const contextSchema = z.object({
         status: z.enum(["active", "suspended", "cancelled", "graduated", "dismissed"]),
         first_name: z.string(),
         scope_name: z.string(),
+        client_kind: clientKind,
       }),
     )
     .default([]),
@@ -63,11 +69,12 @@ export function parseSessionContext(raw: unknown): SessionContext | null {
       partnerId: r.partner_id,
       networkId: r.network_id,
       scopeName: r.scope_name ?? brand.name,
+      clientKind: r.school_id ? (r.client_kind ?? "school") : null,
     })),
-    ...data.cards.map((c) => ({ kind: "card" as const, id: c.id, memberKind: c.kind, status: c.status, schoolId: c.school_id, scopeName: c.scope_name })),
+    ...data.cards.map((c) => ({ kind: "card" as const, id: c.id, memberKind: c.kind, status: c.status, schoolId: c.school_id, scopeName: c.scope_name, clientKind: c.client_kind })),
     ...data.guardians.map((g) => ({
       kind: "guardian" as const, id: g.id, memberId: g.member_id, schoolId: g.school_id, memberStatus: g.status, firstName: g.first_name,
-      scopeName: guardianScopeName(g.first_name, g.scope_name),
+      scopeName: guardianScopeName(g.first_name, g.scope_name), clientKind: g.client_kind,
     })),
   ];
   return {

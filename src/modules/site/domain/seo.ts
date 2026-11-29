@@ -24,7 +24,7 @@ export const PAGE_META: Record<SitePage, { title: string; description: string }>
   },
   "/contato": {
     title: "Fale com a gente | Izcool pass",
-    description: "Conte um pouco sobre a escola. A gente responde pelo e-mail ou pelo WhatsApp que você deixar.",
+    description: "Conte um pouco sobre a escola ou a empresa. A gente responde pelo e-mail ou pelo WhatsApp que você deixar.",
   },
 };
 

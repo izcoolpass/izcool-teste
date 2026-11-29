@@ -17,6 +17,15 @@ export function pickScope(raw: Record<string, unknown>): StatisticsScope | null 
   return null;
 }
 
+/** A pause length in words (D142): days from 1 day up, hours below, "menos de 1 hora" under an hour. */
+export function pauseDuration(seconds: number): string {
+  const days = Math.floor(seconds / 86_400);
+  if (days >= 1) return days === 1 ? "1 dia" : `${days} dias`;
+  const hours = Math.floor(seconds / 3_600);
+  if (hours >= 1) return hours === 1 ? "1 hora" : `${hours} horas`;
+  return "menos de 1 hora";
+}
+
 /** Change against the previous period as a ratio (0.25 = +25%); null when there is nothing to compare with. */
 export function growth(current: number, previous: number): number | null {
   return previous > 0 ? (current - previous) / previous : null;

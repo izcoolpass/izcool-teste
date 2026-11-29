@@ -11,13 +11,13 @@ import { toast } from "@/shared/ui/toast-store";
 import { CHANGE_FIELD_LABEL, type ChangeField } from "../domain/change-request";
 
 /** US3.4 — the member asks the school to correct their name, CPF or birth date. The school decides. */
-export function ChangeRequestForm({ action }: { action: (state: FormState, data: FormData) => Promise<FormState> }) {
+export function ChangeRequestForm({ action, org = "escola" }: { action: (state: FormState, data: FormData) => Promise<FormState>; /** escola · empresa (D143). */ org?: string }) {
   const [field, setField] = useState<ChangeField>("full_name");
   const [sent, setSent] = useState(0);
   const [state, submit, pending] = useActionState(async (previous: FormState, data: FormData) => {
     const result = await action(previous, data);
     if (result?.success) {
-      toast.success("Pedido enviado. A escola vai conferir e responder.");
+      toast.success(`Pedido enviado. A ${org} vai conferir e responder.`);
       setSent((n) => n + 1);
     }
     return result;

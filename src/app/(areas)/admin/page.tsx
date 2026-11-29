@@ -22,13 +22,13 @@ function Attention({ data }: { data: PlatformOverview }) {
   if (data.attention.length === 0 && data.criticalEvents24h === 0) {
     return (
       <Alert tone="success" title="Nada pede atenção agora">
-        Nenhuma escola com fotos paradas há mais de 48 h ou perto do limite de membros.
+        Nenhuma instituição com fotos paradas há mais de 48 h ou perto do limite de membros.
       </Alert>
     );
   }
   return (
     <Card aria-labelledby="atencao">
-      <CardHeader id="atencao" title="Pede atenção" description="Fotos esperando há mais de 48 h e escolas perto do limite do plano." />
+      <CardHeader id="atencao" title="Pede atenção" description="Fotos esperando há mais de 48 h e instituições perto do limite do plano." />
       <ul className="mt-3 flex flex-col divide-y divide-border">
         {data.criticalEvents24h > 0 ? (
           <li className="flex flex-wrap items-center justify-between gap-2 py-3 text-body-md">
@@ -90,7 +90,7 @@ export default async function AdminOverviewPage() {
         actions={
           <ButtonLink href="/admin/escolas/nova">
             <Plus aria-hidden />
-            Cadastrar escola
+            Cadastrar instituição
           </ButtonLink>
         }
       />
@@ -98,12 +98,12 @@ export default async function AdminOverviewPage() {
       {summary?.success ? <SecurityCards summary={summary.data} /> : null}
       {chain?.success ? <AuditChainCard status={chain.data} /> : chain === null ? <AuditChainCard status={null} /> : null}
       <StatGrid columns={3}>
-        <StatCard label="Escolas" value={formatInteger(data.schools.total)} icon={<Building2 />} hint={`${formatInteger(data.schools.active)} ativas · ${formatInteger(data.schools.trial)} em teste`} />
+        <StatCard label="Instituições" value={formatInteger(data.schools.total)} icon={<Building2 />} hint={`${formatInteger(data.schools.active)} ativas · ${formatInteger(data.schools.trial)} em teste`} />
         <StatCard label="Membros ativos" value={formatInteger(data.members.active)} icon={<Users />} hint={`${formatPercent(activation)} já ativaram a conta`} />
         <StatCard label="Lojas ativas" value={formatInteger(data.partnersActive)} icon={<Store />} />
         <StatCard label="Validações (30 dias)" value={formatInteger(data.redemptions30d)} icon={<Ticket />} hint="Descontos aplicados no balcão" />
         <StatCard label="Economia gerada (30 dias)" value={formatBrl(decimalStringToCents(data.savings30d))} icon={<CircleCheck />} />
-        <StatCard label="Fotos na fila" value={formatInteger(data.photosPending)} icon={<Camera />} hint="Aguardando a moderação das escolas" />
+        <StatCard label="Fotos na fila" value={formatInteger(data.photosPending)} icon={<Camera />} hint="Aguardando a moderação das instituições" />
       </StatGrid>
     </div>
   );

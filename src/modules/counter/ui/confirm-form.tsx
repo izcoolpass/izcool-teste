@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useState, useTransition } from "react";
+import { clientTerms } from "@/shared/domain/client-terms";
 import { Button } from "@/shared/ui/button";
 import { Checkbox } from "@/shared/ui/checkbox";
 import { FormError, fieldErrors, type FormState } from "@/shared/ui/form-status";
@@ -53,7 +54,7 @@ export function ConfirmForm({ card, method, courtesy, action, onResult }: { card
       <OfferChoice card={card} value={benefit} onChange={setBenefit} />
       <div className="flex flex-col gap-3">
         <MaskedField mask="brl" name="purchase" label="Valor da compra (R$)" optional={!real} errors={fieldErrors(state, "purchase")}
-          description={real ? "A escola pede o valor real para calcular o desconto." : "Opcional. Sem valor, a economia é estimada pelo ticket médio da loja."} />
+          description={real ? `A ${clientTerms(card.clientKind).org} pede o valor real para calcular o desconto.` : "Opcional. Sem valor, a economia é estimada pelo ticket médio da loja."} />
         <div>
           <Checkbox name="photoChecked" value="on">Conferi o rosto com a foto</Checkbox>
           {fieldErrors(state, "photoChecked")?.map((e) => <p key={e} role="alert" className="mt-1 text-label-sm text-denied">{e}</p>)}

@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { AuthHeading, DemoLoginForm, LoginForm, sessionState } from "@/modules/identity";
 import { SavedCardEraser } from "@/modules/membership";
 import { brand } from "@/shared/config/brand";
+import { INSTITUTION } from "@/shared/domain/client-terms";
 import { DEMO_LOGIN_HINT } from "@/shared/domain/demo";
 import { isDemoMode } from "@/shared/infrastructure/env";
 import { currentHostKind } from "@/shared/infrastructure/http/current-host";
@@ -48,7 +49,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
       ) : null}
       <LoginForm action={loginAction} next={next} />
       <p className="text-center text-body-md text-muted-foreground">
-        Recebeu um código da escola?{" "}
+        Recebeu um código da {INSTITUTION.one}?{" "}
         <Link href="/ativar" className="font-semibold text-brand-text">
           Ativar com código
         </Link>

@@ -199,9 +199,9 @@ describe("the shift (US8.1)", () => {
 
 describe("what the red screen says (§5.5)", () => {
   it("every refusal has a plain title and points at the school, never at the person", () => {
-    expect(denyText("matricula_cancelada")).toEqual({ title: "Matrícula cancelada", hint: "Não conceder o desconto. A escola resolve com a pessoa." });
+    expect(denyText("matricula_cancelada")).toEqual({ title: "Matrícula cancelada", hint: "Não conceder o desconto. A instituição resolve com a pessoa." });
     expect(denyText("nao_encontrado").title).toBe("Cadastro não encontrado");
-    expect(denyText("foto_pendente").hint).toContain("escola aprova");
+    expect(denyText("foto_pendente").hint).toContain("instituição aprova");
   });
 
   it("says when a limit reopens, in the school's clock, and explains birthday and first-visit refusals", () => {

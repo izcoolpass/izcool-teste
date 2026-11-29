@@ -37,7 +37,7 @@ export function ErasureRequestForm({ action }: { action: Action }) {
       <TextField
         name="memberCode"
         label="Código da carteirinha"
-        description="Está na carteirinha e na lista da escola, como ABC-7F4K2."
+        description="Está na carteirinha e na lista da instituição, como ABC-7F4K2."
         autoComplete="off"
         errors={fieldErrors(state, "memberCode")}
       />

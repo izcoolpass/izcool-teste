@@ -1,7 +1,7 @@
 import type { LinkTarget } from "../domain/links";
 import { CONTAINER, Heading, Pill, Wave } from "./parts";
 
-const DEFAULT_LEAD = "Conte um pouco sobre a escola. A gente responde pelo e-mail ou pelo WhatsApp que você deixar.";
+const DEFAULT_LEAD = "Conte um pouco sobre a escola ou a empresa. A gente responde pelo e-mail ou pelo WhatsApp que você deixar.";
 
 type Action = readonly [label: string, to: LinkTarget];
 

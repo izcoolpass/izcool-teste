@@ -15,7 +15,7 @@ export type SiteKey = `${CopyPage}.${PageField}` | "footer.tagline" | "contact.e
 
 export const PAGE_TITLE: Record<CopyPage, string> = { home: "Página inicial", alunos: "Alunos", escolas: "Escolas", lojas: "Lojas" };
 
-export const SITE_LEAD = "Conte um pouco sobre a escola. A gente responde pelo e-mail ou pelo WhatsApp que você deixar.";
+export const SITE_LEAD = "Conte um pouco sobre a escola ou a empresa. A gente responde pelo e-mail ou pelo WhatsApp que você deixar.";
 export const SITE_TAGLINE = "A sua escola abre portas no bairro.";
 
 const pageCopy = (c: Record<PageField, string>, page: CopyPage) => PAGE_FIELDS.map((f) => [`${page}.${f}`, c[f]] as const);

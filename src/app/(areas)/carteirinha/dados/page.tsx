@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { requireActor } from "@/modules/identity";
+import { clientTerms } from "@/shared/domain/client-terms";
 import { CHANGE_FIELD_LABEL, ChangeRequestForm, ChangeRequestStatusBadge, memberSelf, ownChangeRequests } from "@/modules/membership";
 import { Card, CardHeader } from "@/shared/ui/card";
 import { formatDateTimeShort } from "@/shared/ui/format";
@@ -14,6 +15,7 @@ export default async function MyDataPage() {
   const actor = await requireActor("membro");
   const { memberId } = memberSelf(actor);
   const child = wardFirstName(actor);
+  const t = clientTerms(actor.profile.clientKind);
   const requests = memberId ? await ownChangeRequests({ accountId: actor.accountId }, memberId) : [];
 
   return (
@@ -22,12 +24,12 @@ export default async function MyDataPage() {
         title={child ? `Corrigir os dados de ${child}` : "Corrigir meus dados"}
         description={
           child
-            ? `Nome, CPF ou data de nascimento de ${child} errados na carteirinha? Peça a correção: a escola confere e responde por aqui.`
-            : "Nome, CPF ou data de nascimento errados na carteirinha? Peça a correção: a escola confere e responde por aqui."
+            ? `Nome, CPF ou data de nascimento de ${child} errados na carteirinha? Peça a correção: a ${t.org} confere e responde por aqui.`
+            : `Nome, CPF ou data de nascimento errados na carteirinha? Peça a correção: a ${t.org} confere e responde por aqui.`
         }
       />
       <Card>
-        <ChangeRequestForm action={requestChangeAction} />
+        <ChangeRequestForm action={requestChangeAction} org={t.org} />
       </Card>
       {requests.length > 0 ? (
         <Card aria-labelledby="pedidos">
@@ -42,7 +44,7 @@ export default async function MyDataPage() {
                   <ChangeRequestStatusBadge status={r.status} />
                 </span>
                 <span className="tabular text-label-sm text-muted-foreground">Pedido em {formatDateTimeShort(r.createdAt)}</span>
-                {r.status === "rejected" && r.reason ? <span className="text-body-md">Resposta da escola: {r.reason}</span> : null}
+                {r.status === "rejected" && r.reason ? <span className="text-body-md">Resposta da {t.org}: {r.reason}</span> : null}
               </li>
             ))}
           </ul>

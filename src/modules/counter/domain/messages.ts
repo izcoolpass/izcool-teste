@@ -10,19 +10,19 @@ export interface DenyText {
   hint: string;
 }
 
-const SCHOOL = "A escola resolve com a pessoa.";
+const SCHOOL = "A instituição resolve com a pessoa.";
 const NO_DISCOUNT = "Não conceder o desconto.";
 
 const TEXT: Record<DenyReason, DenyText> = {
   nao_encontrado: { title: "Cadastro não encontrado", hint: "Confira o CPF ou o código e tente de novo." },
-  foto_pendente: { title: "Foto ainda não aprovada", hint: `${NO_DISCOUNT} A pessoa envia a foto pelo app e a escola aprova.` },
+  foto_pendente: { title: "Foto ainda não aprovada", hint: `${NO_DISCOUNT} A pessoa envia a foto pelo app e a instituição aprova.` },
   dependente_nao_aprovado: { title: "Dependente ainda não aprovado", hint: `${NO_DISCOUNT} ${SCHOOL}` },
   aluno_suspenso: { title: "Carteirinha suspensa", hint: `${NO_DISCOUNT} ${SCHOOL}` },
   vinculo_encerrado: { title: "Vínculo encerrado", hint: `${NO_DISCOUNT} ${SCHOOL}` },
   matricula_cancelada: { title: "Matrícula cancelada", hint: `${NO_DISCOUNT} ${SCHOOL}` },
   carteirinha_vencida: { title: "Carteirinha vencida", hint: `${NO_DISCOUNT} ${SCHOOL}` },
-  escola_inativa: { title: "Escola fora do programa", hint: `${NO_DISCOUNT} A escola resolve com a plataforma.` },
-  parceria_encerrada: { title: "Parceria não está ativa", hint: `${NO_DISCOUNT} A escola e a loja resolvem entre si.` },
+  escola_inativa: { title: "Instituição fora do programa", hint: `${NO_DISCOUNT} A instituição resolve com a plataforma.` },
+  parceria_encerrada: { title: "Parceria não está ativa", hint: `${NO_DISCOUNT} A instituição e a loja resolvem entre si.` },
   promocao_encerrada: { title: "Promoção encerrada", hint: NO_DISCOUNT },
   fora_do_horario: { title: "Fora do dia ou horário da oferta", hint: NO_DISCOUNT },
   esgotado: { title: "Oferta esgotada", hint: NO_DISCOUNT },

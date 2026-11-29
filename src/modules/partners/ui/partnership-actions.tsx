@@ -52,7 +52,7 @@ export function PartnershipActions({ partnershipId, status, side, storeName, act
         isOpen={confirming === "end"}
         onOpenChange={(open) => setConfirming(open ? "end" : null)}
         title={`Encerrar a parceria com ${storeName}?`}
-        description="Os benefícios da loja saem do catálogo dos alunos e deixam de valer no balcão. A escola pode convidar a loja de novo depois."
+        description="Os benefícios da loja saem do catálogo e deixam de valer no balcão. A loja pode ser convidada de novo depois."
         confirmLabel="Encerrar parceria"
         pending={pending}
         onConfirm={() => send("end")}
@@ -63,7 +63,7 @@ export function PartnershipActions({ partnershipId, status, side, storeName, act
         isOpen={confirming === "pause"}
         onOpenChange={(open) => setConfirming(open ? "pause" : null)}
         title={`Pausar a parceria com ${storeName}?`}
-        description="Enquanto estiver pausada, os descontos dessa parceria somem para todos os alunos da escola. Eles voltam quando a parceria for retomada."
+        description="Enquanto estiver pausada, os descontos dessa parceria somem do catálogo e do balcão. Eles voltam quando a parceria for retomada."
         confirmLabel="Pausar parceria"
         pending={pending}
         onConfirm={() => send("pause")}

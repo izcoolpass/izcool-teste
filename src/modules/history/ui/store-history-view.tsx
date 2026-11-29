@@ -17,7 +17,7 @@ const money = (cents: number | null) => (cents === null ? "—" : formatBrl(cent
 
 const columns: readonly Column<StoreUse>[] = [
   { key: "when", header: "Quando", hideOnCard: true, cell: (u) => <span className="tabular">{when(u)}</span> },
-  { key: "school", header: "Escola", cell: (u) => u.schoolName },
+  { key: "school", header: "Instituição", cell: (u) => u.schoolName },
   {
     key: "card",
     header: "Carteirinha",

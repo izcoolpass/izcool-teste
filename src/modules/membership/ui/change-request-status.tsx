@@ -2,7 +2,7 @@ import { StatusBadge } from "@/shared/ui/badge";
 import type { ReviewStatus } from "../domain/change-request";
 
 export const CHANGE_REQUEST_STATUS_LABEL: Record<ReviewStatus, string> = {
-  pending: "Aguardando a escola",
+  pending: "Aguardando resposta",
   approved: "Corrigido",
   rejected: "Recusado",
 };

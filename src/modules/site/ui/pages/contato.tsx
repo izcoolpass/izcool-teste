@@ -21,7 +21,7 @@ export async function ContactPage({ action }: { action: Action }) {
         active="/contato"
         kicker="contato"
         title={"Quero levar para\nminha {escola}"}
-        lead="Conte um pouco sobre a escola. A gente responde pelo e-mail ou pelo WhatsApp que você deixar."
+        lead="Conte um pouco sobre a escola ou a empresa. A gente responde pelo e-mail ou pelo WhatsApp que você deixar."
         className="md:min-h-120"
       />
       <main id="conteudo">

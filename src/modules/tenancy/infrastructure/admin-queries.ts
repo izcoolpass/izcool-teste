@@ -54,10 +54,10 @@ export async function platformOverview(viewer: SessionIdentity): Promise<Platfor
   });
 }
 
-type SchoolRecord = { id: string; name: string; slug: string; city: string | null; state: string | null; member_code_prefix: string; status: SchoolRow["status"]; member_limit: number; members: number; network_name: string | null };
+type SchoolRecord = { id: string; name: string; kind: SchoolRow["kind"]; slug: string; city: string | null; state: string | null; member_code_prefix: string; status: SchoolRow["status"]; member_limit: number; members: number; network_name: string | null };
 
 const toRow = (r: SchoolRecord): SchoolRow => ({
-  id: r.id, name: r.name, slug: r.slug, city: r.city, state: r.state, prefix: r.member_code_prefix,
+  id: r.id, name: r.name, kind: r.kind, slug: r.slug, city: r.city, state: r.state, prefix: r.member_code_prefix,
   status: r.status, memberLimit: n(r.member_limit), members: n(r.members), networkName: r.network_name,
 });
 
@@ -66,7 +66,7 @@ export async function listSchools(viewer: SessionIdentity, query: ListSchoolsQue
     const pattern = likePattern(query.q);
     const [rows, [c]] = await Promise.all([
       tx.execute<SchoolRecord & { total: number }>(sql`
-      select s.id, s.name, s.slug, s.city, s.state, s.member_code_prefix, s.status, s.member_limit, n.name as network_name,
+      select s.id, s.name, s.kind::text as kind, s.slug, s.city, s.state, s.member_code_prefix, s.status, s.member_limit, n.name as network_name,
              (select count(*)::int from app.members m where m.school_id = s.id and m.status = 'active') as members,
              count(*) over ()::int as total
         from app.schools s left join app.networks n on n.id = s.network_id
@@ -92,7 +92,7 @@ export async function schoolDetail(viewer: SessionIdentity, schoolId: string): P
   return withUserTransaction(viewer, async (tx) => {
     const [[s], staff] = await Promise.all([
       tx.execute<SchoolRecord & { plan_name: string; whatsapp: string | null; created_at: string; activated: number }>(sql`
-      select s.id, s.name, s.slug, s.city, s.state, s.member_code_prefix, s.status, s.member_limit, n.name as network_name,
+      select s.id, s.name, s.kind::text as kind, s.slug, s.city, s.state, s.member_code_prefix, s.status, s.member_limit, n.name as network_name,
              p.name as plan_name, st.whatsapp_number as whatsapp, s.created_at::text as created_at,
              (select count(*)::int from app.members m where m.school_id = s.id and m.status = 'active') as members,
              (select count(*)::int from app.members m where m.school_id = s.id and m.status = 'active' and m.account_id is not null) as activated

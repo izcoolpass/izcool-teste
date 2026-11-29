@@ -11,6 +11,7 @@ import { Button } from "@/shared/ui/button";
 import { ButtonLink } from "@/shared/ui/button-link";
 import { Card, CardHeader } from "@/shared/ui/card";
 import { FormError, fieldErrors, type FormState } from "@/shared/ui/form-status";
+import { CLIENT_KIND_LABEL, CLIENT_KINDS } from "@/shared/domain/client-terms";
 import { MaskedField } from "@/shared/ui/masked-field";
 import { SelectField } from "@/shared/ui/select-field";
 import { TextField } from "@/shared/ui/text-field";
@@ -52,7 +53,7 @@ export function SchoolEditForm({ school, action, doneHref }: { school: SchoolEdi
   const [state, submit, pending] = useActionState(async (previous: FormState, data: FormData) => {
     const result = await action(previous, data);
     if (result?.success) {
-      toast.success("Alterações salvas. Elas ficam no histórico da escola.");
+      toast.success("Alterações salvas. Elas ficam no histórico da instituição.");
       router.push(doneHref);
     }
     return result;
@@ -65,9 +66,18 @@ export function SchoolEditForm({ school, action, doneHref }: { school: SchoolEdi
       <input type="hidden" name="schoolId" value={school.id} />
       <FormError state={state} title="Não foi possível salvar" />
       <Card>
-        <SectionTitle icon={<Building2 />} title="Dados da escola" description="Nome, localização, plano e contato da secretaria." />
+        <SectionTitle icon={<Building2 />} title="Dados da instituição" description="Nome, localização, plano e contato da secretaria." />
         <div className="grid gap-4 sm:grid-cols-2">
-          <TextField name="name" label="Nome da escola" className="sm:col-span-2" defaultValue={school.name} errors={err("name")} />
+          <SelectField
+            name="kind"
+            label="Tipo de cliente"
+            description="Empresa troca as palavras das telas: colaboradores no lugar de alunos e funcionários, RH no lugar de coordenação."
+            className="sm:col-span-2"
+            defaultValue={school.kind}
+            options={CLIENT_KINDS.map((k) => ({ value: k, label: CLIENT_KIND_LABEL[k] }))}
+            errors={err("kind")}
+          />
+          <TextField name="name" label="Nome" className="sm:col-span-2" defaultValue={school.name} errors={err("name")} />
           <TextField name="city" label="Cidade" optional defaultValue={school.city ?? ""} errors={err("city")} />
           <SelectField name="state" label="UF" optional placeholder="—" defaultValue={school.state ?? ""} options={[{ value: "", label: "—" }, ...UF.map((u) => ({ value: u, label: u }))]} errors={err("state")} />
           <SelectField
@@ -87,10 +97,10 @@ export function SchoolEditForm({ school, action, doneHref }: { school: SchoolEdi
       </Card>
 
       <Card>
-        <SectionTitle icon={<ShieldCheck />} title="Identificador e prefixo" description="Endereço interno da escola e prefixo do código das carteirinhas." />
+        <SectionTitle icon={<ShieldCheck />} title="Identificador e prefixo" description="Endereço interno da instituição e prefixo do código das carteirinhas." />
         {locked ? (
           <div className="grid gap-4">
-            <Alert tone="info" title="Travados: a escola já tem membros">
+            <Alert tone="info" title="Travados: a instituição já tem membros">
               {IDENTITY_LOCKED_MESSAGE}
             </Alert>
             <dl className="grid gap-3 text-body-md sm:grid-cols-2">

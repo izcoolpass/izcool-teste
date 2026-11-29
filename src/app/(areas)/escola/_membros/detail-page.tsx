@@ -6,6 +6,7 @@ import { z } from "zod";
 import { GuardiansCard, memberGuardians } from "@/modules/guardianship";
 import { requireActor } from "@/modules/identity";
 import { CpfReveal, editHistory, MemberEditHistoryCard, memberDetail, MemberStatusBadge, MemberStatusDialog, membershipActor, type MemberDetail, type RegistrableKind } from "@/modules/membership";
+import { clientTerms } from "@/shared/domain/client-terms";
 import { formatBrPhone } from "@/shared/domain/phone";
 import { Alert } from "@/shared/ui/alert";
 import { ButtonLink } from "@/shared/ui/button-link";
@@ -13,7 +14,7 @@ import { Card, CardHeader } from "@/shared/ui/card";
 import { formatDate } from "@/shared/ui/format";
 import { BackLink, PageHeader } from "@/shared/ui/navigation";
 import { addGuardianAction, changeMemberStatusAction, resendGuardianAction, revealCpfAction, revokeGuardianAction } from "../actions";
-import { MEMBER_AREA } from "./copy";
+import { memberArea } from "./copy";
 import { AccessBadge, PhotoBadge } from "./member-badges";
 
 /** Dates stored as "aaaa-mm-dd" are calendar days: formatted as-is, never shifted by a time zone. */
@@ -55,7 +56,8 @@ export async function MemberDetailPage({ kind, params, searchParams }: {
     // D134: only students have responsáveis (the card is not shown on an employee).
     kind === "student" ? memberGuardians({ accountId: actor.accountId }, member.id) : Promise.resolve([]),
   ]);
-  const copy = MEMBER_AREA[kind];
+  const t = clientTerms(actor.profile.clientKind);
+  const copy = memberArea(kind, t);
   const justCreated = (await searchParams).criado === "1";
 
   return (
@@ -67,7 +69,7 @@ export async function MemberDetailPage({ kind, params, searchParams }: {
         actions={
           <>
             <ButtonLink href={`${copy.base}/${member.id}/editar` as Route} variant="secondary"><Pencil aria-hidden />Editar</ButtonLink>
-            <MemberStatusDialog memberId={member.id} memberName={member.fullName} kind={kind} status={member.status} action={changeMemberStatusAction} />
+            <MemberStatusDialog memberId={member.id} memberName={member.fullName} kind={kind} status={member.status} action={changeMemberStatusAction} terms={t} />
           </>
         }
       />
@@ -77,7 +79,7 @@ export async function MemberDetailPage({ kind, params, searchParams }: {
         </Alert>
       ) : null}
       {member.previouslyErasedAt ? (
-        <Alert tone="info" title="Esta pessoa já foi membro da escola">
+        <Alert tone="info" title={`Esta pessoa já foi membro da ${t.org}`}>
           Os dados do cadastro anterior foram apagados em {formatDate(member.previouslyErasedAt)}, pela regra de retenção. Este é um cadastro novo.
         </Alert>
       ) : null}

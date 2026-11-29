@@ -1,3 +1,4 @@
+import { clientTerms, memberKindWord, type ClientTerms } from "@/shared/domain/client-terms";
 import { maskCpf } from "@/shared/domain/cpf";
 import type { GuardianCell } from "./import-guardians";
 import type { MemberInput, MemberStatus, RegistrableKind } from "./member";
@@ -124,7 +125,6 @@ export interface ImportPlan {
   blocked: "over_limit" | "errors_in_full_sync" | "nothing_to_do" | null;
 }
 
-const KIND_LABEL = { student: "aluno", employee: "funcionário", dependent: "dependente" } as const;
 const CLOSED: readonly MemberStatus[] = ["cancelled", "graduated", "dismissed"];
 
 /**
@@ -180,8 +180,11 @@ export function planImport(input: {
   /** Adjustments already made while reading the file (repaired or dropped e-mails). */
   warnings?: readonly LineWarning[];
   snapshot: Snapshot;
+  /** D143: the words of the messages. Missing reads as a school. */
+  terms?: ClientTerms;
 }): ImportPlan {
   const { kind, mode, rows, snapshot } = input;
+  const t = input.terms ?? clientTerms(null);
   const errors: LineError[] = [...input.errors];
   const warnings: LineWarning[] = [...(input.warnings ?? [])];
   const creates: ValidRow[] = [];
@@ -202,7 +205,7 @@ export function planImport(input: {
     const owner = row.input.email ? snapshot.emailOwners.get(row.input.email) : undefined;
     if (owner !== undefined && owner !== current?.id) {
       // The e-mail is unique per school; the person still imports and can activate with a code.
-      warnings.push({ line: row.line, name, message: `E-mail ${row.input.email} já é usado por outro cadastro da escola. Importado sem e-mail.` });
+      warnings.push({ line: row.line, name, message: `E-mail ${row.input.email} já é usado por outro cadastro da ${t.org}. Importado sem e-mail.` });
       row = { ...row, input: { ...row.input, email: null } };
     }
     if (!current) {
@@ -212,7 +215,7 @@ export function planImport(input: {
     }
     if (current.kind !== kind) {
       // D49: a role conflict is rejected, never converted.
-      errors.push({ line: row.line, name, field: "cpf", message: `Este CPF já está cadastrado como ${KIND_LABEL[current.kind]} nesta escola.` });
+      errors.push({ line: row.line, name, field: "cpf", message: `Este CPF já está cadastrado como ${memberKindWord(t, current.kind)} nesta ${t.org}.` });
       continue;
     }
     if (CLOSED.includes(current.status)) {

@@ -1,6 +1,7 @@
 import { BadgeDollarSign, BarChart3, Briefcase, Building2, Camera, CreditCard, FileText, Globe, GraduationCap, History, Image as ImageIcon, Inbox, KeyRound, LayoutDashboard, MapPin, ScanLine, School, ScrollText, Settings, ShieldAlert, ShieldCheck, Store, Ticket, UserRound, UserSearch, UsersRound, Wallet } from "lucide-react";
 import type { ReactNode } from "react";
 import type { Area } from "@/shared/domain/access";
+import type { ClientKind } from "@/shared/domain/client-terms";
 import type { NavGroup, NavItem } from "@/shared/ui/shell/nav-link";
 
 /**
@@ -59,7 +60,7 @@ export const NAV_BY_AREA: Record<Area, readonly NavGroup[]> = {
     {
       title: "Rede",
       items: [
-        { href: "/admin/escolas", label: "Escolas", icon: <Building2 /> },
+        { href: "/admin/escolas", label: "Instituições", icon: <Building2 /> },
         { href: "/admin/parceiros", label: "Parceiros", icon: <Store /> },
         { href: "/admin/contas", label: "Contas", icon: <UserSearch /> },
       ],
@@ -134,7 +135,7 @@ export const NAV_BY_AREA: Record<Area, readonly NavGroup[]> = {
       title: "Benefícios",
       items: [
         { href: "/parceiro/ofertas", label: "Ofertas", icon: <Ticket /> },
-        { href: "/parceiro/escolas", label: "Escolas parceiras", icon: <School /> },
+        { href: "/parceiro/escolas", label: "Instituições parceiras", icon: <School /> },
       ],
     },
     {
@@ -164,3 +165,17 @@ export const NAV_BY_AREA: Record<Area, readonly NavGroup[]> = {
     },
   ],
 };
+
+/**
+ * D143 — a company's panel: students and employees are both "colaboradores", so one entry (the employee
+ * registry) and the last group is "Empresa". Every other area and every school keep NAV_BY_AREA.
+ */
+const COMPANY_PANEL: readonly NavGroup[] = NAV_BY_AREA.escola.flatMap((group): NavGroup[] => {
+  if (group.title === "Cadastro") return [{ ...group, items: [{ href: "/escola/funcionarios", label: "Colaboradores", icon: <Briefcase /> }] }];
+  if (group.title === "Escola") return [{ ...group, title: "Empresa" }];
+  return [group];
+});
+
+export function navFor(area: Area, kind: ClientKind | null = null): readonly NavGroup[] {
+  return area === "escola" && kind === "company" ? COMPANY_PANEL : NAV_BY_AREA[area];
+}

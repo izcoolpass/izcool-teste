@@ -4,17 +4,18 @@ import type { SchoolEditOutcome } from "../application/edit-ports";
 import type { EditableSchool, SchoolChanges, SchoolEditFacts, SchoolEditPlan } from "../domain/school-edit";
 
 type Row = {
-  name: string; city: string | null; state: string | null; plan_id: string; network_id: string | null; whatsapp: string | null;
+  kind: "school" | "company"; name: string; city: string | null; state: string | null; plan_id: string; network_id: string | null; whatsapp: string | null;
   member_limit: number; slug: string; member_code_prefix: string; active_members: number; total_members: number;
 };
 
 const toEditable = (r: Row): EditableSchool => ({
-  name: r.name, city: r.city, state: r.state, planId: r.plan_id, networkId: r.network_id, whatsapp: r.whatsapp,
+  kind: r.kind, name: r.name, city: r.city, state: r.state, planId: r.plan_id, networkId: r.network_id, whatsapp: r.whatsapp,
   memberLimit: Number(r.member_limit), slug: r.slug, memberCodePrefix: r.member_code_prefix,
 });
 
 function schoolSets(c: SchoolChanges): SQL[] {
   const sets: SQL[] = [];
+  if (c.kind !== undefined) sets.push(sql`kind = ${c.kind}::app.client_kind`);
   if (c.name !== undefined) sets.push(sql`name = ${c.name}`);
   if (c.city !== undefined) sets.push(sql`city = ${c.city}`);
   if (c.state !== undefined) sets.push(sql`state = ${c.state}`);
@@ -37,7 +38,7 @@ export async function editSchoolSql(
   decide: (current: EditableSchool, facts: SchoolEditFacts) => SchoolEditPlan,
 ): Promise<Exclude<SchoolEditOutcome, { conflicts: unknown }>> {
   const [row] = await tx.execute<Row>(sql`
-    select s.name, s.city, s.state::text as state, s.plan_id, s.network_id::text as network_id, st.whatsapp_number as whatsapp,
+    select s.kind::text as kind, s.name, s.city, s.state::text as state, s.plan_id, s.network_id::text as network_id, st.whatsapp_number as whatsapp,
            s.member_limit, s.slug, s.member_code_prefix,
            (select count(*)::int from app.members m where m.school_id = s.id and m.kind in ('student', 'employee') and m.status = 'active') as active_members,
            (select count(*)::int from app.members m where m.school_id = s.id) as total_members

@@ -14,8 +14,8 @@ export async function insertSchoolWithCoordinator(
   actorAccountId: string,
 ): Promise<{ schoolId: string }> {
   const [school] = await tx.execute<{ id: string }>(sql`
-    insert into app.schools (network_id, plan_id, name, slug, city, state, member_code_prefix, member_limit, status)
-    select ${input.networkId}::uuid, p.id, ${input.name}, ${input.slug}, ${input.city}, ${input.state}, ${input.memberCodePrefix}, p.max_members, 'trial'
+    insert into app.schools (kind, network_id, plan_id, name, slug, city, state, member_code_prefix, member_limit, status)
+    select ${input.kind}::app.client_kind, ${input.networkId}::uuid, p.id, ${input.name}, ${input.slug}, ${input.city}, ${input.state}, ${input.memberCodePrefix}, p.max_members, 'trial'
       from app.plans p where p.id = ${input.planId}
     returning id`);
   if (!school) throw new Error("plan disappeared during school creation");
@@ -32,7 +32,7 @@ export async function insertSchoolWithCoordinator(
       ${`invite:${coordinator.accountId}:${school.id}`})`);
   }
   await tx.execute(sql`select app.write_audit('school.create', 'school', ${school.id}::uuid, ${school.id}::uuid, null, null,
-    ${JSON.stringify({ name: input.name, slug: input.slug, plan: input.planId, prefix: input.memberCodePrefix, coordinator: coordinator.accountId })}::text::jsonb, null)`);
+    ${JSON.stringify({ kind: input.kind, name: input.name, slug: input.slug, plan: input.planId, prefix: input.memberCodePrefix, coordinator: coordinator.accountId })}::text::jsonb, null)`);
   return { schoolId: school.id };
 }
 

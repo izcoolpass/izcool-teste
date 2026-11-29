@@ -48,7 +48,7 @@ export const EVENT_KIND_LABEL: Readonly<Record<string, string>> = {
   "rate_limit.recovery": "Limite: recuperação de senha",
   "rate_limit.site_contact": "Limite: contato do site",
   "rate_limit.recovery_global": "Limite global: recuperação de senha",
-  "rate_limit.school_settings": "Limite: ajustes da escola",
+  "rate_limit.school_settings": "Limite: ajustes da instituição",
 };
 
 /** Options of the "Tipo" filter: one exact kind and whole families (prefix). */
@@ -104,9 +104,9 @@ export const AUDIT_ACTION_LABEL: Readonly<Record<string, string>> = {
   "counter_device.enrolled": "Aparelho liberado no balcão",
   "counter_device.staff_revoked": "Atendente desligado de um aparelho",
   "staff.access_code_set": "Código de atendente gerado",
-  "member.update": "Cadastro alterado pela escola",
+  "member.update": "Cadastro alterado pela instituição",
   "support.member_update": "Suporte: cadastro de membro alterado",
-  "support.school_update": "Suporte: dados da escola alterados",
+  "support.school_update": "Suporte: dados da instituição alterados",
   "support.partner_update": "Suporte: dados do parceiro alterados",
   "member.activate": "Carteirinha ativada",
   "member.change_request": "Pedido de alteração de dados",
@@ -122,9 +122,9 @@ export const AUDIT_ACTION_LABEL: Readonly<Record<string, string>> = {
   "redemption.cancel": "Desconto cancelado",
   "redemption.courtesy": "Cortesia registrada",
   "school.coordinator_email": "E-mail do coordenador corrigido",
-  "school.create": "Escola cadastrada",
+  "school.create": "Instituição cadastrada",
   "school.invite_resend": "Convite reenviado",
-  "school.status": "Situação da escola alterada",
+  "school.status": "Situação da instituição alterada",
 };
 
 export function actionLabel(action: string): string {

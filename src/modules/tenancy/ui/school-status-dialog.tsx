@@ -9,8 +9,8 @@ import { SCHOOL_STATUS_LABEL, SCHOOL_TRANSITIONS, type SchoolStatus } from "../d
 
 /** Cancelled is terminal (SCHOOL_TRANSITIONS[cancelled] is empty); suspending blocks the school but can be reverted. */
 export const SCHOOL_STATUS_CHOICES: Readonly<Record<string, StatusChoice>> = {
-  suspended: { confirmLabel: "Suspender escola", destructive: true },
-  cancelled: { confirmLabel: "Cancelar escola", irreversible: true },
+  suspended: { confirmLabel: "Suspender instituição", destructive: true },
+  cancelled: { confirmLabel: "Cancelar instituição", irreversible: true },
 };
 
 const TONE: Record<SchoolStatus, BadgeTone> = { trial: "info", active: "success", suspended: "warning", cancelled: "danger" };
@@ -29,17 +29,17 @@ export function SchoolStatusDialog({ schoolId, schoolName, status, action }: {
   return (
     <StatusReasonDialog
       triggerLabel="Alterar situação"
-      title="Alterar situação da escola"
+      title="Alterar situação da instituição"
       description={schoolName}
       icon={<Building2 />}
       statuses={SCHOOL_TRANSITIONS[status].map((s) => ({ value: s, label: SCHOOL_STATUS_LABEL[s] }))}
       fields={{ schoolId }}
       action={action}
-      successMessage="Situação da escola atualizada."
+      successMessage="Situação da instituição atualizada."
       choices={SCHOOL_STATUS_CHOICES}
       irreversibleWarning={
-        <Alert tone="warning" title="Cancelar a escola não tem volta">
-          Uma escola cancelada não pode ser reativada. Os alunos e funcionários deixam de usar as carteirinhas.
+        <Alert tone="warning" title="Cancelar a instituição não tem volta">
+          Uma instituição cancelada não pode ser reativada. Todos os membros deixam de usar as carteirinhas.
         </Alert>
       }
     />

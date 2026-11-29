@@ -1,6 +1,6 @@
 import type { Metadata, Route } from "next";
 import { requireActor } from "@/modules/identity";
-import { adminStatistics, ClientsBlock, PartnershipsBlock, RankingBlock, UsageBlock, statisticsActor, statisticsDeps } from "@/modules/statistics";
+import { adminStatistics, ClientsBlock, PartnershipsBlock, PausesBlock, RankingBlock, UsageBlock, statisticsActor, statisticsDeps } from "@/modules/statistics";
 import { ChipLinks, NETWORK_PERIODS, type NetworkPeriod } from "@/modules/tenancy";
 import { Alert } from "@/shared/ui/alert";
 import { BackLink, PageHeader } from "@/shared/ui/navigation";
@@ -42,6 +42,7 @@ export default async function StatisticsPage({ searchParams }: PageProps<"/admin
       <UsageBlock stats={stats} />
       <RankingBlock stats={stats} />
       <PartnershipsBlock stats={stats} />
+      <PausesBlock stats={stats} />
     </div>
   );
 }

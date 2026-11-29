@@ -2,8 +2,9 @@ import { cache, Suspense, type ReactNode } from "react";
 import { requireActor, type Actor } from "@/modules/identity";
 import { memberPendingWork, schoolPendingWork } from "@/modules/membership";
 import { platformPendingWork, storePendingWork } from "@/modules/partners";
-import { NAV_BY_AREA, pendingByHref, pendingTotal, withBadges, type PendingByHref, type PendingWork } from "@/shared/config/navigation";
+import { navFor, pendingByHref, pendingTotal, withBadges, type PendingByHref, type PendingWork } from "@/shared/config/navigation";
 import type { Area } from "@/shared/domain/access";
+import type { ClientKind } from "@/shared/domain/client-terms";
 import { log } from "@/shared/infrastructure/logger";
 import { CountBubble } from "@/shared/ui/badge";
 import { Skeleton } from "@/shared/ui/feedback";
@@ -49,7 +50,8 @@ const pendingFor = cache(async (area: Area): Promise<PendingByHref> => {
 /** The mark of one entry, or (without `href`) of the whole menu. Renders nothing when nothing waits. */
 async function PendingMark({ area, href }: { area: Area; href: string | null }) {
   const byHref = await pendingFor(area);
-  return <CountBubble count={href === null ? pendingTotal(byHref, NAV_BY_AREA[area]) : (byHref[href] ?? 0)} />;
+  const actor = await requireActor(area);
+  return <CountBubble count={href === null ? pendingTotal(byHref, navFor(area, actor.profile.clientKind)) : (byHref[href] ?? 0)} />;
 }
 
 const nameFallback = <Skeleton className="mt-1 h-3 w-28" />;
@@ -67,7 +69,14 @@ const footerFallback = (
  * they can never be the gate; actions that change a count revalidate the area's layout, and coming
  * back to the tab refreshes the page and the marks, for work that someone else created meanwhile).
  */
-export function AreaLayout({ area, wide = false, children }: { area: Area; /** Wider content column, for list-heavy areas. */ wide?: boolean; children: ReactNode }) {
+export function AreaLayout({ area, wide = false, clientKind = null, children }: {
+  area: Area;
+  /** Wider content column, for list-heavy areas. */
+  wide?: boolean;
+  /** D143: the school area of a company shows its own menu words. */
+  clientKind?: ClientKind | null;
+  children: ReactNode;
+}) {
   const name = (
     <Suspense fallback={nameFallback}>
       <ScopeName area={area} />
@@ -83,8 +92,9 @@ export function AreaLayout({ area, wide = false, children }: { area: Area; /** W
       <PendingMark area={area} href={href} />
     </Suspense>
   );
-  const groups = withBadges(NAV_BY_AREA[area], mark);
-  const menuMark = groups === NAV_BY_AREA[area] ? null : mark(null);
+  const nav = navFor(area, clientKind);
+  const groups = withBadges(nav, mark);
+  const menuMark = groups === nav ? null : mark(null);
   if (area === "membro") {
     return (
       <MemberShell schoolName={name} topRight={<MobileMenu title={name} groups={groups} footer={footer} mark={menuMark} />} tabs={groups.flatMap((g) => g.items)}>

@@ -25,15 +25,15 @@ const columns: readonly Column<MemberUse>[] = [
   { key: "status", header: "Situação", cell: (u) => <UseStatusBadge status={u.status} courtesy={u.courtesy} /> },
 ];
 
-/** US9.1 — the number the member shows at home, then every use, newest first. */
-export function MemberHistoryView({ history, page, pageCount }: { history: MemberHistory; page: number; pageCount: number }) {
+/** US9.1 — the number the member shows at home, then every use, newest first. `org` is "escola" or "empresa" (D143). */
+export function MemberHistoryView({ history, page, pageCount, org }: { history: MemberHistory; page: number; pageCount: number; org: string }) {
   if (history.listed === 0) {
     return (
       <EmptyState
         zeca
         icon={<Receipt />}
         title="Você ainda não usou nenhum benefício"
-        reason="Mostre a carteirinha no balcão de uma loja parceira da sua escola. Cada uso aparece aqui, com quanto você economizou."
+        reason={`Mostre a carteirinha no balcão de uma loja parceira da sua ${org}. Cada uso aparece aqui, com quanto você economizou.`}
         action={<ButtonLink href="/carteirinha/beneficios">Ver benefícios</ButtonLink>}
       />
     );
@@ -44,7 +44,7 @@ export function MemberHistoryView({ history, page, pageCount }: { history: Membe
       <HighlightCard
         label="Você já economizou"
         value={formatBrl(history.totalSavedCents)}
-        description={`${formatInteger(uses)} ${uses === 1 ? "uso" : "usos"} nas lojas parceiras da sua escola. Usos cancelados não entram na conta.`}
+        description={`${formatInteger(uses)} ${uses === 1 ? "uso" : "usos"} nas lojas parceiras da sua ${org}. Usos cancelados não entram na conta.`}
       />
       <DataTable
         caption="Seus usos de benefícios"

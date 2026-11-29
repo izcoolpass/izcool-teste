@@ -25,7 +25,7 @@ const columns: readonly Column<PartnerRow>[] = [
     ),
   },
   { key: "category", header: "Categoria", cell: (p) => p.category },
-  { key: "schools", header: "Escolas", align: "right", cell: (p) => formatInteger(p.schools) },
+  { key: "schools", header: "Instituições", align: "right", cell: (p) => formatInteger(p.schools) },
   { key: "redemptions", header: "Validações (30 dias)", align: "right", cell: (p) => formatInteger(p.redemptions30d) },
   { key: "status", header: "Situação", cell: (p) => <Badge tone={TONE[p.status]}>{PARTNER_STATUS_LABEL[p.status]}</Badge> },
 ];
@@ -76,7 +76,7 @@ export default async function PartnersPage({ searchParams }: PageProps<"/admin/p
           <EmptyState
             icon={<Store />}
             title={filtered ? "Nenhuma loja com esses filtros" : "Nenhuma loja parceira ainda"}
-            reason={filtered ? "Tente outro nome ou escolha “Todas” em Situação, nos filtros acima." : "As lojas entram pelo convite das escolas, no painel de cada escola."}
+            reason={filtered ? "Tente outro nome ou escolha “Todas” em Situação, nos filtros acima." : "As lojas entram pelo convite das instituições, no painel de cada instituição."}
           />
         }
       />

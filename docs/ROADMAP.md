@@ -1,6 +1,6 @@
 # Roadmap — o que está pronto, o que falta para o piloto e o que vem depois
 
-Atualizado em 2026-11-28. Este arquivo substitui o "plano de implementação" que o código e o
+Atualizado em 2026-11-29. Este arquivo substitui o "plano de implementação" que o código e o
 `CLAUDE.md` citavam como "plan §N" / "plan Phase N" e que nunca esteve no repositório. As regras de
 cada entrega estão em [DECISIONS.md](DECISIONS.md); a arquitetura, em
 [SPECKS/REBUILD-BLUEPRINT.md](../SPECKS/REBUILD-BLUEPRINT.md) §3.
@@ -115,31 +115,28 @@ códigos para o suporte) em formulários e telas de erro; cadeia de auditoria ex
    no repositório; para abrir em `izcool.com.br` o dono adiciona o domínio na Vercel e define `MARKETING_SITE_URL`
    (passo a passo em [SUBDOMINIOS.md](SUBDOMINIOS.md) §2b).
 
-## Próximos passos (lista do dono, 2026-11-28)
+## Próximos passos (lista do dono, atualizada em 2026-11-29)
 
 **Agora**
-1. Publicar em produção o código do PR #28 (D137, D138): o dono roda `git push producao main`. Todas as
-   migrations do repositório (até `20261124000200`) já estão em produção (conferido pelo dono em 2026-11-28), e
-   o PR #28 não traz migração nova.
-2. **Dono:** SMTP próprio no Supabase (sem ele o e-mail de ativação não chega a alunos e lojas), projeto Vercel
-   `izcool-teste` (PILOTO §10) e domínio do site `izcool.com.br` (SUBDOMINIOS §2b).
-3. D122: a demonstração com fotos e logos e o balcão de ponta a ponta.
-4. Dependabot: PRs #29 (pacotes menores), #30 (CLI do Supabase 3) e #31 (posthog-node 6), testados primeiro no
-   `izcool-teste`.
+1. Produção espera a ordem do dono: D137 a D143 ainda não foram publicadas. Antes do código, produção precisa
+   das migrações `20261128000100` (D139), `20261129000100` (D142) e `20261129000200` (D143).
+2. **Feito pelo dono:** SMTP próprio no Supabase, projeto Vercel `izcool-teste` e domínio do site.
+3. **Lembrar o dono depois:** D122, a demonstração com fotos e logos e o balcão de ponta a ponta.
+4. Dependabot: o dono fechou os PRs #29, #30 e #31 no `izcool-teste`. O Dependabot abre de novo quando sair
+   uma versão mais nova; o PR #4 (postgres 4) segue para depois do piloto.
 
-**Semana DevOps** (detalhes na seção acima)
+**Semana DevOps** (detalhes na seção acima; lembrar o dono depois)
 5. Backup diário no R2 e verificação depois de cada publicação.
 6. `/api/health`, Sentry e PostHog sem dado pessoal.
 7. Marca v1.1 e o Zeca.
 
-**Próximas funções, nesta ordem** (as três primeiras estão descritas em [BACKLOG.md](BACKLOG.md), seção
-"Próximas evoluções")
-8. **Feito (D139, PR #33):** **Balcão do balconista:** link da loja com código aleatório e código pessoal de cada balconista, sem acesso ao
-   painel do dono.
-9. **Feito (D140, PR #34):** **Aluno em duas escolas:** benefícios das duas escolas numa lista só, e o atendente escolhe a carteirinha no balcão.
-10. **Estatísticas:** super admin feito no código (D141, branch `feat/statistics`); depois loja, escola e rede.
-10b. **Histórico de pausas das parcerias com BI** (D142) e, em seguida, **nomenclatura neutra por tipo de cliente** (Escola ou Empresa), ver [BACKLOG.md](BACKLOG.md) itens 4 e 5.
-11. Dependentes: o aluno pede, a escola aprova (as tabelas e as regras do banco já existem).
+**Próximas funções, nesta ordem** (descritas em [BACKLOG.md](BACKLOG.md), seção "Próximas evoluções")
+8. **Feito:** balcão do balconista (D139, PR #33), aluno em duas escolas (D140, PR #34) e estatísticas do super
+   admin (D141, PR #35). Falta: estatísticas da loja, da escola e da rede.
+9. **Feito no código (D142):** histórico de pausas das parcerias, com o bloco "Pausas das parcerias" nas estatísticas.
+10. **Feito no código (D143):** tipo do cliente, Escola ou Empresa, com as palavras de cada tipo nas telas.
+11. Dependentes: o aluno ou colaborador pede, a escola ou o RH aprova, e a escola ou o RH escolhe se libera
+    dependentes (as tabelas e as regras do banco já existem).
 12. Caixa de notificações do membro.
 13. Tela para criar rede e administrador de rede (hoje só o seed de testes cria; ver PILOTO.md §9).
 

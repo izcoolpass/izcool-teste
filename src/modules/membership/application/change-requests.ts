@@ -1,4 +1,5 @@
 import { RATE_LIMITS } from "@/modules/security";
+import { clientTerms } from "@/shared/domain/client-terms";
 import { parseBirthDate } from "@/shared/domain/date";
 import { fail, failFromZod, ok, type Result } from "@/shared/kernel/result";
 import { CHANGE_FIELD_NOUN, changeRequestInput, reviewInput, type ChangeField } from "../domain/change-request";
@@ -57,10 +58,10 @@ export async function reviewChangeRequest(deps: MembershipDeps, actor: Membershi
         return field === "birth_date" ? { field, birthDate: value } : { field, fullName: value };
       });
   if (outcome === "not_found") return fail("NOT_FOUND");
-  if (outcome === "already_decided") return fail("CONFLICT", { message: "Este pedido já foi decidido por outra pessoa da escola." });
-  if (outcome === "own_card") return fail("FORBIDDEN", { message: "Você não decide pedidos da sua própria carteirinha. Peça a outra pessoa da escola." });
+  if (outcome === "already_decided") return fail("CONFLICT", { message: "Este pedido já foi decidido por outra pessoa da equipe." });
+  if (outcome === "own_card") return fail("FORBIDDEN", { message: "Você não decide pedidos da sua própria carteirinha. Peça a outra pessoa da equipe." });
   if (outcome === "cpf_taken") {
-    return fail("CONFLICT", { message: "O CPF pedido já tem carteirinha nesta escola. Recuse o pedido explicando o motivo ou fale com quem pediu." });
+    return fail("CONFLICT", { message: `O CPF pedido já tem carteirinha nesta ${clientTerms(actor.clientKind).org}. Recuse o pedido explicando o motivo ou fale com quem pediu.` });
   }
   return ok({ decision: input.decision });
 }

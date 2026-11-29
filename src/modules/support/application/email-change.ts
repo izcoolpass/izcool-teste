@@ -21,7 +21,7 @@ export async function changeEmailAssisted(deps: SupportDeps, actor: SupportActor
   if (!opened.success) return opened;
   const { input, target } = opened.data;
   if (target.isSuperAdmin) return fail("PRECONDITION_FAILED", { message: "Contas de super admin não são trocadas por esta tela. Use o script de administração." });
-  if (target.status === "invited") return fail("PRECONDITION_FAILED", { message: "Esta conta ainda não foi ativada. A coordenação corrige o e-mail do convite pela página da escola." });
+  if (target.status === "invited") return fail("PRECONDITION_FAILED", { message: "Esta conta ainda não foi ativada. A coordenação ou o RH corrige o e-mail do convite pela página da instituição." });
   if (canonicalEmail(input.email) === canonicalEmail(target.email)) return fail("VALIDATION_FAILED", SAME);
   if (await deps.store.emailTaken(input.email, target.id)) return fail("CONFLICT", TAKEN);
   const confirmed = await confirmAdmin(deps, actor, input.adminPassword, "email_change");

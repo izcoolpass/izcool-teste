@@ -1,17 +1,19 @@
 import type { Route } from "next";
 import { requireActor } from "@/modules/identity";
 import { ImportWizard, membershipActor, recentImports, type RegistrableKind } from "@/modules/membership";
+import { clientTerms } from "@/shared/domain/client-terms";
 import { Card, CardHeader } from "@/shared/ui/card";
 import { formatDateTimeShort, formatInteger } from "@/shared/ui/format";
 import { BackLink, PageHeader } from "@/shared/ui/navigation";
 import { importMembersAction } from "../actions";
-import { MEMBER_AREA } from "./copy";
+import { memberArea } from "./copy";
 
 /** Stitch 12 — CSV import with a mandatory preview (US3.3), plus the latest recorded imports. */
 export async function ImportMembersPage({ kind }: { kind: RegistrableKind }) {
   const actor = await requireActor("escola");
   const { schoolId } = membershipActor(actor);
-  const copy = MEMBER_AREA[kind];
+  const t = clientTerms(actor.profile.clientKind);
+  const copy = memberArea(kind, t);
   const history = schoolId ? await recentImports({ accountId: actor.accountId }, schoolId, kind) : [];
 
   return (
@@ -19,9 +21,9 @@ export async function ImportMembersPage({ kind }: { kind: RegistrableKind }) {
       <BackLink href={copy.base}>{copy.title}</BackLink>
       <PageHeader
         title={`Importar ${copy.title.toLowerCase()}`}
-        description={kind === "student" ? "Até 5.000 alunos por arquivo. Você sempre vê a prévia antes de gravar." : "Até 1.000 funcionários por arquivo. Quem sai é desligado na ficha, um de cada vez."}
+        description={kind === "student" ? `Até 5.000 ${t.students} por arquivo. Você sempre vê a prévia antes de gravar.` : `Até 1.000 ${t.employees} por arquivo. Quem sai é desligado na ficha, um de cada vez.`}
       />
-      <ImportWizard kind={kind} action={importMembersAction} templateHref={`${copy.base}/importar/modelo` as Route} suspendedHref={`${copy.base}?status=suspended` as Route} listHref={copy.base as Route} />
+      <ImportWizard kind={kind} action={importMembersAction} templateHref={`${copy.base}/importar/modelo` as Route} suspendedHref={`${copy.base}?status=suspended` as Route} listHref={copy.base as Route} terms={t} />
       {history.length > 0 ? (
         <Card aria-labelledby="historico">
           <CardHeader id="historico" title="Últimas importações" />

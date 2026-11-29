@@ -1,7 +1,7 @@
-import type { Metadata } from "next";
+import { memberMetadata } from "../_membros/copy";
 import { MembersListPage } from "../_membros/list-page";
 
-export const metadata: Metadata = { title: "Alunos" };
+export const generateMetadata = memberMetadata("student", (c) => c.title);
 
 export default function Page({ searchParams }: PageProps<"/escola/alunos">) {
   return <MembersListPage kind="student" searchParams={searchParams} />;

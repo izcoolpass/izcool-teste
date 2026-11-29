@@ -30,7 +30,7 @@ export function StoreBenefitCard({ benefit: b, statusAction }: { benefit: StoreB
       </p>
       <OfferRules offer={b} timeZone={b.timeZone} />
       {rejected && b.reviewNote ? (
-        <Alert tone="danger" title="A escola recusou esta oferta">
+        <Alert tone="danger" title="A instituição recusou esta oferta">
           {b.reviewNote}
         </Alert>
       ) : null}

@@ -20,7 +20,7 @@ export default async function EditOfferPage({ params }: PageProps<"/parceiro/ofe
     <div className="flex flex-col gap-6">
       <PageHeader title="Editar oferta" description={benefit.title} back={<BackLink href="/parceiro/ofertas">Ofertas</BackLink>} />
       {benefit.approval === "rejected" && benefit.reviewNote ? (
-        <Alert tone="danger" title="A escola recusou esta oferta">{benefit.reviewNote} Ajuste e salve para enviá-la de novo.</Alert>
+        <Alert tone="danger" title="A instituição recusou esta oferta">{benefit.reviewNote} Ajuste e salve para enviá-la de novo.</Alert>
       ) : null}
       <BenefitForm benefit={benefit} partnerships={[]} action={updateBenefitAction} />
     </div>
