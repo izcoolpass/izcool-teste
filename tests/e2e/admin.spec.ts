@@ -36,8 +36,8 @@ test("super admin creates a school with its coordinator, then activates it", asy
   await page.getByLabel("Motivo — fica no histórico de auditoria").fill("Contrato assinado no teste E2E");
   await page.getByRole("button", { name: "Confirmar" }).click();
   // The message shows in the toast and in the page's status region.
-  await expect(page.getByText("Situação da instituição atualizada.").first()).toBeVisible();
-  await expect(page.getByText("Ativa", { exact: true })).toBeVisible();
+  await expect(page.getByText("Situação da instituição atualizada.").locator("visible=true").first()).toBeVisible();
+  await expect(page.getByText("Ativa", { exact: true }).locator("visible=true").first()).toBeVisible();
 
   await page.goto(`/admin/escolas?q=${encodeURIComponent(name)}`);
   await expect(page.getByRole("link", { name }).locator("visible=true").first()).toBeVisible();
@@ -51,8 +51,8 @@ test("duplicate identifiers come back as field errors", async ({ page }) => {
   await page.getByLabel("Nome completo").fill("Pessoa Qualquer");
   await page.getByLabel("E-mail").fill("pessoa@example.com");
   await page.getByRole("button", { name: "Cadastrar instituição e convidar o responsável" }).click();
-  await expect(page.getByText("Este identificador já é usado por outra escola.").first()).toBeVisible();
-  await expect(page.getByText("Este prefixo já é usado por outra escola.").first()).toBeVisible();
+  await expect(page.getByText("Este identificador já é usado por outra escola.").locator("visible=true").first()).toBeVisible();
+  await expect(page.getByText("Este prefixo já é usado por outra escola.").locator("visible=true").first()).toBeVisible();
 });
 });
 
