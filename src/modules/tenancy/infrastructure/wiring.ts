@@ -7,11 +7,13 @@ import { isDemoMode } from "@/shared/infrastructure/env";
 import { log } from "@/shared/infrastructure/logger";
 import type { NetworkReportDeps } from "../application/network-report";
 import type { SchoolEditDeps } from "../application/edit-ports";
+import type { NetworkDeps } from "../application/network-ports";
 import type { TenancyActor, TenancyDeps } from "../application/ports";
 import type { SettingsActor, SettingsDeps } from "../application/settings-ports";
 import { privilegedAuthUsers } from "./privileged-auth-users";
 import { networkSchools } from "./network-queries";
 import { logoFiles } from "./privileged-logo-files";
+import { privilegedNetworkStore } from "./privileged-network-store";
 import { privilegedSchoolStore } from "./privileged-school-store";
 import { schoolEditStore } from "./school-edit-store";
 import { schoolStatusStore } from "./school-status-store";
@@ -25,6 +27,12 @@ export function tenancyDeps(): TenancyDeps {
     // After the response is sent: the operator never waits on Auth's email API.
     outbox: { deliverSoon: () => after(() => deliverOutbox(5).catch((e: unknown) => log.error("outbox kick failed", {}, e))) },
   };
+}
+
+/** D146: networks and their administrators (super admin). */
+export function networkDeps(): NetworkDeps {
+  const { outbox, authUsers, demo } = tenancyDeps();
+  return { store: privilegedNetworkStore, authUsers, outbox, ...(demo === undefined ? {} : { demo }) };
 }
 
 export function tenancyActor(actor: Actor): TenancyActor {

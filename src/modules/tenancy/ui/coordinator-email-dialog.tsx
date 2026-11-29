@@ -12,8 +12,10 @@ import { toast } from "@/shared/ui/toast-store";
 type Action = (state: FormState, data: FormData) => Promise<FormState>;
 
 /** D113 — super admin fixes a mistyped coordinator email before activation; a new invite goes out. */
-export function CoordinatorEmailDialog({ schoolId, accountId, fullName, email, action }: {
+export function CoordinatorEmailDialog({ schoolId, scopeField = "schoolId", accountId, fullName, email, action }: {
+  /** The id of the scope the person administers (a school; a network when `scopeField` says so). */
   schoolId: string;
+  scopeField?: "schoolId" | "networkId";
   accountId: string;
   fullName: string;
   email: string;
@@ -36,7 +38,7 @@ export function CoordinatorEmailDialog({ schoolId, accountId, fullName, email, a
       </Button>
       <Modal isOpen={open} onOpenChange={setOpen} title="Corrigir e-mail do convite" description={fullName} icon={<Mail />} tone="brand" dismissable={!pending}>
         <form action={submit} className="flex flex-col gap-4">
-          <input type="hidden" name="schoolId" value={schoolId} />
+          <input type="hidden" name={scopeField} value={schoolId} />
           <input type="hidden" name="accountId" value={accountId} />
           <Alert tone="info" title="O convite antigo deixa de valer">
             O novo convite vai para o e-mail corrigido. O link enviado para {email} deixa de valer quando o novo convite chegar.
