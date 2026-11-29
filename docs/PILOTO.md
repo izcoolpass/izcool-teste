@@ -232,9 +232,11 @@ node --env-file="C:\dev\izcool-secrets\.env.producao" scripts/create-super-admin
 O script pede a frase-chave, cria o acesso e mostra **uma única vez** uma senha aleatória. Entre em
 `/login` e troque a senha em `/conta/senha`. Para um segundo super admin, acrescente `--additional`.
 
-**Rede de escolas:** ainda não há tela para criar uma rede nem o administrador dela. Para o piloto,
-crie a escola como independente. Se a rede for necessária, peça ao assistente: é uma inserção no
-banco de produção, com a frase-chave.
+**Rede de escolas:** entre em **Redes** no menu (`/admin/redes`) e clique em "Nova rede". Informe o
+nome, confira o identificador e preencha o nome e o e-mail da pessoa que vai administrar a rede: ela
+recebe o convite por e-mail. Depois, ao cadastrar ou editar cada instituição, escolha a rede no campo
+"Rede". Na página da rede você renomeia, vê as unidades e adiciona, remove ou reenvia o convite das
+administradoras (sempre fica ao menos uma).
 
 ## 10. Recriar o ambiente de testes na Vercel (você)
 

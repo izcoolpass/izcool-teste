@@ -1,8 +1,8 @@
 import { z } from "zod";
 import { DEMO_EMAIL_ONLY, isDemoEmail } from "@/shared/domain/demo";
-import { canonicalEmail } from "@/shared/domain/email";
 import { fail, failFromZod, ok, type Result } from "@/shared/kernel/result";
 import { createSchoolInput, SCHOOL_STATUSES, SCHOOL_TRANSITIONS } from "../domain/school";
+import { correctInvitedEmail } from "./email-correction";
 import type { TenancyActor, TenancyDeps } from "./ports";
 
 /**
@@ -75,55 +75,18 @@ const correctEmailInput = z.object({
   email: z.string().trim().toLowerCase().max(254).pipe(z.email("Informe um e-mail válido.")),
 });
 
-const EMAIL_TAKEN = { fields: { email: ["Este e-mail já pertence a outra conta. Use outro endereço."] } };
-
-/**
- * D113 — fixes a mistyped coordinator email before the account is activated. Auth is moved first
- * (outside the transaction, idempotent, so a retry converges); then one transaction updates the
- * account, retires the old invite and queues a new one. The new invite replaces the Auth token, so
- * a link sent to the wrong address stops working once it is delivered.
- */
+/** D113 - fixes a mistyped coordinator email before the account is activated (see `correctInvitedEmail`). */
 export async function correctCoordinatorEmail(deps: TenancyDeps, actor: TenancyActor, raw: z.input<typeof correctEmailInput>): Promise<Result<{ queued: true }>> {
   if (!actor.isSuperAdmin) return fail("FORBIDDEN");
   const parsed = correctEmailInput.safeParse(raw);
   if (!parsed.success) return failFromZod(parsed.error);
   const { schoolId, accountId, email } = parsed.data;
-  if (deps.demo && !isDemoEmail(email)) return fail("VALIDATION_FAILED", { message: DEMO_EMAIL_ONLY, fields: { email: [DEMO_EMAIL_ONLY] } }); // D121
-
-  const target = await deps.store.invitedCoordinator(schoolId, accountId);
-  if (target === "not_invited") return fail("PRECONDITION_FAILED", { message: "Só é possível corrigir o e-mail antes de a pessoa ativar a conta." });
-  if (target === "shared") return fail("PRECONDITION_FAILED", { message: "Esta conta também tem acesso em outra escola ou loja. Fale com o suporte técnico para corrigir o e-mail." });
-  // D114: the same inbox (Gmail dots / +tag) is the same e-mail.
-  if (canonicalEmail(target.email) === canonicalEmail(email)) return fail("VALIDATION_FAILED", { fields: { email: ["É o mesmo e-mail de agora. Para mandar de novo, use Reenviar convite."] } });
-
-  if (await deps.store.accountByEmail(email)) return fail("CONFLICT", EMAIL_TAKEN);
-  const moved = await deps.authUsers.changeEmail(accountId, email);
-  if (moved === "taken") return fail("CONFLICT", EMAIL_TAKEN);
-  if (moved === "invalid") return fail("VALIDATION_FAILED", { fields: { email: ["Informe um e-mail válido."] } });
-  if (moved === "error") return fail("UNAVAILABLE", { message: "Não foi possível trocar o e-mail agora. Tente de novo em instantes." });
-
-  let outcome: Awaited<ReturnType<TenancyDeps["store"]["replaceCoordinatorEmail"]>>;
-  try {
-    outcome = await deps.store.replaceCoordinatorEmail(schoolId, accountId, email, actor);
-  } catch (error) {
-    await restoreAuthEmail(deps, accountId, target.email);
-    throw error;
-  }
-  if (outcome !== "ok") await restoreAuthEmail(deps, accountId, target.email);
-  if (outcome === "taken") return fail("CONFLICT", EMAIL_TAKEN);
-  if (outcome === "not_invited") return fail("PRECONDITION_FAILED", { message: "Só é possível corrigir o e-mail antes de a pessoa ativar a conta." });
-  deps.outbox.deliverSoon();
-  return ok({ queued: true });
-}
-
-/**
- * Auth already moved but the app refused: put Auth back so login and app keep agreeing. Best effort:
- * a failure here is logged (codes only) by the Auth adapter and never hides the original failure.
- */
-async function restoreAuthEmail(deps: TenancyDeps, accountId: string, previousEmail: string): Promise<void> {
-  try {
-    await deps.authUsers.changeEmail(accountId, previousEmail);
-  } catch {
-    // The adapter logs its own failures; an exception must not mask the refusal being reported.
-  }
+  return correctInvitedEmail({
+    deps: { ...deps, accountByEmail: deps.store.accountByEmail },
+    accountId,
+    email,
+    sharedMessage: "Esta conta também tem acesso em outra escola ou loja. Fale com o suporte técnico para corrigir o e-mail.",
+    current: () => deps.store.invitedCoordinator(schoolId, accountId),
+    replace: () => deps.store.replaceCoordinatorEmail(schoolId, accountId, email, actor),
+  });
 }
