@@ -4,6 +4,30 @@ Para a próxima sessão na máquina com `.env.local` e `login.txt` (`C:\dev\izco
 trabalho rodou noutra máquina, sem banco de teste: lá só passaram `npm run verify` (1368 testes unitários) e a revisão
 do Opus. **Nada abaixo rodou contra um banco ainda.** Apague este arquivo no PR que fechar a lista.
 
+> **Atenção, próximo agente:** **nenhum teste de banco de dados foi feito** nesta rodada: nem migrations, nem
+> `test:integration`, nem build, nem tela aberta no navegador. Tudo das seções 2 a 4 é obrigatório antes do PR.
+
+## 0. Ferramentas a instalar nesta máquina (ficaram só na outra)
+
+Instaladas no nível do usuário, por isso não vieram com o repositório:
+
+```bash
+# agent-browser: navegador para o agente testar as telas (Vercel Labs)
+npm install -g agent-browser
+setx AGENT_BROWSER_ARGS "--incognito"     # sempre janela anônima; abra um terminal novo depois
+npx skills add vercel-labs/agent-browser --global --yes
+agent-browser doctor --offline --quick
+
+# security-audit: skill de busca de vulnerabilidades (Cloudflare)
+git clone --depth 1 https://github.com/cloudflare/security-audit-skill "$TEMP/sas"
+cp -r "$TEMP/sas/skills/security-audit" "$HOME/.claude/skills/"
+```
+
+Regras do dono para o agent-browser: **usa o Chrome instalado, sempre em janela anônima**; nunca `--profile`,
+`--auto-connect` nem janela normal sem perguntar antes (o dono tem perfis pessoais no Chrome). Não fixe o caminho do
+Chromium do Playwright: a pasta `chromium-NNNN` muda a cada atualização. Abra com `--headed` quando o dono quiser
+acompanhar a tela.
+
 ## 1. O que está esperando PR
 
 A branch `feat/dependents` (no GitHub, sem PR) tem 3 commits que não estão em `main`, nesta ordem:
@@ -50,7 +74,10 @@ Da busca de segurança e da revisão do Opus:
    antigo não aparece em `/carteirinha/historico` do novo titular. O cadastro antigo fica cancelado, sem e-mail nem
    login, com o `cpf_digest` trocado por um valor aleatório.
 
-## 4. Telas (skill `browser-check`, 390 px e 1280 px, olhar os prints)
+## 4. Telas (agent-browser + skill `browser-check`, 390 px e 1280 px, olhar os prints)
+
+Use o **agent-browser** (`agent-browser skills get core` antes do primeiro uso) para navegar e testar os fluxos
+clicando, com `--headed` se o dono quiser ver, e o `browser-check` para os prints nas duas larguras.
 
 Antes: no admin, ligar **"Liberar dependentes"** numa escola de teste (começa desligado) e, para testar Empresa,
 mudar o tipo de uma escola de teste para Empresa (D143) e voltar depois.
@@ -73,6 +100,9 @@ Os registros criados só para testar (pedidos, dependentes, contas de convite) s
 ## 5. Antes de abrir o PR
 
 - Revisão de acessibilidade (`design:accessibility-review`) nas telas novas.
+- Busca de segurança com a skill **`security-audit`** (modo de orientação, focada no diff da branch) e
+  `security-review`, além do `code-review`. A revisão feita na outra máquina não achou nada crítico; repita depois
+  das correções que os testes trouxerem.
 - Pendência conhecida, sem bloqueio: a fila não marca de antemão o pedido cujo e-mail é o do próprio funcionário que
   aprova (a aprovação já recusa no clique).
 - Perguntar ao dono antes de enviar a branch e abrir o PR; depois do CI, mandar o link. Produção continua parada
