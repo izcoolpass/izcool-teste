@@ -1,6 +1,7 @@
 # izcool pass — engineering rules
 
 Read [AGENTS.md](AGENTS.md) first (production passphrase, forbidden actions, commit identity).
+Map of all docs: [docs/README.md](docs/README.md); domain glossary: [CONTEXT.md](CONTEXT.md).
 Source of truth: `SPECKS/` (architecture, data, security findings V01–V34) → `docs/DECISIONS.md`
 (D01–D146) → `docs/PRD.md`. Visual source of truth: `docs/design-system/izcool-pass-design-system.html`
 (the live `:root` block) + `docs/design-system/DESIGN-SYSTEM-IA.md`; the old Stitch screens were removed (D127): layout follows the existing app screens.
