@@ -55,7 +55,9 @@ describe("security events reader", () => {
       const account = await createAccount(tx, users[0]!);
       const school = await createSchool(tx);
       const email = (await tx<{ email: string }[]>`select email::text from app.accounts where id = ${account}`)[0]!.email;
-      const old = await seedEvent(tx, { kind: "auth.login_failed", severity: "info", lastSeen: new Date(Date.now() - 10 * 86_400_000).toISOString() });
+      // Its own digest scopes the period checks: the shared TEST database has far more than 50 recent events.
+      const oldCode = `digest-old-${hex64().slice(0, 12)}`;
+      const old = await seedEvent(tx, { kind: "auth.login_failed", severity: "info", digest: oldCode, lastSeen: new Date(Date.now() - 10 * 86_400_000).toISOString() });
       const err = await seedEvent(tx, { kind: "app.error", digest: "digest-1", actor: account, school: school });
       const crit = await seedEvent(tx, { kind: "counter.pin_lockout", severity: "critical" });
 
@@ -70,9 +72,9 @@ describe("security events reader", () => {
       expect(await ids({ account: email })).toEqual([err]);
       expect(await ids({ account: "nobody@acc.test" })).toEqual([]);
       expect(await ids({ school: school })).toEqual([err]);
-      expect(await ids({ period: "24h" })).not.toContain(old);
-      expect(await ids({ period: "30d" })).toContain(old);
-      expect(await ids({ period: "all" })).toContain(old);
+      expect(await ids({ period: "24h", code: oldCode })).not.toContain(old);
+      expect(await ids({ period: "30d", code: oldCode })).toContain(old);
+      expect(await ids({ period: "all", code: oldCode })).toContain(old);
     });
   });
 

@@ -5,7 +5,7 @@ import type { Page } from "@playwright/test";
  * and saves the session, because the login limit (8 per account and IP in 15 min) would otherwise stop
  * a full run halfway.
  */
-export const ROLES = ["ADMIN", "NETWORK", "COORDINATOR", "STUDENT"] as const;
+export const ROLES = ["ADMIN", "NETWORK", "COORDINATOR", "STUDENT", "HOLDER"] as const;
 export type Role = (typeof ROLES)[number];
 
 export const credentials = (role: Role) => ({ email: process.env[`E2E_${role}_EMAIL`], password: process.env[`E2E_${role}_PASSWORD`] });

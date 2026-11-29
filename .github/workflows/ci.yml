@@ -167,7 +167,7 @@ jobs:
       - name: Seed and export the logins
         run: |
           node scripts/seed-test.mjs > seed.txt
-          for pair in ADMIN:seed-admin NETWORK:seed-rede COORDINATOR:seed-coordenacao STUDENT:seed-aluno MULTI:seed-multi; do
+          for pair in ADMIN:seed-admin NETWORK:seed-rede COORDINATOR:seed-coordenacao STUDENT:seed-aluno HOLDER:seed-titular MULTI:seed-multi; do
             var="${pair%%:*}"; email="${pair#*:}@unipass.test"
             pw="$(grep -F " $email " seed.txt | awk '{print $NF}')"
             test -n "$pw" || { echo "no password for $email"; exit 1; }
