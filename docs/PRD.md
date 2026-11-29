@@ -2,7 +2,7 @@
 ### Carteirinha Digital de Estudante + Rede de Parceiros Verificada
 
 **v1.0:** 10/09/2026 (decisões fechadas, pronto para implementação) · **v1.1:** 29/11/2026 (conferido contra o
-código e as decisões até D146) · **Piloto:** 1 unidade KNN Idiomas, ~50 alunos, **em produção desde 22/11/2026**
+código e as decisões até D148) · **Piloto:** 1 unidade KNN Idiomas, ~50 alunos, **em produção desde 22/11/2026**
 
 **Como ler.** O §0 diz o que está entregue, o que mudou e o que falta, seção por seção. Do §1 em diante fica o
 texto da v1.0, que explica o porquê de cada regra; onde uma decisão posterior mudou a regra, uma nota
