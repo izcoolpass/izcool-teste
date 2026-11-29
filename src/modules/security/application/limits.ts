@@ -40,6 +40,11 @@ export const RATE_LIMITS = {
   dependentRequestSchool: { bucket: "dependent_request.school", limit: 200, windowSeconds: HOUR },
   dependentWriteAccount: { bucket: "dependent_write.account", limit: 60, windowSeconds: HOUR },
   dependentWriteSchool: { bucket: "dependent_write.school", limit: 300, windowSeconds: HOUR },
+  // Notifications (D145): marking read is cheap; a school notice reaches every family, so its counts are tight (the DB caps 3 a week).
+  notificationReadAccount: { bucket: "notification_read.account", limit: 200, windowSeconds: HOUR },
+  schoolNoticePreviewAccount: { bucket: "school_notice_preview.account", limit: 60, windowSeconds: HOUR }, // own bucket: previewing never spends the send budget
+  schoolNoticeAccount: { bucket: "school_notice.account", limit: 20, windowSeconds: HOUR },
+  schoolNoticeSchool: { bucket: "school_notice.school", limit: 40, windowSeconds: HOUR },
   // "Sou responsável por um aluno" (D136): every well-formed attempt counts, matched or not, so the form cannot
   // be used to guess card codes and birth dates. Both buckets are spent on each attempt; both fail closed.
   guardianClaimHour: { bucket: "guardian_claim.account_hour", limit: 5, windowSeconds: HOUR },

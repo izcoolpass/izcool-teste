@@ -2,7 +2,7 @@ import { cache, Suspense, type ReactNode } from "react";
 import { requireActor, type Actor } from "@/modules/identity";
 import { memberPendingWork, schoolPendingWork } from "@/modules/membership";
 import { platformPendingWork, storePendingWork } from "@/modules/partners";
-import { navFor, pendingByHref, pendingTotal, withBadges, type PendingByHref, type PendingWork } from "@/shared/config/navigation";
+import { navFor, PENDING_ROUTE, pendingByHref, pendingTotal, withBadges, type PendingByHref, type PendingWork } from "@/shared/config/navigation";
 import type { Area } from "@/shared/domain/access";
 import type { ClientKind } from "@/shared/domain/client-terms";
 import { log } from "@/shared/infrastructure/logger";
@@ -13,6 +13,7 @@ import { MobileMenu } from "@/shared/ui/shell/mobile-nav";
 import { PanelShell } from "@/shared/ui/shell/panel-shell";
 import { RefreshOnFocus } from "@/shared/ui/refresh-on-focus";
 import { AccountMenu } from "./account-menu";
+import { NotificationBell } from "./notification-bell";
 
 /** The active profile's school or network; `requireActor` is cached, so this shares the page's check. */
 async function ScopeName({ area }: { area: Area }) {
@@ -28,7 +29,7 @@ const PENDING_WORK: Partial<Record<Area, (actor: Actor) => Promise<PendingWork>>
   admin: platformPendingWork,
   escola: schoolPendingWork,
   parceiro: storePendingWork,
-  membro: memberPendingWork,
+  membro: memberPendingWork, // D145: the unread notices ride the same transaction as the photo mark
 };
 
 /**
@@ -52,6 +53,12 @@ async function PendingMark({ area, href }: { area: Area; href: string | null }) 
   const byHref = await pendingFor(area);
   const actor = await requireActor(area);
   return <CountBubble count={href === null ? pendingTotal(byHref, navFor(area, actor.profile.clientKind)) : (byHref[href] ?? 0)} />;
+}
+
+/** D145: the bell of the member shell; the count comes from the same load as the menu marks. */
+async function BellLink() {
+  const byHref = await pendingFor("membro");
+  return <NotificationBell count={byHref[PENDING_ROUTE.unreadNotifications] ?? 0} />;
 }
 
 const nameFallback = <Skeleton className="mt-1 h-3 w-28" />;
@@ -97,7 +104,19 @@ export function AreaLayout({ area, wide = false, clientKind = null, children }: 
   const menuMark = groups === nav ? null : mark(null);
   if (area === "membro") {
     return (
-      <MemberShell schoolName={name} topRight={<MobileMenu title={name} groups={groups} footer={footer} mark={menuMark} />} tabs={groups.flatMap((g) => g.items)}>
+      <MemberShell
+        schoolName={name}
+        topRight={
+          <>
+            <Suspense fallback={<NotificationBell count={0} />}>
+              <BellLink />
+            </Suspense>
+            <MobileMenu title={name} groups={groups} footer={footer} mark={menuMark} />
+          </>
+        }
+        // The bell replaces the "Avisos" tab; the ☰ menu still lists it.
+        tabs={groups.flatMap((g) => g.items).filter((i) => i.href !== PENDING_ROUTE.unreadNotifications)}
+      >
         <RefreshOnFocus />
         {children}
       </MemberShell>
