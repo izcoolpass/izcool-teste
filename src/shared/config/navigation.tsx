@@ -1,4 +1,4 @@
-import { BadgeDollarSign, BarChart3, Briefcase, Building2, Camera, CreditCard, FileText, Globe, GraduationCap, History, Image as ImageIcon, Inbox, KeyRound, LayoutDashboard, MapPin, ScanLine, School, ScrollText, Settings, ShieldAlert, ShieldCheck, Store, Ticket, UserRound, UserSearch, Users, UsersRound, Wallet } from "lucide-react";
+import { BadgeDollarSign, BarChart3, Bell, Briefcase, Building2, Camera, CreditCard, FileText, Globe, GraduationCap, History, Image as ImageIcon, Inbox, KeyRound, LayoutDashboard, MapPin, Megaphone, ScanLine, School, ScrollText, Settings, ShieldAlert, ShieldCheck, Store, Ticket, UserRound, UserSearch, Users, UsersRound, Wallet } from "lucide-react";
 import type { ReactNode } from "react";
 import type { Area } from "@/shared/domain/access";
 import type { ClientKind } from "@/shared/domain/client-terms";
@@ -17,6 +17,7 @@ export const PENDING_ROUTE = {
   offersReturned: "/parceiro/ofertas",
   storesAwaiting: "/admin/parceiros",
   ownPhoto: "/carteirinha/foto",
+  unreadNotifications: "/carteirinha/notificacoes", // D145
 } as const satisfies Record<string, NavItem["href"]>;
 
 export type PendingKind = keyof typeof PENDING_ROUTE;
@@ -120,6 +121,7 @@ export const NAV_BY_AREA: Record<Area, readonly NavGroup[]> = {
       title: "Escola",
       items: [
         { href: "/escola/estatisticas", label: "Estatísticas", icon: <BarChart3 /> },
+        { href: "/escola/avisos", label: "Avisos", icon: <Megaphone /> },
         { href: "/escola/codigos", label: "Códigos de ativação", icon: <KeyRound /> },
         { href: "/escola/config", label: "Configurações", icon: <Settings /> },
       ],
@@ -158,6 +160,7 @@ export const NAV_BY_AREA: Record<Area, readonly NavGroup[]> = {
         { href: "/carteirinha", label: "Carteirinha", icon: <CreditCard />, exact: true },
         { href: "/carteirinha/beneficios", label: "Benefícios", icon: <Ticket /> },
         { href: "/carteirinha/historico", label: "Histórico", icon: <History /> },
+        { href: "/carteirinha/notificacoes", label: "Avisos", icon: <Bell /> },
       ],
     },
     {

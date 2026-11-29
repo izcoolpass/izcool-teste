@@ -130,7 +130,7 @@ códigos para o suporte) em formulários e telas de erro; cadeia de auditoria ex
 6. `/api/health`, Sentry e PostHog sem dado pessoal.
 7. Marca v1.1 e o Zeca.
 
-> **Antes de tudo:** leia [PENDENTE-ANTES-DOS-PRS.md](PENDENTE-ANTES-DOS-PRS.md) — 3 commits em `feat/dependents` (D142–D144) esperam migrations, testes de integração, browser check e PR.
+> **Antes de tudo:** leia [PENDENTE-ANTES-DOS-PRS.md](PENDENTE-ANTES-DOS-PRS.md) — `feat/dependents` (D142–D144) e `feat/member-notifications` (D145, empilhada) esperam migrations, testes de integração, browser check e PR. **Nenhum teste de banco foi feito.**
 
 **Próximas funções, nesta ordem** (descritas em [BACKLOG.md](BACKLOG.md), seção "Próximas evoluções")
 8. **Feito:** balcão do balconista (D139, PR #33), aluno em duas escolas (D140, PR #34) e estatísticas do super
@@ -142,7 +142,7 @@ códigos para o suporte) em formulários e telas de erro; cadeia de auditoria ex
 10. **Feito no código (D143):** tipo do cliente, Escola ou Empresa, com as palavras de cada tipo nas telas.
 11. **Feito no código (D144, branch `feat/dependents`; falta rodar migrations, testes de integração e browser check na máquina com o banco de teste):** Dependentes: o aluno ou colaborador pede, a escola ou o RH aprova, e a escola ou o RH escolhe se libera
     dependentes (as tabelas e as regras do banco já existem).
-12. Caixa de notificações do membro.
+12. **Em andamento (D145, branch `feat/member-notifications`, empilhada sobre `feat/dependents`):** caixa de notificações do membro.
 13. Tela para criar rede e administrador de rede (hoje só o seed de testes cria; ver PILOTO.md §9).
 
 **Sugestões do assistente:** revisão jurídica dos textos legais (D43); uma segunda pessoa com acesso às contas;

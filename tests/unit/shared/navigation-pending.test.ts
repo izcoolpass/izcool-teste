@@ -47,7 +47,7 @@ describe("withBadges", () => {
     ]);
     expect(marked("parceiro").map(([href]) => href)).toEqual(["/parceiro/ofertas", "/parceiro/escolas"]);
     expect(marked("admin").map(([href]) => href)).toEqual(["/admin/parceiros"]);
-    expect(marked("membro").map(([href]) => href)).toEqual(["/carteirinha/foto"]);
+    expect(marked("membro").map(([href]) => href)).toEqual(["/carteirinha/notificacoes", "/carteirinha/foto"]);
   });
 
   it("returns the same groups when the area has nothing to mark, and never touches the config", () => {

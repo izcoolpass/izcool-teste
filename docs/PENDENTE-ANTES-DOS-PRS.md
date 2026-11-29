@@ -1,8 +1,8 @@
 # Pendente antes dos PRs (escrito em 2026-11-29)
 
 Para a próxima sessão na máquina com `.env.local` e `login.txt` (`C:\dev\izcool-system`). A sessão que fez este
-trabalho rodou noutra máquina, sem banco de teste: lá só passaram `npm run verify` (1368 testes unitários) e a revisão
-do Opus. **Nada abaixo rodou contra um banco ainda.** Apague este arquivo no PR que fechar a lista.
+trabalho rodou noutra máquina, sem banco de teste: lá só passaram `npm run verify` e as revisões do Opus (código e
+segurança). **Nada abaixo rodou contra um banco ainda.** Apague este arquivo no PR que fechar a lista.
 
 > **Atenção, próximo agente:** **nenhum teste de banco de dados foi feito** nesta rodada: nem migrations, nem
 > `test:integration`, nem build, nem tela aberta no navegador. Tudo das seções 2 a 4 é obrigatório antes do PR.
@@ -30,24 +30,28 @@ acompanhar a tela.
 
 ## 1. O que está esperando PR
 
-A branch `feat/dependents` (no GitHub, sem PR) tem 3 commits que não estão em `main`, nesta ordem:
+Duas branches no GitHub, sem PR, **empilhadas**: `feat/member-notifications` contém tudo de `feat/dependents` e
+mais a caixa de notificações. Commits que não estão em `main`, nesta ordem:
 
 | Commit | O que é | Migrations |
 |---|---|---|
 | `56244a4` | Histórico de pausas das parcerias (D142) e tipo do cliente Escola/Empresa (D143) | `20261129000100_partnership_status_history.sql`, `20261129000200_client_kind.sql` |
 | `53d5ca2` | `/escola/estatisticas` e `/parceiro/estatisticas`, textos do site para escolas e empresas | — |
 | `4a611f4` | Dependentes (D144), fichas e estatísticas de dependentes, correções da revisão | `20261130000100_dependents_request.sql`, `20261130000200_dependents_profile.sql` |
+| (docs) | Esta lista | — |
+| **só em `feat/member-notifications`** | Caixa de notificações do membro e avisos da escola (D145), com as correções da revisão | `20261201000100_notifications.sql` |
 
 A branch `feat/client-statistics` (só os dois primeiros commits) existe apenas na outra máquina; não foi enviada.
-**Sugestão:** um PR só a partir de `feat/dependents` (ou peça ao Claude para criar e enviar `feat/client-statistics` e
+**Sugestão:** dois PRs em sequência: primeiro `feat/dependents` (D142–D144), depois `feat/member-notifications`
+(D145, que depois do merge do primeiro mostra só o próprio diff). Ou um PR só a partir de `feat/member-notifications` (ou peça ao Claude para criar e enviar `feat/client-statistics` e
 abrir dois PRs empilhados). O dono decide; o Claude nunca faz merge.
 
 ## 2. Preparar
 
 ```bash
-git fetch origin && git switch feat/dependents
+git fetch origin && git switch feat/member-notifications   # tem tudo; teste as duas rodadas juntas
 npm ci
-npm run db:status        # confira quais das 4 migrations acima faltam no banco de TESTE
+npm run db:status        # confira quais das 5 migrations acima faltam no banco de TESTE
 npm run db:migrate       # aplica as que faltam (só no TESTE)
 npm run verify
 npm run test:integration # inclui tests/integration/dependents.test.ts, novo e nunca rodado
@@ -55,7 +59,7 @@ npm run build
 ```
 
 Se um teste de integração falhar, corrija antes de olhar telas. Testes novos que nunca rodaram:
-`dependents.test.ts` (inteiro) e as asserções novas de `admin-statistics.test.ts` (supõem que o mundo de teste
+`dependents.test.ts` e `notifications.test.ts` (inteiros) e as asserções novas de `admin-statistics.test.ts` (supõem que o mundo de teste
 tem um só membro com os 3 usos; se algum uso tiver `member_id` nulo, afrouxe a asserção).
 
 ## 3. Conferir no banco (pontos que só a execução confirma)
@@ -74,6 +78,12 @@ Da busca de segurança e da revisão do Opus:
    antigo não aparece em `/carteirinha/historico` do novo titular. O cadastro antigo fica cancelado, sem e-mail nem
    login, com o `cpf_digest` trocado por um valor aleatório.
 
+6. **D145:** a decisão de foto feita pela sessão da escola grava o aviso (o gatilho é `security definer`); o aviso
+   chega ao dono da carteirinha e ao responsável/titular do menor, sem repetir; a sessão não insere nem altera
+   `app.notifications`; `//evil.com` é recusado no `deep_link`; `send_school_notice` recusa secretaria, rede, super
+   admin e outra escola, e o quarto aviso em 7 dias. Suítes antigas que suspendem carteirinha ou passam pelo fluxo de
+   foto e contam linhas de `app.notifications` podem ver linhas a mais por causa dos gatilhos.
+
 ## 4. Telas (agent-browser + skill `browser-check`, 390 px e 1280 px, olhar os prints)
 
 Use o **agent-browser** (`agent-browser skills get core` antes do primeiro uso) para navegar e testar os fluxos
@@ -88,6 +98,8 @@ mudar o tipo de uma escola de teste para Empresa (D143) e voltar depois.
 | `aluno` | `/carteirinha/dependentes`: vagas grátis, pagas "EM BREVE", pedido de menor e de adulto (e-mail), aviso da trava da vaga, botão do WhatsApp, retirar pedido, remover aprovado; com a chave desligada a lista continua e só o pedido some. Depois de aprovado o menor: "Carteirinha de <nome>" na troca de perfil, carteirinha, benefícios e histórico |
 | `coordenacao` e `secretaria` | `/escola/dependentes` (fila, aprovar, recusar com motivo), `/escola/dependentes/<id>` (titular com link, desde, vaga grátis/paga, trava até, Reativar, Enviar convite de acesso), ficha de aluno e de funcionário (cartão de uso e economia, cartão Dependentes), `/escola` (fila "Dependentes para aprovar"), `/escola/estatisticas` (bloco de dependentes) |
 | `loja` | `/parceiro/estatisticas`; no balcão, dependente de funcionário só usa ofertas `todos` e `funcionarios`, de aluno `todos` e `alunos` |
+| `aluno` (D145) | `/carteirinha/notificacoes`: lista, marcar uma e todas como lidas, paginação; **sino com o número no alto em 390 px** (a barra de baixo não pode ganhar aba nova); nome da escola quando há avisos de mais de uma |
+| `coordenacao` (D145) | `/escola/avisos`: escolher público, ver quantos recebem, enviar, lista dos enviados, quarto aviso da semana recusado. `secretaria`: só a lista |
 | `rede`, `multi` | abrir a área de cada um e conferir que nada quebrou |
 
 Fluxos de ponta a ponta que valem a pena fazer à mão: aprovar adulto → chega o convite (outbox) → aceitar → a

@@ -3,8 +3,8 @@ import { Monogram } from "../brand";
 import { TabLink, type NavItem } from "./nav-link";
 
 /**
- * Student app shell (manual § App do aluno): glass top bar (school name, bell, avatar), a 448px
- * column, and a glass bottom tab bar (4 tabs; dependents and staff see 3).
+ * Student app shell (manual § App do aluno): glass top bar (school name, notification bell, ☰ menu), a 448px
+ * column, and a glass bottom tab bar with one tab per entry the caller passes (the bell stands in for Avisos).
  */
 export function MemberShell({ schoolName, topRight, tabs, banner, children }: { schoolName: ReactNode; topRight: ReactNode; tabs: readonly NavItem[]; banner?: ReactNode; children: ReactNode }) {
   return (

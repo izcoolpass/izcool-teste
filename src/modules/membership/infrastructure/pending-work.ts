@@ -2,6 +2,7 @@ import "server-only";
 import { sql } from "drizzle-orm";
 import { cache } from "react";
 import type { Actor } from "@/modules/identity";
+import { unreadCountSql } from "@/modules/notifications";
 import { offersAwaitingReviewSql } from "@/modules/offers";
 import { executorOf, type SqlExecutor } from "@/shared/infrastructure/db/executor";
 import { withUserTransaction } from "@/shared/infrastructure/db/session";
@@ -26,6 +27,8 @@ export interface SchoolPendingWork {
 export interface MemberPendingWork {
   /** 1 when the member has to act on the photo: a refused one to replace, or a draft to confirm. */
   ownPhoto: number;
+  /** D145: unread notices of the ACCOUNT (any profile), counted in the same transaction as the photo mark. */
+  unreadNotifications: number;
 }
 
 /** The two queues of the school's office, in one statement. */
@@ -77,6 +80,9 @@ export async function schoolPendingWork(actor: Actor): Promise<SchoolPendingWork
 
 export async function memberPendingWork(actor: Actor): Promise<MemberPendingWork> {
   const { memberId } = memberSelf(actor);
-  if (!memberId) return { ownPhoto: 0 };
-  return { ownPhoto: await withUserTransaction({ accountId: actor.accountId }, (tx) => ownPhotoPendingSql(executorOf(tx), memberId)) };
+  return withUserTransaction({ accountId: actor.accountId }, async (tx) => {
+    const exec = executorOf(tx);
+    const [ownPhoto, unreadNotifications] = await Promise.all([memberId ? ownPhotoPendingSql(exec, memberId) : 0, unreadCountSql(exec, actor.accountId)]);
+    return { ownPhoto, unreadNotifications };
+  });
 }
