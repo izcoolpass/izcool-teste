@@ -118,8 +118,9 @@ códigos para o suporte) em formulários e telas de erro; cadeia de auditoria ex
 ## Próximos passos (lista do dono, atualizada em 2026-11-29)
 
 **Agora**
-1. Produção espera a ordem do dono: D137 a D143 ainda não foram publicadas. Antes do código, produção precisa
-   das migrações `20261128000100` (D139), `20261129000100` (D142) e `20261129000200` (D143).
+1. Produção espera a ordem do dono: D137 a D145 ainda não foram publicadas. Antes do código, produção precisa
+   das migrações `20261128000100` (D139), `20261129000100` (D142), `20261129000200` (D143),
+   `20261130000100` e `20261130000200` (D144) e `20261201000100` (D145).
 2. **Feito pelo dono:** SMTP próprio no Supabase, projeto Vercel `izcool-teste` e domínio do site.
 3. **Lembrar o dono depois:** D122, a demonstração com fotos e logos e o balcão de ponta a ponta.
 4. Dependabot: o dono fechou os PRs #29, #30 e #31 no `izcool-teste`. O Dependabot abre de novo quando sair
@@ -130,7 +131,9 @@ códigos para o suporte) em formulários e telas de erro; cadeia de auditoria ex
 6. `/api/health`, Sentry e PostHog sem dado pessoal.
 7. Marca v1.1 e o Zeca.
 
-> **Antes de tudo:** leia [PENDENTE-ANTES-DOS-PRS.md](PENDENTE-ANTES-DOS-PRS.md) — 3 commits em `feat/dependents` (D142–D144) esperam migrations, testes de integração, browser check e PR.
+> **2026-11-29:** as 5 migrations de D142–D145 estão no banco de TESTE; testes de integração, build, browser check
+> (390 e 1280 px), revisão de acessibilidade, `code-review` e `security-review` feitos. PRs: `feat/dependents`
+> (D142–D144) primeiro, depois `feat/member-notifications` (D145).
 
 **Próximas funções, nesta ordem** (descritas em [BACKLOG.md](BACKLOG.md), seção "Próximas evoluções")
 8. **Feito:** balcão do balconista (D139, PR #33), aluno em duas escolas (D140, PR #34) e estatísticas do super
@@ -140,9 +143,10 @@ códigos para o suporte) em formulários e telas de erro; cadeia de auditoria ex
    unidade (D94–D96). O site fala com escolas e empresas (D143).
 9. **Feito no código (D142):** histórico de pausas das parcerias, com o bloco "Pausas das parcerias" nas estatísticas.
 10. **Feito no código (D143):** tipo do cliente, Escola ou Empresa, com as palavras de cada tipo nas telas.
-11. **Feito no código (D144, branch `feat/dependents`; falta rodar migrations, testes de integração e browser check na máquina com o banco de teste):** Dependentes: o aluno ou colaborador pede, a escola ou o RH aprova, e a escola ou o RH escolhe se libera
+11. **Feito (D144, PR de `feat/dependents`):** Dependentes: o aluno ou colaborador pede, a escola ou o RH aprova, e a escola ou o RH escolhe se libera
     dependentes (as tabelas e as regras do banco já existem).
-12. Caixa de notificações do membro.
+12. **Feito (D145, PR de `feat/member-notifications`, depois do PR de dependentes):** caixa de notificações do membro
+    e avisos da escola.
 13. Tela para criar rede e administrador de rede (hoje só o seed de testes cria; ver PILOTO.md §9).
 
 **Sugestões do assistente:** revisão jurídica dos textos legais (D43); uma segunda pessoa com acesso às contas;
