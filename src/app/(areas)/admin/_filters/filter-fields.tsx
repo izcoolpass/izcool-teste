@@ -42,7 +42,7 @@ export function scopeSummary(
   return [
     { text: periodText(f.period, f.from, f.to), active: f.period !== defaultPeriod, always: true },
     { text: `Conta: ${f.accountEmail ?? ""}`, active: f.accountEmail !== null },
-    named("Escola", f.schoolId, options.schools),
+    named("Instituição", f.schoolId, options.schools),
     named("Loja", f.partnerId, options.partners),
   ];
 }
@@ -86,7 +86,7 @@ export function ScopeFields({ options, account, schoolId, partnerId }: { options
       <TextField name="account" type="email" label="E-mail da conta" defaultValue={account ?? ""} optional />
       <SelectField
         name="school"
-        label="Escola"
+        label="Instituição"
         defaultValue={schoolId ?? ""}
         options={[{ value: "", label: "Todas" }, ...options.schools.map((s) => ({ value: s.id, label: s.name }))]}
       />

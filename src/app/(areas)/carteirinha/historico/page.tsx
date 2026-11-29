@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { firstValues, historyDeps, memberHistory, MemberHistoryView, memberViewer } from "@/modules/history";
 import { requireActor } from "@/modules/identity";
+import { clientTerms } from "@/shared/domain/client-terms";
 import { PageHeader } from "@/shared/ui/navigation";
 import { wardFirstName } from "../_copy";
 
@@ -16,7 +17,7 @@ export default async function MemberHistoryPage({ searchParams }: PageProps<"/ca
   return (
     <div className="flex flex-col gap-6">
       <PageHeader title="Histórico" description={child ? `Cada benefício que ${child} usou nas lojas parceiras e quanto a família economizou.` : "Cada benefício que você usou nas lojas parceiras e quanto você economizou."} />
-      <MemberHistoryView {...result.data} />
+      <MemberHistoryView {...result.data} org={clientTerms(actor.profile.clientKind).org} />
     </div>
   );
 }

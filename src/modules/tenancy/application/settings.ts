@@ -1,16 +1,16 @@
 import { formatWait, RATE_LIMITS } from "@/modules/security";
 import { sniffImageType } from "@/shared/domain/image";
 import { DEMO_NO_UPLOAD } from "@/shared/domain/demo";
+import { clientTerms } from "@/shared/domain/client-terms";
 import { fail, failFromZod, ok, type Result } from "@/shared/kernel/result";
 import { LOGO_MAX_BYTES, logoFileInput, logoPath, schoolSettingsInput } from "../domain/settings";
 import type { SettingsActor, SettingsDeps, SettingsEditor } from "./settings-ports";
 
-const COORDINATION_ONLY = "Só a coordenação da escola altera as configurações.";
 const logoError = (message: string) => fail("VALIDATION_FAILED", { message, fields: { logo: [message] } });
 
 /** The coordinator of the active school, within the settings rate limit. */
 async function editor(deps: Pick<SettingsDeps, "limiter" | "events">, actor: SettingsActor): Promise<Result<SettingsEditor>> {
-  if (!actor.schoolId || !actor.isCoordinator) return fail("FORBIDDEN", { message: COORDINATION_ONLY });
+  if (!actor.schoolId || !actor.isCoordinator) return fail("FORBIDDEN", { message: `Só ${clientTerms(actor.clientKind).theAdmin} altera as configurações.` });
   const verdict = await deps.limiter.hit([{ rule: RATE_LIMITS.schoolSettingsAccount, key: actor.accountId }]);
   if (!verdict.allowed) {
     await deps.events.record({

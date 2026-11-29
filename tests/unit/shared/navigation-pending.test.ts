@@ -42,6 +42,7 @@ describe("withBadges", () => {
     expect(marked("escola")).toEqual([
       ["/escola/moderacao", "mark:/escola/moderacao"],
       ["/escola/solicitacoes", "mark:/escola/solicitacoes"],
+      ["/escola/dependentes", "mark:/escola/dependentes"],
       ["/escola/ofertas", "mark:/escola/ofertas"],
     ]);
     expect(marked("parceiro").map(([href]) => href)).toEqual(["/parceiro/ofertas", "/parceiro/escolas"]);

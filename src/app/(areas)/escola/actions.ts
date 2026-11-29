@@ -11,7 +11,7 @@ import { changePartnershipAsSchool, inviteStore, partnersDeps, schoolPartnersAct
 import { removeSchoolLogo, settingsActor, settingsDeps, updateSchoolSettings, uploadSchoolLogo } from "@/modules/tenancy";
 import { formText, formTexts } from "@/shared/kernel/form-data";
 import { fail, ok, type Result } from "@/shared/kernel/result";
-import { MEMBER_AREA } from "./_membros/copy";
+import { MEMBER_BASE } from "./_membros/copy";
 
 /** School staff actions. The school always comes from the active profile; hidden fields are only ids. */
 
@@ -22,7 +22,7 @@ export async function createMemberAction(_: FormState, data: FormData): Promise<
   const raw = Object.fromEntries(MEMBER_FIELDS.map((f) => [f, formText(data, f)]));
   const result = await createMember(membershipDeps(), actor, raw);
   if (!result.success) return result;
-  const base = MEMBER_AREA[raw.kind === "employee" ? "employee" : "student"].base;
+  const base = MEMBER_BASE[raw.kind === "employee" ? "employee" : "student"];
   revalidatePath(base);
   redirect(`${base}/${result.data.memberId}?criado=1` as Route);
 }

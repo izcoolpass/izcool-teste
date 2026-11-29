@@ -1,15 +1,15 @@
 import type { LinkTarget } from "../domain/links";
 import { CONTAINER, Heading, Pill, Wave } from "./parts";
 
-const DEFAULT_LEAD = "Conte um pouco sobre a escola. A gente responde pelo e-mail ou pelo WhatsApp que você deixar.";
+const DEFAULT_LEAD = "Conte um pouco sobre a escola ou a empresa. A gente responde pelo e-mail ou pelo WhatsApp que você deixar.";
 
 type Action = readonly [label: string, to: LinkTarget];
 
 /** The cobalt call to action that closes a page, with the wave into the night footer. */
 export function Cta({
-  title = "Leve o Izcool pass para a sua escola",
+  title = "Leve o Izcool pass para a sua escola ou empresa",
   lead = DEFAULT_LEAD,
-  primary = ["Quero levar para minha escola", "site:/contato"],
+  primary = ["Quero na minha escola ou empresa", "site:/contato"],
   secondary = ["Ver demonstração", "demo"],
 }: {
   title?: string;

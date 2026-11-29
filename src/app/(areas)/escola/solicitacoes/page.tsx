@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { GuardianRequestsSection, pendingGuardianRequests } from "@/modules/guardianship";
 import { requireActor } from "@/modules/identity";
 import { CHANGE_FIELD_LABEL, ChangeRequestReview, CpfReveal, membershipActor, pendingChangeRequests, type PendingChangeRequest } from "@/modules/membership";
+import { clientTerms, memberKindWord, type ClientTerms } from "@/shared/domain/client-terms";
 import { Badge } from "@/shared/ui/badge";
 import { Card } from "@/shared/ui/card";
 import { EmptyState } from "@/shared/ui/feedback";
@@ -13,12 +14,13 @@ import { decideGuardianRequestAction } from "./actions";
 
 export const metadata: Metadata = { title: "Solicitações" };
 
-const KIND_LABEL = { student: "Aluno", employee: "Funcionário", dependent: "Dependente" } as const;
+const upperFirst = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** Stitch 17 — corrections of name, CPF or birth date asked by members (US3.4), oldest first. */
 export default async function RequestsPage() {
   const actor = await requireActor("escola");
   const { schoolId } = membershipActor(actor);
+  const t = clientTerms(actor.profile.clientKind);
   const [requests, guardianRequests] = schoolId
     ? await Promise.all([pendingChangeRequests({ accountId: actor.accountId }, schoolId), pendingGuardianRequests({ accountId: actor.accountId }, schoolId)])
     : [[], []];
@@ -32,12 +34,12 @@ export default async function RequestsPage() {
         description="Correções de nome, CPF ou data de nascimento pedidas pelos membros. Confira com um documento (use Mostrar completo no CPF): ao aprovar, a carteirinha muda na hora."
       />
       {waiting === 0 ? (
-        <EmptyState icon={<Inbox />} title="Nenhum pedido aguardando" reason="Quando um membro pedir para corrigir o nome, o CPF ou a data de nascimento, ou alguém pedir para ser responsável por um aluno, o pedido aparece aqui." />
+        <EmptyState icon={<Inbox />} title="Nenhum pedido aguardando" reason={`Quando um membro pedir para corrigir o nome, o CPF ou a data de nascimento, ou alguém pedir para ser responsável por um ${t.student}, o pedido aparece aqui.`} />
       ) : requests.length > 0 ? (
         <ul aria-label="Pedidos de correção aguardando decisão" className="flex flex-col gap-4">
           {requests.map((r) => (
             <li key={r.id}>
-              <RequestCard request={r} />
+              <RequestCard request={r} t={t} />
             </li>
           ))}
         </ul>
@@ -48,13 +50,13 @@ export default async function RequestsPage() {
 }
 
 /** One correction: who asked, what changes (old muted, new emphasised) and the decision buttons. */
-function RequestCard({ request: r }: { request: PendingChangeRequest }) {
+function RequestCard({ request: r, t }: { request: PendingChangeRequest; t: ClientTerms }) {
   return (
     <Card as="article" aria-label={`${r.fullName}: ${CHANGE_FIELD_LABEL[r.field]}`} className="@container">
       <div className="grid gap-5 @[760px]:grid-cols-[minmax(0,14rem)_minmax(0,1fr)_16rem] @[760px]:items-center @[760px]:gap-8">
         <div className="flex min-w-0 flex-col gap-0.5">
           <p className="font-semibold">{r.fullName}</p>
-          <p className="tabular text-label-sm text-muted-foreground">{KIND_LABEL[r.memberKind]} · {r.memberCode}</p>
+          <p className="tabular text-label-sm text-muted-foreground">{upperFirst(memberKindWord(t, r.memberKind))} · {r.memberCode}</p>
           <p className="tabular text-label-sm text-muted-foreground">Pedido em {formatDateTimeShort(r.createdAt)}</p>
           {r.guardianName ? <p className="text-label-sm text-muted-foreground">Pedido feito por {r.guardianName} (responsável)</p> : null}
         </div>

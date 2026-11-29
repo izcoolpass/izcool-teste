@@ -2,6 +2,7 @@ import { UserRoundX } from "lucide-react";
 import type { Metadata, Route } from "next";
 import { redirect } from "next/navigation";
 import { areaOf, AuthHeading, homeFor, ProfilePicker, requireSession, SubmitForm } from "@/modules/identity";
+import { INSTITUTION } from "@/shared/domain/client-terms";
 import { safeReturnPath } from "@/shared/kernel/return-path";
 import { EmptyState } from "@/shared/ui/feedback";
 import { selectProfileAction, signOutAction } from "../actions";
@@ -31,7 +32,7 @@ export default async function ChooseProfilePage({ searchParams }: PageProps<"/es
         <EmptyState
           icon={<UserRoundX />}
           title="Sua conta não tem carteirinha nem acesso ativo"
-          reason="Isso acontece quando a escola ou a loja ainda não concluiu seu cadastro, ou quando o acesso foi encerrado. Fale com a secretaria da escola."
+          reason={`Isso acontece quando a ${INSTITUTION.one} ou a loja ainda não concluiu seu cadastro, ou quando o acesso foi encerrado. Fale com quem fez o seu cadastro.`}
         />
       )}
       <SubmitForm action={signOutAction} label="Sair" variant="ghost" />

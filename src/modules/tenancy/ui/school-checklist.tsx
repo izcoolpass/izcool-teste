@@ -4,16 +4,17 @@ import Link from "next/link";
 import { ButtonLink } from "@/shared/ui/button-link";
 import { Card, CardHeader } from "@/shared/ui/card";
 import { ProgressBar } from "@/shared/ui/feedback";
+import type { ClientTerms } from "@/shared/domain/client-terms";
 import type { SchoolOnboarding } from "../domain/school-onboarding";
 
 /** The school's first steps (same shape as the store's). Onboarding only: once all are done it disappears. */
-export function SchoolChecklist({ onboarding }: { onboarding: SchoolOnboarding }) {
+export function SchoolChecklist({ onboarding, terms: t }: { onboarding: SchoolOnboarding; terms: ClientTerms }) {
   const { steps, doneCount, next, complete } = onboarding;
   if (complete) return null;
-  const waiting = next ? "" : " O que falta é com a coordenação.";
+  const waiting = next ? "" : ` O que falta é com ${t.theAdmin}.`;
   return (
     <Card aria-labelledby="primeiros-passos">
-      <CardHeader id="primeiros-passos" title="Primeiros passos da escola" description={`${doneCount} de ${steps.length} passos feitos.${waiting}`} />
+      <CardHeader id="primeiros-passos" title={`Primeiros passos da ${t.org}`} description={`${doneCount} de ${steps.length} passos feitos.${waiting}`} />
       <ProgressBar label="Passos feitos" value={doneCount} max={steps.length} />
       <ul className="mt-3 flex flex-col divide-y divide-border">
         {steps.map((step) => (

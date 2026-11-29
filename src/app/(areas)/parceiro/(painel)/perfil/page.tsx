@@ -14,7 +14,7 @@ const LOGO_COPY = {
   title: "Logo da loja",
   help: "PNG, JPG ou WebP com fundo transparente, até 2 MB. O logo aparece inteiro, num quadrado branco.",
   alt: "Logo atual da loja",
-  updated: "O catálogo dos alunos já mostra o logo novo.",
+  updated: "O catálogo já mostra o logo novo.",
 } as const;
 
 /** US6.3 — the store profile that members see in the catalog. */
@@ -25,7 +25,7 @@ export default async function StoreProfilePage() {
   if (!profile) notFound();
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Perfil da loja" description="Como a loja aparece no catálogo dos alunos das escolas parceiras." />
+      <PageHeader title="Perfil da loja" description="Como a loja aparece no catálogo das instituições parceiras." />
       <PartnerProfileForm
         profile={profile}
         categories={categories}

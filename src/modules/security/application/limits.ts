@@ -35,6 +35,11 @@ export const RATE_LIMITS = {
   // Guardian links (D134): each add or resend may send an e-mail.
   guardianWriteAccount: { bucket: "guardian_write.account", limit: 30, windowSeconds: HOUR },
   guardianWriteSchool: { bucket: "guardian_write.school", limit: 200, windowSeconds: HOUR },
+  // Dependents (D144): a request by the holder, and decisions or removals by the school staff or the holder; each may send an e-mail.
+  dependentRequestAccount: { bucket: "dependent_request.account", limit: 10, windowSeconds: HOUR },
+  dependentRequestSchool: { bucket: "dependent_request.school", limit: 200, windowSeconds: HOUR },
+  dependentWriteAccount: { bucket: "dependent_write.account", limit: 60, windowSeconds: HOUR },
+  dependentWriteSchool: { bucket: "dependent_write.school", limit: 300, windowSeconds: HOUR },
   // "Sou responsável por um aluno" (D136): every well-formed attempt counts, matched or not, so the form cannot
   // be used to guess card codes and birth dates. Both buckets are spent on each attempt; both fail closed.
   guardianClaimHour: { bucket: "guardian_claim.account_hour", limit: 5, windowSeconds: HOUR },

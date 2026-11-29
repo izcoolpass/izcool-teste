@@ -1,5 +1,6 @@
 import type { PartnershipState } from "../domain/partnership-state";
 import type { SchoolStatus } from "../domain/school";
+import type { ClientKind } from "@/shared/domain/client-terms";
 
 export interface PlatformOverview {
   schools: { total: number; active: number; trial: number };
@@ -15,6 +16,7 @@ export interface PlatformOverview {
 export interface SchoolRow {
   id: string;
   name: string;
+  kind: ClientKind;
   slug: string;
   city: string | null;
   state: string | null;

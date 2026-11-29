@@ -67,11 +67,11 @@ export function ForWhom() {
     <Section tone="card" to="brand-soft" labelledBy="para-quem">
       <SectionHead id="para-quem" kicker="para quem" title="Feito para o {bairro} inteiro" />
       <Grid cols={3} className="md:gap-6">
-        <ArchCard tone="cobalt" icon={School} title="Para escolas" to="site:/escolas" link="Conhecer o painel">
-          A escola cadastra os alunos, convida as lojas do bairro e acompanha tudo em um painel.
+        <ArchCard tone="cobalt" icon={School} title="Para escolas e empresas" to="site:/escolas" link="Conhecer o painel">
+          A escola ou o RH cadastra alunos ou colaboradores, convida as lojas do bairro e acompanha tudo em um painel.
         </ArchCard>
         <ArchCard tone="night" icon={Store} title="Para lojas" to="site:/lojas" link="Como a loja entra">
-          A loja entra por convite da escola, cria os benefícios e confere o aluno no balcão.
+          A loja entra por convite da escola ou da empresa, cria os benefícios e confere a pessoa no balcão.
         </ArchCard>
         <ArchCard tone="mint" icon={GraduationCap} title="Para alunos e famílias" to="site:/alunos" link="Ver como funciona">
           A carteirinha no celular, com a cor da escola, os benefícios do bairro e o histórico do que você já economizou.
@@ -85,7 +85,7 @@ const NETWORK = [
   "A escola convida as lojas do bairro, por e-mail, com nome, e-mail do responsável e categoria.",
   "A loja cria os benefícios e a escola aprova ou recusa, com o motivo.",
   "A carteirinha leva o nome e a cor da escola. O Izcool pass aparece só no rodapé.",
-  "Cada escola tem a sua rede. A loja atende só os alunos das escolas com que tem parceria.",
+  "Cada escola ou empresa tem a sua rede. A loja atende só as pessoas das instituições com que tem parceria.",
 ];
 
 export function OwnNetwork() {
@@ -93,14 +93,14 @@ export function OwnNetwork() {
     <Section tone="brand-soft" to="night" labelledBy="rede-propria">
       <Split>
         <div className="flex flex-col gap-5 md:w-130 md:gap-7">
-          <SectionHead id="rede-propria" kicker="rede própria" title={"Cada escola monta a\n{sua} rede de parceiros"} lead="O Izcool pass não tem uma lista fixa de lojas. Quem decide quais lojas entram é a escola." />
+          <SectionHead id="rede-propria" kicker="rede própria" title={"Cada instituição monta a\n{sua} rede de parceiros"} lead="O Izcool pass não tem uma lista fixa de lojas. Quem decide quais lojas entram é a escola ou a empresa." />
           <Checks>
             {NETWORK.map((t) => (
               <Check key={t}>{t}</Check>
             ))}
           </Checks>
           <div className="pt-1">
-            <Pill to="site:/escolas" size="md">Ver o que a escola controla</Pill>
+            <Pill to="site:/escolas" size="md">Ver o que a instituição controla</Pill>
           </div>
         </div>
         <div className="flex flex-col items-center gap-4 md:relative md:block md:h-160 md:w-150">

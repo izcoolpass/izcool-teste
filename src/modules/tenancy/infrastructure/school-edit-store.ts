@@ -34,7 +34,7 @@ export const schoolEditStore: SchoolEditStore = {
     return withUserTransaction(viewer, async (tx) => {
       const [[s], plans, networks] = await Promise.all([
         tx.execute<Record<string, unknown>>(sql`
-          select s.id, s.name, s.city, s.state::text as state, s.plan_id, s.network_id::text as network_id, st.whatsapp_number as whatsapp,
+          select s.id, s.kind::text as kind, s.name, s.city, s.state::text as state, s.plan_id, s.network_id::text as network_id, st.whatsapp_number as whatsapp,
                  s.member_limit, s.slug, s.member_code_prefix, s.status::text as status,
                  (select count(*)::int from app.members m where m.school_id = s.id and m.kind in ('student', 'employee') and m.status = 'active') as active_members,
                  (select count(*)::int from app.members m where m.school_id = s.id) as total_members
@@ -48,7 +48,7 @@ export const schoolEditStore: SchoolEditStore = {
       ]);
       if (!s) return null;
       return {
-        id: String(s.id), name: String(s.name), city: (s.city as string | null) ?? null, state: (s.state as string | null) ?? null,
+        id: String(s.id), kind: s.kind === "company" ? "company" : "school", name: String(s.name), city: (s.city as string | null) ?? null, state: (s.state as string | null) ?? null,
         planId: String(s.plan_id), networkId: (s.network_id as string | null) ?? null, whatsapp: (s.whatsapp as string | null) ?? null,
         memberLimit: n(s.member_limit), slug: String(s.slug), memberCodePrefix: String(s.member_code_prefix), status: String(s.status),
         activeMembers: n(s.active_members), totalMembers: n(s.total_members),

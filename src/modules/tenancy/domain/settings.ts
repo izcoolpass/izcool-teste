@@ -29,7 +29,7 @@ export const schoolSettingsInput = z.object({
     .string()
     .trim()
     .regex(/^#[0-9a-f]{6}$/i, "Use uma cor no formato #RRGGBB.")
-    .refine(isUsableSchoolAccent, "Cor clara demais: o nome da escola em branco ficaria ilegível. Escolha um tom mais escuro.")
+    .refine(isUsableSchoolAccent, "Cor clara demais: o nome em branco ficaria ilegível. Escolha um tom mais escuro.")
     .transform((v) => v.toUpperCase()),
   valueCaptureMode: z.enum(VALUE_CAPTURE_MODES, { error: "Escolha como registrar a economia." }),
   whatsapp: z

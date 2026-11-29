@@ -1,4 +1,4 @@
-import { BadgeCheck, Briefcase, Camera, GraduationCap, IdCard, Inbox, KeyRound, LayoutDashboard, Settings, Store, Ticket, type LucideIcon } from "lucide-react";
+import { BadgeCheck, Briefcase, Camera, GraduationCap, IdCard, Inbox, KeyRound, LayoutDashboard, Settings, ShieldCheck, Store, Ticket, Users, type LucideIcon } from "lucide-react";
 import { heroImageOf } from "../../domain/content";
 import { getSiteContent } from "../../infrastructure/site-reader";
 import { Cta } from "../cta";
@@ -7,7 +7,7 @@ import { Check, Checks, Feature, Grid, Num, Pill, Section, SectionHead, Split } 
 import { Checklist, PartnerList } from "../mocks-panel";
 
 const GAINS: readonly [LucideIcon, string, string][] = [
-  [IdCard, "Carteirinha com a sua marca", "A carteirinha leva o nome, o logo e a cor da escola. O Izcool pass aparece só no rodapé."],
+  [IdCard, "Carteirinha com a sua marca", "A carteirinha leva o nome, o logo e a cor da escola ou da empresa. O Izcool pass aparece só no rodapé."],
   [Store, "Você escolhe as lojas", "Só entram as lojas que a escola convida. A escola pode pausar, retomar ou encerrar cada parceria."],
   [BadgeCheck, "Você aprova os benefícios", "A escola aprova ou recusa cada benefício, e a recusa leva um motivo que a loja lê."],
   [LayoutDashboard, "Você acompanha o uso", "O painel mostra filas de foto, pedidos e benefícios para aprovar, e o uso nas lojas parceiras."],
@@ -30,6 +30,29 @@ const PANEL: readonly [LucideIcon, string, string][] = [
   [Settings, "Configurações", "Logo e cor da escola, que aparecem na carteirinha."],
 ];
 
+const COMPANY: readonly [LucideIcon, string, string][] = [
+  [Users, "Colaboradores", "Cadastro um a um ou importação por planilha CSV. Cada colaborador recebe a própria carteirinha."],
+  [KeyRound, "Códigos de ativação", "O RH gera e imprime os códigos e entrega a cada colaborador."],
+  [Camera, "Fotos aprovadas pelo RH", "O RH aprova ou reprova cada foto, com o motivo, antes de a carteirinha valer."],
+  [Store, "Lojas perto da empresa", "O RH convida as lojas do entorno e aprova cada benefício antes de ele aparecer no catálogo."],
+  [IdCard, "A marca da empresa", "A carteirinha leva o nome, o logo e a cor da empresa."],
+  [ShieldCheck, "Cuidado com os dados", "Segue a LGPD. A loja confere a pessoa no balcão, mas no histórico não vê CPF, nome nem foto."],
+];
+
+/** D143: the same product for companies, where the RH runs the panel and the members are colaboradores. */
+function ForCompanies() {
+  return (
+    <Section tone="background" labelledBy="empresas">
+      <SectionHead id="empresas" kicker="para empresas" title={"Benefício no bairro para\nos {colaboradores}"} lead="Empresas e fábricas usam o mesmo Izcool pass. O RH cuida de tudo em um painel só, e os colaboradores usam a carteirinha nas lojas perto do trabalho." />
+      <Grid cols={3}>
+        {COMPANY.map(([icon, title, body]) => (
+          <Feature key={title} icon={icon} title={title}>{body}</Feature>
+        ))}
+      </Grid>
+    </Section>
+  );
+}
+
 export async function SchoolsPage() {
   const site = await getSiteContent();
   const c = site.copy;
@@ -51,7 +74,7 @@ export async function SchoolsPage() {
       />
       <main id="conteudo">
         <Section tone="background" to="night" labelledBy="ganhos">
-          <SectionHead id="ganhos" kicker="o que a escola ganha" title={"Mais controle e mais\n{presença} no bairro"} />
+          <SectionHead id="ganhos" kicker="o que a instituição ganha" title={"Mais controle e mais\n{presença} no bairro"} />
           <Grid cols={4}>
             {GAINS.map(([icon, title, body]) => (
               <Feature key={title} icon={icon} title={title}>{body}</Feature>
@@ -89,6 +112,7 @@ export async function SchoolsPage() {
             ))}
           </Grid>
         </Section>
+        <ForCompanies />
         <Cta title={c["escolas.finalTitle"]} lead={c["escolas.finalText"]} />
       </main>
     </>

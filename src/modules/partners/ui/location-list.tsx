@@ -11,7 +11,7 @@ type Action = (state: FormState, data: FormData) => Promise<FormState>;
 /** The store's addresses as a grid of cards; a search box appears once there are more than four. */
 export function LocationList({ locations, save, remove, q = "" }: { locations: readonly LocationView[]; save: Action; remove: Action; q?: string }) {
   if (locations.length === 0) {
-    return <EmptyState zeca icon={<MapPin />} title="Nenhum endereço ainda" reason="Cadastre ao menos um endereço para os alunos saberem onde ir." />;
+    return <EmptyState zeca icon={<MapPin />} title="Nenhum endereço ainda" reason="Cadastre ao menos um endereço para quem tem a carteirinha saber onde ir." />;
   }
   const searchable = locations.length >= LOCATION_SEARCH_MIN;
   const shown = searchable ? filterLocations(locations, q) : [...locations];

@@ -22,7 +22,7 @@ export function StoreBenefitList({ benefits, statusAction, canCreate, filters = 
         zeca
         icon={<Ticket />}
         title="Nenhuma oferta ainda"
-        reason={canCreate ? "Crie a primeira oferta para os alunos da escola parceira." : "Aceite o convite de uma escola em Escolas parceiras para poder criar ofertas."}
+        reason={canCreate ? "Crie a primeira oferta para a instituição parceira." : "Aceite o convite de uma instituição em Instituições parceiras para poder criar ofertas."}
       />
     );
   }
@@ -35,7 +35,7 @@ export function StoreBenefitList({ benefits, statusAction, canCreate, filters = 
         {hasOfferFilters(filters) ? `${shown.length} de ${total} ${total === 1 ? "oferta" : "ofertas"}` : `${total} ${total === 1 ? "oferta" : "ofertas"}`}
       </p>
       {shown.length === 0 ? (
-        <EmptyState icon={<SearchX />} title="Nenhuma oferta com esses filtros" reason="Tente outro título ou escolha “Todas” em Situação e Escola." />
+        <EmptyState icon={<SearchX />} title="Nenhuma oferta com esses filtros" reason="Tente outro título ou escolha “Todas” em Situação e Instituição." />
       ) : (
         <ul aria-label="Ofertas da loja" className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {shown.map((b) => (

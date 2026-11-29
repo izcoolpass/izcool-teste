@@ -1,10 +1,10 @@
-import type { Metadata } from "next";
+import { memberMetadata } from "../../_membros/copy";
 import { ImportMembersPage } from "../../_membros/import-page";
 
 /** A 5,000-row apply takes several seconds (one transaction, plan-cap trigger per row). */
 export const maxDuration = 60;
 
-export const metadata: Metadata = { title: "Importar alunos" };
+export const generateMetadata = memberMetadata("student", (c) => `Importar ${c.title.toLowerCase()}`);
 
 export default function Page() {
   return <ImportMembersPage kind="student" />;

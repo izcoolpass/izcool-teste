@@ -4,6 +4,7 @@ import { z } from "zod";
 import { requireActor } from "@/modules/identity";
 import { catalog, CatalogList, memberCards } from "@/modules/offers";
 import { partnerCategories } from "@/modules/partners";
+import { clientTerms, INSTITUTION } from "@/shared/domain/client-terms";
 import { PageHeader } from "@/shared/ui/navigation";
 import { wardFirstName } from "../_copy";
 
@@ -22,11 +23,15 @@ export default async function BenefitsPage({ searchParams }: PageProps<"/carteir
   const params = query.parse(Object.fromEntries(Object.entries(await searchParams).map(([k, v]) => [k, Array.isArray(v) ? v[0] : v])));
   const child = wardFirstName(actor);
   const viewer = { accountId: actor.accountId };
+  const t = clientTerms(actor.profile.clientKind);
+  const schools = new Set(cards.map((c) => c.schoolId));
+  const kinds = new Set(actor.profiles.flatMap((p) => (p.kind === "card" && schools.has(p.schoolId) ? [p.clientKind] : [])));
+  const scope = child ? `da ${t.org} de ${child}` : schools.size > 1 ? `das suas ${kinds.size > 1 ? INSTITUTION.many : t.orgs}` : `da sua ${t.org}`;
   const [offers, categories] = await Promise.all([catalog(viewer, cards, { q: params.q, category: params.categoria }), partnerCategories(viewer)]);
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Benefícios" description={child ? `Descontos das lojas parceiras da escola de ${child}. Mostre a carteirinha no balcão para usar.` : `Descontos das lojas parceiras ${new Set(cards.map((c) => c.schoolId)).size > 1 ? "das suas escolas" : "da sua escola"}. Mostre a carteirinha no balcão para usar.`} />
-      <CatalogList showSchool={new Set(cards.map((c) => c.schoolId)).size > 1} offers={offers} filters={{ q: params.q, category: params.categoria }} categories={categories} />
+      <PageHeader title="Benefícios" description={`Descontos das lojas parceiras ${scope}. Mostre a carteirinha no balcão para usar.`} />
+      <CatalogList scope={scope} showSchool={schools.size > 1} offers={offers} filters={{ q: params.q, category: params.categoria }} categories={categories} />
     </div>
   );
 }

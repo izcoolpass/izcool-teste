@@ -1,4 +1,5 @@
 import type { RateLimiter, SecurityEventSink } from "@/modules/security";
+import type { ClientKind } from "@/shared/domain/client-terms";
 import type { SchoolSettingsInput } from "../domain/settings";
 
 /** Staff of one school. `schoolId` comes from the active profile, never from input. */
@@ -8,6 +9,8 @@ export interface SettingsActor {
   schoolId: string | null;
   /** Only the coordination (school_admin) edits; the office sees the page read-only. */
   isCoordinator: boolean;
+  /** D143: the words of the messages (escola or empresa). Missing reads as a school. */
+  clientKind?: ClientKind | null;
 }
 
 export type SettingsEditor = SettingsActor & { schoolId: string };

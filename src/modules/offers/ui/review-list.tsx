@@ -1,4 +1,5 @@
 import { Ticket } from "lucide-react";
+import { clientTerms, type ClientTerms } from "@/shared/domain/client-terms";
 import { Alert } from "@/shared/ui/alert";
 import { Card, CardHeader } from "@/shared/ui/card";
 import { EmptyState } from "@/shared/ui/feedback";
@@ -46,18 +47,21 @@ function Offer({ offer, action, canReview }: { offer: SchoolBenefit; action: Act
   );
 }
 
-/** The school's offers: what waits for a decision first. The coordination can revisit any decision; the office only reads. */
-export function ReviewList({ offers, action, canReview }: { offers: readonly SchoolBenefit[]; action: Action; canReview: boolean }) {
+/**
+ * The school's offers: what waits for a decision first. The coordination can revisit any decision; the office only reads.
+ * `terms` (D143) words it for a school or a company; without it the list reads as a school.
+ */
+export function ReviewList({ offers, action, canReview, terms: t = clientTerms(null) }: { offers: readonly SchoolBenefit[]; action: Action; canReview: boolean; terms?: ClientTerms }) {
   const pending = offers.filter((o) => o.approval === "pending");
   const rest = offers.filter((o) => o.approval !== "pending");
   return (
     <div className="flex flex-col gap-6">
-      {!canReview ? <Alert tone="info" title="Somente a coordenação aprova ou recusa ofertas">Você pode ver as ofertas das lojas. Para decidir, fale com a coordenação da escola.</Alert> : null}
-      {pending.length > 0 && canReview ? <Alert tone="warning" title={`${pending.length} ${pending.length === 1 ? "oferta aguarda" : "ofertas aguardam"} a sua decisão`}>Só depois de aprovada a oferta aparece no catálogo dos alunos.</Alert> : null}
+      {!canReview ? <Alert tone="info" title={`Somente ${t.theAdmin} aprova ou recusa ofertas`}>Você pode ver as ofertas das lojas. Para decidir, fale com {t.theAdmin}.</Alert> : null}
+      {pending.length > 0 && canReview ? <Alert tone="warning" title={`${pending.length} ${pending.length === 1 ? "oferta aguarda" : "ofertas aguardam"} a sua decisão`}>Só depois de aprovada a oferta aparece no catálogo dos {t.students}.</Alert> : null}
       <Card aria-labelledby="aguardando">
         <CardHeader id="aguardando" title="Aguardando aprovação" />
         {pending.length === 0 ? (
-          <EmptyState icon={<Ticket />} title="Nada para aprovar" reason="Quando uma loja criar uma oferta numa escola com aprovação manual, ela aparece aqui." />
+          <EmptyState icon={<Ticket />} title="Nada para aprovar" reason={`Quando uma loja criar uma oferta para a ${t.org}, ela aparece aqui se a aprovação for manual.`} />
         ) : (
           <ul className="mt-2 flex flex-col divide-y divide-border">{pending.map((o) => <Offer key={o.id} offer={o} action={action} canReview={canReview} />)}</ul>
         )}

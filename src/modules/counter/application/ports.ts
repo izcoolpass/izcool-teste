@@ -1,5 +1,6 @@
 import type { RateLimiter, RatePeeker, SecurityEventSink } from "@/modules/security";
 import type { Analytics } from "@/shared/domain/analytics";
+import type { ClientKind } from "@/shared/domain/client-terms";
 import type { CounterTarget } from "../domain/identifier";
 import type { Shift } from "../domain/shift";
 import type { DenyReason, CourtesyReason, OfferKind } from "../domain/verdict";
@@ -56,6 +57,8 @@ export interface LookupCard {
   birthDate: string;
   kind: "student" | "employee" | "dependent";
   schoolName: string;
+  /** D143: the card's school kind, so the counter says "Colaborador" for a company card. */
+  clientKind: ClientKind;
   timeZone: string;
   validUntil: string | null;
   photoId: string | null;

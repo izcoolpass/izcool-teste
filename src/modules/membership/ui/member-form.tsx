@@ -4,6 +4,7 @@ import { Briefcase, GraduationCap, UserRound } from "lucide-react";
 import type { ReactNode } from "react";
 import { useActionState } from "react";
 import { Form } from "react-aria-components";
+import type { ClientTerms } from "@/shared/domain/client-terms";
 import { Alert } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
 import { Card, CardHeader } from "@/shared/ui/card";
@@ -29,7 +30,7 @@ function Section({ icon, title, description, children }: { icon: ReactNode; titl
 }
 
 /** US3.1 / US3.2 (Stitch 11): one card holder. The server re-validates every field. */
-export function MemberForm({ kind, action, suggestedValidity }: { kind: RegistrableKind; action: Action; /** dd/mm/aaaa: the end of the school year, pre-filled for a student. */ suggestedValidity?: string }) {
+export function MemberForm({ kind, terms: t, action, suggestedValidity }: { kind: RegistrableKind; terms: ClientTerms; action: Action; /** dd/mm/aaaa: the end of the school year, pre-filled for a student. */ suggestedValidity?: string }) {
   const [state, submit, pending] = useActionState(action, null);
   const err = (field: string) => fieldErrors(state, field);
   const student = kind === "student";
@@ -37,7 +38,7 @@ export function MemberForm({ kind, action, suggestedValidity }: { kind: Registra
   return (
     <Form action={submit} className="flex flex-col gap-6">
       <input type="hidden" name="kind" value={kind} />
-      <FormError state={state} title={student ? "Não foi possível cadastrar o aluno" : "Não foi possível cadastrar o funcionário"} />
+      <FormError state={state} title={`Não foi possível cadastrar o ${student ? t.student : t.employee}`} />
       <Section icon={<UserRound />} title="Dados pessoais" description="Nome e CPF aparecem na carteirinha; o CPF fica sempre mascarado.">
         <TextField name="fullName" label="Nome completo" className="sm:col-span-2" autoComplete="off" errors={err("fullName")} />
         <MaskedField mask="cpf" name="cpf" label="CPF" autoComplete="off" errors={err("cpf")} />
@@ -47,14 +48,14 @@ export function MemberForm({ kind, action, suggestedValidity }: { kind: Registra
       </Section>
 
       {student ? (
-        <Section icon={<GraduationCap />} title="Matrícula" description="A validade é obrigatória: a carteirinha deixa de valer nessa data e a escola renova quando a matrícula for renovada. O resto é opcional.">
+        <Section icon={<GraduationCap />} title="Matrícula" description={`A validade é obrigatória: a carteirinha deixa de valer nessa data e a ${t.org} renova quando a matrícula for renovada. O resto é opcional.`}>
           <TextField name="enrollmentCode" label="Número de matrícula" optional errors={err("enrollmentCode")} />
           <MaskedField mask="date" name="validUntil" label="Validade da carteirinha" placeholder="dd/mm/aaaa" defaultValue={suggestedValidity ?? ""} description="Sugerimos o fim do ano letivo (31/12)." errors={err("validUntil")} />
           <TextField name="course" label="Curso" optional errors={err("course")} />
           <TextField name="classGroup" label="Turma" optional errors={err("classGroup")} />
         </Section>
       ) : (
-        <Section icon={<Briefcase />} title="Vínculo" description="O funcionário não tem validade: o vínculo termina quando ele é desligado.">
+        <Section icon={<Briefcase />} title="Vínculo" description={`O ${t.employee} não tem validade: o vínculo termina quando ele é desligado.`}>
           <TextField name="jobTitle" label="Cargo" optional errors={err("jobTitle")} />
           <TextField name="department" label="Setor" optional errors={err("department")} />
         </Section>
@@ -62,12 +63,12 @@ export function MemberForm({ kind, action, suggestedValidity }: { kind: Registra
 
       <Alert tone="info" title="O código da carteirinha é gerado automaticamente">
         {student
-          ? "O aluno entra no limite de membros do plano assim que é cadastrado como ativo."
-          : "Funcionários contam no limite de membros do plano e não podem ter dependentes."}
+          ? `O ${t.student} entra no limite de membros do plano assim que é cadastrado como ativo.`
+          : `${t.Employees} contam no limite de membros do plano e não podem ter dependentes.`}
       </Alert>
       <div className="flex justify-end">
         <Button type="submit" size="lg" loading={pending}>
-          {student ? "Cadastrar aluno" : "Cadastrar funcionário"}
+          {`Cadastrar ${student ? t.student : t.employee}`}
         </Button>
       </div>
     </Form>

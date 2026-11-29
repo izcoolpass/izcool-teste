@@ -52,16 +52,16 @@ export function BenefitForm({ benefit, partnerships, action }: { benefit: StoreB
         <FormError state={state} title="Não foi possível salvar a oferta" />
         <TypeSection value={type} onChange={setType} locked={Boolean(benefit)} errors={err} />
         <Card aria-labelledby="oferta">
-          <CardHeader id="oferta" title="A oferta" description="O que o aluno vê no catálogo." />
+          <CardHeader id="oferta" title="A oferta" description="O que aparece no catálogo." />
           <div className="mt-5 flex flex-col gap-4">
             {benefit ? (
               <p className="text-body-md">
-                <span className="text-muted-foreground">Escola: </span>
+                <span className="text-muted-foreground">Instituição: </span>
                 <span className="font-semibold">{benefit.schoolName}</span>
                 <input type="hidden" name="partnershipId" value="" />
               </p>
             ) : (
-              <SelectField name="partnershipId" label="Escola" placeholder="Escolha a escola" options={partnerships.map((p) => ({ value: p.id, label: p.schoolName }))} errors={err("partnershipId")} />
+              <SelectField name="partnershipId" label="Instituição" placeholder="Escolha a instituição" options={partnerships.map((p) => ({ value: p.id, label: p.schoolName }))} errors={err("partnershipId")} />
             )}
             <TextField name="title" label="Título" placeholder="20% em todo o cardápio" defaultValue={benefit?.title ?? ""} errors={err("title")} />
             <DiscountSection type={discount} onType={setDiscount} value={discountValue} errors={err} />

@@ -43,8 +43,8 @@ export function classifyAccountQuery(raw: string): AccountQuery | null {
 export const ROLE_LABEL: Record<string, string> = {
   super_admin: "Super admin",
   network_admin: "Administrador de rede",
-  school_admin: "Coordenação",
-  school_staff: "Secretaria",
+  school_admin: "Coordenação ou RH",
+  school_staff: "Secretaria ou equipe do RH",
   partner_owner: "Loja",
 };
 

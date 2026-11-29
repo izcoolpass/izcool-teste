@@ -12,9 +12,9 @@ type Action = (state: FormState, data: FormData) => Promise<FormState>;
 export function StorePartnershipList({ partnerships, action, storeName }: { partnerships: readonly StorePartnershipView[]; action: Action; storeName: string }) {
   return (
     <Card aria-labelledby="escolas">
-      <CardHeader id="escolas" title="Escolas parceiras" description="Cada escola tem os próprios benefícios. Aceite o convite para começar a atender os alunos dela." />
+      <CardHeader id="escolas" title="Instituições parceiras" description="Cada instituição tem os próprios benefícios. Aceite o convite para começar a atender os alunos ou colaboradores dela." />
       {partnerships.length === 0 ? (
-        <EmptyState zeca icon={<GraduationCap />} title="Nenhuma escola ainda" reason="Quando uma escola convidar a loja, o convite aparece aqui." />
+        <EmptyState zeca icon={<GraduationCap />} title="Nenhuma instituição ainda" reason="Quando uma escola ou empresa convidar a loja, o convite aparece aqui." />
       ) : (
         <ul className="mt-3 flex flex-col divide-y divide-border">
           {partnerships.map((p) => (

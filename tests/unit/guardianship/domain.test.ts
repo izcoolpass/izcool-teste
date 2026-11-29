@@ -90,9 +90,9 @@ describe("inputs", () => {
 
 describe("guardian profile (D64)", () => {
   const guardian: Profile = {
-    kind: "guardian", id: "g1", memberId: MEMBER, schoolId: "s1", memberStatus: "active", firstName: "Ana", scopeName: guardianScopeName("Ana", "Escola Modelo"),
+    kind: "guardian", id: "g1", memberId: MEMBER, schoolId: "s1", memberStatus: "active", firstName: "Ana", scopeName: guardianScopeName("Ana", "Escola Modelo"), clientKind: "school",
   };
-  const staff: Profile = { kind: "role", id: "r1", role: "school_staff", schoolId: "s1", partnerId: null, networkId: null, scopeName: "Escola Modelo" };
+  const staff: Profile = { kind: "role", id: "r1", role: "school_staff", schoolId: "s1", partnerId: null, networkId: null, scopeName: "Escola Modelo", clientKind: "school" };
 
   it("opens the member area, is keyed g:<id>, labelled with the child first name and scoped to child + school", () => {
     expect(areaOf(guardian)).toBe("membro");
@@ -107,7 +107,7 @@ describe("guardian profile (D64)", () => {
   });
 
   it("is chosen with the others when an account also has staff and card profiles", () => {
-    const card: Profile = { kind: "card", id: "c1", memberKind: "employee", status: "active", schoolId: "s1", scopeName: "Escola Modelo" };
+    const card: Profile = { kind: "card", id: "c1", memberKind: "employee", status: "active", schoolId: "s1", scopeName: "Escola Modelo", clientKind: "school" };
     expect(resolveActiveProfile([staff, card, guardian], null).kind).toBe("choose");
     expect(resolveActiveProfile([staff, card, guardian], "g:g1")).toEqual({ kind: "selected", profile: guardian });
     expect(resolveActiveProfile([guardian], null)).toEqual({ kind: "selected", profile: guardian });

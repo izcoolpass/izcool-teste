@@ -9,9 +9,9 @@ import { HistoryTable } from "../mocks-panel";
 import { Check, Checks, Feature, Grid, IconChip, Num, Pill, Section, SectionHead, Split } from "../parts";
 
 const JOIN: readonly [LucideIcon, string, string][] = [
-  [Mail, "A escola envia o convite", "O convite chega por e-mail ao responsável pela loja e vale por 30 dias. A loja não se cadastra sozinha."],
+  [Mail, "A instituição envia o convite", "O convite chega por e-mail ao responsável pela loja e vale por 30 dias. A loja não se cadastra sozinha."],
   [Store, "Você aceita e completa o perfil", "Escolha qual loja aceita o convite ou crie uma nova. Complete o perfil, os endereços com horário e os atendentes."],
-  [Ticket, "Você cria os benefícios", "Com a parceria ativa, a loja cria os benefícios. A escola aprova e eles aparecem para os alunos."],
+  [Ticket, "Você cria os benefícios", "Com a parceria ativa, a loja cria os benefícios. A instituição aprova e eles aparecem para alunos e colaboradores."],
 ];
 
 const OFFERS: readonly [LucideIcon, string, string][] = [
@@ -54,7 +54,7 @@ export async function StoresPage() {
       />
       <main id="conteudo">
         <Section tone="background" to="brand-soft" labelledBy="entrar">
-          <SectionHead id="entrar" kicker="como a loja entra" title={"Entrar na rede é\n{aceitar} um convite"} lead="Quem convida é a escola. A loja só precisa completar o próprio perfil." />
+          <SectionHead id="entrar" kicker="como a loja entra" title={"Entrar na rede é\n{aceitar} um convite"} lead="Quem convida é a escola ou a empresa. A loja só precisa completar o próprio perfil." />
           <Grid cols={3}>
             {JOIN.map(([icon, title, body], i) => (
               <Feature
@@ -73,7 +73,7 @@ export async function StoresPage() {
           </Grid>
         </Section>
         <Section tone="brand-soft" to="night" labelledBy="beneficios">
-          <SectionHead id="beneficios" kicker="benefícios" title="Quatro tipos de {benefício}" lead="A loja escolhe o tipo, o desconto e a regra. A escola aprova ou recusa, e a recusa traz o motivo." />
+          <SectionHead id="beneficios" kicker="benefícios" title="Quatro tipos de {benefício}" lead="A loja escolhe o tipo, o desconto e a regra. A instituição aprova ou recusa, e a recusa traz o motivo." />
           <Grid cols={4}>
             {OFFERS.map(([icon, title, body]) => (
               <Feature key={title} icon={icon} title={title}>{body}</Feature>
@@ -107,7 +107,7 @@ export async function StoresPage() {
               <SectionHead id="historico" kicker="histórico" title={"O que a loja\n{concedeu}"} lead="A loja vê os usos de um período, filtra por situação e exporta tudo em CSV." />
               <Checks>
                 <Check>Cada uso mostra o código da carteirinha, o benefício e o atendente.</Check>
-                <Check>A loja nunca vê o CPF, o nome nem a foto do aluno no histórico.</Check>
+                <Check>A loja nunca vê o CPF, o nome nem a foto da pessoa no histórico.</Check>
                 <Check>Usos cancelados ficam registrados como cancelados.</Check>
               </Checks>
             </div>

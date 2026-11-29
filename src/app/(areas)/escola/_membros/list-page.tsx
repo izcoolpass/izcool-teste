@@ -3,6 +3,7 @@ import type { Route } from "next";
 import Link from "next/link";
 import { requireActor } from "@/modules/identity";
 import { authorizeCpfSearch, CPF_SEARCH_MARKER, listMembers, listMembersQuery, MEMBER_STATUS_LABEL, MEMBERS_PAGE_SIZE, MemberStatusBadge, MemberStatusDialog, membershipActor, membershipDeps, readCpfSearch, STATUSES_BY_KIND, type MemberRow, type RegistrableKind } from "@/modules/membership";
+import { clientTerms, type ClientTerms } from "@/shared/domain/client-terms";
 import { formatCpf, parseCpf } from "@/shared/domain/cpf";
 import { Alert } from "@/shared/ui/alert";
 import { ButtonLink } from "@/shared/ui/button-link";
@@ -13,11 +14,11 @@ import { formatInteger } from "@/shared/ui/format";
 import { PageHeader, Pagination } from "@/shared/ui/navigation";
 import { Meter, StatCard, StatGrid } from "@/shared/ui/stats";
 import { changeMemberStatusAction, stashCpfSearchAction } from "../actions";
-import { MEMBER_AREA } from "./copy";
+import { memberArea } from "./copy";
 import { AccessBadge, PhotoBadge } from "./member-badges";
 
-function columnsFor(kind: RegistrableKind): readonly Column<MemberRow>[] {
-  const base = MEMBER_AREA[kind].base;
+function columnsFor(kind: RegistrableKind, t: ClientTerms): readonly Column<MemberRow>[] {
+  const { base, detailHeader } = memberArea(kind, t);
   return [
     {
       key: "name",
@@ -31,7 +32,7 @@ function columnsFor(kind: RegistrableKind): readonly Column<MemberRow>[] {
     },
     { key: "code", header: "Carteirinha", cell: (m) => <span className="tabular font-semibold">{m.memberCode}</span> },
     { key: "cpf", header: "CPF", cell: (m) => <span className="tabular">{m.cpfMasked}</span> },
-    { key: "detail", header: MEMBER_AREA[kind].detailHeader, cell: (m) => m.detail ?? "—" },
+    { key: "detail", header: detailHeader, cell: (m) => m.detail ?? "—" },
     { key: "photo", header: "Foto", cell: (m) => <PhotoBadge state={m.photo} /> },
     { key: "access", header: "Acesso", cell: (m) => <AccessBadge activated={m.activated} /> },
     {
@@ -42,7 +43,7 @@ function columnsFor(kind: RegistrableKind): readonly Column<MemberRow>[] {
           <MemberStatusBadge status={m.status} />
           {/* Reactivation is always a manual, audited action — imports never do it. */}
           {m.status === "suspended" ? (
-            <MemberStatusDialog memberId={m.id} memberName={m.fullName} kind={kind} status={m.status} only={["active"]} triggerLabel="Reativar" action={changeMemberStatusAction} />
+            <MemberStatusDialog memberId={m.id} memberName={m.fullName} kind={kind} status={m.status} only={["active"]} triggerLabel="Reativar" action={changeMemberStatusAction} terms={t} />
           ) : null}
         </div>
       ),
@@ -54,8 +55,9 @@ function columnsFor(kind: RegistrableKind): readonly Column<MemberRow>[] {
 export async function MembersListPage({ kind, searchParams }: { kind: RegistrableKind; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const actor = await requireActor("escola");
   const { schoolId } = membershipActor(actor);
-  const copy = MEMBER_AREA[kind];
-  if (!schoolId) return <EmptyState icon={<Users />} title="Perfil sem escola" reason="Escolha um perfil de coordenação ou secretaria para ver os cadastros." />;
+  const t = clientTerms(actor.profile.clientKind);
+  const copy = memberArea(kind, t);
+  if (!schoolId) return <EmptyState icon={<Users />} title={`Perfil sem ${t.org}`} reason={`Escolha um perfil de ${t.admin} ou ${t.staff} para ver os cadastros.`} />;
   const params = await searchParams;
   const parsed = listMembersQuery.safeParse(params);
   // A full CPF arrives through a short-lived cookie, never the URL (INPUT-2).
@@ -87,7 +89,7 @@ export async function MembersListPage({ kind, searchParams }: { kind: Registrabl
         <StatCard
           label="Limite do plano"
           value={`${formatInteger(counts.schoolActive)} / ${formatInteger(counts.memberLimit)}`}
-          hint={<Meter label="Membros ativos da escola" value={counts.schoolActive} max={counts.memberLimit} tone={counts.schoolActive >= counts.memberLimit * 0.9 ? "warning" : "brand"} />}
+          hint={<Meter label={`Membros ativos da ${t.org}`} value={counts.schoolActive} max={counts.memberLimit} tone={counts.schoolActive >= counts.memberLimit * 0.9 ? "warning" : "brand"} />}
         />
       </StatGrid>
       {cpfQuery && !cpfAllowed ? (
@@ -97,8 +99,8 @@ export async function MembersListPage({ kind, searchParams }: { kind: Registrabl
       ) : null}
       <FilterBar q={stashed ? formatCpf(stashed) : query.q} stashCpf={stashCpfSearchAction} status={query.status} searchLabel={copy.search} statuses={STATUSES_BY_KIND[kind].map((s) => ({ value: s, label: MEMBER_STATUS_LABEL[s] }))} />
       <DataTable
-        caption={`${copy.title} da escola`}
-        columns={columnsFor(kind)}
+        caption={`${copy.title} da ${t.org}`}
+        columns={columnsFor(kind, t)}
         rows={page.rows}
         rowKey={(m) => m.id}
         cardTitle={(m) => <Link href={`${copy.base}/${m.id}` as Route} className="text-foreground no-underline">{m.fullName}</Link>}

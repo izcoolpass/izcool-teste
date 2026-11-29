@@ -34,7 +34,7 @@ export function membershipDeps(): MembershipDeps {
 export function membershipActor(actor: Actor): MembershipActor {
   const p = actor.profile;
   const schoolId = p.kind === "role" && (p.role === "school_admin" || p.role === "school_staff") ? p.schoolId : null;
-  return { accountId: actor.accountId, requestIp: actor.requestIp, schoolId };
+  return { accountId: actor.accountId, requestIp: actor.requestIp, schoolId, clientKind: p.clientKind };
 }
 
 /**

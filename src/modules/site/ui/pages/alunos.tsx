@@ -99,6 +99,7 @@ export async function StudentsPage() {
                 <Check>O código em destaque na carteirinha é mais curto de dizer que o CPF.</Check>
                 <Check>Sem internet, a carteirinha salva mostra nome, escola, cor, código e validade, com o aviso de que pode estar desatualizada.</Check>
                 <Check>A cópia salva não guarda a foto nem o CPF e é apagada quando você sai da conta.</Check>
+                <Check>Colaboradores de empresas parceiras usam a mesma carteirinha, do mesmo jeito.</Check>
               </Checks>
             </div>
             <div className="flex justify-center max-md:order-last">

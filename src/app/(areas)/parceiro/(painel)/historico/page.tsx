@@ -13,7 +13,7 @@ export default async function StoreHistoryPage({ searchParams }: PageProps<"/par
   if (!result.success) notFound();
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Histórico" description="Os descontos registrados no balcão da loja. A carteirinha identifica a pessoa; nome e CPF ficam com a escola." />
+      <PageHeader title="Histórico" description="Os descontos registrados no balcão da loja. A carteirinha identifica a pessoa; nome e CPF ficam com a instituição." />
       <StoreHistoryView {...result.data} />
     </div>
   );

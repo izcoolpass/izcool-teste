@@ -1,7 +1,7 @@
 import { sql } from "drizzle-orm";
 import { boolean, char, date, inet, integer, jsonb, numeric, primaryKey, smallint, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import {
-  accountStatus, app, appRole, assignmentStatus, billingCycle, citext, consentDoc, createdAt, networkStatus,
+  accountStatus, app, appRole, assignmentStatus, billingCycle, citext, clientKind, consentDoc, createdAt, networkStatus,
   promoApprovalMode, schoolStatus, updatedAt, valueCaptureMode,
 } from "./common";
 
@@ -51,6 +51,7 @@ export const schools = app.table("schools", {
   memberLimit: integer().notNull(),
   timeZone: text().notNull().default("America/Sao_Paulo"),
   status: schoolStatus().notNull().default("trial"),
+  kind: clientKind().notNull().default("school"),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 });
@@ -62,6 +63,8 @@ export const schoolSettings = app.table("school_settings", {
   freeDependents: smallint().notNull().default(2),
   paidSlots: smallint().notNull().default(2),
   dependentBillingCycle: billingCycle().notNull().default("monthly"),
+  /** D144: only the super admin turns dependents on, per institution. */
+  dependentsEnabled: boolean().notNull().default(false),
   valueCaptureMode: valueCaptureMode().notNull().default("estimated"),
   promoApprovalMode: promoApprovalMode().notNull().default("auto"),
   monthlyPromoCap: smallint().notNull().default(4),

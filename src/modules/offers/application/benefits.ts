@@ -50,7 +50,7 @@ async function moderatorOf(deps: OffersDeps, actor: ModeratorActor): Promise<Res
 function refusal({ refused, cap }: Refused): Result<never> {
   switch (refused) {
     case "monthly_cap":
-      return fail("PRECONDITION_FAILED", { message: `A escola permite${cap ? ` até ${cap}` : ""} promoções por mês para esta loja, e o limite deste mês já foi usado. Tente no próximo mês ou fale com a escola.` });
+      return fail("PRECONDITION_FAILED", { message: `A instituição permite${cap ? ` até ${cap}` : ""} promoções por mês para esta loja, e o limite deste mês já foi usado. Tente no próximo mês ou fale com a instituição.` });
     case "flash_in_past":
       return fail("VALIDATION_FAILED", { message: "O fim da oferta relâmpago já passou.", fields: { endsAt: ["Escolha uma data de fim no futuro."] } });
     case "flash_too_long":
@@ -75,10 +75,10 @@ export async function createBenefit(deps: OffersDeps, actor: OfferOwnerActor, ra
   const parsed = benefitInput.safeParse(raw);
   if (!parsed.success) return failFromZod(parsed.error);
   const input = parsed.data;
-  if (!input.partnershipId) return fail("VALIDATION_FAILED", { fields: { partnershipId: ["Escolha a escola para esta oferta."] } });
+  if (!input.partnershipId) return fail("VALIDATION_FAILED", { fields: { partnershipId: ["Escolha a instituição para esta oferta."] } });
   const outcome = await deps.benefits.create(who.data, { ...input, partnershipId: input.partnershipId });
   if (outcome === "partnership_not_found") {
-    return fail("VALIDATION_FAILED", { message: "A parceria com esta escola não está ativa.", fields: { partnershipId: ["Escolha uma escola com parceria ativa."] } });
+    return fail("VALIDATION_FAILED", { message: "A parceria com esta instituição não está ativa.", fields: { partnershipId: ["Escolha uma instituição com parceria ativa."] } });
   }
   if ("refused" in outcome) return refusal(outcome);
   deps.analytics?.track("offer_created", { offer_type: input.offerType, approval: outcome.approval });

@@ -26,7 +26,7 @@ function Facts({ event }: { event: SecurityEventDetail }) {
     ["Quem", <ActorCell key="a" actor={event.actor} />],
     ["Onde", <WhereCell key="w" row={event} />],
     ["Código do erro", event.digest ?? "—"],
-    ["Escola", event.schoolName ?? "—"],
+    ["Instituição", event.schoolName ?? "—"],
     ["Loja", event.partnerName ?? "—"],
     ["IP", event.ip ?? "—"],
     ["Aparelho", event.userAgent ?? "—"],

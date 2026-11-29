@@ -1,3 +1,5 @@
+import { clientTerms, type ClientTerms } from "@/shared/domain/client-terms";
+
 /** What the school has done so far: the facts its first steps are computed from. */
 export interface SchoolOnboardingFacts {
   /** The school sent its logo (the colour always has a value, so it cannot hold the step open). */
@@ -33,24 +35,23 @@ export interface SchoolOnboarding {
   complete: boolean;
 }
 
-const ASK = "Peça à coordenação da escola:";
-
 /**
  * The school's "primeiros passos", in the order they unblock each other: the card's look, the
  * people, their access, a store to use it at, and the photo that makes the card valid at the
  * counter. Configuration and stores belong to the coordination (school_admin); the office sees
  * those steps with who to ask, and its "next" skips them.
  */
-export function schoolOnboarding(f: SchoolOnboardingFacts, viewer: { isCoordinator: boolean }): SchoolOnboarding {
+export function schoolOnboarding(f: SchoolOnboardingFacts, viewer: { isCoordinator: boolean }, t: ClientTerms = clientTerms(null)): SchoolOnboarding {
   const coord = viewer.isCoordinator;
+  const ask = `Peça ${t.kind === "school" ? "à coordenação" : "ao RH"}:`;
   const steps: SchoolStep[] = [
     {
-      id: "identity", label: "Enviar o logo e escolher a cor da escola", href: "/escola/config", done: f.hasLogo, canAct: coord,
-      hint: coord ? "A carteirinha leva o logo e a cor da escola. Envie o logo e confira a cor." : `${ASK} a carteirinha leva o logo e a cor da escola.`,
+      id: "identity", label: `Enviar o logo e escolher a cor da ${t.org}`, href: "/escola/config", done: f.hasLogo, canAct: coord,
+      hint: coord ? `A carteirinha leva o logo e a cor da ${t.org}. Envie o logo e confira a cor.` : `${ask} a carteirinha leva o logo e a cor da ${t.org}.`,
     },
     {
-      id: "members", label: "Cadastrar ou importar os alunos", href: "/escola/alunos", done: f.registered > 0, canAct: true,
-      hint: "Cadastre um aluno ou importe a planilha da turma inteira de uma vez.",
+      id: "members", label: `Cadastrar ou importar os ${t.students}`, href: "/escola/alunos", done: f.registered > 0, canAct: true,
+      hint: t.kind === "school" ? "Cadastre um aluno ou importe a planilha da turma inteira de uma vez." : "Cadastre um colaborador ou importe a planilha de todos de uma vez.",
     },
     {
       id: "activation", label: "Entregar os códigos de ativação", href: "/escola/codigos", done: f.activated > 0, canAct: true,
@@ -58,7 +59,7 @@ export function schoolOnboarding(f: SchoolOnboardingFacts, viewer: { isCoordinat
     },
     {
       id: "partner", label: "Ter uma loja parceira ativa", href: "/escola/parceiros", done: f.activePartners > 0, canAct: coord,
-      hint: coord ? "Convide uma loja. O passo fecha quando ela aceitar o convite." : `${ASK} uma loja precisa ser convidada e aceitar o convite.`,
+      hint: coord ? "Convide uma loja. O passo fecha quando ela aceitar o convite." : `${ask} uma loja precisa ser convidada e aceitar o convite.`,
     },
     {
       id: "photo", label: "Aprovar a primeira foto", href: "/escola/moderacao", done: f.approvedPhoto, canAct: true,

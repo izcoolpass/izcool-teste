@@ -20,8 +20,8 @@ export async function ContactPage({ action }: { action: Action }) {
       <SubHero
         active="/contato"
         kicker="contato"
-        title={"Quero levar para\nminha {escola}"}
-        lead="Conte um pouco sobre a escola. A gente responde pelo e-mail ou pelo WhatsApp que você deixar."
+        title={"Quero o Izcool pass\nna minha {instituição}"}
+        lead="Conte um pouco sobre a escola ou a empresa. A gente responde pelo e-mail ou pelo WhatsApp que você deixar."
         className="md:min-h-120"
       />
       <main id="conteudo">
@@ -31,7 +31,7 @@ export async function ContactPage({ action }: { action: Action }) {
             <aside className="flex flex-col gap-5 md:w-95">
               <Kicker>outras formas de falar</Kicker>
               <Heading id="outras-formas" size="site-h3" className="md:text-4xl md:leading-10">{"Prefere ver\nantes de {falar}?"}</Heading>
-              <p className="site-body text-muted-foreground">A demonstração mostra o painel da escola, o painel da loja, o balcão e a carteirinha com dados fictícios.</p>
+              <p className="site-body text-muted-foreground">A demonstração mostra o painel da escola ou do RH, o painel da loja, o balcão e a carteirinha com dados fictícios.</p>
               <div>
                 <Pill to="demo" kind="ice" size="md">Ver demonstração</Pill>
               </div>

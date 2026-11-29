@@ -82,8 +82,10 @@ export interface OfferFacts {
 
 export type BenefitVerdict = { ok: true } | { ok: false; reason: DenyReason; nextAt: Date | null; detail?: "birthday" | "first_visit" };
 
-export function audienceFits(audience: OfferFacts["audience"], kind: MemberKind): boolean {
-  return audience === "todos" || (audience === "funcionarios" ? kind === "employee" : kind !== "employee");
+/** D144: a dependent sees the audience of its HOLDER (student: `alunos`, employee: `funcionarios`); `todos` is for everybody. */
+export function audienceFits(audience: OfferFacts["audience"], kind: MemberKind, holderKind: "student" | "employee" | null = null): boolean {
+  const employee = kind === "employee" || (kind === "dependent" && holderKind === "employee");
+  return audience === "todos" || (audience === "funcionarios" ? employee : !employee);
 }
 
 const refused = (reason: DenyReason, nextAt: Date | null = null, detail?: "birthday" | "first_visit"): BenefitVerdict => ({ ok: false, reason, nextAt, ...(detail ? { detail } : {}) });

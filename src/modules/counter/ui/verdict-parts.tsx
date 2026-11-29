@@ -1,5 +1,6 @@
 import { CircleCheck, ShieldAlert, UserRound } from "lucide-react";
 import { useId, type ReactNode } from "react";
+import { clientTerms } from "@/shared/domain/client-terms";
 import { formatBrl } from "@/shared/domain/money";
 import { Badge } from "@/shared/ui/badge";
 import { cn } from "@/shared/ui/cn";
@@ -86,8 +87,11 @@ export function CardPhoto({ url, name }: { url: string | null; name: string }) {
   );
 }
 
-const KIND = { student: "Aluno", employee: "Funcionário", dependent: "Dependente" } as const;
-
+/** D143: "Aluno"/"Funcionário" in a school, "Colaborador" in a company. */
+function kindLabel(card: LookupCardView): string {
+  const t = clientTerms(card.clientKind);
+  return card.kind === "student" ? t.Student : card.kind === "employee" ? t.Employee : "Dependente";
+}
 const day = (iso: string) => iso.split("-").reverse().join("/");
 const ordinal = (n: number) => `${n}ª visita`;
 
@@ -103,7 +107,7 @@ export function CardIdentity({ card, refused, level = 1 }: { card: LookupCardVie
         <Heading className="text-title-md font-extrabold tracking-tight break-words sm:text-headline-md">{card.name}</Heading>
         <Badge tone={refused ? "danger" : "success"}>{refused ? "Recusado" : "Credencial válida"}</Badge>
       </div>
-      <p className="mt-1 text-body-md text-subtle-foreground">{KIND[card.kind]} · {card.schoolName}</p>
+      <p className="mt-1 text-body-md text-subtle-foreground">{kindLabel(card)} · {card.schoolName}</p>
       <p className="tabular text-body-md font-semibold">{card.code}</p>
       <p className="tabular text-body-md text-subtle-foreground">Nasc. {day(card.birthDate)}</p>
       <p className="mt-1 text-label-md text-subtle-foreground">

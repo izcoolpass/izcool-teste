@@ -13,7 +13,7 @@ export function CardChooser({ cards, onPick, onBack }: { cards: readonly LookupC
     <div className="mx-auto flex w-full max-w-md flex-col gap-4 px-4 py-10">
       <div>
         <h1 className="text-headline-md">Escolha a carteirinha</h1>
-        <p className="mt-1 text-body-md text-muted-foreground">Esta pessoa tem mais de uma carteirinha. Pergunte de qual escola é o uso.</p>
+        <p className="mt-1 text-body-md text-muted-foreground">Esta pessoa tem mais de uma carteirinha. Pergunte de qual instituição é o uso.</p>
       </div>
       <ul className="flex flex-col gap-3">
         {chooserOrder(cards).map((c) => (

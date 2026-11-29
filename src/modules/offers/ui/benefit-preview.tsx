@@ -59,7 +59,7 @@ export function BenefitPreview({ input }: { input: PreviewInput }) {
   const { text } = input;
   return (
     <Card aria-labelledby="previa" className="lg:sticky lg:top-6">
-      <CardHeader id="previa" title="Como o aluno vê" description="A prévia muda enquanto você preenche." />
+      <CardHeader id="previa" title="Como fica no catálogo" description="A prévia muda enquanto você preenche." />
       <h3 className="mt-4 text-title-md">{text.title?.trim() || "Título da oferta"}</h3>
       <div className="mt-2 flex flex-wrap gap-2">
         <OfferTypeBadge type={input.type} />

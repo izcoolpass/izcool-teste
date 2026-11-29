@@ -86,7 +86,7 @@ D66. Não deve precisar de migration.
 **Como validar.** Seed com uma pessoa em duas escolas parceiras da mesma loja: o app mostra os benefícios das duas,
 o balcão mostra as duas carteirinhas, o uso registrado aparece no histórico da escola escolhida e não no da outra.
 
-### 3. Estatísticas
+### 3. Feito: Estatísticas (super admin D141; escola e loja na branch `feat/client-statistics`; rede já tinha D94–D96)
 
 **Por que existe.** O dono da loja, a escola e a rede precisam de números para renovar parcerias e vender o
 produto.
@@ -106,7 +106,7 @@ revisão de segurança.
 **Como validar.** Os totais batem com o histórico (D105) no mesmo período; a soma das telas individuais do super
 admin bate com a visão geral; escola, loja e rede não veem números de outro cliente.
 
-### 4. Histórico de pausas das parcerias, com BI (próximo, D142)
+### 4. Feito (D142): Histórico de pausas das parcerias, com BI
 
 **Por que existe.** O dono quer saber quando uma parceria foi pausada, quando voltou, por quanto tempo ficou parada e se
 a loja está pausada em todas as escolas ou só em algumas.
@@ -122,7 +122,7 @@ no período, tempo médio de pausa, lojas pausadas em todas as escolas e lojas p
 
 **Como validar.** Pausar e retomar no TESTE: o histórico tem as duas linhas e as estatísticas mostram a pausa e a volta.
 
-### 5. Nomenclatura neutra por tipo de cliente (depois da D142)
+### 5. Feito (D143): Nomenclatura neutra por tipo de cliente
 
 **Por que existe.** Vender o izcool pass para empresas e fábricas, não só escolas ("izcool" também lembra "is cool").
 

@@ -2,6 +2,7 @@ import { z } from "zod";
 import { fail, failFromZod, ok, type Result } from "@/shared/kernel/result";
 import { RATE_LIMITS } from "@/modules/security";
 import { EDIT_REASON_MIN, memberEditInput, NOTHING_CHANGED_MESSAGE, planMemberEdit, type EditMode } from "../domain/member-edit";
+import { clientTerms, type ClientKind } from "@/shared/domain/client-terms";
 import { maskCpf } from "@/shared/domain/cpf";
 import type { EditDecision, MemberEditDeps, PlatformActor, StoredMember } from "./edit-ports";
 import type { MembershipActor } from "./ports";
@@ -19,7 +20,7 @@ function maskedCpfOf(deps: MemberEditDeps, sealed: string): string {
   }
 }
 
-type Identity = { accountId: string; requestIp: string | null };
+type Identity = { accountId: string; requestIp: string | null; clientKind?: ClientKind | null };
 
 async function run(deps: MemberEditDeps, mode: EditMode, schoolId: string, who: Identity, raw: Record<string, string>): Promise<Result<{ changed: string[] }>> {
   if (!z.uuid().safeParse(schoolId).success) return fail("NOT_FOUND");
@@ -46,7 +47,7 @@ async function run(deps: MemberEditDeps, mode: EditMode, schoolId: string, who: 
   const outcome = await deps.edits.edit({ schoolId, memberId: patch.memberId, kind: patch.kind, mode, reason }, decide, who);
 
   if (outcome === "not_found") return fail("NOT_FOUND");
-  if (outcome === "own_card") return fail("FORBIDDEN", { message: "Você não edita a sua própria carteirinha. Peça a outra pessoa da escola." });
+  if (outcome === "own_card") return fail("FORBIDDEN", { message: "Você não edita a sua própria carteirinha. Peça a outra pessoa da equipe." });
   if ("refusal" in outcome) {
     const r = outcome.refusal;
     if (r.reason === "nothing_changed") return fail("PRECONDITION_FAILED", { message: NOTHING_CHANGED_MESSAGE });
@@ -59,7 +60,7 @@ async function run(deps: MemberEditDeps, mode: EditMode, schoolId: string, who: 
       const probe = await throttle(deps, scoped, PROBE_RULES, "cpf_probe", { failClosed: true });
       if (probe) return probe;
     }
-    return fail("CONFLICT", { message: "Alguns dados já estão em uso nesta escola.", fields: outcome.conflicts });
+    return fail("CONFLICT", { message: `Alguns dados já estão em uso nesta ${clientTerms(who.clientKind).org}.`, fields: outcome.conflicts });
   }
   return ok({ changed: outcome.changed });
 }

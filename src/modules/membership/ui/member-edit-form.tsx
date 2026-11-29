@@ -5,6 +5,7 @@ import type { Route } from "next";
 import { useRouter } from "next/navigation";
 import { useActionState, type ReactNode } from "react";
 import { Form } from "react-aria-components";
+import { clientTerms, type ClientTerms } from "@/shared/domain/client-terms";
 import { Alert } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
 import { ButtonLink } from "@/shared/ui/button-link";
@@ -63,7 +64,7 @@ function ReadOnly({ label, value }: { label: string; value: string }) {
  * birth date and e-mail read-only and does not post them; the server refuses them anyway.
  * `admin` asks for the reason the support audit keeps. Success: toast, then back to `doneHref`.
  */
-export function MemberEditForm({ kind, values, identityLocked, admin, action, doneHref, hidden = {} }: {
+export function MemberEditForm({ kind, values, identityLocked, admin, action, doneHref, hidden = {}, terms: t = clientTerms(null) }: {
   kind: RegistrableKind;
   values: MemberEditFormValues;
   identityLocked: boolean;
@@ -72,6 +73,8 @@ export function MemberEditForm({ kind, values, identityLocked, admin, action, do
   doneHref: Route;
   /** Extra identifiers the action needs (the platform admin sends the school of the route). */
   hidden?: Record<string, string>;
+  /** The words of the client's kind (D143); the admin page reads as a school. */
+  terms?: ClientTerms;
 }) {
   const router = useRouter();
   const [state, submit, pending] = useActionState(async (previous: FormState, data: FormData) => {
@@ -120,12 +123,12 @@ export function MemberEditForm({ kind, values, identityLocked, admin, action, do
       {student ? (
         <Section icon={<GraduationCap />} title="Matrícula" description="Atualize turma, curso e a validade quando a matrícula for renovada.">
           <TextField name="enrollmentCode" label="Número de matrícula" optional defaultValue={values.enrollmentCode} errors={err("enrollmentCode")} />
-          <MaskedField mask="date" name="validUntil" label="Validade da carteirinha" placeholder="dd/mm/aaaa" defaultValue={values.validUntil} description={values.validUntil ? "Obrigatória para aluno." : "Cadastro antigo sem validade: vale enquanto a matrícula estiver ativa. Preencha para a carteirinha vencer no fim do ano letivo."} errors={err("validUntil")} />
+          <MaskedField mask="date" name="validUntil" label="Validade da carteirinha" placeholder="dd/mm/aaaa" defaultValue={values.validUntil} description={values.validUntil ? `Obrigatória para ${t.student}.` : "Cadastro antigo sem validade: vale enquanto a matrícula estiver ativa. Preencha para a carteirinha vencer no fim do ano letivo."} errors={err("validUntil")} />
           <TextField name="course" label="Curso" optional defaultValue={values.course} errors={err("course")} />
           <TextField name="classGroup" label="Turma" optional defaultValue={values.classGroup} errors={err("classGroup")} />
         </Section>
       ) : (
-        <Section icon={<Briefcase />} title="Vínculo" description="Cargo e setor aparecem só para a escola.">
+        <Section icon={<Briefcase />} title="Vínculo" description={`Cargo e setor aparecem só para a ${t.org}.`}>
           <TextField name="jobTitle" label="Cargo" optional defaultValue={values.jobTitle} errors={err("jobTitle")} />
           <TextField name="department" label="Setor" optional defaultValue={values.department} errors={err("department")} />
         </Section>

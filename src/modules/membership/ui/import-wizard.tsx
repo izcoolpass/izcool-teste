@@ -13,6 +13,7 @@ import { FormError } from "@/shared/ui/form-status";
 import { toast } from "@/shared/ui/toast-store";
 import { Radio, RadioGroup } from "@/shared/ui/radio";
 import { Switch } from "@/shared/ui/switch";
+import type { ClientTerms } from "@/shared/domain/client-terms";
 import type { Result } from "@/shared/kernel/result";
 import type { ImportSummary } from "../application/imports";
 import { MAX_IMPORT_BYTES } from "../domain/csv";
@@ -28,7 +29,7 @@ const STEPS = [{ label: "Arquivo" }, { label: "Prévia" }, { label: "Importaçã
  * US3.3 (Stitch 12): file → mandatory preview → apply. Changing the file or the mode discards the
  * preview; the server also refuses an apply whose token does not match this exact file.
  */
-export function ImportWizard({ kind, action, templateHref, suspendedHref, listHref }: { kind: RegistrableKind; action: Action; templateHref: string; suspendedHref: string; listHref: Route }) {
+export function ImportWizard({ kind, action, templateHref, suspendedHref, listHref, terms: t }: { kind: RegistrableKind; action: Action; templateHref: string; suspendedHref: string; listHref: Route; terms: ClientTerms }) {
   const [state, submit, pending] = useActionState(action, null);
   const [stale, setStale] = useState<ImportState>(null);
   const [mode, setMode] = useState("upsert");
@@ -71,12 +72,12 @@ export function ImportWizard({ kind, action, templateHref, suspendedHref, listHr
           {kind === "student" ? (
             <RadioGroup name="mode" label="Como importar" value={mode} onChange={(v) => { setMode(v); discard(); }}>
               <Radio value="upsert">Atualizar e incluir: cria quem é novo e atualiza quem já existe. Ninguém é suspenso.</Radio>
-              <Radio value="full_sync">Sincronização total: além disso, suspende os alunos ativos que não estão na planilha.</Radio>
+              <Radio value="full_sync">Sincronização total: além disso, suspende os {t.students} ativos que não estão na planilha.</Radio>
             </RadioGroup>
           ) : (
             <input type="hidden" name="mode" value="upsert" />
           )}
-          {kind === "student" ? <p className="text-label-sm font-normal text-muted-foreground">A importação só adiciona responsáveis; para remover, use a ficha do aluno. As colunas de responsável são opcionais e valem só para menores de 18 anos.</p> : null}
+          {kind === "student" ? <p className="text-label-sm font-normal text-muted-foreground">A importação só adiciona responsáveis; para remover, use a ficha do {t.student}. As colunas de responsável são opcionais e valem só para menores de 18 anos.</p> : null}
           <div className="flex flex-col gap-1">
             <Switch name="updateSuspended" isSelected={updateSuspended} onChange={(v) => { setUpdateSuspended(v); discard(); }}>
               Atualizar os dados de cadastros suspensos (sem reativar)
@@ -90,7 +91,7 @@ export function ImportWizard({ kind, action, templateHref, suspendedHref, listHr
         </div>
       </Card>
       <FormError state={current} title="Não foi possível ler a planilha" />
-      {done ? <ImportSummaryView summary={done.summary} kind={kind} applied={done.phase === "applied"} suspendedHref={suspendedHref} /> : null}
+      {done ? <ImportSummaryView summary={done.summary} kind={kind} terms={t} applied={done.phase === "applied"} suspendedHref={suspendedHref} /> : null}
       {done?.phase === "applied" ? (
         <Alert
           tone="success"
@@ -102,7 +103,7 @@ export function ImportWizard({ kind, action, templateHref, suspendedHref, listHr
             </>
           }
         >
-          A importação ficou registrada no histórico e na auditoria da escola.</Alert>
+          A importação ficou registrada no histórico e na auditoria da {t.org}.</Alert>
       ) : (
         <div className="flex flex-col gap-3">
           {pending && done?.phase === "preview" && done.token ? (

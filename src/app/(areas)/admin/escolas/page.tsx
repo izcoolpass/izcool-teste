@@ -7,16 +7,17 @@ import { ButtonLink } from "@/shared/ui/button-link";
 import { DataTable, type Column } from "@/shared/ui/data-table";
 import { EmptyState } from "@/shared/ui/feedback";
 import { FilterBar } from "@/shared/ui/filter-bar";
+import { CLIENT_KIND_LABEL } from "@/shared/domain/client-terms";
 import { formatInteger } from "@/shared/ui/format";
 import { PageHeader, Pagination } from "@/shared/ui/navigation";
 import { Meter, StatCard, StatGrid } from "@/shared/ui/stats";
 
-export const metadata: Metadata = { title: "Escolas" };
+export const metadata: Metadata = { title: "Instituições" };
 
 const columns: readonly Column<SchoolRow>[] = [
   {
     key: "name",
-    header: "Escola",
+    header: "Instituição",
     hideOnCard: true,
     cell: (s) => (
       <Link href={`/admin/escolas/${s.id}` as Route} className="font-semibold text-foreground no-underline hover:underline">
@@ -24,6 +25,7 @@ const columns: readonly Column<SchoolRow>[] = [
       </Link>
     ),
   },
+  { key: "kind", header: "Tipo", cell: (s) => CLIENT_KIND_LABEL[s.kind] },
   { key: "city", header: "Cidade", cell: (s) => (s.city ? `${s.city}${s.state ? `, ${s.state}` : ""}` : "—") },
   { key: "prefix", header: "Prefixo", cell: (s) => <span className="tabular font-semibold">{s.prefix}</span> },
   { key: "network", header: "Rede", cell: (s) => s.networkName ?? "Independente" },
@@ -54,23 +56,23 @@ export default async function SchoolsPage({ searchParams }: PageProps<"/admin/es
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
-        title="Escolas"
-        description="Cada escola é um cliente isolado. Cadastrar uma já convida o primeiro coordenador."
+        title="Instituições"
+        description="Cada instituição é um cliente isolado. Cadastrar uma já convida o primeiro responsável."
         actions={
           <ButtonLink href="/admin/escolas/nova">
             <Plus aria-hidden />
-            Cadastrar escola
+            Cadastrar instituição
           </ButtonLink>
         }
       />
       <StatGrid columns={3}>
-        <StatCard label="Escolas" value={formatInteger(page.counts.total)} hint={`${formatInteger(page.counts.active)} ativas · ${formatInteger(page.counts.trial)} em teste`} />
+        <StatCard label="Instituições" value={formatInteger(page.counts.total)} hint={`${formatInteger(page.counts.active)} ativas · ${formatInteger(page.counts.trial)} em teste`} />
         <StatCard label="Membros ativos" value={formatInteger(page.counts.members)} />
-        <StatCard label="Capacidade contratada" value={formatInteger(page.counts.capacity)} hint="Soma dos limites das escolas ativas e em teste" />
+        <StatCard label="Capacidade contratada" value={formatInteger(page.counts.capacity)} hint="Soma dos limites das instituições ativas e em teste" />
       </StatGrid>
       <FilterBar q={query.q} status={query.status} searchLabel="Buscar por nome, cidade ou identificador" statuses={Object.entries(SCHOOL_STATUS_LABEL).map(([value, label]) => ({ value, label }))} />
       <DataTable
-        caption="Escolas cadastradas"
+        caption="Instituições cadastradas"
         columns={columns}
         rows={page.rows}
         rowKey={(s) => s.id}
@@ -82,13 +84,13 @@ export default async function SchoolsPage({ searchParams }: PageProps<"/admin/es
         empty={
           <EmptyState
             icon={<Building2 />}
-            title={filtered ? "Nenhuma escola com esses filtros" : "Nenhuma escola cadastrada ainda"}
-            reason={filtered ? "Tente outro nome ou escolha “Todas” em Situação, nos filtros acima." : "Cadastre a primeira escola: o coordenador recebe o convite por e-mail."}
-            action={filtered ? undefined : <ButtonLink href="/admin/escolas/nova">Cadastrar escola</ButtonLink>}
+            title={filtered ? "Nenhuma instituição com esses filtros" : "Nenhuma instituição cadastrada ainda"}
+            reason={filtered ? "Tente outro nome ou escolha “Todas” em Situação, nos filtros acima." : "Cadastre a primeira instituição: o responsável recebe o convite por e-mail."}
+            action={filtered ? undefined : <ButtonLink href="/admin/escolas/nova">Cadastrar instituição</ButtonLink>}
           />
         }
       />
-      <Pagination page={query.page} pageCount={Math.ceil(page.total / PAGE_SIZE)} total={page.total} hrefFor={hrefFor} noun="escolas" />
+      <Pagination page={query.page} pageCount={Math.ceil(page.total / PAGE_SIZE)} total={page.total} hrefFor={hrefFor} noun="instituições" />
     </div>
   );
 }

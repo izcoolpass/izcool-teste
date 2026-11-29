@@ -1,4 +1,5 @@
 import { IdCard } from "lucide-react";
+import type { ClientTerms } from "@/shared/domain/client-terms";
 import { Alert } from "@/shared/ui/alert";
 import { StatusBadge } from "@/shared/ui/badge";
 import type { FormState } from "@/shared/ui/form-status";
@@ -26,7 +27,7 @@ export function MemberStatusBadge({ status }: { status: MemberStatus }) {
 }
 
 /** Suspend, reactivate or close one card; only the transitions the domain allows for its kind. */
-export function MemberStatusDialog({ memberId, memberName, kind, status, action, only, triggerLabel = "Alterar situação" }: {
+export function MemberStatusDialog({ memberId, memberName, kind, status, action, only, triggerLabel = "Alterar situação", terms: t }: {
   memberId: string;
   memberName: string;
   kind: RegistrableKind;
@@ -35,6 +36,7 @@ export function MemberStatusDialog({ memberId, memberName, kind, status, action,
   /** Narrows the offered transitions (e.g. just "active" for a "Reativar" shortcut on a list row). */
   only?: readonly MemberStatus[];
   triggerLabel?: string;
+  terms: ClientTerms;
 }) {
   const targets = MEMBER_TRANSITIONS[kind][status].filter((s) => !only || only.includes(s));
   return (
@@ -51,8 +53,8 @@ export function MemberStatusDialog({ memberId, memberName, kind, status, action,
       irreversibleWarning={
         <Alert tone="warning" title="Encerrar um vínculo não tem volta">
           {kind === "student"
-            ? "Matrícula cancelada e formado não podem ser reativados. Os dependentes do aluno acompanham a mudança."
-            : "Um funcionário desligado não pode ser reativado."}
+            ? `Matrícula cancelada e formado não podem ser reativados. Os dependentes do ${t.student} acompanham a mudança.`
+            : `Um ${t.employee} desligado não pode ser reativado.`}
         </Alert>
       }
     />

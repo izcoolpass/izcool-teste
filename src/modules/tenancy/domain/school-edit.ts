@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { CLIENT_KIND_LABEL, CLIENT_KINDS, type ClientKind } from "@/shared/domain/client-terms";
 import { toChangeEntry, type ChangeEntry, type ChangeSpec, type HistoryRecord } from "@/shared/domain/change-history";
 import { createSchoolInput, SCHOOL_STATUS_LABEL, type SchoolStatus } from "./school";
 
@@ -7,7 +8,7 @@ import { createSchoolInput, SCHOOL_STATUS_LABEL, type SchoolStatus } from "./sch
 export const EDIT_REASON_MIN = 10;
 export const EDIT_REASON_MAX = 500;
 export const NOTHING_CHANGED_MESSAGE = "Nada mudou.";
-export const IDENTITY_LOCKED_MESSAGE = "A escola já tem membros: os códigos das carteirinhas levam o prefixo e o identificador não muda mais.";
+export const IDENTITY_LOCKED_MESSAGE = "A instituição já tem membros: os códigos das carteirinhas levam o prefixo e o identificador não muda mais.";
 export const MEMBER_LIMIT_MAX = 1_000_000;
 
 const memberLimit = z
@@ -19,9 +20,11 @@ const memberLimit = z
 
 /** The form as posted. `slug` and `memberCodePrefix` are absent when the form shows them read-only. */
 export const schoolEditInput = createSchoolInput
-  .pick({ name: true, city: true, state: true, planId: true, networkId: true, whatsapp: true })
+  .pick({ kind: true, name: true, city: true, state: true, planId: true, networkId: true, whatsapp: true })
   .extend({
     schoolId: z.uuid(),
+    // No default here: a post without the field must never turn a company back into a school.
+    kind: z.enum(CLIENT_KINDS).optional(),
     memberLimit,
     slug: createSchoolInput.shape.slug.optional(),
     memberCodePrefix: createSchoolInput.shape.memberCodePrefix.optional(),
@@ -30,6 +33,7 @@ export const schoolEditInput = createSchoolInput
 export type SchoolEditPatch = z.output<typeof schoolEditInput>;
 
 export interface EditableSchool {
+  kind: ClientKind;
   name: string;
   city: string | null;
   state: string | null;
@@ -59,7 +63,7 @@ export type SchoolEditPlan =
 export const WHATSAPP_AUDIT_KEY = "whatsapp";
 
 const AUDIT_KEY: Record<keyof EditableSchool, string> = {
-  name: "name", city: "city", state: "state", planId: "plan", networkId: "network", whatsapp: WHATSAPP_AUDIT_KEY,
+  kind: "kind", name: "name", city: "city", state: "state", planId: "plan", networkId: "network", whatsapp: WHATSAPP_AUDIT_KEY,
   memberLimit: "member_limit", slug: "slug", memberCodePrefix: "member_code_prefix",
 };
 const KEYS = Object.keys(AUDIT_KEY) as Array<keyof EditableSchool>;
@@ -67,7 +71,7 @@ const KEYS = Object.keys(AUDIT_KEY) as Array<keyof EditableSchool>;
 /** Decides what an edit writes. Pure: the store hands over the locked row and the transaction applies the answer. */
 export function planSchoolEdit(current: EditableSchool, patch: SchoolEditPatch, facts: SchoolEditFacts): SchoolEditPlan {
   const wanted: SchoolChanges = {
-    name: patch.name, city: patch.city, state: patch.state, planId: patch.planId, networkId: patch.networkId,
+    kind: patch.kind, name: patch.name, city: patch.city, state: patch.state, planId: patch.planId, networkId: patch.networkId,
     whatsapp: patch.whatsapp, memberLimit: patch.memberLimit,
     ...(patch.slug !== undefined ? { slug: patch.slug } : {}),
     ...(patch.memberCodePrefix !== undefined ? { memberCodePrefix: patch.memberCodePrefix } : {}),
@@ -79,7 +83,7 @@ export function planSchoolEdit(current: EditableSchool, patch: SchoolEditPatch, 
   if (changes.planId !== undefined && !(changes.planId in facts.planNames)) invalid.planId = ["Escolha um plano."];
   if (changes.networkId && !(changes.networkId in facts.networkNames)) invalid.networkId = ["Escolha uma rede da lista."];
   if (changes.memberLimit !== undefined && changes.memberLimit < facts.activeMembers) {
-    invalid.memberLimit = [`A escola tem ${facts.activeMembers} membros ativos. O limite não pode ficar abaixo disso.`];
+    invalid.memberLimit = [`A instituição tem ${facts.activeMembers} membros ativos. O limite não pode ficar abaixo disso.`];
   }
   if (facts.totalMembers > 0) {
     if (changes.slug !== undefined) invalid.slug = [IDENTITY_LOCKED_MESSAGE];
@@ -119,14 +123,16 @@ export function planSchoolEdit(current: EditableSchool, patch: SchoolEditPatch, 
 export const SCHOOL_EDIT_ACTIONS = ["support.school_update", "school.status"] as const;
 
 const SCHOOL_SPEC: ChangeSpec = {
-  titles: { "support.school_update": "Dados da escola editados", "school.status": "Situação da escola alterada" },
+  titles: { "support.school_update": "Dados da instituição editados", "school.status": "Situação da instituição alterada" },
   labels: {
-    name: "Nome", city: "Cidade", state: "UF", plan: "Plano", network: "Rede", whatsapp: "WhatsApp da secretaria",
-    member_limit: "Limite de membros", slug: "Identificador", member_code_prefix: "Prefixo da carteirinha", status: "Situação",
+    kind: "Tipo", name: "Nome", city: "Cidade", state: "UF", plan: "Plano", network: "Rede", whatsapp: "WhatsApp da secretaria",
+    member_limit: "Limite de membros", dependents_enabled: "Dependentes", slug: "Identificador", member_code_prefix: "Prefixo da carteirinha", status: "Situação",
   },
   personal: new Set(["whatsapp"]),
   format: (key, value) => {
     if (value === null || value === undefined || value === "") return key === "network" ? "Independente" : "vazio";
+    if (key === "dependents_enabled") return value === "true" ? "Ligados" : "Desligados";
+    if (key === "kind") return CLIENT_KIND_LABEL[value as ClientKind] ?? String(value);
     return key === "status" ? (SCHOOL_STATUS_LABEL[value as SchoolStatus] ?? String(value)) : String(value);
   },
 };

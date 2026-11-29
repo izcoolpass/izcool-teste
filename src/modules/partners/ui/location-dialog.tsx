@@ -48,7 +48,7 @@ export function LocationDialog({ location, action, first }: { location: Location
         isOpen={open}
         onOpenChange={setOpen}
         title={location ? "Editar endereço" : "Novo endereço"}
-        description="O aluno vê o endereço e os horários no catálogo."
+        description="O endereço e os horários aparecem no catálogo."
         icon={<MapPin />}
         tone="brand"
         size="lg"
@@ -68,7 +68,7 @@ export function LocationDialog({ location, action, first }: { location: Location
             <TextField name="label" label="Nome do endereço" placeholder="Unidade Centro" defaultValue={location?.label ?? ""} errors={err("label")} />
             {first || location?.isPrimary ? null : <Switch name="isPrimary">Endereço principal</Switch>}
           </FormSection>
-          <FormSection title="Endereço" help="É o que o aluno vê para chegar até a loja.">
+          <FormSection title="Endereço" help="É o que aparece no catálogo para chegar até a loja.">
             <div className="grid gap-4 sm:grid-cols-[1fr_8rem]">
               <TextField name="address" label="Rua ou avenida" defaultValue={location?.address ?? ""} errors={err("address")} />
               <TextField name="streetNumber" label="Número" description="S/N se não houver." defaultValue={location?.streetNumber ?? ""} errors={err("streetNumber")} />

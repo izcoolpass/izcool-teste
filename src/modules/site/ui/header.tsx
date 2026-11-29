@@ -7,7 +7,7 @@ import { MobileMenu, type MenuItem } from "./mobile-menu";
 import { Pill } from "./parts";
 
 export const NAV: readonly { label: string; page: SitePage }[] = [
-  { label: "Para escolas", page: "/escolas" },
+  { label: "Para instituições", page: "/escolas" },
   { label: "Para lojas", page: "/lojas" },
   { label: "Para alunos", page: "/alunos" },
   { label: "Segurança", page: "/seguranca" },
@@ -20,7 +20,7 @@ async function item(label: string, target: LinkTarget): Promise<MenuItem> {
 /** The site header, drawn over the cobalt hero. `active` marks the current page with a mint dot. */
 export async function SiteHeader({ active }: { active?: SitePage }) {
   const items = await Promise.all(NAV.map((n) => item(n.label, `site:${n.page}`)));
-  const [home, demo, login, contact] = await Promise.all([item("Início", "site:/"), item("Ver demonstração", "demo"), item("Entrar", "app:/login"), item("Quero levar para minha escola", "site:/contato")]);
+  const [home, demo, login, contact] = await Promise.all([item("Início", "site:/"), item("Ver demonstração", "demo"), item("Entrar", "app:/login"), item("Quero na minha escola ou empresa", "site:/contato")]);
   return (
     <div className="relative z-10 mx-auto flex h-18 w-full max-w-(--container-site) items-center justify-between px-5 md:h-24 md:px-12">
       <A to="site:/" className="inline-flex min-h-11 items-center" aria-current={active === "/" ? "page" : undefined}>

@@ -1,6 +1,7 @@
 "use client";
 
 import { CircleAlert, CircleCheck } from "lucide-react";
+import type { ClientTerms } from "@/shared/domain/client-terms";
 import { cn } from "@/shared/ui/cn";
 import { TextField } from "@/shared/ui/text-field";
 import { BRAND_PRESETS, brandContrast } from "../domain/settings";
@@ -8,24 +9,24 @@ import { BRAND_PRESETS, brandContrast } from "../domain/settings";
 const ratio = (r: number) => r.toFixed(1).replace(".", ",");
 
 /** The contrast with white, live, always as icon + text (the server checks the same 3:1 rule). */
-function ContrastStatus({ hex }: { hex: string }) {
+function ContrastStatus({ hex, org }: { hex: string; org: string }) {
   const r = brandContrast(hex);
   if (r === null) return <p className="text-label-sm text-muted-foreground">Use o formato #RRGGBB.</p>;
   const ok = r >= 3;
   return (
     <p role="status" className={cn("flex items-center gap-1.5 text-label-sm font-semibold [&_svg]:size-4", ok ? "text-approved" : "text-denied")}>
       {ok ? <CircleCheck aria-hidden /> : <CircleAlert aria-hidden />}
-      {ok ? `Contraste ${ratio(r)}:1 com o branco: o nome da escola fica legível.` : `Contraste ${ratio(r)}:1: clara demais. O mínimo é 3:1.`}
+      {ok ? `Contraste ${ratio(r)}:1 com o branco: o nome da ${org} fica legível.` : `Contraste ${ratio(r)}:1: clara demais. O mínimo é 3:1.`}
     </p>
   );
 }
 
 /** D91 — the school color: ready-made swatches, any other color, or the hex code. */
-export function BrandColorField({ value, onChange, errors, disabled }: { value: string; onChange: (hex: string) => void; errors?: string[] | undefined; disabled?: boolean }) {
+export function BrandColorField({ value, onChange, errors, disabled, terms: t }: { value: string; onChange: (hex: string) => void; errors?: string[] | undefined; disabled?: boolean; terms: ClientTerms }) {
   return (
     <fieldset className="flex flex-col gap-3" aria-describedby="brand-color-help">
-      <legend className="text-sm leading-[18px] font-medium">Cor da escola</legend>
-      <p id="brand-color-help" className="-mt-1 text-[13px] leading-[18px] text-muted-foreground">Pinta a faixa com o nome da escola e o código do aluno na carteirinha.</p>
+      <legend className="text-sm leading-[18px] font-medium">Cor da {t.org}</legend>
+      <p id="brand-color-help" className="-mt-1 text-[13px] leading-[18px] text-muted-foreground">Pinta a faixa com o nome da {t.org} e o código do {t.student} na carteirinha.</p>
       <input type="hidden" name="brandColor" value={value} />
       <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Cores prontas">
         {BRAND_PRESETS.map((p) => {
@@ -53,7 +54,7 @@ export function BrandColorField({ value, onChange, errors, disabled }: { value: 
         </label>
       </div>
       <TextField label="Código da cor" value={value} onChange={(v) => onChange(v.trim())} isDisabled={disabled} maxLength={7} spellCheck="false" autoComplete="off" className="max-w-40" />
-      <ContrastStatus hex={value} />
+      <ContrastStatus hex={value} org={t.org} />
       {errors?.length ? (
         <p className="flex items-start gap-1.5 text-[13px] leading-[18px] text-denied">
           <CircleAlert aria-hidden className="mt-px size-3.5 shrink-0" />

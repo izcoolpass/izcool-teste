@@ -61,7 +61,7 @@ export function StoreOfferFilterBar({ initial, schools }: { initial: StoreOfferF
       <TextField name="q" label="Buscar pelo título" value={values.q} onChange={(q) => change({ q }, true)} leadingIcon={<Search />} className="min-w-56 flex-1" />
       <SelectField name="status" label="Situação" value={values.status} onChange={(status) => change({ status: status as StoreOfferFilters["status"] })} options={STATUS_OPTIONS} className="w-56" />
       {schools.length > 1 ? (
-        <SelectField name="escola" label="Escola" value={values.school} onChange={(school) => change({ school })} options={[{ value: "", label: "Todas" }, ...schools]} className="w-56" />
+        <SelectField name="escola" label="Instituição" value={values.school} onChange={(school) => change({ school })} options={[{ value: "", label: "Todas" }, ...schools]} className="w-56" />
       ) : null}
       <p aria-live="polite" className="flex h-11 items-center gap-1.5 text-sm text-muted-foreground">
         {pending ? (

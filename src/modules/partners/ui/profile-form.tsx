@@ -29,13 +29,13 @@ export function PartnerProfileForm({ profile, categories, action, logo }: { prof
   return (
     <div className="flex flex-col gap-6">
       <Card aria-labelledby="logo-loja">
-        <CardHeader id="logo-loja" title="Logo" description="Aparece no catálogo dos alunos, ao lado dos benefícios." />
+        <CardHeader id="logo-loja" title="Logo" description="Aparece no catálogo, ao lado dos benefícios." />
         <div className="mt-5">{logo}</div>
       </Card>
       <Form onSubmit={keepFormSubmit(submit, startTransition)} className="flex flex-col gap-6">
         <FormError state={state} title="Não foi possível salvar o perfil" />
         <Card aria-labelledby="dados-loja">
-          <CardHeader id="dados-loja" title="Dados da loja" description="O que alunos e famílias veem ao escolher um benefício." />
+          <CardHeader id="dados-loja" title="Dados da loja" description="O que aparece no catálogo ao lado de cada benefício." />
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
             <TextField name="tradeName" label="Nome da loja" defaultValue={profile.tradeName} errors={err("tradeName")} />
             <SelectField name="categoryId" label="Categoria" defaultValue={profile.categoryId} options={categories.map((c) => ({ value: c.id, label: c.name }))} errors={err("categoryId")} />
@@ -52,7 +52,7 @@ export function PartnerProfileForm({ profile, categories, action, logo }: { prof
           </div>
         </Card>
         <Card aria-labelledby="contato-loja">
-          <CardHeader id="contato-loja" title="Contato e valor médio" description="O telefone e o WhatsApp aparecem para os alunos." />
+          <CardHeader id="contato-loja" title="Contato e valor médio" description="O telefone e o WhatsApp aparecem no catálogo." />
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
             <MaskedField mask="phone" name="phone" label="Telefone" optional defaultValue={profile.phone ? formatBrPhone(profile.phone) : ""} errors={err("phone")} />
             <MaskedField mask="phone" name="whatsapp" label="WhatsApp" optional defaultValue={profile.whatsapp ? formatBrPhone(profile.whatsapp) : ""} errors={err("whatsapp")} />

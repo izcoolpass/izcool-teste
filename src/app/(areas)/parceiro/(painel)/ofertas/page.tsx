@@ -11,10 +11,10 @@ import { benefitStatusAction } from "../actions";
 export const metadata: Metadata = { title: "Ofertas" };
 
 const NOTICE = {
-  "criada=publicada": { tone: "success", title: "Oferta criada", text: "Ela já aparece no catálogo dos alunos da escola." },
-  "criada=aguardando": { tone: "info", title: "Oferta enviada para a escola", text: "A escola aprova as ofertas antes de elas aparecerem no catálogo. Você vê a resposta aqui." },
+  "criada=publicada": { tone: "success", title: "Oferta criada", text: "Ela já aparece no catálogo da instituição." },
+  "criada=aguardando": { tone: "info", title: "Oferta enviada para a instituição", text: "A instituição aprova as ofertas antes de elas aparecerem no catálogo. Você vê a resposta aqui." },
   "salva=ok": { tone: "success", title: "Oferta salva", text: "As mudanças já valem." },
-  "salva=aguardando": { tone: "info", title: "Oferta salva e enviada de novo para a escola", text: "Ela volta ao catálogo quando a escola aprovar." },
+  "salva=aguardando": { tone: "info", title: "Oferta salva e enviada de novo para a instituição", text: "Ela volta ao catálogo quando a instituição aprovar." },
 } as const;
 
 /** US7.1 — the store's offers, one list for every school it serves. */
@@ -30,7 +30,7 @@ export default async function StoreOffersPage({ searchParams }: PageProps<"/parc
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Ofertas"
-        description="Os descontos que a loja dá aos alunos e funcionários de cada escola parceira. Em escolas com aprovação manual, a oferta só aparece no catálogo depois que a escola aprova."
+        description="Os descontos que a loja dá em cada instituição parceira. Em instituições com aprovação manual, a oferta só aparece no catálogo depois que a instituição aprova."
         actions={partnerships.length > 0 ? <ButtonLink href="/parceiro/ofertas/nova"><Plus aria-hidden />Nova oferta</ButtonLink> : undefined}
       />
       {notice ? <Alert tone={notice.tone} title={notice.title}>{notice.text}</Alert> : null}

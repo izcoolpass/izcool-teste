@@ -18,7 +18,7 @@ const COLUMNS: Column<PlanRecord>[] = [
   { key: "name", header: "Plano", cell: (p) => <span className="font-semibold">{p.name}</span> },
   { key: "price", header: "Valor mensal", align: "right", cell: (p) => formatBrl(p.monthlyPriceCents) },
   { key: "limit", header: "Limite de membros", align: "right", cell: (p) => formatInteger(p.maxMembers) },
-  { key: "schools", header: "Escolas", align: "right", cell: (p) => formatInteger(p.schools) },
+  { key: "schools", header: "Instituições", align: "right", cell: (p) => formatInteger(p.schools) },
   {
     key: "public",
     header: "No site",
@@ -56,7 +56,7 @@ export default async function PlansPage({ searchParams }: { searchParams: Promis
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Planos e valores"
-        description="Os planos que as escolas contratam e os valores da plataforma. Aqui só se configura; ainda não há cobrança."
+        description="Os planos que as instituições contratam e os valores da plataforma. Aqui só se configura; ainda não há cobrança."
         actions={
           <ButtonLink href={"/admin/planos/novo" as Route}>
             <Plus aria-hidden />
@@ -65,8 +65,8 @@ export default async function PlansPage({ searchParams }: { searchParams: Promis
         }
       />
       {query.criado ? <Alert tone="success" title="Plano criado" /> : null}
-      <Alert tone="info" title="Mudar um plano não muda as escolas que já existem">
-        Cada escola guarda o limite de membros que recebeu quando foi cadastrada. O valor e o limite novos valem para as próximas escolas.
+      <Alert tone="info" title="Mudar um plano não muda as instituições que já existem">
+        Cada instituição guarda o limite de membros que recebeu quando foi cadastrada. O valor e o limite novos valem para as próximas instituições.
       </Alert>
       <DataTable
         caption="Planos"
@@ -79,7 +79,7 @@ export default async function PlansPage({ searchParams }: { searchParams: Promis
             Editar<span className="sr-only"> {r.name}</span>
           </ButtonLink>
         )}
-        empty={<EmptyState title="Nenhum plano cadastrado" reason="Crie o primeiro plano para cadastrar escolas." />}
+        empty={<EmptyState title="Nenhum plano cadastrado" reason="Crie o primeiro plano para cadastrar instituições." />}
       />
       <PricesForm
         action={savePricesAction}

@@ -44,7 +44,7 @@ export async function AdminMemberList({ accountId, schoolId, searchParams }: { a
       <div className="mt-4 flex flex-col gap-4">
         <FilterBar q={query.q} status={query.status} searchLabel="Buscar por nome ou código da carteirinha" statuses={MEMBER_STATUSES.map((s) => ({ value: s, label: MEMBER_STATUS_LABEL[s] }))} />
         <DataTable
-          caption="Cadastros da escola"
+          caption="Cadastros da instituição"
           columns={columns}
           rows={page.rows}
           rowKey={(m) => m.id}
@@ -56,8 +56,8 @@ export async function AdminMemberList({ accountId, schoolId, searchParams }: { a
           empty={
             <EmptyState
               icon={<Users />}
-              title={filtered ? "Nenhum cadastro com esses filtros" : "A escola ainda não tem cadastros"}
-              reason={filtered ? "Confira o nome ou o código, ou escolha “Todas” em Situação." : "Os alunos e funcionários aparecem aqui depois que a escola os cadastra."}
+              title={filtered ? "Nenhum cadastro com esses filtros" : "A instituição ainda não tem cadastros"}
+              reason={filtered ? "Confira o nome ou o código, ou escolha “Todas” em Situação." : "Os membros aparecem aqui depois que a instituição os cadastra."}
             />
           }
         />

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { requireActor } from "@/modules/identity";
 import { ActivationCodeForm, activationUrl, codeCandidates, membershipActor } from "@/modules/membership";
 import { brand } from "@/shared/config/brand";
+import { clientTerms } from "@/shared/domain/client-terms";
 import { PageHeader } from "@/shared/ui/navigation";
 import { issueActivationCodesAction } from "../actions";
 
@@ -26,6 +27,7 @@ export default async function ActivationCodesPage() {
         schoolName={actor.profile.scopeName}
         brandName={brand.name}
         activateUrl={activationUrl()}
+        terms={clientTerms(actor.profile.clientKind)}
       />
     </div>
   );

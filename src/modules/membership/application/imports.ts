@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { EMPTY_GUARDIAN_PLAN, guardianCounts, maskedGuardiansByLine, planGuardians, type GuardianPlan } from "@/modules/guardianship";
 import { RATE_LIMITS } from "@/modules/security";
+import { clientTerms } from "@/shared/domain/client-terms";
 import { maskCpf } from "@/shared/domain/cpf";
 import { fail, failFromZod, ok, type Result } from "@/shared/kernel/result";
 import { failedLines, planImport, withGuardianWork, type FieldChange, type ImportPlan, type LineWarning } from "../domain/import-plan";
@@ -150,7 +151,7 @@ export async function previewImport(deps: MembershipDeps, actor: MembershipActor
   if ("failure" in prepared) return prepared.failure;
   const { schoolId, meta, read, fingerprint } = prepared;
   const snapshot = await deps.imports.snapshot(schoolId, meta.kind, meta.mode, read.rows, actor);
-  const { plan, guardianPlan } = await planWithGuardians(deps, actor, schoolId, planImport({ kind: meta.kind, mode: meta.mode, updateSuspended: meta.updateSuspended, total: read.total, rows: read.rows, errors: read.errors, warnings: read.warnings, snapshot }));
+  const { plan, guardianPlan } = await planWithGuardians(deps, actor, schoolId, planImport({ kind: meta.kind, mode: meta.mode, updateSuspended: meta.updateSuspended, total: read.total, rows: read.rows, errors: read.errors, warnings: read.warnings, snapshot, terms: clientTerms(actor.clientKind) }));
   const token = plan.blocked ? null : deps.tokens.sign(`${fingerprint}|${deps.now() + TOKEN_TTL_MS}`);
   return ok({ summary: summarize(plan, guardianPlan), token });
 }
@@ -173,7 +174,7 @@ async function planWithGuardians(deps: MembershipDeps, actor: MembershipActor, s
 async function prepareGuardianAccounts(deps: MembershipDeps, actor: MembershipActor, schoolId: string, meta: ImportRequestMeta, read: Extract<ReadOutcome, { ok: true }>): Promise<ImportGuardianApply | undefined> {
   if (!deps.guardians || !read.rows.some((r) => r.guardians?.length)) return undefined;
   const snapshot = await deps.imports.snapshot(schoolId, meta.kind, meta.mode, read.rows, actor);
-  const { plan, guardianPlan } = await planWithGuardians(deps, actor, schoolId, planImport({ kind: meta.kind, mode: meta.mode, updateSuspended: meta.updateSuspended, total: read.total, rows: read.rows, errors: read.errors, snapshot }));
+  const { plan, guardianPlan } = await planWithGuardians(deps, actor, schoolId, planImport({ kind: meta.kind, mode: meta.mode, updateSuspended: meta.updateSuspended, total: read.total, rows: read.rows, errors: read.errors, snapshot, terms: clientTerms(actor.clientKind) }));
   const missing = plan.blocked ? [] : guardianPlan.accounts.filter((a) => a.accountId === null);
   const accountIds = missing.length === 0 ? new Map<string, string>() : await deps.guardians.ensureAccounts(missing.map((a) => ({ key: a.key, email: a.email, name: a.name })));
   return { accountIds, demo: deps.guardians.demo };

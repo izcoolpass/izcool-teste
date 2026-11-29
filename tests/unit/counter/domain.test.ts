@@ -76,6 +76,20 @@ describe("card-level problems (US8.2, D08, D18)", () => {
     expect(audienceFits("funcionarios", "employee")).toBe(true);
     expect(audienceFits("funcionarios", "student")).toBe(false);
   });
+
+  it("D144: a dependent follows the audience of its holder", () => {
+    expect(audienceFits("alunos", "dependent", "student")).toBe(true);
+    expect(audienceFits("funcionarios", "dependent", "student")).toBe(false);
+    expect(audienceFits("alunos", "dependent", "employee")).toBe(false);
+    expect(audienceFits("funcionarios", "dependent", "employee")).toBe(true);
+    expect(audienceFits("todos", "dependent", "employee")).toBe(true);
+    expect(audienceFits("todos", "dependent", "student")).toBe(true);
+    // Unknown holder: the safe side is the student audience, as before.
+    expect(audienceFits("funcionarios", "dependent", null)).toBe(false);
+    // The holder kind never changes a student or an employee card.
+    expect(audienceFits("funcionarios", "student", "employee")).toBe(false);
+    expect(audienceFits("alunos", "employee", "student")).toBe(false);
+  });
 });
 
 describe("offer verdict (§5.4)", () => {
@@ -199,9 +213,9 @@ describe("the shift (US8.1)", () => {
 
 describe("what the red screen says (§5.5)", () => {
   it("every refusal has a plain title and points at the school, never at the person", () => {
-    expect(denyText("matricula_cancelada")).toEqual({ title: "Matrícula cancelada", hint: "Não conceder o desconto. A escola resolve com a pessoa." });
+    expect(denyText("matricula_cancelada")).toEqual({ title: "Matrícula cancelada", hint: "Não conceder o desconto. A instituição resolve com a pessoa." });
     expect(denyText("nao_encontrado").title).toBe("Cadastro não encontrado");
-    expect(denyText("foto_pendente").hint).toContain("escola aprova");
+    expect(denyText("foto_pendente").hint).toContain("instituição aprova");
   });
 
   it("says when a limit reopens, in the school's clock, and explains birthday and first-visit refusals", () => {

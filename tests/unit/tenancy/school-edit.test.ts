@@ -5,7 +5,7 @@ import { planSchoolEdit, schoolEditInput, toSchoolEditEntry, type EditableSchool
 
 const ID = "22222222-2222-4222-8222-222222222222";
 const NETWORK = "33333333-3333-4333-8333-333333333333";
-const current: EditableSchool = { name: "Colégio Pioneiro", city: "Recife", state: "PE", planId: "essencial", networkId: null, whatsapp: null, memberLimit: 200, slug: "pioneiro", memberCodePrefix: "CP" };
+const current: EditableSchool = { kind: "school", name: "Colégio Pioneiro", city: "Recife", state: "PE", planId: "essencial", networkId: null, whatsapp: null, memberLimit: 200, slug: "pioneiro", memberCodePrefix: "CP" };
 const facts: SchoolEditFacts = { activeMembers: 40, totalMembers: 50, planNames: { essencial: "Essencial", pro: "Pro" }, networkNames: { [NETWORK]: "Rede Azul" } };
 const form = { schoolId: ID, name: "Colégio Pioneiro", city: "Recife", state: "PE", planId: "essencial", networkId: "", whatsapp: "", memberLimit: "200", reason: "Ajuste do contrato" };
 const patch = (over: Record<string, string> = {}) => schoolEditInput.parse({ ...form, ...over });
@@ -82,7 +82,7 @@ describe("toSchoolEditEntry", () => {
       id: "e1", at: "2026-11-23 10:00:00+00", action: "support.school_update", actorName: "Equipe", reason: "Contrato",
       before: { plan: "Essencial", whatsapp: null, network: null, secret: "x" }, after: { plan: "Pro", whatsapp: "changed", network: "Rede Azul", secret: "y" },
     });
-    expect(edit.title).toBe("Dados da escola editados");
+    expect(edit.title).toBe("Dados da instituição editados");
     expect(edit.author).toBe("Suporte: Equipe");
     expect(edit.changes).toEqual([
       { label: "Plano", before: "Essencial", after: "Pro" },
@@ -92,5 +92,13 @@ describe("toSchoolEditEntry", () => {
     const status = toSchoolEditEntry({ id: "e2", at: "2026-11-23 11:00:00+00", action: "school.status", actorName: null, reason: "Atraso", before: { status: "active" }, after: { status: "suspended" } });
     expect(status.changes).toEqual([{ label: "Situação", before: "Ativa", after: "Suspensa" }]);
     expect(status.author).toBe("Suporte: pessoa removida");
+  });
+});
+
+describe("client kind in the support edit (D143)", () => {
+  it("changes the kind only when the form sends it, and audits it", () => {
+    expect(planSchoolEdit(current, patch(), facts)).toEqual({ ok: false, reason: "nothing_changed" });
+    const plan = planSchoolEdit(current, patch({ kind: "company" }), facts);
+    expect(plan).toMatchObject({ ok: true, changes: { kind: "company" }, before: { kind: "school" }, after: { kind: "company" } });
   });
 });

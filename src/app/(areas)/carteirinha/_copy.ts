@@ -5,5 +5,5 @@ import type { Actor } from "@/modules/identity";
  * name for a guardian profile and null for the card holder, whose own copy stays as it is.
  */
 export function wardFirstName(actor: Actor): string | null {
-  return actor.profile.kind === "guardian" ? actor.profile.firstName : null;
+  return actor.profile.kind === "guardian" || actor.profile.kind === "dependent" ? actor.profile.firstName : null;
 }

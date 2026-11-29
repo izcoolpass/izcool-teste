@@ -147,7 +147,7 @@ const confirmInput = z.object({
 const CONFIRM_MESSAGE = {
   courtesy_used: "Esta pessoa já usou a cortesia. Não conceder o desconto.",
   purchase_too_high: "O valor da compra parece alto demais. Confira e digite de novo.",
-  purchase_required: "Digite o valor da compra: a escola pede o valor real.",
+  purchase_required: "Digite o valor da compra: a instituição pede o valor real.",
   benefit_not_found: "Esta oferta não está mais disponível. Consulte de novo.",
 } as const;
 

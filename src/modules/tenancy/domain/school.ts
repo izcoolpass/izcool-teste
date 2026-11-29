@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { CLIENT_KINDS } from "@/shared/domain/client-terms";
 import { isValidMemberCodePrefix } from "@/shared/domain/member-code";
 import { parseBrPhone } from "@/shared/domain/phone";
 import { singleLineText } from "@/shared/domain/text";
@@ -39,6 +40,8 @@ const nameText = (message: string) => z.string().transform(singleLineText).pipe(
 
 /** US1.1 — the school and its first coordinator, created together. */
 export const createSchoolInput = z.object({
+  /** D143: Escola or Empresa; only the screen words change. */
+  kind: z.enum(CLIENT_KINDS, "Escolha Escola ou Empresa.").default("school"),
   name: nameText("Use pelo menos 3 caracteres."),
   slug: z
     .string()

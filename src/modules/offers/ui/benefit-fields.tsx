@@ -23,7 +23,7 @@ const TYPE_ICON: Record<OfferType, ReactNode> = { permanente: <InfinityIcon />, 
 export function TypeSection({ value, onChange, locked, errors }: { value: OfferType; onChange: (v: OfferType) => void; locked: boolean; errors: Errors }) {
   return (
     <Card aria-labelledby="tipo-oferta">
-      <CardHeader id="tipo-oferta" title="Tipo de oferta" description={locked ? "O tipo não muda depois de criada. Para outro tipo, crie uma nova oferta." : "Promoções (qualquer tipo menos permanente) contam no limite mensal que a escola definiu."} />
+      <CardHeader id="tipo-oferta" title="Tipo de oferta" description={locked ? "O tipo não muda depois de criada. Para outro tipo, crie uma nova oferta." : "Promoções (qualquer tipo menos permanente) contam no limite mensal que a instituição definiu."} />
       <RadioGroup className="mt-4" label={<span className="sr-only">Tipo de oferta</span>} value={value} onChange={(v) => onChange(v as OfferType)} isDisabled={locked} errors={errors("offerType")} layout="grid">
         {OFFER_TYPES.map((t) => (
           <RadioCard key={t} value={t} title={OFFER_TYPE_LABEL[t]} description={OFFER_TYPE_HELP[t]} icon={TYPE_ICON[t]} />
@@ -93,7 +93,7 @@ export function ScheduleSection({ days, onDays, type, defaults, errors }: {
         <TextField type="time" name="validToTime" label="Horário: até" optional defaultValue={defaults.to} errors={errors("validToTime")} />
         <TextField type="datetime-local" name="startsAt" label="Começa em" optional={!flash} defaultValue={defaults.startsAt} errors={errors("startsAt")} />
         <TextField type="datetime-local" name="endsAt" label="Termina em" optional={!flash} defaultValue={defaults.endsAt} errors={errors("endsAt")}
-          description={flash ? `No máximo ${FLASH_MAX_DAYS} dias. Vale no horário da escola.` : "Vale no horário da escola."} />
+          description={flash ? `No máximo ${FLASH_MAX_DAYS} dias. Vale no horário da instituição.` : "Vale no horário da instituição."} />
       </div>
     </div>
   );

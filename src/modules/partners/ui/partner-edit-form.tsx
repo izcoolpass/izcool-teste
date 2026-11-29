@@ -41,7 +41,7 @@ export function PartnerEditForm({ partner, categories, action, doneHref }: { par
       <input type="hidden" name="partnerId" value={partner.id} />
       <FormError state={state} title="Não foi possível salvar" />
       <Card aria-labelledby="dados-loja">
-        <CardHeader id="dados-loja" title="Dados da loja" description="O que alunos e famílias veem ao escolher um benefício." />
+        <CardHeader id="dados-loja" title="Dados da loja" description="O que aparece no catálogo ao lado de cada benefício." />
         <div className="grid gap-4 sm:grid-cols-2">
           <TextField name="tradeName" label="Nome da loja" defaultValue={partner.tradeName} errors={err("tradeName")} />
           <SelectField name="categoryId" label="Categoria" defaultValue={partner.categoryId} options={categories.map((c) => ({ value: c.id, label: c.name }))} errors={err("categoryId")} />
@@ -54,7 +54,7 @@ export function PartnerEditForm({ partner, categories, action, doneHref }: { par
         </div>
       </Card>
       <Card aria-labelledby="contato-loja">
-        <CardHeader id="contato-loja" title="Contato e valor médio" description="O telefone e o WhatsApp aparecem para os alunos." />
+        <CardHeader id="contato-loja" title="Contato e valor médio" description="O telefone e o WhatsApp aparecem no catálogo." />
         <div className="grid gap-4 sm:grid-cols-2">
           <MaskedField mask="phone" name="phone" label="Telefone" optional defaultValue={partner.phone ? formatBrPhone(partner.phone) : ""} errors={err("phone")} />
           <MaskedField mask="phone" name="whatsapp" label="WhatsApp" optional defaultValue={partner.whatsapp ? formatBrPhone(partner.whatsapp) : ""} errors={err("whatsapp")} />

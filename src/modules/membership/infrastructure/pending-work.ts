@@ -19,6 +19,8 @@ export interface SchoolPendingWork {
   changeRequests: number;
   /** Store offers waiting for approval; always 0 for the office, which cannot moderate them. */
   offersToReview: number;
+  /** D144: dependent requests waiting for a decision. */
+  dependentRequests: number;
 }
 
 export interface MemberPendingWork {
@@ -58,14 +60,18 @@ export async function ownPhotoPendingSql(tx: SqlExecutor, memberId: string): Pro
 const loadSchoolPendingWork = cache(async (accountId: string, schoolId: string, moderatesOffers: boolean): Promise<SchoolPendingWork> =>
   withUserTransaction({ accountId }, async (tx) => {
     const exec = executorOf(tx);
-    const [queues, offersToReview] = await Promise.all([schoolQueuesSql(exec, schoolId), moderatesOffers ? offersAwaitingReviewSql(exec, schoolId) : 0]);
-    return { ...queues, offersToReview };
+    const [queues, offersToReview, [dependents]] = await Promise.all([
+      schoolQueuesSql(exec, schoolId),
+      moderatesOffers ? offersAwaitingReviewSql(exec, schoolId) : 0,
+      exec.execute<{ n: number }>(sql`select count(*)::int as n from app.dependent_links where school_id = ${schoolId}::uuid and status = 'pending'`),
+    ]);
+    return { ...queues, offersToReview, dependentRequests: Number(dependents?.n ?? 0) };
   }),
 );
 
 export async function schoolPendingWork(actor: Actor): Promise<SchoolPendingWork> {
   const { schoolId } = membershipActor(actor);
-  if (!schoolId) return { photos: 0, changeRequests: 0, offersToReview: 0 };
+  if (!schoolId) return { photos: 0, changeRequests: 0, offersToReview: 0, dependentRequests: 0 };
   return loadSchoolPendingWork(actor.accountId, schoolId, actor.profile.kind === "role" && actor.profile.role === "school_admin");
 }
 

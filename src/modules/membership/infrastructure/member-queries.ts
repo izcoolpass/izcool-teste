@@ -1,9 +1,9 @@
 import "server-only";
-import { sql } from "drizzle-orm";
+import { sql, type SQL } from "drizzle-orm";
 import { parseCpf } from "@/shared/domain/cpf";
 import { likePattern } from "@/shared/infrastructure/db/like";
 import { withUserTransaction, type SessionIdentity } from "@/shared/infrastructure/db/session";
-import type { MemberDetail, MemberPage, MemberRow, PhotoState } from "../application/read-models";
+import type { DependentMemberDetail, MemberDetail, MemberPage, MemberRow, PhotoState } from "../application/read-models";
 import { PAGE_SIZE, type ListMembersQuery, type MemberStatus, type RegistrableKind } from "../domain/member";
 import { cpfProtector, maskedCpfOf } from "./cpf-crypto";
 import { erasedAtInSchool } from "./privileged-erasure-lookup";
@@ -94,24 +94,37 @@ type DetailRecord = RowRecord & {
   job_title: string | null; department: string | null;
 };
 
-/** `kind` null: either registrable kind (the platform admin opens a card without knowing its kind). Dependents never match. */
-export async function memberDetail(viewer: SessionIdentity, schoolId: string, kind: RegistrableKind | null, memberId: string): Promise<MemberDetail | null> {
+async function detailRow(viewer: SessionIdentity, schoolId: string, memberId: string, kindFilter: SQL): Promise<DetailRecord | undefined> {
   const [r] = await withUserTransaction(viewer, (tx) =>
     tx.execute<DetailRecord>(sql`
       select ${SELECT_ROW}, m.kind, m.cpf_digest, m.birth_date::text as birth_date, m.email::text as email, m.phone,
              m.created_at::text as created_at, m.closed_at::text as closed_at,
              sd.enrollment_code, sd.course, sd.class_group, ed.job_title, ed.department
       ${FROM_MEMBERS}
-       where m.id = ${memberId} and m.school_id = ${schoolId} and m.kind in ('student', 'employee')
-         and (${kind}::text is null or m.kind::text = ${kind}::text)`),
+       where m.id = ${memberId} and m.school_id = ${schoolId} and ${kindFilter}`),
   );
-  if (!r) return null;
+  return r;
+}
+
+async function toDetail(schoolId: string, r: DetailRecord): Promise<MemberDetail> {
   return {
     ...toRow(r),
     kind: r.kind, birthDate: r.birth_date, email: r.email, phone: r.phone, createdAt: r.created_at, closedAt: r.closed_at,
     enrollmentCode: r.enrollment_code, course: r.course, classGroup: r.class_group, jobTitle: r.job_title, department: r.department,
     previouslyErasedAt: await erasedAtInSchool(schoolId, r.cpf_digest),
   };
+}
+
+/** `kind` null: either registrable kind (the platform admin opens a card without knowing its kind). Dependents never match. */
+export async function memberDetail(viewer: SessionIdentity, schoolId: string, kind: RegistrableKind | null, memberId: string): Promise<MemberDetail | null> {
+  const r = await detailRow(viewer, schoolId, memberId, sql`m.kind in ('student', 'employee') and (${kind}::text is null or m.kind::text = ${kind}::text)`);
+  return r ? toDetail(schoolId, r) : null;
+}
+
+/** D144: the same card data for a dependent of the school (null for any other kind or another school's id). */
+export async function dependentMemberDetail(viewer: SessionIdentity, schoolId: string, memberId: string): Promise<DependentMemberDetail | null> {
+  const r = await detailRow(viewer, schoolId, memberId, sql`m.kind = 'dependent'`);
+  return r ? { ...(await toDetail(schoolId, r)), kind: "dependent" as const } : null;
 }
 
 export interface ImportJobRow {

@@ -31,7 +31,7 @@ function Facts({ partner }: { partner: PartnerAdminDetail }) {
     ["Instagram", partner.instagram ? `@${partner.instagram}` : "—"],
     ["Site", partner.website ?? "—"],
     ["Ticket médio", partner.avgTicket ? formatBrl(Math.round(Number(partner.avgTicket) * 100)) : "—"],
-    ["Escolas com parceria ativa", formatInteger(partner.schools)],
+    ["Instituições com parceria ativa", formatInteger(partner.schools)],
     ["Validações (30 dias)", formatInteger(partner.redemptions30d)],
     ["Cadastrada em", formatDate(partner.createdAt)],
   ];

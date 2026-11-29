@@ -22,8 +22,10 @@ const SEND_FAILED: FormState = {
  * US4.2 — pick a photo → the server crops and re-encodes it into a draft → the member sees exactly
  * that result and confirms it, or picks another (D89). Ids come from the server; the card from the session.
  */
-export function PhotoUploader({ upload, submit, draft, hasPhoto }: {
+export function PhotoUploader({ upload, submit, draft, hasPhoto, org = "escola" }: {
   upload: Action;
+  /** escola · empresa (D143). */
+  org?: string;
   submit: Action;
   draft: { id: string; url: string | null; expiresAt: string } | null;
   hasPhoto: boolean;
@@ -48,7 +50,7 @@ export function PhotoUploader({ upload, submit, draft, hasPhoto }: {
       data.set("photoId", photoId);
       const result = await submit(null, data).catch(() => SEND_FAILED);
       setState(result);
-      if (result?.success) toast.success("Foto enviada. A escola vai conferir e responder por aqui.");
+      if (result?.success) toast.success(`Foto enviada. A ${org} vai conferir e responder por aqui.`);
     });
   };
 
@@ -70,7 +72,7 @@ export function PhotoUploader({ upload, submit, draft, hasPhoto }: {
           <div className="flex flex-col gap-3">
             <p className="text-body-md font-semibold">É assim que a foto vai aparecer na carteirinha.</p>
             <p className="text-body-md text-muted-foreground">
-              Se o rosto estiver bem enquadrado, envie para a escola. Se não, escolha outra. A prévia vale até {formatDateTimeShort(draft.expiresAt)}.
+              Se o rosto estiver bem enquadrado, envie para a {org}. Se não, escolha outra. A prévia vale até {formatDateTimeShort(draft.expiresAt)}.
             </p>
             <div className="flex flex-wrap gap-2">
               <Button onPress={() => send(draft.id)} loading={sending} isDisabled={uploading}>
