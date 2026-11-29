@@ -130,6 +130,8 @@ códigos para o suporte) em formulários e telas de erro; cadeia de auditoria ex
 6. `/api/health`, Sentry e PostHog sem dado pessoal.
 7. Marca v1.1 e o Zeca.
 
+> **Antes de tudo:** leia [PENDENTE-ANTES-DOS-PRS.md](PENDENTE-ANTES-DOS-PRS.md) — 3 commits em `feat/dependents` (D142–D144) esperam migrations, testes de integração, browser check e PR.
+
 **Próximas funções, nesta ordem** (descritas em [BACKLOG.md](BACKLOG.md), seção "Próximas evoluções")
 8. **Feito:** balcão do balconista (D139, PR #33), aluno em duas escolas (D140, PR #34) e estatísticas do super
    admin (D141, PR #35). **Feito no código (branch `feat/client-statistics`):** `/escola/estatisticas` (carteirinhas,
