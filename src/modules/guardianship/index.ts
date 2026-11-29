@@ -1,5 +1,5 @@
 // Domain
-export { GUARDIAN_LIMIT, maskEmail, RELATIONSHIP_LABEL, RELATIONSHIPS, type GuardianRelationship } from "./domain/guardianship";
+export { firstName, GUARDIAN_LIMIT, maskEmail, planLink, RELATIONSHIP_LABEL, RELATIONSHIPS, type AcceptedPlan, type GuardianRelationship, type KnownAccount } from "./domain/guardianship";
 
 // Use cases (called by thin Server Action adapters in src/app)
 export { addGuardian, resendGuardianInvite, revokeGuardian } from "./application/guardians";

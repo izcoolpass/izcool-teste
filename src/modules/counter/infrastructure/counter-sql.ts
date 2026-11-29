@@ -147,7 +147,7 @@ export async function confirmSql(tx: SqlExecutor, device: CounterDevice, attenda
   const card = await cardById(tx, device.partnerId, request.memberId);
   if (!card) return { rejected: "benefit_not_found" };
   const offer = await lockedOffer(tx, device.partnerId, request.benefitId, card);
-  if (!offer || offer.school_id !== card.school_id || !audienceFits(offer.audience, card.kind)) return { rejected: "benefit_not_found" };
+  if (!offer || offer.school_id !== card.school_id || !audienceFits(offer.audience, card.kind, card.holder_kind)) return { rejected: "benefit_not_found" };
 
   const basis = await savingBasis(tx, card.school_id, device.partnerId);
   const twin = await twinOf(tx, card.id, offer.id, attendant.id, basis);

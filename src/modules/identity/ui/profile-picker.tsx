@@ -10,7 +10,7 @@ type Action = (state: FormState, data: FormData) => Promise<FormState>;
 
 function iconFor(profile: Profile): ReactNode {
   if (profile.kind === "card") return <CreditCard />;
-  if (profile.kind === "guardian") return <Users />;
+  if (profile.kind === "guardian" || profile.kind === "dependent") return <Users />;
   if (profile.role === "super_admin") return <ShieldCheck />;
   if (profile.role === "network_admin") return <Network />;
   if (profile.role === "partner_owner") return <Store />;
@@ -42,7 +42,7 @@ export function ProfilePicker({ profiles, action, next }: { profiles: readonly P
                   <span className="truncate text-body-md text-muted-foreground">
                     {profile.scopeName}
                     {profile.kind === "card" && profile.status !== "active" ? ` · ${STATUS_LABEL[profile.status].label}` : ""}
-                    {profile.kind === "guardian" && profile.memberStatus !== "active" ? ` · ${STATUS_LABEL[profile.memberStatus].label}` : ""}
+                    {(profile.kind === "guardian" || profile.kind === "dependent") && profile.memberStatus !== "active" ? ` · ${STATUS_LABEL[profile.memberStatus].label}` : ""}
                   </span>
                 </span>
                 <ChevronRight aria-hidden className="text-muted-foreground" />

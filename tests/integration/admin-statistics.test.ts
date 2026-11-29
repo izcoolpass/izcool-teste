@@ -168,6 +168,7 @@ describe("own statistics of a school or a store (backlog item 3)", () => {
       const w = await world(tx);
       const own = (await ownStatisticsSql(executorFor(tx), "30d", { kind: "loja", id: w.a.partner }))!;
       expect(own.cards).toBeNull();
+      expect(own.dependents).toBeNull();
       expect(own.usage.uses).toEqual({ current: 3, previous: 1 });
       expect(own.ranking.staff.map((r) => [r.name, r.uses])).toEqual([["Ana", 3]]);
       expect(own.ranking.schools.map((r) => r.id)).toEqual([w.a.school]);
@@ -183,5 +184,7 @@ describe("own statistics of a school or a store (backlog item 3)", () => {
       expect(own.usage.uses.current).toBe(3);
       expect(own.ranking.stores.map((r) => r.id)).toEqual([w.a.partner]);
       expect([own.ranking.staff, own.rhythm]).toEqual([[], null]);
+      // D144: no dependents in this world; the 3 uses are all the holder's.
+      expect(own.dependents).toEqual({ enabled: false, active: 0, pending: 0, free: 0, paid: 0, usage: { dependents: { uses: 0, savedCents: 0 }, holders: { uses: 3, savedCents: expect.any(Number) } } });
     }));
 });

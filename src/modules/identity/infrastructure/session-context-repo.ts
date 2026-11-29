@@ -10,6 +10,8 @@ import { guardianScopeName, STAFF_ROLES, type Profile } from "../domain/profiles
 const uuid = z.uuid();
 /** D143: absent before the migration, so a school. */
 const clientKind = z.enum(CLIENT_KINDS).default("school");
+/** D144: only dependent cards have a holder (absent before the migration: none). */
+const holderKind = z.enum(["student", "employee"]).nullable().default(null);
 const contextSchema = z.object({
   account: z.object({
     id: uuid,
@@ -38,6 +40,7 @@ const contextSchema = z.object({
       school_id: uuid,
       scope_name: z.string(),
       client_kind: clientKind,
+      holder_kind: holderKind,
     }),
   ),
   /** D134: open wards of a responsável (absent before the migration: none). */
@@ -51,6 +54,20 @@ const contextSchema = z.object({
         first_name: z.string(),
         scope_name: z.string(),
         client_kind: clientKind,
+      }),
+    )
+    .default([]),
+  /** D144: approved minor dependents of the caller's own card (absent before the migration: none). */
+  dependents: z
+    .array(
+      z.object({
+        id: uuid,
+        school_id: uuid,
+        status: z.enum(["active", "suspended", "cancelled", "graduated", "dismissed"]),
+        first_name: z.string(),
+        scope_name: z.string(),
+        client_kind: clientKind,
+        holder_kind: z.enum(["student", "employee"]).default("student"),
       }),
     )
     .default([]),
@@ -71,10 +88,14 @@ export function parseSessionContext(raw: unknown): SessionContext | null {
       scopeName: r.scope_name ?? brand.name,
       clientKind: r.school_id ? (r.client_kind ?? "school") : null,
     })),
-    ...data.cards.map((c) => ({ kind: "card" as const, id: c.id, memberKind: c.kind, status: c.status, schoolId: c.school_id, scopeName: c.scope_name, clientKind: c.client_kind })),
+    ...data.cards.map((c) => ({ kind: "card" as const, id: c.id, memberKind: c.kind, status: c.status, schoolId: c.school_id, scopeName: c.scope_name, clientKind: c.client_kind, holderKind: c.holder_kind })),
     ...data.guardians.map((g) => ({
       kind: "guardian" as const, id: g.id, memberId: g.member_id, schoolId: g.school_id, memberStatus: g.status, firstName: g.first_name,
       scopeName: guardianScopeName(g.first_name, g.scope_name), clientKind: g.client_kind,
+    })),
+    ...data.dependents.map((d) => ({
+      kind: "dependent" as const, id: d.id, memberId: d.id, schoolId: d.school_id, memberStatus: d.status, firstName: d.first_name,
+      scopeName: guardianScopeName(d.first_name, d.scope_name), clientKind: d.client_kind, holderKind: d.holder_kind,
     })),
   ];
   return {

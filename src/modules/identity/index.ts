@@ -1,6 +1,6 @@
 // Domain
 export { PASSWORD_MIN } from "./domain/credentials";
-export { areaOf, catalogCardsOf, guardianScopeName, homeOf, openCardOf, profileKey, profileLabel, type CardProfile, type GuardianProfile, type OpenCard, type Profile, type RoleProfile, type StaffRole } from "./domain/profiles";
+export { areaOf, catalogCardsOf, guardianScopeName, homeOf, openCardOf, profileKey, profileLabel, type CardProfile, type DependentProfile, type GuardianProfile, type OpenCard, type Profile, type RoleProfile, type StaffRole } from "./domain/profiles";
 
 // Use cases (called by thin Server Action adapters in src/app with `identityDeps()`)
 export { completeActivation, startActivation } from "./application/activation";

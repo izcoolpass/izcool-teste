@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { enableDeps, setDependentsEnabled, dependentsPlatformActor } from "@/modules/dependents";
 import { requireActor, type FormState } from "@/modules/identity";
 import { adminEditMember, memberEditDeps, platformActor } from "@/modules/membership";
 import { adminEditSchool, schoolEditDeps, tenancyActor } from "@/modules/tenancy";
@@ -24,5 +25,14 @@ export async function adminEditSchoolAction(_: FormState, data: FormData): Promi
   const actor = tenancyActor(await requireActor("admin"));
   const result = await adminEditSchool(schoolEditDeps(), actor, formTexts(data, SCHOOL_EDIT_FIELDS));
   if (result.success) revalidatePath(`/admin/escolas/${formText(data, "schoolId")}`, "layout");
+  return result;
+}
+
+/** D144 - the super admin turns dependents on or off for one institution; the reason is mandatory and audited. */
+export async function setDependentsEnabledAction(_: FormState, data: FormData): Promise<FormState> {
+  const actor = dependentsPlatformActor(await requireActor("admin"));
+  const schoolId = formText(data, "schoolId");
+  const result = await setDependentsEnabled(enableDeps(), actor, formTexts(data, ["schoolId", "enabled", "reason"]));
+  if (result.success) revalidatePath(`/admin/escolas/${schoolId}`, "layout");
   return result;
 }

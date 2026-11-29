@@ -17,14 +17,14 @@ import {
 export interface CardRow {
   id: string; kind: MemberKind; status: MemberStatus; full_name: string; member_code: string; birth_date: string; valid_until: string | null;
   school_id: string; school_name: string; client_kind: ClientKind; time_zone: string; school_status: string; partnership_status: string; store_status: string;
-  link_status: string | null; holder_status: string | null; expired: boolean; photo_id: string | null; birth_month: boolean; local_dow: number; local_minutes: number;
+  link_status: string | null; holder_status: string | null; holder_kind: "student" | "employee" | null; expired: boolean; photo_id: string | null; birth_month: boolean; local_dow: number; local_minutes: number;
   visits: number; last_visit_at: string | null; courtesy_used: boolean; value_mode: "estimated" | "real"; db_now: string;
 }
 
 const CARD_COLUMNS = sql`
   m.id, m.kind::text as kind, m.status::text as status, m.full_name, m.member_code, to_char(m.birth_date, 'YYYY-MM-DD') as birth_date,
   to_char(m.valid_until, 'YYYY-MM-DD') as valid_until, s.id as school_id, s.name as school_name, s.kind::text as client_kind, s.time_zone, s.status::text as school_status,
-  ps.status::text as partnership_status, p.status::text as store_status, l.status::text as link_status, h.status::text as holder_status,
+  ps.status::text as partnership_status, p.status::text as store_status, l.status::text as link_status, h.status::text as holder_status, h.kind::text as holder_kind,
   (m.valid_until is not null and m.valid_until < (now() at time zone s.time_zone)::date) as expired,
   (select mp.id from app.member_photos mp where mp.member_id = m.id and mp.status = 'approved' and mp.is_current limit 1) as photo_id,
   (extract(month from (now() at time zone s.time_zone)) = extract(month from m.birth_date)) as birth_month,
@@ -155,7 +155,7 @@ export function lookupCardOf(card: CardRow, offers: readonly OfferRow[]): Lookup
   const now = new Date(card.db_now);
   const courtesyReason: CourtesyReason | null = courtesyFor(problems);
   const lines: OfferLine[] = offers
-    .filter((o) => audienceFits(o.audience, card.kind))
+    .filter((o) => audienceFits(o.audience, card.kind, card.holder_kind))
     .map((o) => ({
       benefitId: o.id, title: o.title, offerType: o.offer_type, discountText: discountLabel(o.discount_type, o.discount_value),
       rulesText: `${limitLabel(o.limit_rule, o.limit_qty, o.limit_scope, o.cooldown_hours, o.max_redemptions)} · ${scheduleLabel(o.valid_weekdays.map(Number), o.valid_from_time, o.valid_to_time)}`,

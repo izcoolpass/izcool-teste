@@ -63,6 +63,8 @@ export const schoolSettings = app.table("school_settings", {
   freeDependents: smallint().notNull().default(2),
   paidSlots: smallint().notNull().default(2),
   dependentBillingCycle: billingCycle().notNull().default("monthly"),
+  /** D144: only the super admin turns dependents on, per institution. */
+  dependentsEnabled: boolean().notNull().default(false),
   valueCaptureMode: valueCaptureMode().notNull().default("estimated"),
   promoApprovalMode: promoApprovalMode().notNull().default("auto"),
   monthlyPromoCap: smallint().notNull().default(4),

@@ -1,9 +1,10 @@
 import { z } from "zod";
+import { clientTerms } from "@/shared/domain/client-terms";
 
 /** Outcome of one delivery attempt, as the outbox worker settles it. `code` tags a failure the operator should see as an event. */
 export type NoticeOutcome = { kind: "sent" } | { kind: "retry"; error: string } | { kind: "failed"; error: string; code?: "not_configured" };
 
-export const NOTICE_KINDS = ["alert", "support_email_changed", "support_account_suspended", "support_account_reactivated", "support_signed_out", "mfa_changed", "site_contact", "guardian_linked", "guardian_request_approved", "guardian_request_rejected"] as const;
+export const NOTICE_KINDS = ["alert", "support_email_changed", "support_account_suspended", "support_account_reactivated", "support_signed_out", "mfa_changed", "site_contact", "guardian_linked", "guardian_request_approved", "guardian_request_rejected", "dependent_requested", "dependent_approved", "dependent_rejected", "dependent_linked"] as const;
 
 /** `email.notice` rows in `app.outbox`: who gets it (one address or a short list), what it is, and the values the template needs. */
 export const noticePayload = z.object({
@@ -154,6 +155,38 @@ function guardianRequestRejectedMail(data: Record<string, string>, siteUrl: stri
   return { subject: title, html, text };
 }
 
+/** D144: the words follow the kind of the client (escola or empresa); the dependent is named by first name only. */
+function dependentMail(kind: "dependent_requested" | "dependent_approved" | "dependent_rejected" | "dependent_linked", data: Record<string, string>, siteUrl: string): NoticeMail | null {
+  const t = clientTerms(data.clientKind === "company" ? "company" : "school");
+  const name = oneLine(data.dependentFirstName, 60);
+  const school = oneLine(data.schoolName, 120);
+  const reason = oneLine(data.reason, 300);
+  const login = { url: `${siteUrl.replace(/\/+$/, "")}/login`, label: "Entrar no Izcool pass" };
+  if (kind !== "dependent_requested" && kind !== "dependent_linked" && !name) return null;
+  const copy = {
+    dependent_requested: {
+      title: "Novo pedido de dependente aguardando análise",
+      lines: [`${school ? `Há um novo pedido de dependente na ${t.org} ${school}` : `Há um novo pedido de dependente na ${t.org}`}, aguardando a decisão ${t.ofAdmin}.`, "Entre no Izcool pass para analisar."],
+    },
+    dependent_approved: {
+      title: `O pedido de dependente de ${name} foi aprovado`,
+      lines: [`${school ? `A ${t.org} ${school} aprovou` : `A ${t.org} aprovou`} o pedido de ${name} como seu dependente.`, "Quem tem 18 anos ou mais recebe um e-mail para criar o próprio acesso. Quem é menor aparece na sua carteirinha."],
+    },
+    dependent_rejected: {
+      title: `O pedido de dependente de ${name} foi recusado`,
+      lines: [`${school ? `A ${t.org} ${school} recusou` : `A ${t.org} recusou`} o pedido de ${name} como seu dependente.`, ...(reason ? [`Motivo: ${reason}`] : []), `Se precisar, fale com ${t.theAdmin} ou com ${SUPPORT_CONTACT}.`],
+    },
+    dependent_linked: {
+      title: "Você agora tem uma carteirinha de dependente no Izcool pass",
+      lines: [`${school ? `A ${t.org} ${school} aprovou` : `A ${t.org} aprovou`} a sua carteirinha de dependente e ligou à sua conta.`, "Entre com o seu e-mail e a sua senha e escolha a carteirinha no menu Trocar perfil.", `Se você não reconhece este vínculo, fale com ${t.theAdmin} ou com ${SUPPORT_CONTACT}.`],
+    },
+  }[kind];
+  // The staff goes straight to the queue (the sign-in sends them back after the login).
+  const queue = { url: `${siteUrl.replace(/\/+$/, "")}/escola/dependentes`, label: "Analisar o pedido" };
+  const { html, text } = page(siteUrl, copy.title, copy.lines, kind === "dependent_rejected" ? undefined : kind === "dependent_requested" ? queue : login);
+  return { subject: copy.title, html, text };
+}
+
 /** D124: a message from the site's contact form, to the team. Every value is the visitor's, so each goes through `oneLine`/escape. */
 function siteContactMail(data: Record<string, string>, siteUrl: string): NoticeMail | null {
   const school = oneLine(data.school, 120);
@@ -190,6 +223,11 @@ export function buildNotice(payload: NoticePayload, siteUrl: string): NoticeMail
       return guardianRequestApprovedMail(payload.data, siteUrl);
     case "guardian_request_rejected":
       return guardianRequestRejectedMail(payload.data, siteUrl);
+    case "dependent_requested":
+    case "dependent_approved":
+    case "dependent_rejected":
+    case "dependent_linked":
+      return dependentMail(payload.kind, payload.data, siteUrl);
     default:
       return accountNotice(payload.kind, siteUrl);
   }

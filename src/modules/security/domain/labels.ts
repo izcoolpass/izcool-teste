@@ -37,6 +37,8 @@ export const EVENT_KIND_LABEL: Readonly<Record<string, string>> = {
   "rate_limit.activation": "Limite: ativação",
   "rate_limit.confirm": "Limite: confirmação",
   "rate_limit.counter_write": "Limite: balcão",
+  "rate_limit.dependent_request": "Limite: pedido de dependente",
+  "rate_limit.dependent_write": "Limite: decisão sobre dependente",
   "rate_limit.email_change": "Limite: troca de e-mail",
   "rate_limit.erasure": "Limite: apagamento",
   "rate_limit.guardian_claim": "Limite: pedido de responsável",

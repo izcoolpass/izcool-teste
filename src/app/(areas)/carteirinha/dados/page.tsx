@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { requireActor } from "@/modules/identity";
 import { clientTerms } from "@/shared/domain/client-terms";
 import { CHANGE_FIELD_LABEL, ChangeRequestForm, ChangeRequestStatusBadge, memberSelf, ownChangeRequests } from "@/modules/membership";
+import { Alert } from "@/shared/ui/alert";
 import { Card, CardHeader } from "@/shared/ui/card";
 import { formatDateTimeShort } from "@/shared/ui/format";
 import { PageHeader } from "@/shared/ui/navigation";
@@ -28,9 +29,15 @@ export default async function MyDataPage() {
             : `Nome, CPF ou data de nascimento errados na carteirinha? Peça a correção: a ${t.org} confere e responde por aqui.`
         }
       />
-      <Card>
-        <ChangeRequestForm action={requestChangeAction} org={t.org} />
-      </Card>
+      {actor.profile.kind === "dependent" ? (
+        <Alert tone="info" title="A correção é feita pela instituição">
+          Para corrigir o nome, o CPF ou a data de nascimento de {child}, fale com a {t.staff}.
+        </Alert>
+      ) : (
+        <Card>
+          <ChangeRequestForm action={requestChangeAction} org={t.org} />
+        </Card>
+      )}
       {requests.length > 0 ? (
         <Card aria-labelledby="pedidos">
           <CardHeader id="pedidos" title="Seus pedidos" />

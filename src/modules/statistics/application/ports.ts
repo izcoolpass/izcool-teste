@@ -67,6 +67,25 @@ export interface OwnStatisticsData {
   ranking: { schools: RankRow[]; stores: RankRow[]; offers: RankRow[]; staff: RankRow[] };
   /** Store only: approved uses per ISO weekday (index 0 = Monday) and per 3-hour band (index 0 = 00h–03h), São Paulo time. */
   rhythm: { byWeekday: number[]; byBand: number[] } | null;
+  /** School only (D144). */
+  dependents: DependentsStatistics | null;
+}
+
+/** School only, D144. "Now" counts of dependents plus the uses of the period, dependents against holders (students and employees). */
+export interface DependentsStatistics {
+  enabled: boolean;
+  /** Approved links whose dependent card is active. */
+  active: number;
+  pending: number;
+  /** Active dependents by the type of the slot they hold. */
+  free: number;
+  paid: number;
+  usage: { dependents: UseTotals; holders: UseTotals };
+}
+
+export interface UseTotals {
+  uses: number;
+  savedCents: number;
 }
 
 export interface OwnStatistics extends OwnStatisticsData {

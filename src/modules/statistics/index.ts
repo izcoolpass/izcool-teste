@@ -3,7 +3,7 @@ export { growth, HOUR_BANDS, ownScope, pauseDuration, pickScope, SCOPE_KINDS, WE
 
 // Use cases (called by the admin page with `statisticsDeps()` / `statisticsActor()`)
 export { adminStatistics, ownStatistics, parseStatisticsQuery } from "./application/statistics";
-export type { AdminStatistics, OwnStatistics, OwnStatisticsActor, RankRow, StatisticsActor, StatisticsDeps, StatisticsStore } from "./application/ports";
+export type { AdminStatistics, DependentsStatistics, OwnStatistics, OwnStatisticsActor, RankRow, StatisticsActor, StatisticsDeps, StatisticsStore } from "./application/ports";
 
 // Infrastructure
 export { ownStatisticsActor, statisticsActor, statisticsDeps } from "./infrastructure/wiring";
@@ -11,4 +11,5 @@ export { ownStatisticsActor, statisticsActor, statisticsDeps } from "./infrastru
 // UI
 export { ClientsBlock, PartnershipsBlock, RankingBlock, UsageBlock } from "./ui/statistics-blocks";
 export { PausesBlock } from "./ui/pause-blocks";
+export { DependentsBlock } from "./ui/dependents-block";
 export { CardsBlock, OwnRankingBlock, RhythmBlock } from "./ui/own-blocks";

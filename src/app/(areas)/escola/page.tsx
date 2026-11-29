@@ -36,7 +36,7 @@ async function Checklist({ facts, isCoordinator, t }: { facts: Promise<SchoolHom
 async function Queues({ actor, isCoordinator }: { actor: Actor; isCoordinator: boolean }) {
   const work = await orNull(schoolPendingWork(actor), "queues");
   if (!work) return <Unavailable what="as filas" />;
-  return <SchoolQueues photos={work.photos} changeRequests={work.changeRequests} offersToReview={isCoordinator ? work.offersToReview : null} />;
+  return <SchoolQueues photos={work.photos} changeRequests={work.changeRequests} offersToReview={isCoordinator ? work.offersToReview : null} dependentRequests={work.dependentRequests} />;
 }
 
 async function Numbers({ facts, t }: { facts: Promise<SchoolHomeFacts | null>; t: ClientTerms }) {

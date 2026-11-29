@@ -57,6 +57,9 @@ export interface MemberDetail extends MemberRow {
   previouslyErasedAt: string | null;
 }
 
+/** D144: a dependent's card data; the student and employee fields are always null. */
+export type DependentMemberDetail = Omit<MemberDetail, "kind"> & { kind: "dependent" };
+
 export interface OwnPhotos {
   /** Only an active card sends a photo (D89). */
   cardActive: boolean;

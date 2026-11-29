@@ -1,6 +1,6 @@
 import type { Route } from "next";
 import { requireActor } from "@/modules/identity";
-import { CardsBlock, OwnRankingBlock, ownStatistics, ownStatisticsActor, RhythmBlock, statisticsDeps, UsageBlock } from "@/modules/statistics";
+import { CardsBlock, DependentsBlock, OwnRankingBlock, ownStatistics, ownStatisticsActor, RhythmBlock, statisticsDeps, UsageBlock } from "@/modules/statistics";
 import { ChipLinks, NETWORK_PERIODS, type NetworkPeriod } from "@/modules/tenancy";
 import { Alert } from "@/shared/ui/alert";
 import { PageHeader } from "@/shared/ui/navigation";
@@ -28,6 +28,7 @@ export async function OwnStatisticsPage({ area, path, searchParams }: { area: "e
       <ChipLinks label="Período das estatísticas" items={chips} />
       {stats.cards ? <CardsBlock cards={stats.cards} /> : null}
       <UsageBlock stats={stats} />
+      <DependentsBlock stats={stats} />
       <OwnRankingBlock stats={stats} />
       <RhythmBlock stats={stats} />
     </div>

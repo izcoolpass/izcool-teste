@@ -1,4 +1,4 @@
-import { BadgeDollarSign, BarChart3, Briefcase, Building2, Camera, CreditCard, FileText, Globe, GraduationCap, History, Image as ImageIcon, Inbox, KeyRound, LayoutDashboard, MapPin, ScanLine, School, ScrollText, Settings, ShieldAlert, ShieldCheck, Store, Ticket, UserRound, UserSearch, UsersRound, Wallet } from "lucide-react";
+import { BadgeDollarSign, BarChart3, Briefcase, Building2, Camera, CreditCard, FileText, Globe, GraduationCap, History, Image as ImageIcon, Inbox, KeyRound, LayoutDashboard, MapPin, ScanLine, School, ScrollText, Settings, ShieldAlert, ShieldCheck, Store, Ticket, UserRound, UserSearch, Users, UsersRound, Wallet } from "lucide-react";
 import type { ReactNode } from "react";
 import type { Area } from "@/shared/domain/access";
 import type { ClientKind } from "@/shared/domain/client-terms";
@@ -11,6 +11,7 @@ import type { NavGroup, NavItem } from "@/shared/ui/shell/nav-link";
 export const PENDING_ROUTE = {
   photos: "/escola/moderacao",
   changeRequests: "/escola/solicitacoes",
+  dependentRequests: "/escola/dependentes",
   offersToReview: "/escola/ofertas",
   partnershipInvites: "/parceiro/escolas",
   offersReturned: "/parceiro/ofertas",
@@ -105,6 +106,7 @@ export const NAV_BY_AREA: Record<Area, readonly NavGroup[]> = {
       items: [
         { href: "/escola/moderacao", label: "Fotos", icon: <Camera /> },
         { href: "/escola/solicitacoes", label: "Solicitações", icon: <Inbox /> },
+        { href: "/escola/dependentes", label: "Dependentes", icon: <Users /> },
       ],
     },
     {
@@ -163,6 +165,7 @@ export const NAV_BY_AREA: Record<Area, readonly NavGroup[]> = {
       items: [
         { href: "/carteirinha/foto", label: "Foto", icon: <Camera /> },
         { href: "/carteirinha/dados", label: "Dados", icon: <UserRound /> },
+        { href: "/carteirinha/dependentes", label: "Dependentes", icon: <Users /> },
       ],
     },
   ],

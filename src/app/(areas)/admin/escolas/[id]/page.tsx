@@ -2,6 +2,7 @@ import type { Metadata, Route } from "next";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { BarChart3, Pencil } from "lucide-react";
+import { dependentsEnabledOf } from "@/modules/dependents";
 import { requireActor, SubmitForm } from "@/modules/identity";
 import { CoordinatorEmailDialog, inviteStatuses, schoolDetail, schoolEditStore, SchoolStatusBadge, SchoolStatusDialog, type InviteStatus, type SchoolDetail } from "@/modules/tenancy";
 import { CLIENT_KIND_LABEL, clientTerms } from "@/shared/domain/client-terms";
@@ -26,13 +27,14 @@ const INVITE_LABEL: Record<InviteStatus["status"], { text: string; tone: "info" 
   dead: { text: "Convite não entregue", tone: "danger" },
 };
 
-function Facts({ school }: { school: SchoolDetail }) {
+function Facts({ school, dependents }: { school: SchoolDetail; dependents: boolean }) {
   const t = clientTerms(school.kind);
   const rows: Array<[string, string]> = [
     ["Tipo de cliente", CLIENT_KIND_LABEL[school.kind]],
     ["Identificador", school.slug],
     ["Prefixo da carteirinha", school.prefix],
     ["Plano", school.planName],
+    ["Dependentes", dependents ? "Liberados" : "Desligados"],
     ["Rede", school.networkName ?? "Independente"],
     ["Cidade", school.city ? `${school.city}${school.state ? `, ${school.state}` : ""}` : "—"],
     [`WhatsApp da ${t.staff}`, school.whatsapp ? formatBrPhone(school.whatsapp) : "—"],
@@ -56,7 +58,7 @@ export default async function SchoolDetailPage({ params, searchParams }: PagePro
   if (!id.success) notFound();
   const school = await schoolDetail({ accountId: actor.accountId }, id.data);
   if (!school) notFound();
-  const history = await schoolEditStore.history({ accountId: actor.accountId }, school.id);
+  const [history, dependents] = await Promise.all([schoolEditStore.history({ accountId: actor.accountId }, school.id), dependentsEnabledOf({ accountId: actor.accountId }, school.id)]);
   const invites = new Map((await inviteStatuses(school.staff.map((s) => s.accountId))).map((i) => [i.accountId, i]));
   const query = await searchParams;
   const justCreated = query.criada === "1";
@@ -107,7 +109,7 @@ export default async function SchoolDetailPage({ params, searchParams }: PagePro
           }
         />
         <div className="mt-4">
-          <Facts school={school} />
+          <Facts school={school} dependents={dependents} />
         </div>
       </Card>
       <ChangeHistoryCard entries={history} empty="Nenhuma alteração de dados ou de situação depois do cadastro." />

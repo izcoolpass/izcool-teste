@@ -16,16 +16,22 @@ export { photoFile, reviewPhoto, submitPhoto, uploadPhoto } from "./application/
 export { eraseMember, retentionCandidates, runRetention, type ErasureReport, type RetentionReport } from "./application/erasure";
 export type { RetentionCandidate, RetentionList } from "./application/ports";
 export { IMPORT_TEMPLATE } from "./domain/csv";
-export type { MemberCardView, MemberDetail, MemberPage, MemberRow, OwnPhotos, PhotoState, QueuedPhoto } from "./application/read-models";
+export type { DependentMemberDetail, MemberCardView, MemberDetail, MemberPage, MemberRow, OwnPhotos, PhotoState, QueuedPhoto } from "./application/read-models";
 export type { CardState } from "./domain/card";
 export type { AdminMemberPage, AdminMemberRow } from "./application/read-models";
 export { LOCKED_MESSAGE as MEMBER_LOCKED_MESSAGE, type MemberEditEntry } from "./domain/member-edit";
 
+export { usesLabel, type MemberUsage } from "./domain/usage";
+export { memberUsage } from "./infrastructure/member-usage";
+export { MemberUsageCard } from "./ui/member-usage-card";
+
 // Reads (RLS-scoped to the viewer and filtered by the viewer's school) and wiring
-export { listMembers, memberDetail, recentImports, type ImportJobRow } from "./infrastructure/member-queries";
+export { dependentMemberDetail, listMembers, memberDetail, recentImports, type ImportJobRow } from "./infrastructure/member-queries";
 export { ADMIN_MEMBERS_PAGE_SIZE, adminSchoolMembers } from "./infrastructure/admin-member-queries";
 export { codeCandidates, ownChangeRequests, pendingChangeRequests, type OwnChangeRequest, type PendingChangeRequest } from "./infrastructure/request-queries";
 export { activationUrl, editHistory, erasureActor, erasureDeps, memberEditDeps, memberSelf, membershipActor, membershipDeps, photoViewer, platformActor } from "./infrastructure/wiring";
+// D144: the dependents module seals and masks the CPF with the same protector
+export { cpfProtector, maskedCpfOf } from "./infrastructure/cpf-crypto";
 export { runRetentionJob } from "./infrastructure/retention-job";
 export { ownPhotos, photoQueue, QUEUE_PAGE_SIZE } from "./infrastructure/photo-queries";
 export { memberCard } from "./infrastructure/card-queries";

@@ -3,7 +3,7 @@ import { NETWORK_PERIODS, REPORT_TIME_ZONE, type NetworkPeriod } from "@/modules
 import { decimalStringToCents } from "@/shared/domain/money";
 import type { SqlExecutor } from "@/shared/infrastructure/db/executor";
 export { isSuperAdminSql } from "@/shared/infrastructure/db/is-super-admin";
-import type { OwnStatisticsData, Pair, RankRow, StatisticsData } from "../application/ports";
+import type { DependentsStatistics, OwnStatisticsData, Pair, RankRow, StatisticsData } from "../application/ports";
 import type { StatisticsScope } from "../domain/statistics";
 
 /** Aggregate reads of D141. Each function runs inside the caller's transaction; nothing is summed in JS. */
@@ -201,6 +201,35 @@ async function staffRankingSql(tx: SqlExecutor, period: NetworkPeriod, partnerId
   return rows.map((r) => ({ id: r.id, name: r.name, detail: null, uses: n(r.uses) }));
 }
 
+/** D144, school only: dependents now (links and slot types) and the uses of the period by dependents against holders, all in two aggregates. */
+async function dependentsSql(tx: SqlExecutor, period: NetworkPeriod, schoolId: string): Promise<DependentsStatistics> {
+  const [counts, usage] = await Promise.all([
+    tx.execute(sql`
+      select coalesce((select dependents_enabled from app.school_settings where school_id = ${schoolId}::uuid), false) as enabled,
+             (count(*) filter (where l.status = 'approved' and d.status = 'active'))::int as active,
+             (count(*) filter (where l.status = 'pending'))::int as pending,
+             (count(*) filter (where l.status = 'approved' and d.status = 'active' and sl.slot_type = 'free'))::int as free,
+             (count(*) filter (where l.status = 'approved' and d.status = 'active' and sl.slot_type = 'paid'))::int as paid
+        from app.dependent_links l
+        join app.members d on d.id = l.member_id and d.school_id = l.school_id
+        join app.dependent_slots sl on sl.id = l.slot_id
+       where l.school_id = ${schoolId}::uuid`),
+    tx.execute(sql`
+      select (count(*) filter (where m.kind = 'dependent'))::int as dep_uses, coalesce(sum(r.saved_amount) filter (where m.kind = 'dependent'), 0)::text as dep_saved,
+             (count(*) filter (where m.kind <> 'dependent'))::int as holder_uses, coalesce(sum(r.saved_amount) filter (where m.kind <> 'dependent'), 0)::text as holder_saved
+        from app.redemptions r join app.members m on m.id = r.member_id
+       where r.status = 'approved' and r.school_id = ${schoolId}::uuid and r.created_at >= ${windows(period).cs}`),
+  ]);
+  const [c, u] = [counts[0], usage[0]];
+  return {
+    enabled: c?.enabled === true, active: n(c?.active), pending: n(c?.pending), free: n(c?.free), paid: n(c?.paid),
+    usage: {
+      dependents: { uses: n(u?.dep_uses), savedCents: decimalStringToCents(String(u?.dep_saved ?? "0")) },
+      holders: { uses: n(u?.holder_uses), savedCents: decimalStringToCents(String(u?.holder_saved ?? "0")) },
+    },
+  };
+}
+
 /** A school's or a store's own numbers (null when the client does not exist). A store never gets card counts. */
 export async function ownStatisticsSql(tx: SqlExecutor, period: NetworkPeriod, scope: StatisticsScope): Promise<OwnStatisticsData | null> {
   const scopeName = await scopeNameSql(tx, scope);
@@ -209,8 +238,10 @@ export async function ownStatisticsSql(tx: SqlExecutor, period: NetworkPeriod, s
     const [usage, ranking, rhythm, staff] = await Promise.all([
       usageSql(tx, period, scope), rankingSql(tx, period, scope), rhythmSql(tx, period, scope.id), staffRankingSql(tx, period, scope.id),
     ]);
-    return { scopeName, usage, cards: null, ranking: { schools: ranking.schools, stores: [], offers: ranking.offers, staff }, rhythm };
+    return { scopeName, usage, cards: null, ranking: { schools: ranking.schools, stores: [], offers: ranking.offers, staff }, rhythm, dependents: null };
   }
-  const [cards, usage, ranking] = await Promise.all([cardsSql(tx, scope), usageSql(tx, period, scope), rankingSql(tx, period, scope)]);
-  return { scopeName, usage, cards, ranking: { schools: [], stores: ranking.stores, offers: ranking.offers, staff: [] }, rhythm: null };
+  const [cards, usage, ranking, dependents] = await Promise.all([
+    cardsSql(tx, scope), usageSql(tx, period, scope), rankingSql(tx, period, scope), dependentsSql(tx, period, scope.id),
+  ]);
+  return { scopeName, usage, cards, ranking: { schools: [], stores: ranking.stores, offers: ranking.offers, staff: [] }, rhythm: null, dependents };
 }

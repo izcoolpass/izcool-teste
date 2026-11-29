@@ -138,7 +138,7 @@ códigos para o suporte) em formulários e telas de erro; cadeia de auditoria ex
    unidade (D94–D96). O site fala com escolas e empresas (D143).
 9. **Feito no código (D142):** histórico de pausas das parcerias, com o bloco "Pausas das parcerias" nas estatísticas.
 10. **Feito no código (D143):** tipo do cliente, Escola ou Empresa, com as palavras de cada tipo nas telas.
-11. Dependentes: o aluno ou colaborador pede, a escola ou o RH aprova, e a escola ou o RH escolhe se libera
+11. **Feito no código (D144, branch `feat/dependents`; falta rodar migrations, testes de integração e browser check na máquina com o banco de teste):** Dependentes: o aluno ou colaborador pede, a escola ou o RH aprova, e a escola ou o RH escolhe se libera
     dependentes (as tabelas e as regras do banco já existem).
 12. Caixa de notificações do membro.
 13. Tela para criar rede e administrador de rede (hoje só o seed de testes cria; ver PILOTO.md §9).

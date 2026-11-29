@@ -76,6 +76,20 @@ describe("card-level problems (US8.2, D08, D18)", () => {
     expect(audienceFits("funcionarios", "employee")).toBe(true);
     expect(audienceFits("funcionarios", "student")).toBe(false);
   });
+
+  it("D144: a dependent follows the audience of its holder", () => {
+    expect(audienceFits("alunos", "dependent", "student")).toBe(true);
+    expect(audienceFits("funcionarios", "dependent", "student")).toBe(false);
+    expect(audienceFits("alunos", "dependent", "employee")).toBe(false);
+    expect(audienceFits("funcionarios", "dependent", "employee")).toBe(true);
+    expect(audienceFits("todos", "dependent", "employee")).toBe(true);
+    expect(audienceFits("todos", "dependent", "student")).toBe(true);
+    // Unknown holder: the safe side is the student audience, as before.
+    expect(audienceFits("funcionarios", "dependent", null)).toBe(false);
+    // The holder kind never changes a student or an employee card.
+    expect(audienceFits("funcionarios", "student", "employee")).toBe(false);
+    expect(audienceFits("alunos", "employee", "student")).toBe(false);
+  });
 });
 
 describe("offer verdict (§5.4)", () => {
