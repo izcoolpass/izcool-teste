@@ -38,9 +38,14 @@ export function usePushDevice(publicKey: string, save: Action, remove: Action) {
     navigator.serviceWorker
       .getRegistration()
       .then((reg) => reg?.pushManager.getSubscription())
-      .then((sub) => setSubscribed(Boolean(sub)))
+      .then((sub) => {
+        setSubscribed(Boolean(sub));
+        // A shared phone: saving again moves this device's endpoint to whoever is signed in now, so the previous account stops getting pushes here.
+        const fields = sub ? subscriptionFields(sub.toJSON(), navigator.userAgent) : null;
+        if (fields) void save(null, toForm(fields));
+      })
       .catch(() => undefined);
-  }, [detected]);
+  }, [detected, save]);
 
   const enable = () =>
     start(async () => {

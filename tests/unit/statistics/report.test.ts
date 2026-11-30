@@ -29,11 +29,13 @@ describe("report months", () => {
 });
 
 describe("day-1 notice month", () => {
-  it("is the month that just ended on day 1 in São Paulo, and null on any other day", () => {
+  it("is the month that just ended on days 1 to 3 in São Paulo (a missed cron run catches up), and null after", () => {
     expect(noticeMonth(new Date("2026-12-01T10:00:00Z"))).toBe("2026-11");
     expect(noticeMonth(new Date("2027-01-01T05:00:00Z"))).toBe("2026-12");
     expect(noticeMonth(new Date("2026-12-01T01:00:00Z"))).toBeNull();
-    expect(noticeMonth(new Date("2026-12-02T10:00:00Z"))).toBeNull();
+    expect(noticeMonth(new Date("2026-12-02T10:00:00Z"))).toBe("2026-11");
+    expect(noticeMonth(new Date("2026-12-03T23:00:00Z"))).toBe("2026-11");
+    expect(noticeMonth(new Date("2026-12-04T10:00:00Z"))).toBeNull();
     expect(noticeMonth(NOW)).toBeNull();
   });
 

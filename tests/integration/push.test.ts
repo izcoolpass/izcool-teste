@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { testUserIds } from "./support/auth-users";
 import { asUser, attempt, CHECK_VIOLATION, expectPgError, PERMISSION_DENIED, sql, withRollback, type Tx } from "./support/db";
-import { assignRole, createAccount, createMember, createPartner, createPartnership, createSchool, createStaff } from "./support/fixtures";
+import { assignRole, createAccount, createBenefit, createMember, createPartner, createPartnership, createSchool, createStaff } from "./support/fixtures";
 
 /**
  * D150 — Web Push. The offer push is queued by a BEFORE trigger on app.benefits in the offer's own statement; the weekly cap is
@@ -105,7 +105,8 @@ describe("an offer going live queues the push in its own statement", () => {
       await offer(tx, w, { type: "horario_morto", notify: false });
       expect(await count()).toBe(0);
       const types = ["relampago", "evento", "estoque_limitado", "primeira_visita", "horario_morto"];
-      await tx`update app.school_settings set weekly_push_cap = 7 where school_id = ${w.school}`;
+      // Seven promotions in one month: lift the school's monthly promotion cap (default 4) along with the push cap.
+      await tx`update app.school_settings set weekly_push_cap = 7, monthly_promo_cap = 10 where school_id = ${w.school}`;
       let expected = 0;
       for (const type of types) {
         await offer(tx, w, { type, notify: type === "horario_morto" });
@@ -217,9 +218,14 @@ describe("primeira_visita reaches only cards that never used the store", () => {
       const staff = await createStaff(tx, w.partner);
       const other = await createPartner(tx);
       const otherStaff = await createStaff(tx, other);
+      const benefits: Record<string, string> = {
+        [w.partner]: await createBenefit(tx, w.partnership, w.school, w.partner),
+        [other]: await createBenefit(tx, await createPartnership(tx, w.school, other), w.school, other),
+      };
       const use = (partner: string, staffId: string, member: string, status: string) =>
-        tx`insert into app.redemptions (school_id, partner_id, member_id, staff_id, method, status, photo_confirmed)
-           values (${w.school}, ${partner}, ${member}, ${staffId}, 'cpf', ${status}, true)`;
+        tx`insert into app.redemptions (school_id, partner_id, benefit_id, member_id, staff_id, method, status, photo_confirmed, cancelled_at, cancelled_by, cancel_reason)
+           values (${w.school}, ${partner}, ${benefits[partner]!}, ${member}, ${staffId}, 'cpf', ${status}, true,
+                   ${status === "cancelled" ? tx`now()` : null}, ${status === "cancelled" ? staffId : null}, ${status === "cancelled" ? "Lançado por engano" : null})`;
       await use(w.partner, staff, w.m1.id, "approved");
       await use(other, otherStaff, w.m2.id, "approved");
       await use(w.partner, staff, w.m3.id, "cancelled");
@@ -231,21 +237,22 @@ describe("primeira_visita reaches only cards that never used the store", () => {
 describe("the automatic types, run daily", () => {
   const run = (tx: Tx) => tx`select app_private.queue_automatic_offer_pushes() as n`;
 
-  it("reconquista: only members whose last approved use at the store was exactly winback_days days ago; running twice adds nothing", () =>
+  it("reconquista: members whose last approved use is winback_days to winback_days + 3 days old (the counter's rule, with catch-up); once per absence", () =>
     withRollback(async (tx) => {
       const w = await world(tx);
       const staff = await createStaff(tx, w.partner);
+      const benefit = await createBenefit(tx, w.partnership, w.school, w.partner);
       const use = (member: string, daysAgo: number) =>
-        tx`insert into app.redemptions (created_at, school_id, partner_id, member_id, staff_id, method, status, photo_confirmed)
-           values (now() - make_interval(days => ${daysAgo}), ${w.school}, ${w.partner}, ${member}, ${staff}, 'cpf', 'approved', true)`;
-      await use(w.m1.id, 30); // last use exactly 30 days ago
+        tx`insert into app.redemptions (created_at, school_id, partner_id, benefit_id, member_id, staff_id, method, status, photo_confirmed)
+           values (now() - make_interval(days => ${daysAgo}), ${w.school}, ${w.partner}, ${benefit}, ${member}, ${staff}, 'cpf', 'approved', true)`;
+      await use(w.m1.id, 30); // last use 30 days ago: the counter already accepts it
       await use(w.m2.id, 30);
-      await use(w.m2.id, 3); // came back since: not "exactly 30 days"
-      await use(w.m3.id, 31);
+      await use(w.m2.id, 3); // came back since: not away long enough
+      await use(w.m3.id, 31); // a missed daily run: still reached
       await offer(tx, w, { type: "reconquista", winback: 30 });
       expect(await countAll(tx, [w.student1, w.student2, w.employee, w.optedOut])).toEqual({ [w.student1]: 0, [w.student2]: 0, [w.employee]: 0, [w.optedOut]: 0 });
       await run(tx);
-      expect(await countAll(tx, [w.student1, w.student2, w.employee, w.optedOut])).toEqual({ [w.student1]: 1, [w.student2]: 0, [w.employee]: 0, [w.optedOut]: 0 });
+      expect(await countAll(tx, [w.student1, w.student2, w.employee, w.optedOut])).toEqual({ [w.student1]: 1, [w.student2]: 0, [w.employee]: 1, [w.optedOut]: 0 });
       await run(tx);
       expect((await pushes(tx, w.student1)).length).toBe(1);
       expect((await pushes(tx, w.student1))[0]).toMatchObject({ is_push: true, sent_at: null });
@@ -255,15 +262,16 @@ describe("the automatic types, run daily", () => {
     withRollback(async (tx) => {
       const w = await world(tx);
       const staff = await createStaff(tx, w.partner);
+      const benefit = await createBenefit(tx, w.partnership, w.school, w.partner);
       for (const member of [w.m1.id, w.m4.id]) {
-        await tx`insert into app.redemptions (created_at, school_id, partner_id, member_id, staff_id, method, status, photo_confirmed)
-                 values (now() - interval '30 days', ${w.school}, ${w.partner}, ${member}, ${staff}, 'cpf', 'approved', true)`;
+        await tx`insert into app.redemptions (created_at, school_id, partner_id, benefit_id, member_id, staff_id, method, status, photo_confirmed)
+                 values (now() - interval '30 days', ${w.school}, ${w.partner}, ${benefit}, ${member}, ${staff}, 'cpf', 'approved', true)`;
       }
       await priorPushes(tx, w, w.student1, 2, 2);
       await offer(tx, w, { type: "reconquista", winback: 30 });
       await run(tx);
       expect(await countAll(tx, [w.student1, w.optedOut])).toEqual({ [w.student1]: 2, [w.optedOut]: 0 });
-      expect((await tx`select count(*)::int as n from app.notifications where account_id = ${w.student1} and created_at > now() - interval '1 minute'`)[0]!.n).toBe(0);
+      expect((await tx`select count(*)::int as n from app.notifications where account_id = ${w.student1} and kind = 'offer_published' and created_at > now() - interval '1 minute'`)[0]!.n).toBe(0);
     }));
 
   it("aniversario: birth month members on the 1st of the month (school time zone); idempotent the same day", () =>

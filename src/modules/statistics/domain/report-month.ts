@@ -52,10 +52,13 @@ export const reportFilename = (month: ReportMonth): string => `relatorio-${month
 /** "2026-11-01": the first day of a report month, as a date for SQL. */
 export const monthStart = (month: ReportMonth): string => `${month}-01`;
 
-/** The report the day-1 notice announces: the month that just ended; null on any other day of the month. */
+/**
+ * The report the monthly notice announces: the month that just ended. Days 1 to 3, so a missed or failed daily cron
+ * run still announces it (the marker table sends once per month); null on any other day.
+ */
 export function noticeMonth(now: Date): ReportMonth | null {
   const { year, month, day } = dayInSaoPaulo(now);
-  if (day !== 1) return null;
+  if (day > 3) return null;
   const previous = before(year, month);
   return key(previous.year, previous.month);
 }

@@ -4,7 +4,7 @@ import { counterWorld, offer, type CounterWorld } from "./support/counter";
 import { asUser, CHECK_VIOLATION, expectPgError, PERMISSION_DENIED, sql, withRollback, attempt, type Tx } from "./support/db";
 import { createAccount, createMember } from "./support/fixtures";
 
-/** D152 — the NPS question is queued by a trigger on approved uses; the member answers through app.answer_nps; the score outlives the member. */
+/** D152 — the NPS question is queued by a trigger on approved uses; the member answers through app.answer_nps; the answer is unlinked from the person. */
 
 let users: string[] = [];
 beforeAll(async () => {
@@ -47,8 +47,10 @@ describe("the question after a use", () => {
       const [question] = await requests(tx, owner);
       const [store] = await tx<{ trade_name: string }[]>`select trade_name from app.partners where id = ${w.partner}`;
       expect(question).toMatchObject({ title: `Você indicaria ${store!.trade_name}?`, body: "Toque numa nota de 0 a 10. Leva um segundo.", deep_link: "/carteirinha/notificacoes", read_at: null });
-      const rows = await tx`select partner_id, school_id, member_id, score, answered_at from app.nps_responses where notification_id = ${question!.id}`;
-      expect(rows).toEqual([{ partner_id: w.partner, school_id: w.school, member_id: member.id, score: null, answered_at: null }]);
+      const rows = await tx`select partner_id, school_id, score, answered_at from app.nps_responses where notification_id = ${question!.id}`;
+      expect(rows).toEqual([{ partner_id: w.partner, school_id: w.school, score: null, answered_at: null }]);
+      const asks = await tx`select partner_id from app.nps_asks where account_id = ${owner}`;
+      expect(asks).toEqual([{ partner_id: w.partner }]);
     }));
 
   it("asks nothing for a denied use, a courtesy, a card without a login or a use with no card", () =>
@@ -77,14 +79,14 @@ describe("the question after a use", () => {
       await use(tx, second, await offer(tx, second), memberThere.id);
       expect(await requests(tx, owner)).toHaveLength(2);
 
-      await tx`update app.notifications set created_at = now() - interval '31 days' where account_id = ${owner} and kind = 'nps_request'`;
+      await tx`update app.nps_asks set asked_at = now() - interval '31 days' where account_id = ${owner}`;
       await use(tx, w, benefit, member.id);
       expect(await requests(tx, owner)).toHaveLength(3);
     }));
 });
 
 describe("answering", () => {
-  it("fills the score once, marks the notice read, and a second answer changes nothing", () =>
+  it("fills the score once, unlinks it from the notice, marks the notice read, and a second answer changes nothing", () =>
     withRollback(async (tx) => {
       const { w, benefit, member, owner } = await world(tx);
       await use(tx, w, benefit, member.id);
@@ -93,8 +95,8 @@ describe("answering", () => {
       expect(first[0]!.s).toBe("ok");
       const again = await asUser(tx, owner, (sp) => sp<{ s: string }[]>`select app.answer_nps(${question!.id}, 2) as s`);
       expect(again[0]!.s).toBe("answered");
-      const [row] = await tx`select score, answered_at is not null as answered from app.nps_responses where notification_id = ${question!.id}`;
-      expect(row).toEqual({ score: 9, answered: true });
+      const rows = await tx`select score, notification_id, answered_at = date_trunc('hour', answered_at) as coarse from app.nps_responses where partner_id = ${w.partner}`;
+      expect(rows).toEqual([{ score: 9, notification_id: null, coarse: true }]);
       expect((await requests(tx, owner))[0]!.read_at).not.toBeNull();
     }));
 
@@ -125,24 +127,35 @@ describe("answering", () => {
 });
 
 describe("the score outlives the member and the notice", () => {
-  it("erasing the card or deleting the notice leaves the answered row, with the link gone", () =>
+  it("erasing the card and deleting the notice leave the answered row, which never pointed to them", () =>
     withRollback(async (tx) => {
       const { w, benefit, member, owner } = await world(tx);
       await use(tx, w, benefit, member.id);
       const [question] = await requests(tx, owner);
       await asUser(tx, owner, (sp) => sp`select app.answer_nps(${question!.id}, 8)`);
       await tx`delete from app.members where id = ${member.id}`;
-      const [afterMember] = await tx`select member_id, score from app.nps_responses where notification_id = ${question!.id}`;
-      expect(afterMember).toEqual({ member_id: null, score: 8 });
       await tx`delete from app.notifications where id = ${question!.id}`;
-      const [afterNotice] = await tx`select notification_id, member_id, score from app.nps_responses where partner_id = ${w.partner}`;
-      expect(afterNotice).toEqual({ notification_id: null, member_id: null, score: 8 });
+      const rows = await tx`select notification_id, score from app.nps_responses where partner_id = ${w.partner}`;
+      expect(rows).toEqual([{ notification_id: null, score: 8 }]);
     }));
 
-  it("the table itself refuses a score outside 0 to 10 and a score without its answer time", () =>
+  it("a failure inside the question never rolls back the use", () =>
     withRollback(async (tx) => {
-      const { w, member } = await world(tx);
-      await expectPgError(attempt(tx, (sp) => sp`insert into app.nps_responses (partner_id, school_id, member_id, score, answered_at) values (${w.partner}, ${w.school}, ${member.id}, 11, now())`), CHECK_VIOLATION);
-      await expectPgError(attempt(tx, (sp) => sp`insert into app.nps_responses (partner_id, school_id, member_id, score) values (${w.partner}, ${w.school}, ${member.id}, 7)`), CHECK_VIOLATION);
+      const { w, benefit, member, owner } = await world(tx);
+      await tx`alter table app.nps_responses add constraint nps_test_block check (false) not valid`;
+      await use(tx, w, benefit, member.id);
+      const [row] = await tx<{ n: number }[]>`select count(*)::int as n from app.redemptions where member_id = ${member.id} and status = 'approved'`;
+      expect(row!.n).toBe(1);
+      expect(await requests(tx, owner)).toHaveLength(0);
+    }));
+
+  it("the table itself refuses a score outside 0 to 10, a score without its answer time and an answer still linked to its notice", () =>
+    withRollback(async (tx) => {
+      const { w, benefit, member, owner } = await world(tx);
+      await expectPgError(attempt(tx, (sp) => sp`insert into app.nps_responses (partner_id, school_id, score, answered_at) values (${w.partner}, ${w.school}, 11, now())`), CHECK_VIOLATION);
+      await expectPgError(attempt(tx, (sp) => sp`insert into app.nps_responses (partner_id, school_id, score) values (${w.partner}, ${w.school}, 7)`), CHECK_VIOLATION);
+      await use(tx, w, benefit, member.id);
+      const [question] = await requests(tx, owner);
+      await expectPgError(attempt(tx, (sp) => sp`update app.nps_responses set score = 7, answered_at = now() where notification_id = ${question!.id}`), CHECK_VIOLATION);
     }));
 });
