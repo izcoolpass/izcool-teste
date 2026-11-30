@@ -16,7 +16,7 @@ export interface AccountDeletionStore {
    * ONE transaction: a wrong code counts a try (the 5th kills it); the right one runs
    * `app_private.erase_own_account`, which re-checks the blockers and erases every card of the account.
    */
-  confirm(accountId: string, codeDigest: string): Promise<ConfirmDeletionOutcome>;
+  confirm(accountId: string, codeDigest: string, requestIp: string | null): Promise<ConfirmDeletionOutcome>;
 }
 
 export interface AccountDeletionDeps {
@@ -78,7 +78,7 @@ export async function confirmAccountDeletion(deps: AccountDeletionDeps, actor: D
   if (!parsed.success) return failFromZod(parsed.error);
   const limited = await throttle(deps, actor, RATE_LIMITS.accountDeletionConfirm);
   if (limited) return limited;
-  const outcome = await deps.store.confirm(actor.accountId, deps.codeDigest(parsed.data.code));
+  const outcome = await deps.store.confirm(actor.accountId, deps.codeDigest(parsed.data.code), actor.requestIp);
   if (outcome === "wrong") return fail("VALIDATION_FAILED", { message: "Código errado.", fields: { code: ["Código errado. Confira o e-mail mais recente."] } });
   if (outcome === "expired") return fail("PRECONDITION_FAILED", { message: "O código venceu ou foi usado demais. Peça um novo." });
   if (outcome === "has_role" || outcome === "minor") return fail("PRECONDITION_FAILED", { message: BLOCKED[outcome] });
@@ -87,6 +87,6 @@ export async function confirmAccountDeletion(deps: AccountDeletionDeps, actor: D
   if (outcome.photoPaths.length > 0) await deps.photoFiles.remove(outcome.photoPaths).catch(() => undefined);
   await deps.endSession().catch(() => undefined);
   const failed = await deps.accounts.remove([...outcome.accountIds, actor.accountId]).catch(() => outcome.accountIds.length + 1);
-  if (failed > 0) await deps.events.record({ kind: "account_deletion.auth_pending", severity: "warning", message: `${failed} login(s) ficaram no Auth depois da exclusão da conta.` });
+  if (failed > 0) await deps.events.record({ kind: "account_deletion.auth_pending", severity: "warning", actorAccountId: actor.accountId, message: `${failed} login(s) ficaram no Auth depois da exclusão da conta.` });
   return ok({ deleted: true });
 }

@@ -161,8 +161,8 @@ export async function requestAccountDeletionCodeAction(): Promise<FormState> {
 /** D148 — step 2: the right code erases the account; the person lands on the login page, signed out. */
 export async function confirmAccountDeletionAction(_: FormState, data: FormData): Promise<FormState> {
   const actor = await requireActor(AREAS);
-  await endShift(counterDeps());
   const result = await confirmAccountDeletion(accountDeletionDeps(), { accountId: actor.accountId, requestIp: actor.requestIp }, { code: formText(data, "code") });
   if (!result.success) return result;
+  await endShift(counterDeps());
   redirect("/login?motivo=conta-excluida");
 }

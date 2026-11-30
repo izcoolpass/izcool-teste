@@ -1,6 +1,7 @@
 import "server-only";
 import { executorOf } from "@/shared/infrastructure/db/executor";
 import { withSystemTransaction } from "@/shared/infrastructure/db/privileged";
+import { rateLimiter, securityEvents } from "@/modules/security";
 import { analytics } from "@/shared/infrastructure/analytics";
 import type { OwnerCancelDeps } from "../application/owner-cancel";
 import { ownerCancelSql } from "./counter-sql";
@@ -14,6 +15,8 @@ export function ownerCancelDeps(): OwnerCancelDeps {
     cancel: (ownerAccountId, partnerId, redemptionId, reason, requestIp) =>
       withSystemTransaction({ actorAccountId: null, requestIp: requestIp ?? undefined, purpose: "owner: cancel use" }, (tx) =>
         ownerCancelSql(executorOf(tx), ownerAccountId, partnerId, redemptionId, reason)),
+    limiter: rateLimiter,
+    events: securityEvents,
     analytics: analytics(),
   };
 }

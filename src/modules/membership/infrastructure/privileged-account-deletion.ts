@@ -13,15 +13,15 @@ import { pgErrorOf } from "./member-sql";
 import { erasedAccounts } from "./privileged-erased-accounts";
 import { photoFiles } from "./privileged-photo-files";
 
-const run = <T>(purpose: string, work: (tx: SqlExecutor) => Promise<T>) =>
-  withSystemTransaction({ actorAccountId: null, purpose: `account deletion: ${purpose}` }, (tx) => work(executorOf(tx)));
+const run = <T>(purpose: string, work: (tx: SqlExecutor) => Promise<T>, requestIp?: string | null) =>
+  withSystemTransaction({ actorAccountId: null, requestIp: requestIp ?? undefined, purpose: `account deletion: ${purpose}` }, (tx) => work(executorOf(tx)));
 
 export const accountDeletionStore: AccountDeletionStore = {
   blocker: (accountId) => run("blocker", (tx) => deletionBlockerSql(tx, accountId)),
   saveCode: (accountId, codeDigest) => run("save code", (tx) => saveDeletionCodeSql(tx, accountId, codeDigest)),
-  async confirm(accountId, codeDigest) {
+  async confirm(accountId, codeDigest, requestIp) {
     try {
-      return await run("confirm", (tx) => confirmDeletionSql(tx, accountId, codeDigest));
+      return await run("confirm", (tx) => confirmDeletionSql(tx, accountId, codeDigest), requestIp);
     } catch (error) {
       const e = pgErrorOf(error);
       if (e.code === "P0001" && (e.hint === "has_role" || e.hint === "minor")) return e.hint;

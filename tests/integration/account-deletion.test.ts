@@ -54,6 +54,24 @@ describe("account deletion (D148)", () => {
       expect(audit!.after).toEqual({ reason: "account_deletion", cards: 3 });
     }));
 
+  it("an adult dependent who is a live guardian of another student keeps the login (D134)", () =>
+    withRollback(async (tx) => {
+      const exec = executorFor(tx);
+      const [me, dep] = [users[0]!, users[1]!];
+      await createAccount(tx, me);
+      await createAccount(tx, dep);
+      const school = await createSchool(tx);
+      const holder = await createMember(tx, school, { accountId: me });
+      const adultDependent = await createMember(tx, school, { kind: "dependent", accountId: dep });
+      await linkDependent(tx, school, holder.id, adultDependent.id);
+      const child = await createMember(tx, school);
+      await tx`insert into app.guardianships (school_id, member_id, guardian_account_id, guardian_name, relationship, status, activated_at)
+               values (${school}, ${child.id}, ${dep}, 'Responsável Teste', 'mother', 'active', now())`;
+      await saveDeletionCodeSql(exec, me, RIGHT);
+      expect(await confirmDeletionSql(exec, me, RIGHT)).toEqual({ erased: 2, photoPaths: [], accountIds: [] });
+      expect(await tx`select 1 from app.guardianships where guardian_account_id = ${dep} and status = 'active'`).toHaveLength(1);
+    }));
+
   it("refuses an account with an active role or with a card of someone under 18, also inside the erasure", () =>
     withRollback(async (tx) => {
       const exec = executorFor(tx);

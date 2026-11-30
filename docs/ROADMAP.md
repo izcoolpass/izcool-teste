@@ -155,7 +155,7 @@ códigos para o suporte) em formulários e telas de erro; cadeia de auditoria ex
     `seed-titular`. Correção: "Pedido enviado" e o botão do WhatsApp (D38) sumiam quando o pedido ocupava a última vaga.
 15. **Feito no código (D147, D148):** o dono da loja cancela qualquer uso da loja em até 24 h pelo Histórico; a pessoa
     exclui a própria conta em "Minha conta" com um código no e-mail (precisa do `RESEND_API_KEY` para o e-mail sair).
-    Migrações `20261202000100`–`0300` aplicadas no TESTE; **produção ainda não**.
+    Migrações `20261202000100`–`0400` aplicadas no TESTE; **produção ainda não**.
 
 **O que falta para cumprir o PRD** está no [PRD.md](PRD.md) §0.4: cobrança (Asaas), revisão jurídica, push e os
 outros tipos de oferta, MRR e health score, e os itens menores (impersonação, offline, vitrine).

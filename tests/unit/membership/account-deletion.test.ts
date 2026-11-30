@@ -53,7 +53,7 @@ describe("confirmAccountDeletion (D148)", () => {
   it("the right code removes the files, ends the session and deletes the other logins and the person's own", async () => {
     const d = deps({ store: { ...deps().store, confirm: vi.fn(async () => ({ erased: 2, photoPaths: ["a.webp"], accountIds: ["dep"] })) } });
     expect(await confirmAccountDeletion(d, actor, { code: " 123456 " })).toEqual({ success: true, data: { deleted: true } });
-    expect(d.store.confirm).toHaveBeenCalledWith("me", "d:123456");
+    expect(d.store.confirm).toHaveBeenCalledWith("me", "d:123456", null);
     expect(d.photoFiles.remove).toHaveBeenCalledWith(["a.webp"]);
     expect(d.endSession).toHaveBeenCalled();
     expect(d.accounts.remove).toHaveBeenCalledWith(["dep", "me"]);
