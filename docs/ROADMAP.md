@@ -163,7 +163,7 @@ códigos para o suporte) em formulários e telas de erro; cadeia de auditoria ex
     reconquista com a mesma regra do balcão e 3 dias de folga, NPS sem ligação com a pessoa, pergunta de NPS que nunca
     derruba o uso, relatório avisado nos dias 1 a 3, aparelho compartilhado passa o push para quem entrou);
     `verify`, 571 testes de integração, build e browser check (390 e 1280 px) feitos. **Produção ainda não.**
-    Chaves novas: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (`node scripts/gen-keys.mjs`) no
+    Chaves novas: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (`node scripts/gen-keys.mjs --vapid`, que imprime só essas três) no
     `.env.local` e na Vercel; sem elas o push fica desligado e o resto funciona. Push só funciona no build de
     produção (o service worker não registra no `npm run dev`).
 
