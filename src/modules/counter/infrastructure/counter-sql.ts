@@ -193,18 +193,37 @@ async function grantCourtesy(tx: SqlExecutor, schoolId: string, redemptionId: st
     ${JSON.stringify({ reason, staff_id: attendant.id })}::text::jsonb, null)`);
 }
 
-export async function cancelSql(tx: SqlExecutor, device: CounterDevice, attendant: Attendant, redemptionId: string, reason: string): Promise<CancelOutcome> {
+export function cancelSql(tx: SqlExecutor, device: CounterDevice, attendant: Attendant, redemptionId: string, reason: string): Promise<CancelOutcome> {
+  return cancelUseSql(tx, device.partnerId, redemptionId, reason, { staffId: attendant.id });
+}
+
+/**
+ * D147 — the store owner cancels any approved use of THEIR store within 24 h. The owner role is
+ * re-checked here (the system connection bypasses RLS), and the partner id comes from the profile.
+ */
+export async function ownerCancelSql(tx: SqlExecutor, ownerAccountId: string, partnerId: string, redemptionId: string, reason: string): Promise<CancelOutcome> {
+  const [owner] = await tx.execute(sql`
+    select 1 from app.role_assignments ra join app.accounts a on a.id = ra.account_id and a.status = 'active'
+     where ra.account_id = ${ownerAccountId} and ra.role = 'partner_owner' and ra.partner_id = ${partnerId} and ra.status = 'active'`);
+  if (!owner) return "not_found";
+  return cancelUseSql(tx, partnerId, redemptionId, reason, { ownerAccountId });
+}
+
+/** The attendant only cancels their own use; the owner cancels any. Quota, stock and courtesy come back (US8.5). */
+async function cancelUseSql(tx: SqlExecutor, partnerId: string, redemptionId: string, reason: string, by: { staffId: string } | { ownerAccountId: string }): Promise<CancelOutcome> {
   const [row] = await tx.execute<{ status: string; staff_id: string; benefit_id: string | null; school_id: string; recent: boolean }>(sql`
     select status::text as status, staff_id, benefit_id, school_id, (created_at > now() - interval '24 hours') as recent
-      from app.redemptions where id = ${redemptionId} and partner_id = ${device.partnerId} for update`);
-  if (!row || row.status !== "approved" || row.staff_id !== attendant.id) return "not_found";
+      from app.redemptions where id = ${redemptionId} and partner_id = ${partnerId} for update`);
+  if (!row || row.status !== "approved" || ("staffId" in by && row.staff_id !== by.staffId)) return "not_found";
   if (!row.recent) return "too_late";
+  const staffId = "staffId" in by ? by.staffId : null;
   // The row is found by id alone: its created_at read back into JS would have lost microseconds.
-  await tx.execute(sql`update app.redemptions set status = 'cancelled', cancelled_at = now(), cancelled_by = ${attendant.id}, cancel_reason = ${reason} where id = ${redemptionId}`);
+  await tx.execute(sql`update app.redemptions set status = 'cancelled', cancelled_at = now(), cancelled_by = ${staffId}, cancel_reason = ${reason} where id = ${redemptionId}`);
   if (row.benefit_id) await tx.execute(sql`update app.benefits set redemptions_count = greatest(redemptions_count - 1, 0) where id = ${row.benefit_id}`);
   await tx.execute(sql`delete from app.courtesy_grants where redemption_id = ${redemptionId}`);
-  await tx.execute(sql`select app.write_audit('redemption.cancel', 'redemption', ${redemptionId}::uuid, ${row.school_id}::uuid, ${device.partnerId}::uuid, null,
-    ${JSON.stringify({ staff_id: attendant.id })}::text::jsonb, ${reason})`);
+  const after = "staffId" in by ? { staff_id: by.staffId } : { by: "owner", owner_account_id: by.ownerAccountId, staff_id: row.staff_id };
+  await tx.execute(sql`select app.write_audit('redemption.cancel', 'redemption', ${redemptionId}::uuid, ${row.school_id}::uuid, ${partnerId}::uuid, null,
+    ${JSON.stringify(after)}::text::jsonb, ${reason})`);
   return "ok";
 }
 

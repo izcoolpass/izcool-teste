@@ -2,7 +2,7 @@
 ### Carteirinha Digital de Estudante + Rede de Parceiros Verificada
 
 **v1.0:** 10/09/2026 (decisões fechadas, pronto para implementação) · **v1.1:** 29/11/2026 (conferido contra o
-código e as decisões até D146) · **Piloto:** 1 unidade KNN Idiomas, ~50 alunos, **em produção desde 22/11/2026**
+código e as decisões até D148) · **Piloto:** 1 unidade KNN Idiomas, ~50 alunos, **em produção desde 22/11/2026**
 
 **Como ler.** O §0 diz o que está entregue, o que mudou e o que falta, seção por seção. Do §1 em diante fica o
 texto da v1.0, que explica o porquê de cada regra; onde uma decisão posterior mudou a regra, uma nota
@@ -36,7 +36,7 @@ andamento semana a semana está no [ROADMAP.md](ROADMAP.md); o que ainda não fo
 | 5.3 | Foto grande, nascimento na tela | ✅ O toque extra "conferi a foto" a cada N usos não foi feito (cada confirmação grava `photo_confirmed`) | D40, D108 |
 | 5.4 | Checagens no servidor | ✅ "Escola adimplente" ainda não existe (sem cobrança) | D31, D104 |
 | 5.5 | Tela verde/vermelha | 🔄 A cor emoldura o conteúdo em vez de cobrir a tela; foto não desbota | D54, D68, D108 |
-| 5.6 | Cancelamento em 24h | 🔄 Só o atendente que registrou; o dono cancelar qualquer um está no backlog | D13, D67 |
+| 5.6 | Cancelamento em 24h | ✅ O atendente cancela o que registrou; o dono cancela qualquer um pelo Histórico | D13, D67, D147 |
 | 5.7 | Modo offline | ⏳ Colunas já existem; a carteirinha salva mostra o cartão sem internet | D19, D93 |
 | 6.1 | Regras de limite de uso | ✅ As 9 regras e escopo `member`/`family` | D103 |
 | 6.2 | Tipos de oferta | 🟡 Permanente, relâmpago, aniversariante, primeira visita; faltam 5 | D103 |
@@ -48,6 +48,7 @@ andamento semana a semana está no [ROADMAP.md](ROADMAP.md); o que ainda não fo
 | 8.5 | PDF mensal, NPS, heatmap | ⏳ | — |
 | 9 | Aceites versionados, parceiro sem CPF | ✅ Textos editados no admin com versão agendada | D42, D126 |
 | 9 | Retenção | 🔄 12 meses depois do fim da matrícula, apaga a linha, fica a lápide | D56–D60, D100 |
+| 9 | Excluir a própria conta | ✅ Com código no e-mail; papéis e menores de 18 ficam de fora | D148 |
 | 9 | Revisão jurídica | ⏳ Antes do lançamento comercial | D43 |
 | 10 | Planos e preços | 🟡 Configurados no admin, sem cobrança | D132 |
 | 10.2 | Pacote de dependentes (Asaas) | ⏳ | D25, D73 |
@@ -68,6 +69,7 @@ andamento semana a semana está no [ROADMAP.md](ROADMAP.md); o que ainda não fo
 - **Site de apresentação** em `izcool.com.br` e **demonstração** em `demo.izcool.com.br` (D121, D122, D124).
 - **PWA** instalável e carteirinha salva no aparelho (D92, D93, D109).
 - **Retenção LGPD** e partições anuais de `redemptions` e `audit_logs` (D97, D100, D101).
+- **Excluir a própria conta** em Minha conta, confirmada por código no e-mail (D148).
 
 ### 0.3 Rotas da v1.0 → rotas reais
 
@@ -99,7 +101,7 @@ Em ordem de impacto no negócio (§10.3 diz que o pacote de dependentes é o mod
 3. **Push** com o teto semanal (§6.3), e os tipos de oferta que dependem dele: evento, estoque limitado,
    reconquista, horário morto, progressiva (§6.2).
 4. **Dados:** MRR e health score do super admin (§8.1), PDF mensal e NPS (§8.5).
-5. **Dono da loja cancela qualquer registro** (D67), **impersonação** (§2.1), **modo offline** (§5.7),
+5. **Impersonação** (§2.1), **modo offline** (§5.7),
    **vitrine `/e/[slug]`**, **Google Planilha**, toque extra de "conferi a foto" (§5.3).
 
 ---
@@ -481,8 +483,8 @@ Janela de **24h**. `partner_staff` cancela **apenas** registros com `validated_b
 `partner_owner` cancela qualquer um da loja. Nada é apagado: vira `result = cancelled` com `cancelled_by`,
 `cancelled_at` e motivo. As métricas descontam; a auditoria mantém.
 
-> **→ D67.** Hoje só o atendente que registrou cancela, em até 24h. O dono da loja cancelar qualquer registro
-> está no backlog.
+> **→ D67, D147.** O atendente cancela só o que registrou, em até 24h, no balcão. O dono da loja cancela
+> qualquer uso da loja em até 24h, pelo Histórico; `cancelled_by` fica vazio e a auditoria guarda a conta do dono.
 
 ### 5.7 Modo offline [S2]
 
@@ -748,6 +750,9 @@ mudar, o aceite é pedido de novo — sem isso o consentimento não prova nada.
 - **→ D126:** os textos legais são editados em `/admin/documentos` (Termos de Uso, Política de Privacidade,
   Contrato da escola, Termo do parceiro), com versão agendada e novo aceite escolhido a cada publicação.
 - Rate limit e `validation_attempts` (§5.2) são o controle que prova que não permitimos varredura da base.
+- **→ D148:** a pessoa exclui a própria conta em "Minha conta", com um código de 6 números enviado ao e-mail.
+  Saem carteirinhas, fotos, dependentes ligados a ela e o login; o histórico fica sem nome nem código. Quem tem
+  papel ativo ou carteirinha de menor de 18 anos não exclui por ali.
 
 ---
 

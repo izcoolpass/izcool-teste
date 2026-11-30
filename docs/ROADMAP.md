@@ -153,9 +153,12 @@ códigos para o suporte) em formulários e telas de erro; cadeia de auditoria ex
     que falta para cumprir a v1.0 (§0); D110–D146 voltaram para o log do DECISIONS.md (estavam na tabela "a revisitar").
     E2E de dependentes (o titular pede, a coordenação aprova, o aviso chega), com o login de teste próprio
     `seed-titular`. Correção: "Pedido enviado" e o botão do WhatsApp (D38) sumiam quando o pedido ocupava a última vaga.
+15. **Feito no código (D147, D148):** o dono da loja cancela qualquer uso da loja em até 24 h pelo Histórico; a pessoa
+    exclui a própria conta em "Minha conta" com um código no e-mail (precisa do `RESEND_API_KEY` para o e-mail sair).
+    Migrações `20261202000100`–`0400` aplicadas no TESTE; **produção ainda não**.
 
 **O que falta para cumprir o PRD** está no [PRD.md](PRD.md) §0.4: cobrança (Asaas), revisão jurídica, push e os
-outros tipos de oferta, MRR e health score, e os itens menores (dono cancela, impersonação, offline, vitrine).
+outros tipos de oferta, MRR e health score, e os itens menores (impersonação, offline, vitrine).
 
 **Sugestões do assistente:** revisão jurídica dos textos legais (D43); uma segunda pessoa com acesso às contas;
 teste automático do balcão de ponta a ponta no Playwright; a escola ver quais lojas os alunos mais usam

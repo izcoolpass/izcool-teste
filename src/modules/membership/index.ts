@@ -15,6 +15,7 @@ export { requestChange, reviewChangeRequest } from "./application/change-request
 export { photoFile, reviewPhoto, submitPhoto, uploadPhoto } from "./application/photos";
 export { eraseMember, retentionCandidates, runRetention, type ErasureReport, type RetentionReport } from "./application/erasure";
 export type { RetentionCandidate, RetentionList } from "./application/ports";
+export { accountDeletionBlocker, confirmAccountDeletion, requestAccountDeletionCode } from "./application/account-deletion";
 export { IMPORT_TEMPLATE } from "./domain/csv";
 export type { DependentMemberDetail, MemberCardView, MemberDetail, MemberPage, MemberRow, OwnPhotos, PhotoState, QueuedPhoto } from "./application/read-models";
 export type { CardState } from "./domain/card";
@@ -47,6 +48,8 @@ export { CHANGE_REQUEST_STATUS_LABEL, ChangeRequestStatusBadge } from "./ui/chan
 export { CardNotice } from "./ui/card-notice";
 export { CpfReveal } from "./ui/cpf-reveal";
 export { ErasureRequestForm } from "./ui/erasure-request-form";
+export { DeleteAccount } from "./ui/delete-account";
+export { accountDeletionDeps } from "./infrastructure/privileged-account-deletion";
 export { RetentionRun } from "./ui/retention-run";
 export { OwnPhotoStatus } from "./ui/own-photo-status";
 export { PhotoFrame } from "./ui/photo-frame";

@@ -12,7 +12,7 @@ const emptyMember: MemberHistory = { totalSavedCents: 0, usesCount: 0, listed: 0
 const emptyStore: StoreHistory = { usesCount: 0, totalSavedCents: 0, listed: 0, rows: [] };
 const row = (i: number): StoreUse => ({
   id: `r${i}`, at: new Date("2026-11-15T17:30:00Z"), timeZone: "America/Sao_Paulo", schoolName: "Escola", memberCode: `X-${i}`, memberKind: "student", benefitTitle: "B",
-  attendant: "A", purchaseCents: null, discountCents: 0, savedCents: 0, status: "approved", courtesy: false, cancelReason: null,
+  attendant: "A", purchaseCents: null, discountCents: 0, savedCents: 0, status: "approved", courtesy: false, cancelReason: null, cancellable: false,
 });
 
 function deps(over: { memberUses?: HistoryDeps["store"]["memberUses"]; storeUses?: HistoryDeps["store"]["storeUses"]; allowed?: boolean } = {}) {

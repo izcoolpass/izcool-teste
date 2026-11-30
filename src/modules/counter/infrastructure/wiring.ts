@@ -3,7 +3,7 @@ import type { Actor } from "@/modules/identity";
 import { analytics } from "@/shared/infrastructure/analytics";
 import { rateLimiter, securityEvents } from "@/modules/security";
 import { counterAccess } from "@/shared/infrastructure/crypto/counter-access";
-import type { CounterActor, CounterDeps, LinkDeps } from "../application/ports";
+import type { CounterDeps, LinkDeps, OwnerActor } from "../application/ports";
 import { linkPhotoPrefix } from "../domain/shift";
 import { counterDigests } from "./digests";
 import { counterStore } from "./privileged-counter-store";
@@ -46,7 +46,7 @@ export function counterLinkDeps(code: string): LinkDeps {
 }
 
 /** The store's own device. `partnerId` comes from the profile, never from input. */
-export function counterActor(actor: Actor): CounterActor {
+export function counterActor(actor: Actor): OwnerActor {
   const p = actor.profile;
   return { accountId: actor.accountId, requestIp: actor.requestIp, partnerId: p.kind === "role" && p.role === "partner_owner" ? p.partnerId : null };
 }

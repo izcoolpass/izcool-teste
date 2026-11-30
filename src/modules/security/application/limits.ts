@@ -26,6 +26,11 @@ export const RATE_LIMITS = {
   emailChangeAccountDaily: { bucket: "email_change.account_daily", limit: 5, windowSeconds: 24 * HOUR },
   // Own name and phone on the account page (D106): a form, so it is paced.
   accountProfileAccount: { bucket: "account_profile.account", limit: 20, windowSeconds: 15 * MIN },
+  // The store owner cancelling uses from "Histórico" (D147).
+  ownerCancelAccount: { bucket: "owner_cancel.account", limit: 60, windowSeconds: HOUR },
+  // Deleting one's own account (D148): each code request sends a mail; the code has 5 tries in the DB too.
+  accountDeletionCode: { bucket: "account_deletion_code.account", limit: 3, windowSeconds: HOUR },
+  accountDeletionConfirm: { bucket: "account_deletion_confirm.account", limit: 10, windowSeconds: HOUR },
   inviteAcceptAccount: { bucket: "invite_accept.account", limit: 10, windowSeconds: 15 * MIN },
 
   // School registry (E3). Per account AND per school: the school ceiling also bounds several

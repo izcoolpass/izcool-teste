@@ -16,7 +16,8 @@ import type { RecentUse } from "../application/ports";
 
 type Action = (state: FormState, data: FormData) => Promise<FormState>;
 
-function CancelButton({ id, action, label }: { id: string; action: Action; label: string }) {
+/** US8.5 / D147 — "Cancelar" with a required reason; used by the counter list and the owner's history. */
+export function CancelUseButton({ id, action, label }: { id: string; action: Action; label: string }) {
   const [open, setOpen] = useState(false);
   const [, startTransition] = useTransition();
   const [state, run, pending] = useActionState(async (previous: FormState, data: FormData) => {
@@ -61,7 +62,7 @@ export function RecentList({ uses, cancelAction, defaultTimeZone }: { uses: read
           </div>
           <div className="flex items-center gap-2">
             {u.courtesy ? <Badge tone="info">Cortesia</Badge> : null}
-            {u.status === "cancelled" ? <Badge tone="neutral">Cancelado</Badge> : u.cancellable ? <CancelButton id={u.id} action={cancelAction} label={`${u.memberCode ?? "sem código"} às ${formatDateTimeShort(u.createdAt, u.timeZone ?? defaultTimeZone)}`} /> : null}
+            {u.status === "cancelled" ? <Badge tone="neutral">Cancelado</Badge> : u.cancellable ? <CancelUseButton id={u.id} action={cancelAction} label={`${u.memberCode ?? "sem código"} às ${formatDateTimeShort(u.createdAt, u.timeZone ?? defaultTimeZone)}`} /> : null}
           </div>
         </li>
       ))}
