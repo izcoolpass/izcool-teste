@@ -12,6 +12,11 @@ export interface OfferTerms {
   limitScope: LimitScope;
   cooldownHours: number | null;
   maxRedemptions: number | null;
+  /** reconquista: days away before the offer fits a card. */
+  winbackDays: number | null;
+  /** progressiva: every Nth use gets `progressiveDiscountValue` (numeric text, same discount type as the base). */
+  progressiveEvery: number | null;
+  progressiveDiscountValue: string | null;
   validWeekdays: number[];
   validFromTime: string | null;
   validToTime: string | null;
@@ -33,6 +38,8 @@ export interface StoreBenefit extends OfferTerms {
   approval: ReviewStatus;
   reviewNote: string | null;
   redemptionsCount: number;
+  /** horario_morto: the store asked to warn the members when the offer is published. */
+  notifyMembers: boolean;
   /** "YYYY-MM-DDTHH:mm" in the school's zone, for the date fields. */
   startsAtLocal: string | null;
   endsAtLocal: string | null;

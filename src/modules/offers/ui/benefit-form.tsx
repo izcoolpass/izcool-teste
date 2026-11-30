@@ -10,15 +10,16 @@ import { SelectField } from "@/shared/ui/select-field";
 import { TextareaField } from "@/shared/ui/textarea-field";
 import { TextField } from "@/shared/ui/text-field";
 import type { OfferPartnership, StoreBenefit } from "../application/read-models";
-import type { Audience, DiscountType, LimitRule, LimitScope, OfferType } from "../domain/types";
+import { WINBACK_DEFAULT_DAYS, type Audience, type DiscountType, type LimitRule, type LimitScope, type OfferType } from "../domain/types";
 import { BenefitPreview } from "./benefit-preview";
 import { AudienceField, DiscountSection, LimitSection, ScheduleSection, TypeSection } from "./benefit-fields";
+import { TypeFields } from "./benefit-type-fields";
 
 type Action = (state: FormState, data: FormData) => Promise<FormState>;
 
 const ALL_DAYS = [0, 1, 2, 3, 4, 5, 6];
 /** The text fields the preview reads straight from the form as the store types. */
-const PREVIEW_FIELDS = ["title", "discountValue", "description", "terms", "limitQty", "cooldownHours", "maxRedemptions", "validFromTime", "validToTime", "startsAt", "endsAt"] as const;
+const PREVIEW_FIELDS = ["title", "discountValue", "description", "terms", "limitQty", "cooldownHours", "maxRedemptions", "validFromTime", "validToTime", "startsAt", "endsAt", "winbackDays", "progressiveEvery", "progressiveDiscountValue"] as const;
 
 /** US7.1 — create (no `benefit`) or edit an offer. The server re-validates everything; the DB owns approval and the monthly cap. */
 export function BenefitForm({ benefit, partnerships, action }: { benefit: StoreBenefit | null; partnerships: readonly OfferPartnership[]; action: Action }) {
@@ -31,11 +32,22 @@ export function BenefitForm({ benefit, partnerships, action }: { benefit: StoreB
   const [scope, setScope] = useState<LimitScope>(benefit?.limitScope ?? "member");
   const [audience, setAudience] = useState<Audience>(benefit?.audience ?? "todos");
   const err = (field: string) => fieldErrors(state, field);
-  const discountValue = benefit?.discountValue ? (benefit.discountType === "percent" ? String(Number(benefit.discountValue)) : benefit.discountValue) : "";
+  // A progressive offer needs a number to raise: a gift or a combo gives way to a percentage.
+  const chooseType = (next: OfferType) => {
+    setType(next);
+    if (next === "progressiva" && (discount === "gift" || discount === "combo")) setDiscount("percent");
+  };
+  const shown = (value: string | null | undefined, kind: DiscountType) => (value ? (kind === "percent" ? String(Number(value)) : value) : "");
+  const discountValue = shown(benefit?.discountValue, benefit?.discountType ?? "percent");
+  const typeDefaults = {
+    max: String(benefit?.maxRedemptions ?? ""), winback: String(benefit?.winbackDays ?? WINBACK_DEFAULT_DAYS), every: String(benefit?.progressiveEvery ?? ""),
+    bigger: shown(benefit?.progressiveDiscountValue, benefit?.discountType ?? "percent"), notify: benefit?.notifyMembers ?? false,
+  };
   const [text, setText] = useState<Record<string, string>>({
     title: benefit?.title ?? "", discountValue, description: benefit?.description ?? "", terms: benefit?.terms ?? "",
     limitQty: String(benefit?.limitQty ?? 1), cooldownHours: String(benefit?.cooldownHours ?? ""), maxRedemptions: String(benefit?.maxRedemptions ?? ""),
     validFromTime: benefit?.validFromTime ?? "", validToTime: benefit?.validToTime ?? "", startsAt: benefit?.startsAtLocal ?? "", endsAt: benefit?.endsAtLocal ?? "",
+    winbackDays: typeDefaults.winback, progressiveEvery: typeDefaults.every, progressiveDiscountValue: typeDefaults.bigger,
   });
   // Typing in any field bubbles here; the fields stay uncontrolled and the preview reads what they hold.
   const syncPreview = (event: FormEvent<HTMLElement>) => {
@@ -50,7 +62,7 @@ export function BenefitForm({ benefit, partnerships, action }: { benefit: StoreB
       <Form onSubmit={keepFormSubmit(submit, startTransition)} className="flex flex-col gap-6">
         {benefit ? <input type="hidden" name="benefitId" value={benefit.id} /> : null}
         <FormError state={state} title="Não foi possível salvar a oferta" />
-        <TypeSection value={type} onChange={setType} locked={Boolean(benefit)} errors={err} />
+        <TypeSection value={type} onChange={chooseType} locked={Boolean(benefit)} errors={err} />
         <Card aria-labelledby="oferta">
           <CardHeader id="oferta" title="A oferta" description="O que aparece no catálogo." />
           <div className="mt-5 flex flex-col gap-4">
@@ -64,7 +76,7 @@ export function BenefitForm({ benefit, partnerships, action }: { benefit: StoreB
               <SelectField name="partnershipId" label="Instituição" placeholder="Escolha a instituição" options={partnerships.map((p) => ({ value: p.id, label: p.schoolName }))} errors={err("partnershipId")} />
             )}
             <TextField name="title" label="Título" placeholder="20% em todo o cardápio" defaultValue={benefit?.title ?? ""} errors={err("title")} />
-            <DiscountSection type={discount} onType={setDiscount} value={discountValue} errors={err} />
+            <DiscountSection offerType={type} type={discount} onType={setDiscount} value={discountValue} errors={err} />
             <AudienceField defaultValue={benefit?.audience ?? "todos"} onChange={setAudience} errors={err} />
             <TextareaField name="description" label="Descrição" optional rows={3} maxLength={600} defaultValue={benefit?.description ?? ""} errors={err("description")} />
             <TextareaField name="terms" label="Condições" optional rows={3} maxLength={1000} defaultValue={benefit?.terms ?? ""} errors={err("terms")} description="Exclusões, como “não vale para delivery”." />
@@ -73,6 +85,7 @@ export function BenefitForm({ benefit, partnerships, action }: { benefit: StoreB
         <Card aria-labelledby="regras">
           <CardHeader id="regras" title="Regras de uso" description="Quantas vezes, quando e até quando a oferta vale." />
           <div className="mt-5 flex flex-col gap-5">
+            <TypeFields type={type} discount={discount} defaults={typeDefaults} errors={err} />
             <LimitSection
               type={type} rule={rule} onRule={setRule} onScope={setScope} errors={err}
               defaults={{ qty: String(benefit?.limitQty ?? 1), scope: benefit?.limitScope ?? "member", cooldown: String(benefit?.cooldownHours ?? ""), max: String(benefit?.maxRedemptions ?? "") }}

@@ -12,7 +12,7 @@ const OLD = `${SCHOOL}/55555555-5555-4555-8555-555555555555.webp`;
 const COORDINATOR = { accountId: "11111111-1111-4111-8111-111111111111", requestIp: null, schoolId: SCHOOL, isCoordinator: true };
 const OFFICE = { ...COORDINATOR, isCoordinator: false };
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0]);
-const SETTINGS = { brandColor: "#0b3d91", valueCaptureMode: "real", whatsapp: "(15) 99876-5432" };
+const SETTINGS = { brandColor: "#0b3d91", valueCaptureMode: "real", whatsapp: "(15) 99876-5432", weeklyPushCap: "2" };
 
 function deps(exhausted = false) {
   const d = {
@@ -41,8 +41,10 @@ describe("school settings domain (D91)", () => {
   });
 
   it("accepts a dark color (normalized), an optional WhatsApp and one of the two modes", () => {
-    expect(schoolSettingsInput.parse(SETTINGS)).toEqual({ brandColor: "#0B3D91", valueCaptureMode: "real", whatsapp: "+5515998765432" });
+    expect(schoolSettingsInput.parse(SETTINGS)).toEqual({ brandColor: "#0B3D91", valueCaptureMode: "real", whatsapp: "+5515998765432", weeklyPushCap: 2 });
     expect(schoolSettingsInput.parse({ ...SETTINGS, whatsapp: " " }).whatsapp).toBeNull();
+    expect(schoolSettingsInput.parse({ ...SETTINGS, weeklyPushCap: "0" }).weeklyPushCap).toBe(0);
+    expect(schoolSettingsInput.parse({ ...SETTINGS, weeklyPushCap: "7" }).weeklyPushCap).toBe(7);
   });
 
   it("refuses a light color, a malformed one, a bad phone and an unknown mode", () => {
@@ -51,6 +53,7 @@ describe("school settings domain (D91)", () => {
     expect(fields({ ...SETTINGS, brandColor: "blue" })).toEqual(["brandColor"]);
     expect(fields({ ...SETTINGS, whatsapp: "1234" })).toEqual(["whatsapp"]);
     expect(fields({ ...SETTINGS, valueCaptureMode: "partner_choice" })).toEqual(["valueCaptureMode"]);
+    for (const bad of ["8", "-1", "1.5", "", "dois"]) expect(fields({ ...SETTINGS, weeklyPushCap: bad })).toEqual(["weeklyPushCap"]);
     expect(brandContrast("nope")).toBeNull();
   });
 
@@ -67,7 +70,7 @@ describe("updating settings", () => {
     expect(code(await updateSchoolSettings(d, { ...COORDINATOR, schoolId: null }, SETTINGS))).toBe("FORBIDDEN");
     expect(d.settings.update).not.toHaveBeenCalled();
     expect(code(await updateSchoolSettings(d, COORDINATOR, SETTINGS))).toBe("ok");
-    expect(d.settings.update).toHaveBeenCalledWith({ ...COORDINATOR, schoolId: SCHOOL }, { brandColor: "#0B3D91", valueCaptureMode: "real", whatsapp: "+5515998765432" });
+    expect(d.settings.update).toHaveBeenCalledWith({ ...COORDINATOR, schoolId: SCHOOL }, { brandColor: "#0B3D91", valueCaptureMode: "real", whatsapp: "+5515998765432", weeklyPushCap: 2 });
   });
 
   it("is rate limited and records it", async () => {

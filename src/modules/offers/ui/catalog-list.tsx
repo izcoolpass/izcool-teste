@@ -6,7 +6,7 @@ import { Card } from "@/shared/ui/card";
 import { EmptyState } from "@/shared/ui/feedback";
 import { ScrollChips } from "@/shared/ui/scroll-chips";
 import type { CatalogBenefit, CatalogFilters } from "../application/read-models";
-import { dateTimeLabel, discountLabel, offerTiming } from "../domain/describe";
+import { dateTimeLabel, discountLabel, offerRuleLabel, offerTiming } from "../domain/describe";
 import { OfferTypeBadge } from "./offer-facts";
 
 export interface CategoryChip {
@@ -44,10 +44,11 @@ function Filters({ filters, categories }: { filters: CatalogFilters; categories:
 function Highlight({ offer }: { offer: CatalogBenefit }) {
   const timing = offerTiming(offer.startsAt, offer.endsAt);
   if (timing === "scheduled" && offer.startsAt) return <Badge tone="warning">Começa em {dateTimeLabel(offer.startsAt, offer.timeZone)}</Badge>;
-  if (offer.offerType === "relampago" && offer.endsAt) return <Badge tone="warning">Até {dateTimeLabel(offer.endsAt, offer.timeZone)}</Badge>;
+  if ((offer.offerType === "relampago" || offer.offerType === "evento") && offer.endsAt) return <Badge tone="warning">Até {dateTimeLabel(offer.endsAt, offer.timeZone)}</Badge>;
   if (offer.offerType === "aniversario") return <Badge tone="info">No mês do seu aniversário</Badge>;
   if (offer.offerType === "primeira_visita") return <Badge tone="info">Na sua primeira visita</Badge>;
-  return null;
+  const rule = offerRuleLabel(offer, offer.timeZone);
+  return rule ? <Badge tone="info">{rule}</Badge> : null;
 }
 
 /**

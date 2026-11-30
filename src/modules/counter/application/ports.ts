@@ -3,7 +3,7 @@ import type { Analytics } from "@/shared/domain/analytics";
 import type { ClientKind } from "@/shared/domain/client-terms";
 import type { CounterTarget } from "../domain/identifier";
 import type { Shift } from "../domain/shift";
-import type { DenyReason, CourtesyReason, OfferKind } from "../domain/verdict";
+import type { CourtesyReason, DenyDetail, DenyReason, OfferKind } from "../domain/verdict";
 import type { Saving } from "../domain/savings";
 
 /** The store's own session behind the active profile (the counter inside the panel). `partnerId` comes from the profile, never from input. */
@@ -34,7 +34,7 @@ export interface Attendant {
 export type Method = "cpf" | "member_code";
 
 /** A verdict on the wire: instants as ISO text, so it can cross to the browser. */
-export type OfferVerdictView = { ok: true } | { ok: false; reason: DenyReason; nextAt: string | null; detail: "birthday" | "first_visit" | null };
+export type OfferVerdictView = { ok: true } | { ok: false; reason: DenyReason; nextAt: string | null; detail: DenyDetail | null };
 
 /** One offer of the store as the attendant reads it, with the verdict for this card. */
 export interface OfferLine {
@@ -45,6 +45,8 @@ export interface OfferLine {
   discountText: string;
   /** "1 uso por dia por pessoa · Seg a Sex, das 11h às 15h". */
   rulesText: string;
+  /** What this very use is worth knowing: "5º uso: desconto maior, 30%" (progressiva); null otherwise. */
+  note: string | null;
   verdict: OfferVerdictView;
 }
 
@@ -89,7 +91,7 @@ export interface ConfirmRequest {
 /** What the second step answers: the use is recorded, or the verdict flipped (the screen turns red). */
 export type UseResult =
   | { approved: true; redemptionId: string; saving: Saving; duplicate: boolean; courtesy: boolean; offerType?: OfferKind }
-  | { approved: false; reason: DenyReason; nextAt: string | null; detail: "birthday" | "first_visit" | null };
+  | { approved: false; reason: DenyReason; nextAt: string | null; detail: DenyDetail | null };
 
 /** Or the request itself cannot be honoured. */
 export type ConfirmOutcome = UseResult | { rejected: "courtesy_used" | "purchase_too_high" | "purchase_required" | "benefit_not_found" | "no_shift" };

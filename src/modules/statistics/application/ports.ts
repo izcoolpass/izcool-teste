@@ -1,4 +1,8 @@
+import type { RateLimiter } from "@/modules/security";
 import type { NetworkPeriod } from "@/modules/tenancy";
+import type { BusinessMetrics } from "../domain/business";
+import type { HealthScore } from "../domain/health";
+import type { ReportMonth } from "../domain/report-month";
 import type { StatisticsScope } from "../domain/statistics";
 
 /** Who is acting. `isSuperAdmin` is decided by the adapter from the verified session, never from input. */
@@ -18,6 +22,30 @@ export interface RankRow {
   /** Second line: the store of an offer. */
   detail: string | null;
   uses: number;
+}
+
+/** One store's NPS (D152). Only stores with enough answers are listed, so `score` is always a number. */
+export interface NpsRow {
+  id: string;
+  name: string;
+  answers: number;
+  /** -100 to 100. */
+  score: number;
+}
+
+/** One school's health (D151); `health` is null while it has no active card ("sem dados"). */
+export interface HealthRow {
+  id: string;
+  name: string;
+  health: HealthScore | null;
+}
+
+export interface HealthStatistics {
+  /** Lowest score first, at most 10, only schools with data. */
+  ranking: HealthRow[];
+  withoutData: number;
+  /** Set only when the view is narrowed to one school. */
+  school: HealthRow | null;
 }
 
 /** Aggregates only: no member names, CPF or codes (D141). */
@@ -41,6 +69,12 @@ export interface StatisticsData {
     /** Oldest first, at most 10. `since` is a Postgres timestamptz string. */
     pausedNow: { id: string; store: string; school: string; since: string }[];
   };
+  /** D151. Platform-wide only: null when the view is narrowed to one client. */
+  business: BusinessMetrics | null;
+  /** D151. Null for a store (health is a school notion). */
+  health: HealthStatistics | null;
+  /** D152. Stores with enough answers in the period. */
+  nps: NpsRow[];
 }
 
 export interface AdminStatistics extends StatisticsData {
@@ -69,6 +103,10 @@ export interface OwnStatisticsData {
   rhythm: { byWeekday: number[]; byBand: number[] } | null;
   /** School only (D144). */
   dependents: DependentsStatistics | null;
+  /** D152. A store: itself (empty while it has too few answers). A school: its stores with enough answers. */
+  nps: NpsRow[];
+  /** Store only: distinct cards with an approved use in the period. */
+  customers: number | null;
 }
 
 /** School only, D144. "Now" counts of dependents plus the uses of the period, dependents against holders (students and employees). */
@@ -102,4 +140,32 @@ export interface StatisticsStore {
 
 export interface StatisticsDeps {
   store: StatisticsStore;
+}
+
+/** D153: the same own numbers for one whole month, and the day-1 notices. Kept apart from StatisticsStore so the screens' port stays small. */
+export interface ReportStore {
+  /** The role behind `actor.scope` is re-checked inside the same transaction as the reads. */
+  readOwnMonth(actor: OwnStatisticsActor & { scope: StatisticsScope }, month: ReportMonth): Promise<OwnStatisticsData | "forbidden">;
+  /**
+   * One transaction: marks every active school_admin and partner_owner account not yet marked for `month`, and writes
+   * their notification and e-mail (outbox) in the same statement. Returns how many accounts were newly notified.
+   */
+  queueNotices(notice: { month: ReportMonth; label: string; title: string; body: string }): Promise<number>;
+}
+
+/** What the PDF is drawn from: the month's own numbers and who they belong to. */
+export interface MonthlyReport {
+  month: ReportMonth;
+  label: string;
+  kind: "escola" | "loja";
+  /** dd/mm/aaaa, São Paulo: card counts are "now", so the report says when it was made. */
+  generatedOn: string;
+  data: OwnStatisticsData;
+}
+
+export interface ReportDeps {
+  store: ReportStore;
+  limiter: RateLimiter;
+  render(report: MonthlyReport): Promise<Uint8Array>;
+  now(): Date;
 }

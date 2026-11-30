@@ -14,7 +14,7 @@ const card = (extra: Partial<CardFacts> = {}): CardFacts => ({
 const offer = (extra: Partial<OfferFacts> = {}): OfferFacts => ({
   offerType: "permanente", audience: "todos", limitRule: "per_day", limitQty: 1, cooldownHours: null, maxRedemptions: null, redemptionsCount: 0,
   validWeekdays: [0, 1, 2, 3, 4, 5, 6], fromMinutes: null, toMinutes: null, startsAt: null, endsAt: null,
-  local: { weekday: 1, minutes: 12 * 60, birthMonth: false }, usage: { used: 0, lastAt: null, windowEndsAt: null }, firstVisit: false, ...extra,
+  local: { weekday: 1, minutes: 12 * 60, birthMonth: false }, usage: { used: 0, lastAt: null, windowEndsAt: null }, firstVisit: false, winbackDays: null, lastVisitAt: null, ...extra,
 });
 
 describe("what is typed at the counter (D06)", () => {

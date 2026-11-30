@@ -26,6 +26,8 @@ function values(input: BenefitInput) {
     limitRule: sql`${input.limitRule}::app.limit_rule`, limitQty: input.limitQty, limitScope: sql`${input.limitScope}::app.limit_scope`,
     cooldown: input.cooldownHours, weekdays: weekdays(input.validWeekdays),
     from: sql`${input.validFromTime}::time`, to: sql`${input.validToTime}::time`, max: input.maxRedemptions,
+    winback: sql`${input.winbackDays}::smallint`, every: sql`${input.progressiveEvery}::smallint`, bigger: sql`${input.progressiveDiscountValue}::numeric`,
+    notify: sql`${input.notifyMembers}::boolean`,
   };
 }
 
@@ -33,10 +35,12 @@ export async function createBenefitSql(tx: SqlExecutor, partnerId: string, input
   const v = values(input);
   const [row] = await tx.execute<{ id: string; school_id: string; approval: ReviewStatus }>(sql`
     insert into app.benefits (partnership_id, school_id, partner_id, title, description, terms, offer_type, discount_type, discount_value, audience,
-                              limit_rule, limit_qty, limit_scope, cooldown_hours, valid_weekdays, valid_from_time, valid_to_time, starts_at, ends_at, max_redemptions)
+                              limit_rule, limit_qty, limit_scope, cooldown_hours, valid_weekdays, valid_from_time, valid_to_time, starts_at, ends_at, max_redemptions,
+                              winback_days, progressive_every, progressive_discount_value, notify_members)
     select ps.id, ps.school_id, ps.partner_id, ${v.title}, ${v.description}, ${v.terms}, ${v.type}, ${v.discountType}, ${v.discountValue}, ${v.audience},
            ${v.limitRule}, ${v.limitQty}, ${v.limitScope}, ${v.cooldown}, ${v.weekdays}, ${v.from}, ${v.to},
-           (${input.startsAtLocal}::text::timestamp at time zone s.time_zone), (${input.endsAtLocal}::text::timestamp at time zone s.time_zone), ${v.max}
+           (${input.startsAtLocal}::text::timestamp at time zone s.time_zone), (${input.endsAtLocal}::text::timestamp at time zone s.time_zone), ${v.max},
+           ${v.winback}, ${v.every}, ${v.bigger}, ${v.notify}
       from app.partnerships ps join app.schools s on s.id = ps.school_id
      where ps.id = ${input.partnershipId} and ps.partner_id = ${partnerId} and ps.status = 'active'
     returning id, school_id, approval_status::text as approval`);
@@ -56,7 +60,8 @@ export async function updateBenefitSql(tx: SqlExecutor, partnerId: string, benef
            discount_value = ${v.discountValue}, audience = ${v.audience}, limit_rule = ${v.limitRule}, limit_qty = ${v.limitQty}, limit_scope = ${v.limitScope},
            cooldown_hours = ${v.cooldown}, valid_weekdays = ${v.weekdays}, valid_from_time = ${v.from}, valid_to_time = ${v.to},
            starts_at = (${input.startsAtLocal}::text::timestamp at time zone s.time_zone), ends_at = (${input.endsAtLocal}::text::timestamp at time zone s.time_zone),
-           max_redemptions = ${v.max}
+           max_redemptions = ${v.max}, winback_days = ${v.winback}, progressive_every = ${v.every}, progressive_discount_value = ${v.bigger},
+           notify_members = ${v.notify}
       from app.schools s
      where b.id = ${benefitId} and b.partner_id = ${partnerId} and s.id = b.school_id
     returning b.school_id, b.approval_status::text as approval`);

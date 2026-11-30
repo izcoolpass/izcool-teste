@@ -2,10 +2,12 @@
 
 import type { Route } from "next";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { redirect } from "next/navigation";
 import { requireActor, type FormState } from "@/modules/identity";
 import { applyImport, changeMemberStatus, createMember, editMember, memberEditDeps, issueActivationCodes, membershipActor, membershipDeps, previewImport, revealMemberCpf, revealRequestedCpf, reviewChangeRequest, reviewPhoto, stashCpfSearch, type CodeBatchState, type ImportState } from "@/modules/membership";
 import { addGuardian, guardianActor, guardianshipDeps, resendGuardianInvite, revokeGuardian } from "@/modules/guardianship";
+import { deliverPendingPush } from "@/modules/notifications";
 import { offerModerator, offersDeps, reviewBenefit } from "@/modules/offers";
 import { changePartnershipAsSchool, inviteStore, partnersDeps, schoolPartnersActor } from "@/modules/partners";
 import { removeSchoolLogo, settingsActor, settingsDeps, updateSchoolSettings, uploadSchoolLogo } from "@/modules/tenancy";
@@ -123,7 +125,7 @@ export async function reviewPhotoAction(_: FormState, data: FormData): Promise<F
 /** D91 — school configuration. The use cases refuse anyone but the coordination of the active school. */
 export async function updateSettingsAction(_: FormState, data: FormData): Promise<FormState> {
   const actor = settingsActor(await requireActor("escola"));
-  const raw = { brandColor: formText(data, "brandColor"), valueCaptureMode: formText(data, "valueCaptureMode"), whatsapp: formText(data, "whatsapp") };
+  const raw = { brandColor: formText(data, "brandColor"), valueCaptureMode: formText(data, "valueCaptureMode"), whatsapp: formText(data, "whatsapp"), weeklyPushCap: formText(data, "weeklyPushCap") };
   const result = await updateSchoolSettings(settingsDeps(), actor, raw);
   if (result.success) revalidatePath("/escola/config");
   return result;
@@ -163,7 +165,10 @@ export async function schoolPartnershipAction(_: FormState, data: FormData): Pro
 /** D103 — approve an offer or refuse it with a reason the store reads. */
 export async function reviewBenefitAction(_: FormState, data: FormData): Promise<FormState> {
   const result = await reviewBenefit(offersDeps(), offerModerator(await requireActor("escola")), { benefitId: formText(data, "benefitId"), decision: formText(data, "decision"), note: formText(data, "note") });
-  if (result.success) revalidatePath("/escola", "layout"); // the list and the mark in the menu
+  if (result.success) {
+    after(() => deliverPendingPush(100).catch(() => undefined)); // D150: an approval may have queued pushes
+    revalidatePath("/escola", "layout"); // the list and the mark in the menu
+  }
   return result;
 }
 

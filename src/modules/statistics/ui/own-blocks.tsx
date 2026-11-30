@@ -1,4 +1,4 @@
-import { Camera, Clock, CreditCard, UserCheck } from "lucide-react";
+import { Camera, Clock, CreditCard, UserCheck, Users } from "lucide-react";
 import { periodPhrase } from "@/modules/tenancy";
 import { Card, CardHeader } from "@/shared/ui/card";
 import { EmptyState } from "@/shared/ui/feedback";
@@ -83,6 +83,19 @@ export function RhythmBlock({ stats }: { stats: OwnStatistics }) {
           <Bars title="Por horário" labels={HOUR_BANDS} values={byBand} />
         </div>
       )}
+    </section>
+  );
+}
+
+/** Store only: how many different cards used an offer in the period (a person who came three times counts once). */
+export function CustomersBlock({ stats }: { stats: OwnStatistics }) {
+  if (stats.customers === null) return null;
+  return (
+    <section aria-labelledby="stats-customers" className="flex flex-col gap-3">
+      <h2 id="stats-customers" className="text-title-md">Clientes ({periodPhrase(stats.period)})</h2>
+      <StatGrid columns={3}>
+        <StatCard label="Clientes únicos" value={formatInteger(stats.customers)} icon={<Users />} hint="carteirinhas diferentes com ao menos um uso" />
+      </StatGrid>
     </section>
   );
 }

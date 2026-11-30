@@ -1,6 +1,8 @@
-/** Offers (E7, D103). Values mirror the Postgres enums; only four offer types can be created for now. */
+/** Offers (E7, D103, D149). Values mirror the Postgres enums: all nine offer types can be created. */
 
-export const OFFER_TYPES = ["permanente", "relampago", "aniversario", "primeira_visita"] as const;
+export const OFFER_TYPES = [
+  "permanente", "relampago", "aniversario", "primeira_visita", "evento", "estoque_limitado", "reconquista", "horario_morto", "progressiva",
+] as const;
 export type OfferType = (typeof OFFER_TYPES)[number];
 
 export const OFFER_TYPE_LABEL: Record<OfferType, string> = {
@@ -8,6 +10,11 @@ export const OFFER_TYPE_LABEL: Record<OfferType, string> = {
   relampago: "Relâmpago",
   aniversario: "Aniversariante",
   primeira_visita: "Primeira visita",
+  evento: "Evento",
+  estoque_limitado: "Estoque limitado",
+  reconquista: "Reconquista",
+  horario_morto: "Horário morto",
+  progressiva: "Progressiva",
 };
 
 export const OFFER_TYPE_HELP: Record<OfferType, string> = {
@@ -15,6 +22,11 @@ export const OFFER_TYPE_HELP: Record<OfferType, string> = {
   relampago: "Vale só numa janela curta de datas, de até 14 dias.",
   aniversario: "Vale no mês de aniversário de quem tem a carteirinha, uma vez por ano.",
   primeira_visita: "Vale só para quem nunca usou nenhum benefício desta loja, uma vez.",
+  evento: "Vale numa janela de datas, como a volta às aulas, de até 31 dias.",
+  estoque_limitado: "Vale só para os primeiros usos: acaba quando o estoque chega ao fim.",
+  reconquista: "Vale só para quem já usou a loja e não volta há um tempo que você define.",
+  horario_morto: "Vale em dias e horários de pouco movimento, como a tarde de terça.",
+  progressiva: "A cada certo número de usos, o próximo tem um desconto maior.",
 };
 
 export const DISCOUNT_TYPES = ["percent", "fixed", "gift", "combo"] as const;
@@ -64,3 +76,14 @@ export const WEEKDAY_LONG = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta",
 
 /** The longest flash window (DB trigger `flash_too_long`). */
 export const FLASH_MAX_DAYS = 14;
+/** The longest event window (DB trigger `event_too_long`). */
+export const EVENT_MAX_DAYS = 31;
+/** The most uses a limited-stock offer holds (DB check `benefits_limited_stock`). */
+export const STOCK_MAX = 10_000;
+/** How long a card must stay away before a win-back offer fits it, in days (DB check `benefits_winback_days_range`). */
+export const WINBACK_MIN_DAYS = 30;
+export const WINBACK_MAX_DAYS = 180;
+export const WINBACK_DEFAULT_DAYS = 60;
+/** A progressive offer gives its bigger discount every N uses (DB check `benefits_progressive_every_range`). */
+export const PROGRESSIVE_MIN_EVERY = 2;
+export const PROGRESSIVE_MAX_EVERY = 10;

@@ -1,6 +1,6 @@
 import { decimalStringToCents, formatBrl } from "@/shared/domain/money";
 export { dateTimeLabel } from "@/shared/domain/date-time";
-import { WEEKDAY_SHORT, type DiscountType, type LimitRule, type LimitScope } from "./types";
+import { WEEKDAY_SHORT, type DiscountType, type LimitRule, type LimitScope, type OfferType } from "./types";
 
 /** How an offer reads to people: the same words on the store, school and member screens. */
 
@@ -48,6 +48,36 @@ export function scheduleLabel(weekdays: readonly number[], from: string | null, 
     part = names.length <= 1 ? (names[0] ?? "") : `${names.slice(0, -1).join(", ")} e ${names.at(-1)}`;
   }
   return from && to ? `${part}, das ${hour(from)} às ${hour(to)}` : part;
+}
+
+const dayMonth = (instant: string, timeZone: string) => new Intl.DateTimeFormat("pt-BR", { timeZone, day: "2-digit", month: "2-digit" }).format(new Date(instant));
+
+/** What the type itself asks, beyond the limit and the schedule. */
+export interface TypeRuleTerms {
+  offerType: OfferType;
+  discountType: DiscountType;
+  maxRedemptions: number | null;
+  winbackDays: number | null;
+  progressiveEvery: number | null;
+  progressiveDiscountValue: string | null;
+  startsAt: string | null;
+  endsAt: string | null;
+}
+
+/**
+ * The rule that belongs to the type, in words: "Só os primeiros 50", "Para quem não vem há 60 dias ou mais", "De 02/02 a 10/02",
+ * "A cada 5 usos, o próximo tem 30% de desconto". Null when the type adds nothing (the schedule already says it for "horario_morto").
+ */
+export function offerRuleLabel(o: TypeRuleTerms, timeZone: string): string | null {
+  switch (o.offerType) {
+    case "estoque_limitado": return o.maxRedemptions === null ? null : `Só os primeiros ${o.maxRedemptions.toLocaleString("pt-BR")}`;
+    case "reconquista": return o.winbackDays === null ? null : `Para quem não vem há ${o.winbackDays} dias ou mais`;
+    case "evento": return o.startsAt && o.endsAt ? `De ${dayMonth(o.startsAt, timeZone)} a ${dayMonth(o.endsAt, timeZone)}` : null;
+    case "progressiva":
+      return o.progressiveEvery === null || o.progressiveDiscountValue === null ? null
+        : `A cada ${o.progressiveEvery} usos, o próximo tem ${discountLabel(o.discountType, o.progressiveDiscountValue)}`;
+    default: return null;
+  }
 }
 
 /** Where an offer stands today, for the catalog badge. */

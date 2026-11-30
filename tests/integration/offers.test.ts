@@ -11,7 +11,7 @@ import { testUserIds } from "./support/auth-users";
 import { asUser, attempt, sql, withRollback, type Tx } from "./support/db";
 import { assignRole, createAccount, createBenefit, createMember, createPartner, createPartnership, createSchool } from "./support/fixtures";
 
-/** D103 — offers: the four launch types, approval, moderation, the monthly cap and the catalog (migration 0029). Every test rolls back. */
+/** D103/D149 — offers: the nine types, approval, moderation, the monthly cap and the catalog (migrations 0029 and offer_types). Every test rolls back. */
 let users: string[] = [];
 beforeAll(async () => {
   users = await testUserIds();
@@ -98,11 +98,61 @@ describe("creating an offer (US7.1)", () => {
 });
 
 describe("offer types (D103)", () => {
-  it("types that are not launched yet are refused by the database", () =>
+  it("D149: all nine types can be created, with the fields of their own type stored", () =>
     withRollback(async (tx) => {
       const w = await world(tx);
-      const refused = await attempt(tx, (sp) => as(sp, w.owner, (e) => createBenefitSql(e, w.partner, { ...withPartnership(offer(), w.partnership), offerType: "evento" as never })).catch((e: unknown) => e));
-      expect(refusalOf(refused)).toEqual({ refused: "offer_type_unavailable" });
+      await tx`update app.school_settings set monthly_promo_cap = 20 where school_id = ${w.school}`;
+      const event = { offerType: "evento", startsAt: new Date(Date.now() + 86_400_000).toISOString().slice(0, 16), endsAt: new Date(Date.now() + 8 * 86_400_000).toISOString().slice(0, 16) };
+      const forms: Array<[string, Record<string, string>]> = [
+        ["evento", event],
+        ["estoque_limitado", { offerType: "estoque_limitado", maxRedemptions: "50" }],
+        ["reconquista", { offerType: "reconquista", winbackDays: "60" }],
+        ["horario_morto", { offerType: "horario_morto", weekdays: "1,2,3", validFromTime: "14:00", validToTime: "17:00", notifyMembers: "on" }],
+        ["progressiva", { offerType: "progressiva", discountValue: "10", progressiveEvery: "5", progressiveDiscountValue: "30" }],
+      ];
+      for (const [type, form] of forms) {
+        const { id } = await created(tx, w, { ...form, title: `Oferta ${type}` });
+        const [row] = await tx`select offer_type::text as t, max_redemptions as max, winback_days as winback, progressive_every as every,
+                                      progressive_discount_value::text as bigger, notify_members as notify from app.benefits where id = ${id}`;
+        expect(row).toEqual({
+          t: type, max: type === "estoque_limitado" ? 50 : null, winback: type === "reconquista" ? 60 : null, every: type === "progressiva" ? 5 : null,
+          bigger: type === "progressiva" ? "30.00" : null, notify: type === "horario_morto",
+        });
+      }
+      // Editing keeps the new fields (and the owner's column grants cover them).
+      const { id } = await created(tx, w, { offerType: "reconquista", winbackDays: "90", title: "Reconquista 90" });
+      await as(tx, w.owner, (e) => updateBenefitSql(e, w.partner, id, offer({ offerType: "reconquista", winbackDays: "120", title: "Reconquista 90" })));
+      expect((await tx`select winback_days as d from app.benefits where id = ${id}`)[0]!.d).toBe(120);
+    }));
+
+  it("D149: an event lasts at most 31 days and cannot already be over", () =>
+    withRollback(async (tx) => {
+      const w = await world(tx);
+      const at = (d: number) => new Date(Date.now() + d * 86_400_000).toISOString().slice(0, 16);
+      const tooLong = { ...withPartnership(offer({ offerType: "evento", startsAt: at(1), endsAt: at(5) }), w.partnership), endsAtLocal: at(40) };
+      expect(refusalOf(await attempt(tx, (sp) => as(sp, w.owner, (e) => createBenefitSql(e, w.partner, tooLong)).catch((e: unknown) => e)))).toEqual({ refused: "event_too_long" });
+      const past = withPartnership(offer({ offerType: "evento", startsAt: at(-6), endsAt: at(-1) }), w.partnership);
+      expect(refusalOf(await attempt(tx, (sp) => as(sp, w.owner, (e) => createBenefitSql(e, w.partner, past)).catch((e: unknown) => e)))).toEqual({ refused: "event_in_past" });
+    }));
+
+  it("D149: the database refuses a half-built offer of the new types, even from a tampered write", () =>
+    withRollback(async (tx) => {
+      const w = await world(tx);
+      const code = async (input: BenefitInput) => ((await attempt(tx, (sp) => as(sp, w.owner, (e) => createBenefitSql(e, w.partner, withPartnership(input, w.partnership))).catch((e: unknown) => e))) as { code?: string; constraint_name?: string });
+      const deadAllWeek = { ...offer({ offerType: "horario_morto", weekdays: "1", validFromTime: "14:00", validToTime: "17:00" }), validWeekdays: [0, 1, 2, 3, 4, 5, 6], validFromTime: null, validToTime: null };
+      expect(await code(deadAllWeek)).toMatchObject({ code: "23514", constraint_name: "benefits_dead_hours" });
+      const notifyOnPermanent = { ...offer(), notifyMembers: true };
+      expect(await code(notifyOnPermanent)).toMatchObject({ code: "23514", constraint_name: "benefits_notify_members" });
+      const noWinback = { ...offer({ offerType: "reconquista", winbackDays: "60" }), winbackDays: null };
+      expect(await code(noWinback)).toMatchObject({ code: "23514", constraint_name: "benefits_winback" });
+      const bigStock = { ...offer({ offerType: "estoque_limitado", maxRedemptions: "50" }), maxRedemptions: 20_000 };
+      expect(await code(bigStock)).toMatchObject({ code: "23514", constraint_name: "benefits_limited_stock" });
+      const progressive = offer({ offerType: "progressiva", discountValue: "10", progressiveEvery: "5", progressiveDiscountValue: "30" });
+      expect(await code({ ...progressive, progressiveDiscountValue: "10.00" })).toMatchObject({ code: "23514", constraint_name: "benefits_progressive" });
+      expect(await code({ ...progressive, progressiveEvery: null })).toMatchObject({ code: "23514", constraint_name: "benefits_progressive" });
+      expect(await code({ ...progressive, discountType: "gift", discountValue: null })).toMatchObject({ code: "23514" });
+      const strayProgressive = { ...offer(), progressiveEvery: 5, progressiveDiscountValue: "30.00" };
+      expect(await code(strayProgressive)).toMatchObject({ code: "23514", constraint_name: "benefits_progressive" });
     }));
 
   it("birthday and first-visit offers carry their fixed limits; the database refuses any other", () =>
@@ -132,7 +182,7 @@ describe("offer types (D103)", () => {
       const w = await world(tx);
       await tx`update app.school_settings set monthly_promo_cap = 2 where school_id = ${w.school}`;
       await created(tx, w, { offerType: "aniversario", title: "Aniversário" });
-      await created(tx, w, { offerType: "primeira_visita", title: "Primeira visita" });
+      await created(tx, w, { offerType: "estoque_limitado", maxRedemptions: "10", title: "Estoque" }); // a D149 type counts like any promotion
       await created(tx, w, { title: "Permanente 1" });
       await created(tx, w, { title: "Permanente 2" });
       const refused = await attempt(tx, (sp) => as(sp, w.owner, (e) => createBenefitSql(e, w.partner, withPartnership(offer(flashWindow(1, 3)), w.partnership))).catch((e: unknown) => e));

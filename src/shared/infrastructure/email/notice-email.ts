@@ -4,7 +4,7 @@ import { clientTerms } from "@/shared/domain/client-terms";
 /** Outcome of one delivery attempt, as the outbox worker settles it. `code` tags a failure the operator should see as an event. */
 export type NoticeOutcome = { kind: "sent" } | { kind: "retry"; error: string } | { kind: "failed"; error: string; code?: "not_configured" };
 
-export const NOTICE_KINDS = ["alert", "support_email_changed", "support_account_suspended", "support_account_reactivated", "support_signed_out", "mfa_changed", "site_contact", "guardian_linked", "guardian_request_approved", "guardian_request_rejected", "dependent_requested", "dependent_approved", "dependent_rejected", "dependent_linked", "account_deletion_code"] as const;
+export const NOTICE_KINDS = ["alert", "support_email_changed", "support_account_suspended", "support_account_reactivated", "support_signed_out", "mfa_changed", "site_contact", "guardian_linked", "guardian_request_approved", "guardian_request_rejected", "dependent_requested", "dependent_approved", "dependent_rejected", "dependent_linked", "account_deletion_code", "monthly_report"] as const;
 
 /** `email.notice` rows in `app.outbox`: who gets it (one address or a short list), what it is, and the values the template needs. */
 export const noticePayload = z.object({
@@ -220,6 +220,17 @@ function accountDeletionCodeMail(data: Record<string, string>, siteUrl: string):
   return { subject: title, html, text };
 }
 
+/** D153: the month's report is ready. A link to the statistics page of the area, no attachment, no names and no numbers. */
+function monthlyReportMail(data: Record<string, string>, siteUrl: string): NoticeMail | null {
+  const month = oneLine(data.month, 40);
+  const path = data.area === "escola" ? "/escola/estatisticas" : data.area === "parceiro" ? "/parceiro/estatisticas" : null;
+  if (!month || !path) return null;
+  const title = `O relatório de ${month} do Izcool pass está pronto`;
+  const lines = [`O relatório mensal com os números de ${month} já pode ser baixado em PDF.`, "Entre no Izcool pass, abra Estatísticas e escolha Baixar relatório do mês."];
+  const { html, text } = page(siteUrl, title, lines, { url: `${siteUrl.replace(/\/+$/, "")}${path}`, label: "Abrir as estatísticas" });
+  return { subject: title, html, text };
+}
+
 /** pt-BR subject and body for a notice. Every interpolated value is HTML-escaped; null when a required value is missing. */
 export function buildNotice(payload: NoticePayload, siteUrl: string): NoticeMail | null {
   switch (payload.kind) {
@@ -244,6 +255,8 @@ export function buildNotice(payload: NoticePayload, siteUrl: string): NoticeMail
       return dependentMail(payload.kind, payload.data, siteUrl);
     case "account_deletion_code":
       return accountDeletionCodeMail(payload.data, siteUrl);
+    case "monthly_report":
+      return monthlyReportMail(payload.data, siteUrl);
     default:
       return accountNotice(payload.kind, siteUrl);
   }

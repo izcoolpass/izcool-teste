@@ -78,9 +78,16 @@ export interface OfferFacts {
   usage: { used: number; lastAt: Date | null; windowEndsAt: Date | null };
   /** The member never used any benefit of this store. */
   firstVisit: boolean;
+  /** reconquista: days a card must stay away from this store before the offer fits it (D149). */
+  winbackDays: number | null;
+  /** The card's last approved use at this store, null when it never used it. */
+  lastVisitAt: Date | null;
 }
 
-export type BenefitVerdict = { ok: true } | { ok: false; reason: DenyReason; nextAt: Date | null; detail?: "birthday" | "first_visit" };
+/** Why a refusal is more specific than its reason: the attendant reads a sentence for it (messages.ts). */
+export type DenyDetail = "birthday" | "first_visit" | { kind: "winback"; days: number };
+
+export type BenefitVerdict = { ok: true } | { ok: false; reason: DenyReason; nextAt: Date | null; detail?: DenyDetail };
 
 /** D144: a dependent sees the audience of its HOLDER (student: `alunos`, employee: `funcionarios`); `todos` is for everybody. */
 export function audienceFits(audience: OfferFacts["audience"], kind: MemberKind, holderKind: "student" | "employee" | null = null): boolean {
@@ -88,7 +95,16 @@ export function audienceFits(audience: OfferFacts["audience"], kind: MemberKind,
   return audience === "todos" || (audience === "funcionarios" ? employee : !employee);
 }
 
-const refused = (reason: DenyReason, nextAt: Date | null = null, detail?: "birthday" | "first_visit"): BenefitVerdict => ({ ok: false, reason, nextAt, ...(detail ? { detail } : {}) });
+const refused = (reason: DenyReason, nextAt: Date | null = null, detail?: DenyDetail): BenefitVerdict => ({ ok: false, reason, nextAt, ...(detail ? { detail } : {}) });
+
+const DAY_MS = 86_400_000;
+
+/** reconquista: the card used this store and has been away at least `winbackDays`; otherwise the refusal, with when it starts to fit (null if it never used the store). */
+function winbackRefusal(o: OfferFacts, now: Date): BenefitVerdict | null {
+  const days = o.winbackDays ?? 0;
+  const eligibleAt = o.lastVisitAt && days > 0 ? new Date(o.lastVisitAt.getTime() + days * DAY_MS) : null;
+  return eligibleAt && eligibleAt <= now ? null : refused("limite_atingido", eligibleAt, { kind: "winback", days });
+}
 
 /**
  * One offer for one card, in the order of the spec (§5.4): ended, outside its dates/days/hours (or not
@@ -102,6 +118,10 @@ export function benefitVerdict(o: OfferFacts, now: Date): BenefitVerdict {
   if (o.offerType === "aniversario" && !o.local.birthMonth) return refused("fora_do_horario", null, "birthday");
   if (o.maxRedemptions !== null && o.redemptionsCount >= o.maxRedemptions) return refused("esgotado");
   if (o.offerType === "primeira_visita" && !o.firstVisit) return refused("limite_atingido", null, "first_visit");
+  if (o.offerType === "reconquista") {
+    const away = winbackRefusal(o, now);
+    if (away) return away;
+  }
 
   switch (o.limitRule) {
     case "unlimited":

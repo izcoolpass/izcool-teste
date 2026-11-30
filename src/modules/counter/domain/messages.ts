@@ -1,5 +1,5 @@
 import { dateTimeLabel } from "@/shared/domain/date-time";
-import type { DenyReason } from "./verdict";
+import type { DenyDetail, DenyReason } from "./verdict";
 
 /**
  * What the red screen says (§5.5): the reason first and plain, never accusing the person in front
@@ -29,8 +29,13 @@ const TEXT: Record<DenyReason, DenyText> = {
   limite_atingido: { title: "Limite de uso atingido", hint: NO_DISCOUNT },
 };
 
-export function denyText(reason: DenyReason, options: { nextAt?: Date | null; timeZone?: string; detail?: "birthday" | "first_visit" } = {}): DenyText {
+export function denyText(reason: DenyReason, options: { nextAt?: Date | null; timeZone?: string; detail?: DenyDetail } = {}): DenyText {
   const base = TEXT[reason];
+  const detail = options.detail;
+  if (typeof detail === "object") {
+    const back = options.nextAt && options.timeZone ? ` Volta a valer em ${dateTimeLabel(options.nextAt, options.timeZone)}.` : "";
+    return { title: "Só para quem não vem há um tempo", hint: `Esta oferta é para quem não vem há ${detail.days} dias ou mais. ${NO_DISCOUNT}${back}` };
+  }
   if (reason === "fora_do_horario" && options.detail === "birthday") return { title: "Só no mês do aniversário", hint: NO_DISCOUNT };
   if (reason === "limite_atingido" && options.detail === "first_visit") return { title: "Só na primeira visita", hint: "Esta pessoa já usou um benefício da loja. Não conceder este desconto." };
   if (options.nextAt && options.timeZone && (reason === "limite_atingido" || reason === "fora_do_horario")) {

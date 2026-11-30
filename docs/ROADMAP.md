@@ -157,6 +157,18 @@ códigos para o suporte) em formulários e telas de erro; cadeia de auditoria ex
     exclui a própria conta em "Minha conta" com um código no e-mail (precisa do `RESEND_API_KEY` para o e-mail sair).
     Migrações `20261202000100`–`0400` aplicadas no TESTE; **produção ainda não**.
 
+16. **Feito no código, sem banco (D149–D153, branch `feat/data-push-offers`, sem PR):** os 5 tipos de oferta,
+    push com teto semanal, bloco Negócio e health score do super admin, NPS de 1 toque e relatório mensal em PDF.
+    Feito nesta máquina: `npm run verify` (1483 testes unitários). **Falta, na máquina com o banco de TESTE:**
+    aplicar as migrações `20261203000100`–`0500`; `npm run test:integration` (novos: `counter-offer-types`,
+    `push`, `nps`, `statistics-nps-health`, `monthly-report`; `notifications.test.ts` pode mudar de contagem porque
+    usos aprovados agora geram a pergunta de NPS); `npm run build`; browser check a 390 e 1280 px (formulário de
+    oferta com cada tipo, balcão da progressiva e da reconquista, Avisos com o NPS e o botão de push,
+    `/escola/config`, `/admin/estatisticas`, estatísticas e PDF da escola e da loja); revisão do Opus; depois o PR.
+    Chaves novas: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (`node scripts/gen-keys.mjs`) no
+    `.env.local` e na Vercel; sem elas o push fica desligado e o resto funciona. Push só funciona no build de
+    produção (o service worker não registra no `npm run dev`).
+
 **O que falta para cumprir o PRD** está no [PRD.md](PRD.md) §0.4: cobrança (Asaas), revisão jurídica, push e os
 outros tipos de oferta, MRR e health score, e os itens menores (impersonação, offline, vitrine).
 

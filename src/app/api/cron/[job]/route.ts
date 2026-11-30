@@ -1,6 +1,8 @@
 import { deliverOutbox } from "@/modules/identity";
 import { purgePhotoFiles, runRetentionJob } from "@/modules/membership";
+import { deliverPendingPush, queueAutomaticOfferPushes } from "@/modules/notifications";
 import { runDailyMaintenance } from "@/modules/security";
+import { sendMonthlyReportNotices } from "@/modules/statistics";
 import { safeEqual } from "@/shared/infrastructure/crypto/timing-safe";
 import { serverEnv } from "@/shared/infrastructure/env";
 import { log } from "@/shared/infrastructure/logger";
@@ -12,6 +14,10 @@ const JOBS: Record<string, () => Promise<unknown>> = {
   photos: purgePhotoFiles,
   // D60: scheduled but OFF — answers "disabled" until RETENTION_CRON_ENABLED=on.
   retention: runRetentionJob,
+  // D150: birthday (1st of the month) and win-back pushes, then whatever is still queued.
+  push: async () => ({ queued: await queueAutomaticOfferPushes(), delivered: await deliverPendingPush(200) }),
+  // D153: no-op except on day 1 (São Paulo); idempotent per month.
+  "monthly-report": sendMonthlyReportNotices,
 };
 
 /**

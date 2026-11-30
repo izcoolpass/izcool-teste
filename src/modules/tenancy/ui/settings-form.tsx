@@ -11,14 +11,17 @@ import { FormError, fieldErrors, type FormState } from "@/shared/ui/form-status"
 import { MaskedField } from "@/shared/ui/masked-field";
 import { MemberCard } from "@/shared/ui/member-card";
 import { Radio, RadioGroup } from "@/shared/ui/radio";
+import { SelectField } from "@/shared/ui/select-field";
 import { brandContrast, type ValueCaptureMode } from "../domain/settings";
 import { BrandColorField } from "./brand-color-field";
+
+const WEEKLY_CAP_OPTIONS = [0, 1, 2, 3, 4, 5, 6, 7].map((n) => ({ value: String(n), label: n === 1 ? "1 aviso" : `${n} avisos` }));
 
 type Action = (state: FormState, data: FormData) => Promise<FormState>;
 
 export interface SettingsFormProps {
   school: { name: string; prefix: string; logoUrl: string | null };
-  initial: { brandColor: string; valueCaptureMode: ValueCaptureMode; whatsapp: string | null };
+  initial: { brandColor: string; valueCaptureMode: ValueCaptureMode; whatsapp: string | null; weeklyPushCap: number };
   action: Action;
   /** The office sees the page; only the coordination edits it. */
   readOnly: boolean;
@@ -66,6 +69,18 @@ export function SettingsForm({ school, initial, action, readOnly, logo, terms: t
                 <strong className="font-semibold">Valor real.</strong> O atendente digita o valor da compra em cada validação. Mais exato, com um passo a mais no caixa.
               </Radio>
             </RadioGroup>
+          </Card>
+          <Card aria-labelledby="avisos">
+            <CardHeader id="avisos" title="Avisos de promoções" description={`Quantas ofertas novas das lojas parceiras chegam por aviso no celular de cada ${t.student}, somando todas as lojas. 0 desliga os avisos de ofertas; as ofertas continuam no catálogo.`} />
+            <SelectField
+              name="weeklyPushCap"
+              label="Avisos de promoções por semana, por pessoa"
+              defaultValue={String(initial.weeklyPushCap)}
+              options={WEEKLY_CAP_OPTIONS}
+              isDisabled={readOnly}
+              errors={fieldErrors(state, "weeklyPushCap")}
+              className="mt-4 max-w-xs"
+            />
           </Card>
           <Card aria-labelledby="contato">
             <CardHeader id="contato" title="Contato" />
