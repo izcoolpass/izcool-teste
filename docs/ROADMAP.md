@@ -166,6 +166,8 @@ códigos para o suporte) em formulários e telas de erro; cadeia de auditoria ex
     Chaves novas: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (`node scripts/gen-keys.mjs --vapid`, que imprime só essas três) no
     `.env.local` e na Vercel; sem elas o push fica desligado e o resto funciona. Push só funciona no build de
     produção (o service worker não registra no `npm run dev`).
+17. **Feito (D154, PR #46):** verificação em duas etapas opcional em "Minha conta" da
+    coordenação, da rede e da loja, com um guia antes de ativar (como funciona e quais apps instalar). Sem migração.
 
 **O que falta para cumprir o PRD** está no [PRD.md](PRD.md) §0.4: cobrança (Asaas), revisão jurídica e os itens menores
 (impersonação, offline, vitrine). Push, os outros tipos de oferta, MRR, health score, NPS e PDF saíram com D149–D153.

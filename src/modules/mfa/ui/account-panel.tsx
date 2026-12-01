@@ -1,3 +1,4 @@
+import type { Route } from "next";
 import type { FormState } from "@/shared/ui/form-status";
 import { Badge } from "@/shared/ui/badge";
 import { ButtonLink } from "@/shared/ui/button-link";
@@ -10,17 +11,28 @@ const DAY = new Intl.DateTimeFormat("pt-BR", { day: "2-digit", month: "2-digit",
 const TIME = new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" });
 const when = (date: Date) => `${DAY.format(date)} às ${TIME.format(date)}`;
 
+interface PanelProps {
+  status: MfaStatus;
+  regenerate: Action;
+  /** D154: the other areas' pages; the defaults are the super admin's (D120). */
+  enrollHref?: string;
+  doneHref?: string;
+  /** D154: off is a choice there (neutral, with a guide first); for the super admin it is a pending duty. */
+  optional?: boolean;
+}
+
 /**
- * "Verificação em duas etapas" on the super admin's account page. There is no switch to turn it off:
- * removing it is a maintenance script, on purpose (D120).
+ * "Verificação em duas etapas" on an account page. There is no switch to turn it off:
+ * removing it is a maintenance script, on purpose (D120, D154).
  */
-export function MfaAccountPanel({ status, regenerate }: { status: MfaStatus; regenerate: Action }) {
+export function MfaAccountPanel({ status, regenerate, enrollHref = "/admin/verificacao/ativar", doneHref = "/admin/conta", optional = false }: PanelProps) {
   if (!status.enabled || !status.enabledSince) {
     return (
       <div className="flex flex-col gap-3">
-        <Badge tone="warning">Não ativa</Badge>
-        <ButtonLink href="/admin/verificacao/ativar" className="self-start">
-          Ativar agora
+        <Badge tone={optional ? "neutral" : "warning"} className="self-start">{optional ? "Desligada" : "Não ativa"}</Badge>
+        {optional ? <p className="text-body-md text-muted-foreground">Antes de ativar, mostramos como funciona e qual app instalar no celular. Leva uns 2 minutos.</p> : null}
+        <ButtonLink href={enrollHref as Route} className="self-start">
+          {optional ? "Ver como funciona e ativar" : "Ativar agora"}
         </ButtonLink>
       </div>
     );
@@ -34,7 +46,7 @@ export function MfaAccountPanel({ status, regenerate }: { status: MfaStatus; reg
           {status.unusedCodes === 1 ? "1 código de recuperação sobrando" : `${status.unusedCodes} códigos de recuperação sobrando`}
         </span>
       </div>
-      <RegenerateCodes action={regenerate} doneHref="/admin/conta" />
+      <RegenerateCodes action={regenerate} doneHref={doneHref} />
     </div>
   );
 }
