@@ -1,6 +1,6 @@
-// Last resort when a super admin lost the phone AND the recovery codes (D120): removes every
-// two-step factor of that account and revokes its recovery codes. At the next sign-in the panel asks
-// the admin to register a new app (the first-access flow), so the account is never left unprotected.
+// Last resort when someone lost the phone AND the recovery codes (D120, D154): removes every two-step
+// factor of that account and revokes its recovery codes. A super admin is asked to register a new app at the
+// next sign-in (D120); anyone else signs in with the password only until they turn the second step on again.
 //
 // Safety (AGENTS.md): same gate as scripts/create-super-admin.mjs (scripts/lib/production-gate.mjs).
 // On production it needs `--production`, MIGRATE_PRODUCTION_REF, an interactive terminal and the
@@ -48,6 +48,8 @@ try {
   const { revoked, sessions } = await sql.begin(async (tx) => {
     const rows = await tx`update app.mfa_recovery_codes set used_at = now() where account_id = ${account.id} and used_at is null returning id`;
     const gone = await tx`delete from auth.sessions where user_id = ${account.id}::uuid returning id`;
+    // D154: an optional second step stays off until the person turns it on again (the super admin is still asked by D120).
+    await tx`update app.accounts set mfa_required = false where id = ${account.id}::uuid`;
     await tx`insert into app.outbox (topic, payload)
       select 'email.notice', jsonb_build_object('kind', 'mfa_changed', 'to', a.email::text, 'data', jsonb_build_object('what', 'reset'))
         from app.accounts a where a.id = ${account.id}::uuid`;
@@ -65,7 +67,7 @@ try {
   console.log(`  apps removidos:           ${data.factors.length}`);
   console.log(`  códigos de recuperação revogados: ${revoked}`);
   console.log(`  sessões encerradas:       ${sessions}`);
-  console.log("\nNo próximo login, o painel pede para cadastrar um app novo e gera códigos novos.\n");
+  console.log("\nSuper admin: no próximo login, o painel pede um app novo. Outras contas: entram só com a senha até ativar de novo em Minha conta.\n");
 } catch (error) {
   console.error(`\nFailed: ${error.message}`);
   process.exitCode = 1;
