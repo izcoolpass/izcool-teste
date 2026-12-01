@@ -49,12 +49,12 @@ export const redemptionMethod = app.enum("redemption_method", ["cpf", "member_co
 export const redemptionStatus = app.enum("redemption_status", ["approved", "denied", "cancelled", "offline_invalidated"]);
 export const denyReason = app.enum("deny_reason", [
   "nao_encontrado", "foto_pendente", "dependente_nao_aprovado", "aluno_suspenso", "vinculo_encerrado", "matricula_cancelada",
-  "carteirinha_vencida", "escola_inativa", "parceria_encerrada", "promocao_encerrada", "fora_do_horario", "esgotado", "limite_atingido", "rate_limit",
+  "carteirinha_vencida", "escola_inativa", "parceria_encerrada", "promocao_encerrada", "fora_do_horario", "esgotado", "limite_atingido", "rate_limit", "offline_expired",
 ]);
 export const valueMode = app.enum("value_mode", ["estimated", "real"]);
 export const consentDoc = app.enum("consent_doc", ["termos_uso", "privacidade", "termo_aluno", "termo_responsavel", "ciencia_dependente_pago", "contrato_escola", "termo_parceiro"]);
 export const notificationKind = app.enum("notification_kind", [
-  "photo_approved", "photo_rejected", "dependent_approved", "dependent_rejected", "change_request_decided", "courtesy_granted", "access_link_sent", "school_notice", "promotion", "card_status_changed", "offer_published", "nps_request", "monthly_report", "platform_notice", "system_notice",
+  "photo_approved", "photo_rejected", "dependent_approved", "dependent_rejected", "change_request_decided", "courtesy_granted", "access_link_sent", "school_notice", "promotion", "card_status_changed", "offer_published", "nps_request", "monthly_report", "platform_notice", "system_notice", "offline_invalidated",
 ]);
 export const outboxStatus = app.enum("outbox_status", ["pending", "sent", "failed", "dead"]);
 export const securitySeverity = app.enum("security_severity", ["info", "warning", "critical"]);

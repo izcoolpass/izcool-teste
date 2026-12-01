@@ -27,6 +27,7 @@ const TEXT: Record<DenyReason, DenyText> = {
   fora_do_horario: { title: "Fora do dia ou horário da oferta", hint: NO_DISCOUNT },
   esgotado: { title: "Oferta esgotada", hint: NO_DISCOUNT },
   limite_atingido: { title: "Limite de uso atingido", hint: NO_DISCOUNT },
+  offline_expired: { title: "Uso offline fora do prazo", hint: NO_DISCOUNT },
 };
 
 export function denyText(reason: DenyReason, options: { nextAt?: Date | null; timeZone?: string; detail?: DenyDetail } = {}): DenyText {

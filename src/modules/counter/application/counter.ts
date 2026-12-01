@@ -14,10 +14,10 @@ const NO_SHIFT = "O turno acabou. Digite o PIN para continuar.";
 export type LookupCardView = Omit<LookupCard, "photoId"> & { photoUrl: string | null };
 export type LookupView = { cards: LookupCardView[] };
 
-const device = (actor: CounterActor): CounterDevice | null => (actor.partnerId ? { ...actor, partnerId: actor.partnerId } : null);
+export const device = (actor: CounterActor): CounterDevice | null => (actor.partnerId ? { ...actor, partnerId: actor.partnerId } : null);
 
 /** The attendant of the live shift, or null. The cookie says who; the database says whether they are still active. */
-async function liveShift(deps: CounterDeps, actor: CounterDevice): Promise<{ shift: Shift; attendant: Attendant } | null> {
+export async function liveShift(deps: CounterDeps, actor: CounterDevice): Promise<{ shift: Shift; attendant: Attendant } | null> {
   const shift = await deps.shifts.read();
   if (!shift || !sameOrigin(shift.origin, originOf(actor)) || shift.partnerId !== actor.partnerId || !shiftLive(shift, deps.now())) return null;
   const attendant = await deps.store.attendant(actor.partnerId, shift.staffId, deviceIdOf(actor));

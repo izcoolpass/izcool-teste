@@ -3,7 +3,9 @@ import type { Actor } from "@/modules/identity";
 import { analytics } from "@/shared/infrastructure/analytics";
 import { rateLimiter, securityEvents } from "@/modules/security";
 import { counterAccess } from "@/shared/infrastructure/crypto/counter-access";
-import type { CounterDeps, LinkDeps, OwnerActor } from "../application/ports";
+import type { CounterDeps, LinkDeps, OfflineDeps, OwnerActor } from "../application/ports";
+import { hashCode, newSnapshotKey, signSyncToken, verifySyncToken } from "./offline-crypto";
+import { offlineStore } from "./privileged-offline-store";
 import { linkPhotoPrefix } from "../domain/shift";
 import { counterDigests } from "./digests";
 import { counterStore } from "./privileged-counter-store";
@@ -49,4 +51,9 @@ export function counterLinkDeps(code: string): LinkDeps {
 export function counterActor(actor: Actor): OwnerActor {
   const p = actor.profile;
   return { accountId: actor.accountId, requestIp: actor.requestIp, partnerId: p.kind === "role" && p.role === "partner_owner" ? p.partnerId : null };
+}
+
+/** D156 — the deps of the offline counter of one link. */
+export function offlineLinkDeps(code: string): OfflineDeps {
+  return { ...counterLinkDeps(code), offline: offlineStore, newSnapshotKey, hashCode, signSyncToken, verifySyncToken };
 }

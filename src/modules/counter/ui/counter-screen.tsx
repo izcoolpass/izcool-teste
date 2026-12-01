@@ -13,6 +13,7 @@ import type { Method, UseResult } from "../application/ports";
 import { parseCounterInput } from "../domain/identifier";
 import { CardChooser } from "./card-chooser";
 import { CardVerdict, type ConfirmAction } from "./card-verdict";
+import { signalNetworkDown } from "./network-down";
 import { DemoCases } from "./demo-cases";
 import { FlippedScreen, NotFoundScreen, UsedScreen } from "./result-screens";
 
@@ -29,7 +30,7 @@ const OFFLINE_MESSAGE = "Sem conexão. Confira a internet e tente de novo.";
 
 function LookupForm({ action, onFound, demo }: { action: Action; onFound: (view: LookupView, method: Method) => void; demo: boolean }) {
   const online = useOnline();
-  const [guarded] = useState(() => withNetworkGuard(action, OFFLINE_MESSAGE));
+  const [guarded] = useState(() => signalNetworkDown(withNetworkGuard(action, OFFLINE_MESSAGE)));
   const [state, submit, pending] = useActionState(guarded, null);
   const [, startTransition] = useTransition();
   const [value, setValue] = useState("");

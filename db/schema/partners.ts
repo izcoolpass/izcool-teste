@@ -26,6 +26,8 @@ export const partners = app.table("partners", {
   website: text(),
   avgTicket: numeric({ precision: 10, scale: 2 }),
   status: partnerStatus().notNull().default("pending"),
+  /** D156: only the super admin turns it on (app.set_partner_offline_counter). */
+  offlineCounterEnabled: boolean().notNull().default(false),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 });

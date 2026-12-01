@@ -7,6 +7,7 @@
 export const DENY_REASONS = [
   "nao_encontrado", "foto_pendente", "dependente_nao_aprovado", "aluno_suspenso", "vinculo_encerrado", "matricula_cancelada", "carteirinha_vencida",
   "escola_inativa", "parceria_encerrada", "promocao_encerrada", "fora_do_horario", "esgotado", "limite_atingido",
+  "offline_expired",
 ] as const;
 export type DenyReason = (typeof DENY_REASONS)[number];
 

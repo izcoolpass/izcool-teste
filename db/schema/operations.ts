@@ -1,4 +1,4 @@
-import { bigint, boolean, date, inet, integer, jsonb, numeric, smallint, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { bigint, boolean, date, inet, integer, jsonb, numeric, primaryKey, smallint, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import {
   app, billingCycle, createdAt, denyReason, memberKind, notificationKind, outboxStatus, paymentStatus, redemptionMethod,
   redemptionStatus, securitySeverity, subscriptionKind, subscriptionStatus, updatedAt, valueMode,
@@ -83,7 +83,7 @@ export const schoolNotices = app.table("school_notices", {
 /** D155 — one row per send with its aggregate counters (never tied to a person). No session access. */
 export const notificationSends = app.table("notification_sends", {
   id: uuid().primaryKey().defaultRandom(),
-  source: text().$type<"system" | "platform_notice" | "school_notice" | "offer" | "birthday" | "winback">().notNull(),
+  source: text().$type<"system" | "platform_notice" | "school_notice" | "offer" | "birthday" | "winback" | "offline">().notNull(),
   schoolId: uuid(),
   partnerId: uuid(),
   benefitId: uuid(),
@@ -233,3 +233,13 @@ export const accountDeletionCodes = app.table("account_deletion_codes", {
   attempts: smallint().notNull().default(0),
   createdAt: createdAt(),
 });
+
+/** D156 — one row per pending offline use ever synced; (partner_id, client_id) makes a replayed batch a no-op. No session access. */
+export const offlineSyncReceipts = app.table("offline_sync_receipts", {
+  partnerId: uuid().notNull(),
+  clientId: uuid().notNull(),
+  redemptionId: uuid(),
+  result: text().$type<"approved" | "refused">().notNull(),
+  reason: text(),
+  createdAt: createdAt(),
+}, (t) => [primaryKey({ columns: [t.partnerId, t.clientId] })]);
