@@ -68,23 +68,26 @@ export interface SentNotice {
   recipients: number;
   createdAt: string;
   timeZone: string;
+  /** D155: sent with a push to the devices (1 per school per week). */
+  withPush: boolean;
 }
 
-type SentRow = { id: string; title: string; audience: string; recipient_count: number; created_at: string; time_zone: string; last_week: boolean };
+type SentRow = { id: string; title: string; audience: string; recipient_count: number; created_at: string; time_zone: string; last_week: boolean; with_push: boolean };
 
 /** What this school sent, newest first (RLS: the schools the caller manages), and how many fall in the weekly cap. */
-export async function listSentSchoolNotices(accountId: string, schoolId: string): Promise<{ notices: SentNotice[]; lastWeek: number }> {
+export async function listSentSchoolNotices(accountId: string, schoolId: string): Promise<{ notices: SentNotice[]; lastWeek: number; pushLastWeek: boolean }> {
   return withUserTransaction({ accountId }, async (tx) => {
     const rows = [...(await tx.execute<SentRow>(sql`
-      select n.id, n.title, n.audience, n.recipient_count, n.created_at::text as created_at, s.time_zone, (n.created_at > now() - interval '7 days') as last_week
+      select n.id, n.title, n.audience, n.recipient_count, n.created_at::text as created_at, s.time_zone, (n.created_at > now() - interval '7 days') as last_week, n.with_push
         from app.school_notices n join app.schools s on s.id = n.school_id
        where n.school_id = ${schoolId}::uuid
        order by n.created_at desc limit 50`))];
     return {
       lastWeek: rows.filter((r) => r.last_week).length,
+      pushLastWeek: rows.some((r) => r.last_week && r.with_push),
       notices: rows.map((r) => ({
         id: r.id, title: r.title, audience: (NOTICE_AUDIENCES as readonly string[]).includes(r.audience) ? (r.audience as NoticeAudience) : "all",
-        recipients: Number(r.recipient_count), createdAt: r.created_at, timeZone: r.time_zone,
+        recipients: Number(r.recipient_count), createdAt: r.created_at, timeZone: r.time_zone, withPush: r.with_push === true,
       })),
     };
   });

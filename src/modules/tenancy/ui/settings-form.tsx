@@ -15,7 +15,11 @@ import { SelectField } from "@/shared/ui/select-field";
 import { brandContrast, type ValueCaptureMode } from "../domain/settings";
 import { BrandColorField } from "./brand-color-field";
 
-const WEEKLY_CAP_OPTIONS = [0, 1, 2, 3, 4, 5, 6, 7].map((n) => ({ value: String(n), label: n === 1 ? "1 aviso" : `${n} avisos` }));
+// A cap above the platform maximum stays listed (and selected), so saving another setting never lowers it silently.
+const weeklyCapOptions = (max: number, current: number) => [
+  ...Array.from({ length: max + 1 }, (_, n) => ({ value: String(n), label: n === 1 ? "1 aviso" : `${n} avisos` })),
+  ...(current > max ? [{ value: String(current), label: `${current} avisos (acima do teto, vale ${max})` }] : []),
+];
 
 type Action = (state: FormState, data: FormData) => Promise<FormState>;
 
@@ -29,10 +33,12 @@ export interface SettingsFormProps {
   logo: ReactNode;
   /** D143: the words of the client's kind. */
   terms: ClientTerms;
+  /** D155: the platform's ceiling for the weekly cap, and whether the super admin locked the school's value. */
+  pushCap?: { max: number; locked: boolean };
 }
 
 /** Stitch 18 (layout only, D69) — the card settings with a live preview of the real card. */
-export function SettingsForm({ school, initial, action, readOnly, logo, terms: t }: SettingsFormProps) {
+export function SettingsForm({ school, initial, action, readOnly, logo, terms: t, pushCap = { max: 7, locked: false } }: SettingsFormProps) {
   const [state, submit, pending] = useActionState(action, null);
   const [color, setColor] = useState(initial.brandColor);
   const previewColor = (brandContrast(color) ?? 0) >= 3 ? color : initial.brandColor;
@@ -76,8 +82,9 @@ export function SettingsForm({ school, initial, action, readOnly, logo, terms: t
               name="weeklyPushCap"
               label="Avisos de promoções por semana, por pessoa"
               defaultValue={String(initial.weeklyPushCap)}
-              options={WEEKLY_CAP_OPTIONS}
-              isDisabled={readOnly}
+              options={weeklyCapOptions(pushCap.max, initial.weeklyPushCap)}
+              isDisabled={readOnly || pushCap.locked}
+              description={pushCap.locked ? "A plataforma definiu este limite para a sua conta. Para mudar, fale com o suporte." : `No máximo ${pushCap.max} por semana, o teto da plataforma.`}
               errors={fieldErrors(state, "weeklyPushCap")}
               className="mt-4 max-w-xs"
             />

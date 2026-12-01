@@ -18,6 +18,9 @@ export const PENDING_ROUTE = {
   storesAwaiting: "/admin/parceiros",
   ownPhoto: "/carteirinha/foto",
   unreadNotifications: "/carteirinha/notificacoes", // D145
+  unreadSchool: "/escola/notificacoes", // D155: the staff inboxes
+  unreadNetwork: "/rede/notificacoes",
+  unreadStore: "/parceiro/notificacoes",
 } as const satisfies Record<string, NavItem["href"]>;
 
 export type PendingKind = keyof typeof PENDING_ROUTE;
@@ -66,6 +69,7 @@ export const NAV_BY_AREA: Record<Area, readonly NavGroup[]> = {
         { href: "/admin/redes", label: "Redes", icon: <Network /> },
         { href: "/admin/parceiros", label: "Parceiros", icon: <Store /> },
         { href: "/admin/contas", label: "Contas", icon: <UserSearch /> },
+        { href: "/admin/avisos", label: "Avisos", icon: <Megaphone /> },
       ],
     },
     {
@@ -93,7 +97,7 @@ export const NAV_BY_AREA: Record<Area, readonly NavGroup[]> = {
       ],
     },
   ],
-  rede: [{ items: [{ href: "/rede", label: "Minhas unidades", icon: <LayoutDashboard />, exact: true }] }],
+  rede: [{ items: [{ href: "/rede", label: "Minhas unidades", icon: <LayoutDashboard />, exact: true }, { href: "/rede/notificacoes", label: "Notificações", icon: <Bell /> }] }],
   escola: [
     { items: [{ href: "/escola", label: "Painel", icon: <LayoutDashboard />, exact: true }] },
     {
@@ -123,6 +127,7 @@ export const NAV_BY_AREA: Record<Area, readonly NavGroup[]> = {
       items: [
         { href: "/escola/estatisticas", label: "Estatísticas", icon: <BarChart3 /> },
         { href: "/escola/avisos", label: "Avisos", icon: <Megaphone /> },
+        { href: "/escola/notificacoes", label: "Notificações", icon: <Bell /> },
         { href: "/escola/codigos", label: "Códigos de ativação", icon: <KeyRound /> },
         { href: "/escola/config", label: "Configurações", icon: <Settings /> },
       ],
@@ -151,6 +156,7 @@ export const NAV_BY_AREA: Record<Area, readonly NavGroup[]> = {
         { href: "/parceiro/perfil", label: "Perfil da loja", icon: <Store /> },
         { href: "/parceiro/enderecos", label: "Endereços", icon: <MapPin /> },
         { href: "/parceiro/equipe", label: "Atendentes", icon: <UsersRound /> },
+        { href: "/parceiro/notificacoes", label: "Notificações", icon: <Bell /> },
       ],
     },
   ],

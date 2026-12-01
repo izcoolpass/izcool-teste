@@ -4,7 +4,7 @@ import { clientTerms } from "@/shared/domain/client-terms";
 
 describe("noticeInput", () => {
   it("trims and accepts the limits", () => {
-    expect(noticeInput.safeParse({ title: "  Oi  ", body: "ab", audience: "all" }).data).toEqual({ title: "Oi", body: "ab", audience: "all" });
+    expect(noticeInput.safeParse({ title: "  Oi  ", body: "ab", audience: "all" }).data).toEqual({ title: "Oi", body: "ab", audience: "all", push: false });
     expect(noticeInput.safeParse({ title: "x".repeat(120), body: "y".repeat(500), audience: "students" }).success).toBe(true);
   });
   it("refuses short or long text and an unknown audience", () => {

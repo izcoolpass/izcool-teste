@@ -168,6 +168,12 @@ códigos para o suporte) em formulários e telas de erro; cadeia de auditoria ex
     produção (o service worker não registra no `npm run dev`).
 17. **Feito (D154, PR #46):** verificação em duas etapas opcional em "Minha conta" da
     coordenação, da rede e da loja, com um guia antes de ativar (como funciona e quais apps instalar). Sem migração.
+18. **Feito no código (D155, branch `feat/platform-notices`), PR 1 de 2:** `/admin/avisos` (Sistema e Comunicado para
+    todos, escolas, rede, loja, papel ou uma conta, com alcance antes de enviar), pausa do push por tipo ou geral, teto
+    máximo da plataforma, teto por escola com trava, caixa de avisos com sino para coordenação, rede e loja, push no aviso
+    da escola (1 por semana) e os contadores de cada envio (entregues, exibidos, clicados, lidos). Migrações
+    `20261204000100`–`0400` aplicadas no TESTE; **produção ainda não**. Falta conferir num celular de verdade no site de
+    testes. **PR 2:** o painel de push em Estatísticas.
 
 **O que falta para cumprir o PRD** está no [PRD.md](PRD.md) §0.4: cobrança (Asaas), revisão jurídica e os itens menores
 (impersonação, offline, vitrine). Push, os outros tipos de oferta, MRR, health score, NPS e PDF saíram com D149–D153.

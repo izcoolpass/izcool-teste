@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { requireActor } from "@/modules/identity";
+import { schoolPushControl, viewerOf } from "@/modules/notifications";
 import { LogoForm, schoolSettings, SettingsForm, settingsActor } from "@/modules/tenancy";
 import { clientTerms } from "@/shared/domain/client-terms";
 import { DEMO_NO_UPLOAD } from "@/shared/domain/demo";
@@ -13,9 +14,10 @@ export const metadata: Metadata = { title: "Configurações" };
 
 /** Stitch 18 — the school's card: logo, color, value capture mode and WhatsApp (D91). */
 export default async function SchoolSettingsPage() {
-  const actor = settingsActor(await requireActor("escola"));
+  const session = await requireActor("escola");
+  const actor = settingsActor(session);
   if (!actor.schoolId) notFound();
-  const settings = await schoolSettings({ accountId: actor.accountId }, actor.schoolId);
+  const [settings, push] = await Promise.all([schoolSettings({ accountId: actor.accountId }, actor.schoolId), schoolPushControl(viewerOf(session), actor.schoolId)]);
   if (!settings) notFound();
   const readOnly = !actor.isCoordinator;
   const t = clientTerms(actor.clientKind);
@@ -34,6 +36,7 @@ export default async function SchoolSettingsPage() {
         action={updateSettingsAction}
         readOnly={readOnly}
         terms={t}
+        {...(push ? { pushCap: { max: push.maxWeeklyCap, locked: push.locked } } : {})}
         logo={<LogoForm logoUrl={settings.logoUrl} upload={uploadLogoAction} remove={removeLogoAction} disabled={readOnly || isDemoMode()} note={isDemoMode() ? DEMO_NO_UPLOAD : undefined} terms={t} />}
       />
     </div>

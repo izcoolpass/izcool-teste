@@ -44,14 +44,17 @@ describe("withBadges", () => {
       ["/escola/solicitacoes", "mark:/escola/solicitacoes"],
       ["/escola/dependentes", "mark:/escola/dependentes"],
       ["/escola/ofertas", "mark:/escola/ofertas"],
+      ["/escola/notificacoes", "mark:/escola/notificacoes"],
     ]);
-    expect(marked("parceiro").map(([href]) => href)).toEqual(["/parceiro/ofertas", "/parceiro/escolas"]);
+    expect(marked("rede").map(([href]) => href)).toEqual(["/rede/notificacoes"]);
+    expect(marked("parceiro").map(([href]) => href)).toEqual(["/parceiro/ofertas", "/parceiro/escolas", "/parceiro/notificacoes"]);
     expect(marked("admin").map(([href]) => href)).toEqual(["/admin/parceiros"]);
     expect(marked("membro").map(([href]) => href)).toEqual(["/carteirinha/notificacoes", "/carteirinha/foto"]);
   });
 
   it("returns the same groups when the area has nothing to mark, and never touches the config", () => {
-    expect(withBadges(NAV_BY_AREA.rede, () => "x")).toBe(NAV_BY_AREA.rede);
+    const plain = [{ items: [{ href: "/rede" as const, label: "Minhas unidades", icon: null }] }];
+    expect(withBadges(plain, () => "x")).toBe(plain);
     expect(withBadges(NAV_BY_AREA.escola, () => "x")).not.toBe(NAV_BY_AREA.escola);
     expect(NAV_BY_AREA.escola.flatMap((g) => g.items).every((i) => i.badge === undefined)).toBe(true);
   });

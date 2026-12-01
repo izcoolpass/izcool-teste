@@ -27,13 +27,13 @@ export async function updateSettingsSql(tx: SqlExecutor, schoolId: string, input
   const updated = await tx.execute(sql`
     update app.school_settings
        set brand_color = ${input.brandColor}, value_capture_mode = ${input.valueCaptureMode}::app.value_capture_mode,
-           whatsapp_number = ${input.whatsapp}, weekly_push_cap = ${input.weeklyPushCap}
+           whatsapp_number = ${input.whatsapp}, weekly_push_cap = coalesce(${input.weeklyPushCap ?? null}::smallint, weekly_push_cap)
      where school_id = ${schoolId}
     returning school_id`);
   if (updated.length === 0) return "not_found";
   await audit(tx, "school.settings", schoolId,
     { brand_color: before.brand_color, value_capture_mode: before.value_capture_mode, whatsapp: before.whatsapp_number, weekly_push_cap: Number(before.weekly_push_cap) },
-    { brand_color: input.brandColor, value_capture_mode: input.valueCaptureMode, whatsapp: input.whatsapp, weekly_push_cap: input.weeklyPushCap });
+    { brand_color: input.brandColor, value_capture_mode: input.valueCaptureMode, whatsapp: input.whatsapp, weekly_push_cap: input.weeklyPushCap ?? Number(before.weekly_push_cap) });
   return "ok";
 }
 

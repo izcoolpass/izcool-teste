@@ -32,7 +32,7 @@ function TopBarBrand({ tenantName }: { tenantName: ReactNode }) {
  * Below lg: glass top bar with ☰ (full menu in a drawer) and a bottom tab bar with the area's
  * first four pages — the order of NAV_BY_AREA is the order of importance (D85).
  */
-export function PanelShell({ tenantName, groups, footer, banner, menuMark, wide = false, children }: { tenantName: ReactNode; groups: readonly NavGroup[]; footer: ReactNode; banner?: ReactNode; /** Total of waiting work, on the ☰ button. */ menuMark?: ReactNode; /** Wider content column (data tables). */ wide?: boolean; children: ReactNode }) {
+export function PanelShell({ tenantName, groups, footer, banner, menuMark, topRight, wide = false, children }: { tenantName: ReactNode; groups: readonly NavGroup[]; footer: ReactNode; banner?: ReactNode; /** Total of waiting work, on the ☰ button. */ menuMark?: ReactNode; /** Beside the ☰ in the mobile top bar (the notification bell). */ topRight?: ReactNode; /** Wider content column (data tables). */ wide?: boolean; children: ReactNode }) {
   const items = groups.flatMap((g) => g.items);
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[256px_minmax(0,1fr)]">
@@ -41,7 +41,10 @@ export function PanelShell({ tenantName, groups, footer, banner, menuMark, wide 
       </a>
       <header className="glass sticky top-0 z-(--z-sticky) flex h-14 items-center justify-between gap-2 border-b border-border pr-2 pl-4 pt-[env(safe-area-inset-top,0px)] lg:hidden">
         <TopBarBrand tenantName={tenantName} />
-        <MobileMenu title={tenantName} groups={groups} footer={footer} mark={menuMark} />
+        <div className="flex items-center">
+          {topRight}
+          <MobileMenu title={tenantName} groups={groups} footer={footer} mark={menuMark} />
+        </div>
       </header>
       <aside className="sticky top-0 hidden h-dvh flex-col gap-5 overflow-y-auto border-r border-border bg-subtle px-3 pt-5 pb-8 lg:flex">
         <div className="px-2 py-1">

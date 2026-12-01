@@ -45,6 +45,8 @@ describe("school settings domain (D91)", () => {
     expect(schoolSettingsInput.parse({ ...SETTINGS, whatsapp: " " }).whatsapp).toBeNull();
     expect(schoolSettingsInput.parse({ ...SETTINGS, weeklyPushCap: "0" }).weeklyPushCap).toBe(0);
     expect(schoolSettingsInput.parse({ ...SETTINGS, weeklyPushCap: "7" }).weeklyPushCap).toBe(7);
+    // D155: blank (a disabled field while the platform locks the cap) keeps the current value.
+    expect(schoolSettingsInput.parse({ ...SETTINGS, weeklyPushCap: "" }).weeklyPushCap).toBeUndefined();
   });
 
   it("refuses a light color, a malformed one, a bad phone and an unknown mode", () => {
@@ -53,7 +55,7 @@ describe("school settings domain (D91)", () => {
     expect(fields({ ...SETTINGS, brandColor: "blue" })).toEqual(["brandColor"]);
     expect(fields({ ...SETTINGS, whatsapp: "1234" })).toEqual(["whatsapp"]);
     expect(fields({ ...SETTINGS, valueCaptureMode: "partner_choice" })).toEqual(["valueCaptureMode"]);
-    for (const bad of ["8", "-1", "1.5", "", "dois"]) expect(fields({ ...SETTINGS, weeklyPushCap: bad })).toEqual(["weeklyPushCap"]);
+    for (const bad of ["8", "-1", "1.5", "dois"]) expect(fields({ ...SETTINGS, weeklyPushCap: bad })).toEqual(["weeklyPushCap"]);
     expect(brandContrast("nope")).toBeNull();
   });
 

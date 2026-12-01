@@ -1,5 +1,5 @@
 import type { RateLimiter } from "@/modules/security";
-import type { DeliveryOutcome, PushSubscriptionInput } from "../domain/push";
+import type { DeliveryOutcome, PushSubscriptionInput, SendTally } from "../domain/push";
 import type { Viewer } from "./ports";
 
 /** One device of an account, as the sender needs it. */
@@ -16,6 +16,8 @@ export interface DuePush {
   title: string;
   body: string;
   deepLink: string | null;
+  /** D155: the send (campaign) of this notice; null for rows written before it existed. */
+  sendId: string | null;
   devices: DeviceSubscription[];
 }
 
@@ -43,7 +45,8 @@ export interface PushSubscriptionStore {
 export interface PushDeliveryStore {
   /** ONE transaction: take up to `limit` due notices (`for update skip locked`), stamp `sent_at`, return them with their devices. */
   claimDue(limit: number): Promise<DuePush[]>;
-  record(report: DeliveryReport): Promise<void>;
+  /** ONE transaction: the device bookkeeping and the per-send counters (`app_private.record_send_delivery`). */
+  record(report: DeliveryReport, tallies: readonly SendTally[]): Promise<void>;
   /** Runs `app_private.queue_automatic_offer_pushes()`; returns how many notices it queued. */
   queueAutomatic(): Promise<number>;
 }
@@ -57,4 +60,17 @@ export interface PushDeliveryDeps {
   store: PushDeliveryStore;
   /** Null when the VAPID keys are not configured: the use cases then do nothing. */
   sender: PushSender | null;
+  /** D155: the signature that goes in the payload for a send id (HMAC; see infrastructure/push-signal.ts). */
+  sign: (sendId: string) => string;
+}
+
+/** The public counters of "displayed" and "clicked", on the privileged connection (no account is involved). */
+export interface PushSignalStore {
+  record(sendId: string, signal: "displayed" | "clicked"): Promise<void>;
+}
+
+export interface PushSignalDeps {
+  store: PushSignalStore;
+  limiter: RateLimiter;
+  verify: (sendId: string, sig: string) => boolean;
 }

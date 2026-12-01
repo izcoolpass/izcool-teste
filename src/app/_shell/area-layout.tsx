@@ -1,5 +1,6 @@
 import { cache, Suspense, type ReactNode } from "react";
 import { requireActor, type Actor } from "@/modules/identity";
+import { unreadNotificationCount } from "@/modules/notifications";
 import { memberPendingWork, schoolPendingWork } from "@/modules/membership";
 import { platformPendingWork, storePendingWork } from "@/modules/partners";
 import { navFor, PENDING_ROUTE, pendingByHref, pendingTotal, withBadges, type PendingByHref, type PendingWork } from "@/shared/config/navigation";
@@ -24,11 +25,17 @@ async function AccountFooter({ area }: { area: Area }) {
   return <AccountMenu actor={await requireActor(area)} />;
 }
 
-/** What waits on the active profile, per area. The network area has no work of its own to mark. */
+/** What waits on the active profile, per area. The network area only has its notifications. */
+const withUnread = (load: ((actor: Actor) => Promise<PendingWork>) | null, kind: "unreadSchool" | "unreadNetwork" | "unreadStore") => async (actor: Actor): Promise<PendingWork> => {
+  const [work, unread] = await Promise.all([load ? load(actor) : {}, unreadNotificationCount(actor.accountId)]);
+  return { ...work, [kind]: unread }; // D155: the staff bell rides the same load as the menu marks
+};
+
 const PENDING_WORK: Partial<Record<Area, (actor: Actor) => Promise<PendingWork>>> = {
   admin: platformPendingWork,
-  escola: schoolPendingWork,
-  parceiro: storePendingWork,
+  escola: withUnread(schoolPendingWork, "unreadSchool"),
+  rede: withUnread(null, "unreadNetwork"),
+  parceiro: withUnread(storePendingWork, "unreadStore"),
   membro: memberPendingWork, // D145: the unread notices ride the same transaction as the photo mark
 };
 
@@ -56,10 +63,19 @@ async function PendingMark({ area, href }: { area: Area; href: string | null }) 
 }
 
 /** D145: the bell of the member shell; the count comes from the same load as the menu marks. */
-async function BellLink() {
-  const byHref = await pendingFor("membro");
-  return <NotificationBell count={byHref[PENDING_ROUTE.unreadNotifications] ?? 0} />;
+async function BellLink({ area }: { area: BellArea }) {
+  const href = BELL_ROUTE[area];
+  const byHref = await pendingFor(area);
+  return <NotificationBell href={href} count={byHref[href] ?? 0} />;
 }
+
+const BELL_ROUTE = {
+  membro: PENDING_ROUTE.unreadNotifications,
+  escola: PENDING_ROUTE.unreadSchool,
+  rede: PENDING_ROUTE.unreadNetwork,
+  parceiro: PENDING_ROUTE.unreadStore,
+} as const;
+type BellArea = keyof typeof BELL_ROUTE;
 
 const nameFallback = <Skeleton className="mt-1 h-3 w-28" />;
 const footerFallback = (
@@ -108,8 +124,8 @@ export function AreaLayout({ area, wide = false, clientKind = null, children }: 
         schoolName={name}
         topRight={
           <>
-            <Suspense fallback={<NotificationBell count={0} />}>
-              <BellLink />
+            <Suspense fallback={<NotificationBell href={BELL_ROUTE.membro} count={0} />}>
+              <BellLink area="membro" />
             </Suspense>
             <MobileMenu title={name} groups={groups} footer={footer} mark={menuMark} />
           </>
@@ -122,8 +138,12 @@ export function AreaLayout({ area, wide = false, clientKind = null, children }: 
       </MemberShell>
     );
   }
+  const bellArea = area in BELL_ROUTE ? (area as BellArea) : null;
   return (
-    <PanelShell tenantName={name} groups={groups} footer={footer} menuMark={menuMark} wide={wide}>
+    <PanelShell
+      tenantName={name} groups={groups} footer={footer} menuMark={menuMark} wide={wide}
+      topRight={bellArea ? <Suspense fallback={<NotificationBell href={BELL_ROUTE[bellArea]} count={0} />}><BellLink area={bellArea} /></Suspense> : undefined}
+    >
       <RefreshOnFocus />
       {children}
     </PanelShell>

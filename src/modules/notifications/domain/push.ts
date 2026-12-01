@@ -9,7 +9,7 @@ export const PUSH_TTL_SECONDS = 24 * 60 * 60;
 export const PUSH_WINDOW_HOURS = 24;
 /** A device that failed this many times in a row is dropped. */
 export const PUSH_MAX_FAILURES = 10;
-export const PUSH_FALLBACK_LINK = "/carteirinha/notificacoes";
+export const PUSH_FALLBACK_LINK = "/avisos";
 
 /**
  * The server POSTs to the endpoint a browser hands over, so only the real push services are accepted (no SSRF to
@@ -57,15 +57,49 @@ export interface PushPayload {
   title: string;
   body: string;
   url: string;
+  /** D155: the send (campaign) id and its server signature; the worker echoes them to count "displayed" and "clicked" without knowing the person. */
+  sid?: string;
+  sig?: string;
 }
 
-export function pushPayload(notification: { title: string; body: string; deepLink: string | null }): string {
+export function pushPayload(notification: { title: string; body: string; deepLink: string | null; signal?: { sid: string; sig: string } | null }): string {
   const payload: PushPayload = {
     title: notification.title.slice(0, 120),
     body: notification.body.slice(0, 200),
     url: internalLink(notification.deepLink) ?? PUSH_FALLBACK_LINK,
+    ...(notification.signal ? { sid: notification.signal.sid, sig: notification.signal.sig } : {}),
   };
   return JSON.stringify(payload);
+}
+
+/** D155 — what the service worker POSTs to /api/push/signal. */
+export const pushSignalInput = z.object({
+  sid: z.uuid(),
+  sig: z.string().regex(/^[A-Za-z0-9_-]{22}$/),
+  signal: z.enum(["displayed", "clicked"]),
+});
+
+export interface SendTally {
+  sendId: string;
+  targeted: number;
+  delivered: number;
+  failed: number;
+  removed: number;
+}
+
+/** One entry per send: devices targeted and how each one ended (jobs without a send, like old rows, are left out). */
+export function tallyBySend(jobs: readonly { sendId: string | null; outcome: DeliveryOutcome }[]): SendTally[] {
+  const bySend = new Map<string, SendTally>();
+  for (const { sendId, outcome } of jobs) {
+    if (!sendId) continue;
+    const t = bySend.get(sendId) ?? { sendId, targeted: 0, delivered: 0, failed: 0, removed: 0 };
+    t.targeted += 1;
+    if (outcome === "sent") t.delivered += 1;
+    else if (outcome === "gone") t.removed += 1;
+    else t.failed += 1;
+    bySend.set(sendId, t);
+  }
+  return [...bySend.values()];
 }
 
 export type DeliveryOutcome = "sent" | "gone" | "failed";

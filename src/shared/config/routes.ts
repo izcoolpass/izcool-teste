@@ -30,6 +30,7 @@ export const ROUTE_ACCESS: readonly RouteRule[] = [
   { prefix: "/sitemap.xml", access: PUBLIC }, // D124: the marketing pages (empty on every other address)
   { prefix: "/site", access: PUBLIC }, // D124: the marketing site; the marketing address rewrites its clean URLs here
   { prefix: "/api/cron", access: PUBLIC }, // Bearer CRON_SECRET, checked in the handler
+  { prefix: "/api/push/signal", access: PUBLIC }, // D155: the service worker's displayed/clicked count; signed send id, no cookie, rate-limited per IP
   { prefix: "/api/health", access: PUBLIC }, // uptime monitors; answers only status, commit and environment
   { prefix: "/api/site-assets", access: PUBLIC }, // D130: images of the marketing site; only file names the server writes are served
   { prefix: "/api/brand-icon", access: PUBLIC }, // D131: the icon of an address slot, uploaded or the shipped default
@@ -46,6 +47,7 @@ export const ROUTE_ACCESS: readonly RouteRule[] = [
   { prefix: "/redefinir-senha", access: SESSION },
   { prefix: "/escolher-perfil", access: SESSION },
   { prefix: "/conta", access: SESSION },
+  { prefix: "/avisos", access: SESSION }, // D155: redirects to the inbox of the active area
   { prefix: "/aceite", access: SESSION }, // D126: legal documents to accept; any signed-in role
 
   // Areas

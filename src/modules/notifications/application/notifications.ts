@@ -30,7 +30,7 @@ export async function previewSchoolNoticeAudience(deps: NotificationDeps, actor:
 }
 
 /** One transaction in the database: guard, weekly cap, ONE insert-select to the audience, the sent record and the audit row (count and audience, never the text). */
-export async function sendSchoolNotice(deps: NotificationDeps, actor: NoticeActor, raw: Record<string, string>): Promise<Result<{ recipients: number }>> {
+export async function sendSchoolNotice(deps: NotificationDeps, actor: NoticeActor, raw: Record<string, string>): Promise<Result<{ recipients: number; pushQueued: number }>> {
   if (!actor.schoolId || !actor.canWrite) return fail("FORBIDDEN", { message: coordinationOnly(actor) });
   const parsed = noticeInput.safeParse(raw);
   if (!parsed.success) return failFromZod(parsed.error);
@@ -41,6 +41,7 @@ export async function sendSchoolNotice(deps: NotificationDeps, actor: NoticeActo
   if (!verdict.allowed) return limited(verdict.retryAfterSeconds);
   const outcome = await deps.store.send(actor, actor.schoolId, parsed.data);
   if (outcome.status === "cap") return fail("PRECONDITION_FAILED", { message: `Já foram enviados ${NOTICE_WEEKLY_CAP} avisos nos últimos 7 dias. Aguarde para enviar outro.` });
+  if (outcome.status === "push_cap") return fail("PRECONDITION_FAILED", { message: "Já foi enviado um aviso com push nos últimos 7 dias. Envie este só na caixa ou aguarde." });
   if (outcome.status === "empty") return fail("PRECONDITION_FAILED", { message: "Ninguém com acesso ao app faz parte deste público agora." });
-  return ok({ recipients: outcome.recipients });
+  return ok({ recipients: outcome.recipients, pushQueued: outcome.pushQueued });
 }

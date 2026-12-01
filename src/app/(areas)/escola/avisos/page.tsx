@@ -13,13 +13,13 @@ export default async function SchoolNoticesPage() {
   const actor = await requireActor("escola");
   const { schoolId, canWrite } = noticeActor(actor);
   const t = clientTerms(actor.profile.clientKind);
-  const sent = schoolId ? await listSentSchoolNotices(actor.accountId, schoolId) : { notices: [], lastWeek: 0 };
+  const sent = schoolId ? await listSentSchoolNotices(actor.accountId, schoolId) : { notices: [], lastWeek: 0, pushLastWeek: false };
 
   return (
     <div className="flex flex-col gap-6">
       <PageHeader title="Avisos" description={`Um canal direto da ${t.org} com ${t.students} e ${t.employees}, dentro do app. Os responsáveis dos menores recebem junto.`} />
       {canWrite ? (
-        <SchoolNoticeForm terms={t} usedThisWeek={sent.lastWeek} preview={previewSchoolNoticeAction} send={sendSchoolNoticeAction} />
+        <SchoolNoticeForm terms={t} usedThisWeek={sent.lastWeek} pushUsed={sent.pushLastWeek} preview={previewSchoolNoticeAction} send={sendSchoolNoticeAction} />
       ) : (
         <Alert tone="info" title="Só leitura">{`Só ${t.theAdmin} envia avisos. ${t.Staff} acompanha a lista abaixo.`}</Alert>
       )}

@@ -42,7 +42,8 @@ export const schoolSettingsInput = z.object({
       return phone ?? z.NEVER;
     }),
   /** D150: promotion alerts per person per week, across all stores (the database caps it at 7 too). */
-  weeklyPushCap: z.string().trim().regex(/^[0-7]$/, "Informe um número de 0 a 7.").transform(Number),
+  /** D155: blank = keep the current cap (the field is disabled while the platform locks it). The database rejects a change while locked, and above the platform maximum. */
+  weeklyPushCap: z.string().trim().regex(/^[0-7]?$/, "Informe um número de 0 a 7.").transform((v) => (v === "" ? undefined : Number(v))),
 });
 export type SchoolSettingsInput = z.output<typeof schoolSettingsInput>;
 

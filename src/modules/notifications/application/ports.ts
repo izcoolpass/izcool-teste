@@ -15,13 +15,13 @@ export interface NoticeActor extends Viewer {
   clientKind?: ClientKind | null;
 }
 
-export type SendOutcome = { status: "ok"; recipients: number } | { status: "cap" } | { status: "empty" };
+export type SendOutcome = { status: "ok"; recipients: number; pushQueued: number } | { status: "cap" } | { status: "push_cap" } | { status: "empty" };
 
 export interface NotificationStore {
   /** Marks this account's own unread notices (one id, or all when `id` is null); returns how many changed. */
   markRead(viewer: Viewer, id: string | null): Promise<number>;
   audienceCount(actor: Viewer, schoolId: string, audience: NoticeAudience): Promise<number>;
-  send(actor: Viewer, schoolId: string, notice: { title: string; body: string; audience: NoticeAudience }): Promise<SendOutcome>;
+  send(actor: Viewer, schoolId: string, notice: { title: string; body: string; audience: NoticeAudience; push: boolean }): Promise<SendOutcome>;
 }
 
 export interface NotificationDeps {
