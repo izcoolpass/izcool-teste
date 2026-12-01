@@ -13,8 +13,8 @@ ponto de chamada. Ligar significa escrever o adaptador e configurar a variável.
 
 | Item | Porta / ponto já pronto | Para ligar |
 |---|---|---|
-| **MFA obrigatório (TOTP, aal2)** para network_admin, school_admin e partner_owner | D154 já oferece a verificação como opção em Minha conta e exige o código de quem ativou; o super admin já é obrigado (D120) | Trocar a regra em `seams.ts` para exigir por papel e levar quem não ativou para `/verificacao/ativar` |
-| **Limitador na borda (Upstash)** (decidido em 2026-11-30: não precisa no piloto; o limitador no Postgres basta até a carga crescer) | `RateLimiter` (shared/infrastructure/ratelimit), adaptador de banco em uso | Adaptador Upstash + `UPSTASH_REDIS_REST_*`. Auth falha fechado se os dois limitadores caírem |
+| **MFA (TOTP, aal2)** para super_admin, network_admin, school_admin e partner_owner, com step-up para links de acesso e apagamento | `MfaPolicy` (identity), `accounts.mfa_required`, chamadas `requireAal2()` nos casos de uso privilegiados; TOTP já habilitado em `supabase/config.toml` | Tela de cadastro do fator + `MfaPolicy` real + ligar `mfa_required` por papel |
+| **Limitador na borda (Upstash)** | `RateLimiter` (shared/infrastructure/ratelimit), adaptador de banco em uso | Adaptador Upstash + `UPSTASH_REDIS_REST_*`. Auth falha fechado se os dois limitadores caírem |
 | **Turnstile** (desafio progressivo) | `BotChallenge`, contadores de falha já registrados | Adaptador Cloudflare + `TURNSTILE_*` + widget nas telas de login/ativar/esqueci-senha |
 | **API do Resend** (templates próprios) | `EmailSender` + outbox; hoje os e-mails saem pelo Supabase Auth | Adaptador Resend + `RESEND_API_KEY`/`EMAIL_FROM` |
 | **Cobrança (Asaas)**: pacote de dependentes, planos, painel financeiro | Tabelas `subscriptions`/`payments`/`webhook_events`, módulo `billing` (stub), rota `/api/webhooks/asaas` reservada, vagas pagas mostram "EM BREVE" | Adaptador Asaas, webhook idempotente, régua de cobrança (2 lembretes → suspende só os pagos) |

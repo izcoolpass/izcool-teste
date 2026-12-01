@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { safeAdminNext, safeAppNext } from "@/modules/mfa/domain/admin-next";
+import { safeAdminNext } from "@/modules/mfa/domain/admin-next";
 
 describe("safeAdminNext", () => {
   it("keeps internal /admin paths, with their query", () => {
@@ -23,22 +23,5 @@ describe("safeAdminNext", () => {
   it("rejects dot segments and control characters", () => {
     expect(safeAdminNext("/admin/../escola")).toBe("/admin");
     expect(safeAdminNext("/admin/x\r\nSet-Cookie: a=b")).toBe("/admin");
-  });
-});
-
-describe("safeAppNext (D154)", () => {
-  it("keeps an internal path of any area, with its query", () => {
-    expect(safeAppNext("/escola/alunos?status=ativo", "/escola")).toBe("/escola/alunos?status=ativo");
-    expect(safeAppNext("/parceiro/conta", "/parceiro")).toBe("/parceiro/conta");
-  });
-
-  it("falls back to home for the verification pages, the admin area, traversal and anything external", () => {
-    for (const bad of ["/verificacao", "/verificacao/ativar?next=/escola", "/admin", "/admin/contas", "/escola/../admin", "https://evil.example/escola", "//evil.example", "", null, undefined]) {
-      expect(safeAppNext(bad, "/escola")).toBe("/escola");
-    }
-  });
-
-  it("does not mistake a longer name for the verification pages", () => {
-    expect(safeAppNext("/verificacaox", "/rede")).toBe("/verificacaox");
   });
 });

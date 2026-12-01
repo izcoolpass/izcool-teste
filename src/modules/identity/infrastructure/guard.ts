@@ -69,8 +69,6 @@ export interface RequireActorOptions {
 
 /** D120: where a super admin without a second step goes. `/admin/verificacao` sends first-timers on to enrollment. */
 export const ADMIN_VERIFICATION_PATH = "/admin/verificacao";
-/** D154: the same step for the other areas, once the person turned it on in "Minha conta" (`mfa_required`). */
-export const APP_VERIFICATION_PATH = "/verificacao";
 
 /**
  * THE authorization gate for pages, actions and handlers: an active account, a live session and an
@@ -100,10 +98,9 @@ export async function requireActor(areas: Area | readonly Area[], options: Requi
     if (required) redirect(`${ADMIN_VERIFICATION_PATH}?next=${encodeURIComponent(await currentPath())}`);
   }
   const roles = context.profiles.flatMap((p) => (p.kind === "role" ? [p.role] : []));
-  // The second-step pages skip this too: they are where the code is typed. D154: once turned on, every sign-in asks for it.
+  // The second-step pages skip the legacy flag too: an admin must always be able to reach enrollment.
   if (!options.skipAdminMfa && mfaPolicy.requiresAal2({ roles, mfaRequired: context.account.mfaRequired }) && claims.aal !== "aal2") {
-    const base = areaOf(profile) === "admin" ? ADMIN_VERIFICATION_PATH : APP_VERIFICATION_PATH;
-    redirect(`${base}?next=${encodeURIComponent(await currentPath())}`);
+    redirect("/acesso-negado?motivo=mfa");
   }
   return {
     accountId: claims.accountId,

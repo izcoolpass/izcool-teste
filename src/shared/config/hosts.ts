@@ -91,7 +91,7 @@ const MARKETING_PASSTHROUGH = ["/brand", "/icons", "/api/health", "/api/brand-ic
 /** D124: app pages a visitor may reach by typing them on the marketing address; they go to the app address, path and query kept. */
 export const APP_PATHS_ON_MARKETING = [
   "/login", "/ativar", "/esqueci-senha", "/redefinir-senha", "/convite", "/auth", "/link-expirado", "/termos", "/acesso-negado",
-  "/muitas-tentativas", "/escolher-perfil", "/conta", "/aceite", "/escola", "/rede", "/parceiro", "/carteirinha", "/verificacao",
+  "/muitas-tentativas", "/escolher-perfil", "/conta", "/aceite", "/escola", "/rede", "/parceiro", "/carteirinha",
 ] as const;
 
 export function isSitePath(pathname: string): boolean {

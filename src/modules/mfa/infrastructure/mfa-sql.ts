@@ -38,7 +38,7 @@ export async function endOtherSessionsSql(tx: SqlExecutor, accountId: string, ke
   return rows[0]?.n ?? 0;
 }
 
-/** Drops the account's codes and stores `digests` in their place, then audits `action` (turns `mfa_required` on; on enabling, tells the person). */
+/** Drops the account's codes and stores `digests` in their place, then audits `action` (and tells the person on enabling). */
 export async function replaceCodesSql(
   tx: SqlExecutor,
   accountId: string,
@@ -48,9 +48,6 @@ export async function replaceCodesSql(
   await tx.execute(sql`delete from app.mfa_recovery_codes where account_id = ${accountId}::uuid`);
   const rows = sql.join(digests.map((digest) => sql`(${accountId}::uuid, ${digest})`), sql`, `);
   await tx.execute(sql`insert into app.mfa_recovery_codes (account_id, code_digest) values ${rows}`);
-  // D154: from now on every sign-in asks for the app code (the guard reads this flag). Set on new codes too, so an
-  // enabling whose database step failed after Auth verified the factor is repaired by "Gerar novos códigos".
-  await tx.execute(sql`update app.accounts set mfa_required = true where id = ${accountId}::uuid`);
   if (action === "account.mfa_enabled") await queueMfaNoticeSql(tx, accountId, "enabled");
   await tx.execute(sql`select app.write_audit(${action}, 'account', ${accountId}::uuid, null, null, null,
     ${JSON.stringify({ recoveryCodes: digests.length })}::text::jsonb, null)`);

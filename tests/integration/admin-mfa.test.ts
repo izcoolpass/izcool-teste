@@ -39,19 +39,6 @@ describe("app.mfa_recovery_codes (D120)", () => {
       expect(rows.map((r) => r.code_digest).sort()).toEqual([hex("a"), hex("b"), hex("c")]);
     }));
 
-  it("enabling and new codes turn mfa_required on (D154: every later sign-in asks for the code)", () =>
-    withRollback(async (tx) => {
-      const id = await adminAccount(tx);
-      const flag = async () => (await tx<{ mfa_required: boolean }[]>`select mfa_required from app.accounts where id = ${id}`)[0]!.mfa_required;
-      expect(await flag()).toBe(false);
-      await codes.replace(tx, id, [hex("a")]);
-      expect(await flag()).toBe(true);
-      await tx`update app.accounts set mfa_required = false where id = ${id}`;
-      // An enabling whose database step failed: new codes repair the flag.
-      await replaceCodesSql(executorFor(tx), id, [hex("b")], "account.mfa_codes_regenerated");
-      expect(await flag()).toBe(true);
-    }));
-
   it("a code is single use: the second spend finds nothing", () =>
     withRollback(async (tx) => {
       const id = await adminAccount(tx);

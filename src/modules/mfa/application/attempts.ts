@@ -1,9 +1,10 @@
 import { RATE_LIMITS, formatWait } from "@/modules/security";
 import { fail, ok, type Result } from "@/shared/kernel/result";
 import { parseTotpCode } from "../domain/codes";
-import { basePathOf, type MfaActor, type MfaDeps, type MfaRequest } from "./ports";
+import type { MfaActor, MfaDeps, MfaRequest } from "./ports";
 
 export const INVALID_CODE = "Código inválido.";
+const VERIFY_PATH = "/admin/verificacao";
 
 type Via = "totp" | "recovery" | "enroll";
 type LockReason = "attempts" | "daily_misses" | "limiter_unavailable";
@@ -17,7 +18,7 @@ async function lockEvent(deps: Pick<MfaDeps, "events">, actor: MfaActor, request
     actorAccountId: actor.accountId,
     ip: request.ip,
     userAgent: request.userAgent,
-    path: basePathOf(request),
+    path: VERIFY_PATH,
     metadata: { reason },
   });
 }
@@ -49,7 +50,7 @@ export async function spendAttempt(deps: Pick<MfaDeps, "limiter" | "events">, ac
 /** A wrong code: a warning event, and one hit on the daily wrong-code budget (past it, the lock is critical). */
 export async function recordMiss(deps: Pick<MfaDeps, "events" | "limiter">, actor: MfaActor, request: MfaRequest, via: Via): Promise<void> {
   await deps.events.record({
-    kind: "auth.mfa_failed", severity: "warning", statusCode: 401, actorAccountId: actor.accountId, ip: request.ip, userAgent: request.userAgent, path: basePathOf(request), metadata: { via },
+    kind: "auth.mfa_failed", severity: "warning", statusCode: 401, actorAccountId: actor.accountId, ip: request.ip, userAgent: request.userAgent, path: VERIFY_PATH, metadata: { via },
   });
   const misses = await deps.limiter.hit([{ rule: RATE_LIMITS.mfaMissAccount, key: actor.accountId }], { failClosed: true });
   if (!misses.allowed && !misses.unavailable) await lockEvent(deps, actor, request, "daily_misses");

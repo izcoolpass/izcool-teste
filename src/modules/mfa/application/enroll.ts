@@ -3,7 +3,7 @@ import { RATE_LIMITS } from "@/modules/security";
 import { fail, failFromZod, ok, type Result } from "@/shared/kernel/result";
 import { generateRecoveryCodes, parseTotpCode } from "../domain/codes";
 import { checkTotp, INVALID_CODE, recordMiss, spendAttempt } from "./attempts";
-import { basePathOf, type EnrollmentStart, type MfaActor, type MfaDeps, type MfaRequest } from "./ports";
+import type { EnrollmentStart, MfaActor, MfaDeps, MfaRequest } from "./ports";
 
 const confirmInput = z.object({ factorId: z.uuid(), code: z.string().max(20) });
 
@@ -52,7 +52,7 @@ export async function confirmEnrollment(deps: MfaDeps, actor: MfaActor, raw: z.i
 
   const recoveryCodes = generateRecoveryCodes(deps.randomBytes);
   await deps.store.enable(actor.accountId, recoveryCodes.map((c) => deps.digest(c)), request.ip);
-  await deps.events.record({ kind: "account.mfa_enabled", severity: "critical", actorAccountId: actor.accountId, ip: request.ip, userAgent: request.userAgent, path: `${basePathOf(request)}/ativar` });
+  await deps.events.record({ kind: "account.mfa_enabled", severity: "critical", actorAccountId: actor.accountId, ip: request.ip, userAgent: request.userAgent, path: "/admin/verificacao/ativar" });
   return ok({ recoveryCodes });
 }
 
@@ -62,6 +62,6 @@ export async function regenerateRecoveryCodes(deps: MfaDeps, actor: MfaActor, ra
   if (!checked.success) return checked;
   const recoveryCodes = generateRecoveryCodes(deps.randomBytes);
   await deps.store.regenerate(actor.accountId, recoveryCodes.map((c) => deps.digest(c)), request.ip);
-  await deps.events.record({ kind: "account.mfa_codes_regenerated", actorAccountId: actor.accountId, ip: request.ip, userAgent: request.userAgent, path: basePathOf(request) });
+  await deps.events.record({ kind: "account.mfa_codes_regenerated", actorAccountId: actor.accountId, ip: request.ip, userAgent: request.userAgent, path: "/admin/conta" });
   return ok({ recoveryCodes });
 }

@@ -7,8 +7,8 @@ export const noopBotChallenge: BotChallenge = {
 };
 
 /**
- * MFA policy (D154): an account flagged `mfa_required` needs aal2 on every sign-in. The flag turns on when the
- * person activates the second step in "Minha conta" (optional); the super admin is asked by D120 regardless.
+ * MFA policy seam (backlog, US2.8). Today only accounts explicitly flagged `mfa_required` would
+ * need aal2 — and no flow sets that flag yet, so nothing is enforced until TOTP enrollment ships.
  */
 export const pilotMfaPolicy: MfaPolicy = {
   requiresAal2: ({ mfaRequired }) => mfaRequired,

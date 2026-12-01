@@ -1,9 +1,10 @@
 import { fail, ok, type Result } from "@/shared/kernel/result";
 import { normalizeRecoveryCode } from "../domain/codes";
 import { recordMiss, spendAttempt } from "./attempts";
-import { basePathOf, type MfaActor, type MfaDeps, type MfaRequest } from "./ports";
+import type { MfaActor, MfaDeps, MfaRequest } from "./ports";
 
 export const INVALID_RECOVERY_CODE = "Código de recuperação inválido ou já usado.";
+export const ENROLL_PATH = "/admin/verificacao/ativar";
 
 /**
  * Lost phone: a recovery code burns, every TOTP factor goes, the other codes are revoked, and the
@@ -25,7 +26,7 @@ export async function recoverAccess(deps: MfaDeps, actor: MfaActor, raw: { code:
   }
   await deps.store.revokeRecoveryCodes(actor.accountId, request.ip, actor.sessionId ?? null);
   await deps.events.record({
-    kind: "account.mfa_recovered", severity: "critical", actorAccountId: actor.accountId, ip: request.ip, userAgent: request.userAgent, path: `${basePathOf(request)}/recuperar`,
+    kind: "account.mfa_recovered", severity: "critical", actorAccountId: actor.accountId, ip: request.ip, userAgent: request.userAgent, path: "/admin/verificacao/recuperar",
   });
-  return ok({ redirectTo: `${basePathOf(request)}/ativar` });
+  return ok({ redirectTo: ENROLL_PATH });
 }

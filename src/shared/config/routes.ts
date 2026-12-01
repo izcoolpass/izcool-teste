@@ -54,7 +54,6 @@ export const ROUTE_ACCESS: readonly RouteRule[] = [
   { prefix: "/escola", access: { kind: "area", areas: ["escola"] } },
   { prefix: "/parceiro", access: { kind: "area", areas: ["parceiro"] } },
   { prefix: "/carteirinha", access: { kind: "area", areas: ["membro"] } },
-  { prefix: "/verificacao", access: { kind: "area", areas: ["rede", "escola", "parceiro", "membro"] } }, // D154; opens at aal1, requireActor in the page
   { prefix: "/api/fotos", access: { kind: "area", areas: ["membro", "escola"] } }, // D90; requireActor in the handler
   { prefix: "/api/logos", access: { kind: "area", areas: AREAS } }, // D91; requireActor in the handler
   { prefix: "/api/lojas", access: { kind: "area", areas: AREAS } }, // D102; requireActor in the handler

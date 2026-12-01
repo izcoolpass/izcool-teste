@@ -67,9 +67,4 @@ export interface MfaActor {
 export interface MfaRequest {
   ip: string | null;
   userAgent: string | null;
-  /** Where this flow's pages live: "/admin/verificacao" (D120, the default) or "/verificacao" (D154, the other areas). */
-  basePath?: string;
 }
-
-export const ADMIN_VERIFICATION_BASE = "/admin/verificacao";
-export const basePathOf = (request: MfaRequest): string => request.basePath ?? ADMIN_VERIFICATION_BASE;

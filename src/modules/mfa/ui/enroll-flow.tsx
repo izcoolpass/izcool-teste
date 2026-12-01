@@ -2,7 +2,7 @@
 
 import { QrCode } from "lucide-react";
 import type { Route } from "next";
-import { type ReactNode, useActionState, useState } from "react";
+import { useActionState, useState } from "react";
 import { Alert } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
 import { ButtonLink } from "@/shared/ui/button-link";
@@ -22,8 +22,7 @@ type ConfirmAction = (state: FormState, data: FormData) => Promise<FormState>;
  * The page always renders this same component, even when the factor is already active (`alreadyActive`),
  * so its state (the codes shown once) survives the re-render that follows the first verification.
  */
-/** `intro` (D154): shown only before the QR code is generated, so the guide does not crowd the scan step. */
-export function EnrollFlow({ start, confirm, doneHref, alreadyActive = false, intro }: { start: StartAction; confirm: ConfirmAction; doneHref: string; alreadyActive?: boolean; intro?: ReactNode }) {
+export function EnrollFlow({ start, confirm, doneHref, alreadyActive = false }: { start: StartAction; confirm: ConfirmAction; doneHref: string; alreadyActive?: boolean }) {
   const [started, begin, starting] = useActionState(start, null);
   const [codes, setCodes] = useState<readonly string[] | null>(null);
   const step = enrollStep({ hasCodes: Boolean(codes), hasQr: Boolean(started?.success), alreadyActive });
@@ -44,7 +43,6 @@ export function EnrollFlow({ start, confirm, doneHref, alreadyActive = false, in
   if (step === "start" || !started?.success) {
     return (
       <form action={begin} className="flex flex-col gap-4">
-        {intro}
         <FormError state={started} />
         <Button type="submit" size="lg" block loading={starting}>
           <QrCode aria-hidden />

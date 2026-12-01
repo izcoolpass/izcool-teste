@@ -157,9 +157,6 @@ códigos para o suporte) em formulários e telas de erro; cadeia de auditoria ex
     exclui a própria conta em "Minha conta" com um código no e-mail (precisa do `RESEND_API_KEY` para o e-mail sair).
     Migrações `20261202000100`–`0400` aplicadas no TESTE; **produção ainda não**.
 
-17. **Feito no código (D154, branch `feat/optional-mfa`):** verificação em duas etapas opcional em "Minha conta" da
-    coordenação, da rede e da loja, com um guia antes de ativar (como funciona e quais apps instalar). Sem migração.
-
 **O que falta para cumprir o PRD** está no [PRD.md](PRD.md) §0.4: cobrança (Asaas), revisão jurídica, push e os
 outros tipos de oferta, MRR e health score, e os itens menores (impersonação, offline, vitrine).
 

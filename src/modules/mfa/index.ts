@@ -1,5 +1,5 @@
 // Domain
-export { ADMIN_HOME, APP_VERIFICATION_BASE, safeAdminNext, safeAppNext } from "./domain/admin-next";
+export { ADMIN_HOME, safeAdminNext } from "./domain/admin-next";
 export { RECOVERY_CODE_COUNT, generateRecoveryCodes, normalizeRecoveryCode, parseTotpCode } from "./domain/codes";
 
 // Use cases (called by thin Server Action adapters in src/app with `mfaDeps()`)
@@ -16,4 +16,3 @@ export { mfaDeps } from "./infrastructure/wiring";
 export { CodeForm } from "./ui/code-form";
 export { EnrollFlow } from "./ui/enroll-flow";
 export { MfaAccountPanel } from "./ui/account-panel";
-export { MfaGuide } from "./ui/mfa-guide";
