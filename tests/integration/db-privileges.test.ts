@@ -8,7 +8,7 @@ afterAll(() => sql.end({ timeout: 2 }));
 
 /** The ONLY functions a session may call (mirror of the latest lock_down_functions allowlist, 0025_db_defense.sql). */
 const SESSION_FUNCTIONS = [
-  "app.administered_network_ids", "app.administered_school_ids", "app.canonical_email", "app.catalog_partnership_ids", "app.current_account_is_active", "app.has_role",
+  "app.administered_network_ids", "app.administered_school_ids", "app.answer_nps", "app.remove_push_subscription", "app.save_push_subscription", "app.canonical_email", "app.catalog_partnership_ids", "app.current_account_is_active", "app.has_role",
   "app.is_super_admin", "app.is_valid_cpf", "app.issue_activation_codes", "app.managed_school_ids", "app.mark_notifications_read", "app.member_edit_history", "app.member_guardians", "app.member_school_ids",
   "app.my_guarded_member_ids", "app.my_household_member_ids", "app.my_member_ids", "app.my_session_context", "app.network_partner_usage", "app.network_school_staff", "app.network_unit_counts", "app.owned_partner_ids", "app.readable_school_ids",
   "app.school_notice_audience", "app.send_school_notice", "app.set_partner_status", "app.visible_partner_ids", "app.write_audit",

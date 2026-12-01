@@ -114,6 +114,10 @@ const rawSchema = z.object({
   EMAIL_FROM: optionalString.transform((v) => v ?? "Izcool pass <nao-responda@izcool.com.br>"),
   /** D118: who receives the alert mails (new server error, critical event): one address or a comma-separated list. Change it in the dashboard, no code. Unset = no alerts. */
   ALERT_EMAIL_TO: z.preprocess(alertRecipients, z.array(z.string()).optional()),
+  /** D150: Web Push (VAPID). Set both keys or neither; without them the alerts on the phone stay off and the inbox keeps working. */
+  VAPID_PUBLIC_KEY: optionalString,
+  VAPID_PRIVATE_KEY: optionalString,
+  VAPID_SUBJECT: optionalString.transform((v) => v ?? "mailto:contato@izcool.com.br"),
   ASAAS_API_KEY: optionalString,
   ASAAS_ENV: z.preprocess(blankIsUnset, z.enum(["sandbox", "production"]).optional()),
   ASAAS_WEBHOOK_TOKEN: optionalString,
@@ -128,6 +132,13 @@ export const serverEnvSchema = rawSchema.superRefine((env, ctx) => {
     issue("MAINTENANCE_BYPASS_TOKEN", "must be at least 24 characters");
   }
   if (env.CRON_SECRET && env.CRON_SECRET.length < 32) issue("CRON_SECRET", "must be at least 32 characters");
+
+  if (Boolean(env.VAPID_PUBLIC_KEY) !== Boolean(env.VAPID_PRIVATE_KEY)) {
+    issue(env.VAPID_PUBLIC_KEY ? "VAPID_PRIVATE_KEY" : "VAPID_PUBLIC_KEY", "VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY must be set together");
+  }
+  if (env.VAPID_PUBLIC_KEY && !/^[A-Za-z0-9_-]{87}$/.test(env.VAPID_PUBLIC_KEY)) issue("VAPID_PUBLIC_KEY", "must be a base64url P-256 public key (87 characters)");
+  if (env.VAPID_PRIVATE_KEY && !/^[A-Za-z0-9_-]{43}$/.test(env.VAPID_PRIVATE_KEY)) issue("VAPID_PRIVATE_KEY", "must be a base64url P-256 private key (43 characters)");
+  if (!/^(mailto:[^\s@]+@[^\s@]+|https:\/\/\S+)$/.test(env.VAPID_SUBJECT)) issue("VAPID_SUBJECT", "must be a mailto: address or an https: URL");
 
   if (env.DEMO_MODE === "on") {
     if (!env.DEMO_LOGIN_SECRET) issue("DEMO_LOGIN_SECRET", "is required when DEMO_MODE is on");

@@ -30,7 +30,7 @@ export default async function SchoolSettingsPage() {
       ) : null}
       <SettingsForm
         school={{ name: settings.schoolName, prefix: settings.prefix, logoUrl: settings.logoUrl }}
-        initial={{ brandColor: settings.brandColor, valueCaptureMode: settings.valueCaptureMode, whatsapp: settings.whatsapp }}
+        initial={{ brandColor: settings.brandColor, valueCaptureMode: settings.valueCaptureMode, whatsapp: settings.whatsapp, weeklyPushCap: settings.weeklyPushCap }}
         action={updateSettingsAction}
         readOnly={readOnly}
         terms={t}

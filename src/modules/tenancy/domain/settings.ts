@@ -41,6 +41,8 @@ export const schoolSettingsInput = z.object({
       if (!phone) ctx.addIssue({ code: "custom", message: "Informe um celular com DDD, como (11) 91234-5678." });
       return phone ?? z.NEVER;
     }),
+  /** D150: promotion alerts per person per week, across all stores (the database caps it at 7 too). */
+  weeklyPushCap: z.string().trim().regex(/^[0-7]$/, "Informe um número de 0 a 7.").transform(Number),
 });
 export type SchoolSettingsInput = z.output<typeof schoolSettingsInput>;
 

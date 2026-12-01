@@ -1,6 +1,6 @@
 import type { Route } from "next";
 import { requireActor } from "@/modules/identity";
-import { CardsBlock, DependentsBlock, OwnRankingBlock, ownStatistics, ownStatisticsActor, RhythmBlock, statisticsDeps, UsageBlock } from "@/modules/statistics";
+import { CardsBlock, CustomersBlock, DependentsBlock, NpsBlock, OwnRankingBlock, ownStatistics, ownStatisticsActor, ReportForm, reportMonthOptions, RhythmBlock, statisticsDeps, UsageBlock } from "@/modules/statistics";
 import { ChipLinks, NETWORK_PERIODS, type NetworkPeriod } from "@/modules/tenancy";
 import { Alert } from "@/shared/ui/alert";
 import { PageHeader } from "@/shared/ui/navigation";
@@ -26,11 +26,14 @@ export async function OwnStatisticsPage({ area, path, searchParams }: { area: "e
     <div className="flex flex-col gap-6">
       <PageHeader title="Estatísticas" description={`${stats.scopeName} · só números somados, sem dados pessoais de ninguém.`} />
       <ChipLinks label="Período das estatísticas" items={chips} />
+      <ReportForm action={`${path}/relatorio`} months={reportMonthOptions(new Date())} />
       {stats.cards ? <CardsBlock cards={stats.cards} /> : null}
       <UsageBlock stats={stats} />
+      <CustomersBlock stats={stats} />
       <DependentsBlock stats={stats} />
       <OwnRankingBlock stats={stats} />
       <RhythmBlock stats={stats} />
+      <NpsBlock rows={stats.nps} period={stats.period} own={stats.scope.kind === "loja"} />
     </div>
   );
 }

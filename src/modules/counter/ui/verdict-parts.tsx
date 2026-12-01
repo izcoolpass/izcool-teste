@@ -6,6 +6,7 @@ import { Badge } from "@/shared/ui/badge";
 import { cn } from "@/shared/ui/cn";
 import type { LookupCardView } from "../application/counter";
 import { denyText } from "../domain/messages";
+import type { DenyDetail } from "../domain/verdict";
 
 type Tone = "green" | "red";
 
@@ -146,7 +147,7 @@ export function Approval({ title = "Pode conceder o desconto", hint, heading = f
  * A refusal band: the reason first and plain, never accusing the person in front of the line.
  * `heading` makes the reason the page's one `<h1>`.
  */
-export function Refusal({ reason, nextAt, detail, timeZone, extra, heading = false }: { reason: Parameters<typeof denyText>[0]; nextAt?: string | null; detail?: "birthday" | "first_visit" | null; timeZone?: string; extra?: ReactNode; heading?: boolean }) {
+export function Refusal({ reason, nextAt, detail, timeZone, extra, heading = false }: { reason: Parameters<typeof denyText>[0]; nextAt?: string | null; detail?: DenyDetail | null; timeZone?: string; extra?: ReactNode; heading?: boolean }) {
   const text = denyText(reason, { nextAt: nextAt ? new Date(nextAt) : null, ...(timeZone ? { timeZone } : {}), ...(detail ? { detail } : {}) });
   return (
     <div role="alert">

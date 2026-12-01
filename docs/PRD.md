@@ -98,9 +98,9 @@ Em ordem de impacto no negócio (§10.3 diz que o pacote de dependentes é o mod
 1. **Cobrança (Asaas):** pacote de dependentes, inadimplência, "escola adimplente" no balcão, aviso de perda sem
    estorno na tela de pagamento (§4.5, §5.4, §10). Precisa da conta Asaas do dono.
 2. **Revisão jurídica** dos textos legais (D43), antes do lançamento comercial.
-3. **Push** com o teto semanal (§6.3), e os tipos de oferta que dependem dele: evento, estoque limitado,
-   reconquista, horário morto, progressiva (§6.2).
-4. **Dados:** MRR e health score do super admin (§8.1), PDF mensal e NPS (§8.5).
+3. ~~**Push** com o teto semanal (§6.3) e os tipos de oferta evento, estoque limitado, reconquista, horário morto,
+   progressiva (§6.2)~~: feito em D149 e D150. O MRR lê a cobrança, então só mostra números com o item 1.
+4. ~~**Dados:** MRR e health score do super admin (§8.1), PDF mensal e NPS (§8.5)~~: feito em D151 a D153.
 5. **Impersonação** (§2.1), **modo offline** (§5.7),
    **vitrine `/e/[slug]`**, **Google Planilha**, toque extra de "conferi a foto" (§5.3).
 

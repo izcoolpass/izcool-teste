@@ -5,6 +5,8 @@
     { "path": "/api/cron/outbox", "schedule": "0 7 * * *" },
     { "path": "/api/cron/maintenance", "schedule": "17 6 * * *" },
     { "path": "/api/cron/photos", "schedule": "37 6 * * *" },
-    { "path": "/api/cron/retention", "schedule": "17 7 * * *" }
+    { "path": "/api/cron/retention", "schedule": "17 7 * * *" },
+    { "path": "/api/cron/push", "schedule": "30 11 * * *" },
+    { "path": "/api/cron/monthly-report", "schedule": "0 12 * * *" }
   ]
 }

@@ -149,12 +149,18 @@ export const benefits = app.table("benefits", {
   endsAt: timestamp({ withTimezone: true }),
   maxRedemptions: integer(),
   redemptionsCount: integer().notNull().default(0),
+  winbackDays: smallint(),
+  progressiveEvery: smallint(),
+  progressiveDiscountValue: numeric({ precision: 10, scale: 2 }),
+  notifyMembers: boolean().notNull().default(false),
   approvalStatus: reviewStatus().notNull().default("pending"),
   status: benefitStatus().notNull().default("active"),
   createdBy: uuid(),
   reviewNote: text(),
   reviewedBy: uuid(),
   reviewedAt: timestamp({ withTimezone: true }),
+  /** D150: set when the offer first went live and was announced (push queue); never re-announced. */
+  announcedAt: timestamp({ withTimezone: true }),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 });

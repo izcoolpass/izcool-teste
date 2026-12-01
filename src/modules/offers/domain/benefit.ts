@@ -1,7 +1,10 @@
 import { z } from "zod";
 import { parseBrl } from "@/shared/domain/money";
 import { singleLineText, stripInvisible } from "@/shared/domain/text";
-import { AUDIENCES, DISCOUNT_TYPES, FLASH_MAX_DAYS, LIMIT_RULES, LIMIT_SCOPES, OFFER_TYPES, WEEKDAYS, type DiscountType, type LimitRule, type LimitScope, type OfferType } from "./types";
+import {
+  AUDIENCES, DISCOUNT_TYPES, EVENT_MAX_DAYS, FLASH_MAX_DAYS, LIMIT_RULES, LIMIT_SCOPES, OFFER_TYPES, PROGRESSIVE_MAX_EVERY, PROGRESSIVE_MIN_EVERY, STOCK_MAX, WEEKDAYS,
+  WINBACK_MAX_DAYS, WINBACK_MIN_DAYS, type DiscountType, type LimitRule, type LimitScope, type OfferType,
+} from "./types";
 
 /** US7.1 — what the store owner submits to create or edit an offer. The DB re-checks every rule. */
 
@@ -39,6 +42,25 @@ function percent(raw: string): string | null {
   return value >= 1 && value <= 100 ? value.toFixed(2) : null;
 }
 
+const PERCENT_MESSAGE = "Informe um percentual de 1 a 100.";
+const MONEY_MESSAGE = "Informe um valor entre R$ 0,01 e R$ 100.000,00.";
+
+/** The amount of a percent or fixed discount as numeric text ("20.00"), or null when it is not a usable one. */
+function amountOf(type: "percent" | "fixed", raw: string): string | null {
+  if (type === "percent") return percent(raw);
+  const cents = parseBrl(raw);
+  return cents === null || cents < 1 || cents > 10_000_000 ? null : (cents / 100).toFixed(2);
+}
+
+/** The types that live in a date window, and how long it may be (the DB trigger re-checks the length). */
+const WINDOWED = {
+  relampago: { a: "Uma oferta relâmpago", the: "A oferta relâmpago", maxDays: FLASH_MAX_DAYS },
+  evento: { a: "Um evento", the: "O evento", maxDays: EVENT_MAX_DAYS },
+} as const;
+
+/** A "horario_morto" must narrow the week, the day, or both (DB check `benefits_dead_hours`). */
+export const narrowsTheWeek = (weekdays: readonly number[], from: string | null): boolean => weekdays.length < 7 || from !== null;
+
 const raw = z.object({
   partnershipId: z.union([z.literal(""), z.uuid()]),
   title: z.string().transform(singleLineText).pipe(z.string().min(3, "Use de 3 a 80 caracteres.").max(80, "Use de 3 a 80 caracteres.")),
@@ -59,6 +81,11 @@ const raw = z.object({
   startsAt: z.string().trim(),
   endsAt: z.string().trim(),
   maxRedemptions: z.string().trim(),
+  // D149: the fields of the five newer types. Missing = "" (a form that does not carry them).
+  winbackDays: z.string().trim().default(""),
+  progressiveEvery: z.string().trim().default(""),
+  progressiveDiscountValue: z.string().default(""),
+  notifyMembers: z.string().trim().default(""),
 });
 
 export interface BenefitInput {
@@ -82,6 +109,13 @@ export interface BenefitInput {
   startsAtLocal: string | null;
   endsAtLocal: string | null;
   maxRedemptions: number | null;
+  /** reconquista: days away before the offer fits a card (30-180); null for every other type. */
+  winbackDays: number | null;
+  /** progressiva: every Nth use (2-10) gets `progressiveDiscountValue`; both null for every other type. */
+  progressiveEvery: number | null;
+  progressiveDiscountValue: string | null;
+  /** horario_morto: the store asks to warn the members when the offer is published; false for every other type. */
+  notifyMembers: boolean;
 }
 
 export const benefitInput = raw.transform((v, ctx): BenefitInput => {
@@ -106,23 +140,49 @@ export const benefitInput = raw.transform((v, ctx): BenefitInput => {
     else issue("cooldownHours", "Informe o intervalo em horas, de 1 a 8.760.");
   }
 
+  const stock = v.offerType === "estoque_limitado";
+  const stockMax = stock ? STOCK_MAX : 1_000_000;
+  const stockMessage = `Informe de 1 a ${stockMax.toLocaleString("pt-BR")}.`;
   let maxRedemptions: number | null = null;
   if (v.maxRedemptions !== "") {
-    const parsed = wholeNumber(1, 1_000_000, "Informe de 1 a 1.000.000.").safeParse(v.maxRedemptions);
+    const parsed = wholeNumber(1, stockMax, stockMessage).safeParse(v.maxRedemptions);
     if (parsed.success) maxRedemptions = parsed.data;
-    else issue("maxRedemptions", "Informe de 1 a 1.000.000.");
+    else issue("maxRedemptions", stockMessage);
+  } else if (stock) {
+    issue("maxRedemptions", `Informe quantos usos a oferta tem, de 1 a ${STOCK_MAX.toLocaleString("pt-BR")}.`);
   } else if (limitRule === "total_pool") {
     issue("maxRedemptions", "Informe quantos usos o estoque tem.");
   }
 
   let discountValue: string | null = null;
-  if (v.discountType === "percent") {
-    discountValue = percent(v.discountValue);
-    if (!discountValue) issue("discountValue", "Informe um percentual de 1 a 100.");
-  } else if (v.discountType === "fixed") {
-    const cents = parseBrl(v.discountValue);
-    if (cents === null || cents < 1 || cents > 10_000_000) issue("discountValue", "Informe um valor entre R$ 0,01 e R$ 100.000,00.");
-    else discountValue = (cents / 100).toFixed(2);
+  if (v.discountType === "percent" || v.discountType === "fixed") {
+    discountValue = amountOf(v.discountType, v.discountValue);
+    if (!discountValue) issue("discountValue", v.discountType === "percent" ? PERCENT_MESSAGE : MONEY_MESSAGE);
+  }
+
+  let winbackDays: number | null = null;
+  if (v.offerType === "reconquista") {
+    const message = `Informe de ${WINBACK_MIN_DAYS} a ${WINBACK_MAX_DAYS} dias.`;
+    const parsed = wholeNumber(WINBACK_MIN_DAYS, WINBACK_MAX_DAYS, message).safeParse(v.winbackDays);
+    if (parsed.success) winbackDays = parsed.data;
+    else issue("winbackDays", message);
+  }
+
+  let progressiveEvery: number | null = null;
+  let progressiveDiscountValue: string | null = null;
+  if (v.offerType === "progressiva") {
+    const everyMessage = `Informe de ${PROGRESSIVE_MIN_EVERY} a ${PROGRESSIVE_MAX_EVERY} usos.`;
+    const every = wholeNumber(PROGRESSIVE_MIN_EVERY, PROGRESSIVE_MAX_EVERY, everyMessage).safeParse(v.progressiveEvery);
+    if (every.success) progressiveEvery = every.data;
+    else issue("progressiveEvery", everyMessage);
+    if (v.discountType !== "percent" && v.discountType !== "fixed") {
+      issue("discountType", "A oferta progressiva usa desconto em percentual ou em reais.");
+    } else {
+      const bigger = amountOf(v.discountType, v.progressiveDiscountValue);
+      if (!bigger) issue("progressiveDiscountValue", v.discountType === "percent" ? PERCENT_MESSAGE : MONEY_MESSAGE);
+      else if (discountValue !== null && Number(bigger) <= Number(discountValue)) issue("progressiveDiscountValue", "O desconto maior precisa ser maior que o desconto normal.");
+      else progressiveDiscountValue = bigger;
+    }
   }
 
   const weekdays = [...new Set(v.weekdays.split(",").filter((d) => d !== "").map(Number))].sort();
@@ -139,10 +199,14 @@ export const benefitInput = raw.transform((v, ctx): BenefitInput => {
   if (v.startsAt !== "" && starts === null) issue("startsAt", "Informe uma data e hora válidas.");
   if (v.endsAt !== "" && ends === null) issue("endsAt", "Informe uma data e hora válidas.");
   if (starts !== null && ends !== null && starts >= ends) issue("endsAt", "O fim precisa ser depois do início.");
-  if (v.offerType === "relampago") {
-    if (v.startsAt === "") issue("startsAt", "Uma oferta relâmpago precisa de início.");
-    if (v.endsAt === "") issue("endsAt", "Uma oferta relâmpago precisa de fim.");
-    if (starts !== null && ends !== null && ends - starts > FLASH_MAX_DAYS * 24 * 60) issue("endsAt", `A oferta relâmpago dura no máximo ${FLASH_MAX_DAYS} dias.`);
+  if (v.offerType === "relampago" || v.offerType === "evento") {
+    const w = WINDOWED[v.offerType];
+    if (v.startsAt === "") issue("startsAt", `${w.a} precisa de início.`);
+    if (v.endsAt === "") issue("endsAt", `${w.a} precisa de fim.`);
+    if (starts !== null && ends !== null && ends - starts > w.maxDays * 24 * 60) issue("endsAt", `${w.the} dura no máximo ${w.maxDays} dias.`);
+  }
+  if (v.offerType === "horario_morto" && !narrowsTheWeek(weekdays, from === "" ? null : from)) {
+    issue("weekdays", "Escolha dias específicos da semana ou um horário: uma oferta para todos os dias, o dia inteiro, não é um horário morto.");
   }
 
   return {
@@ -151,6 +215,7 @@ export const benefitInput = raw.transform((v, ctx): BenefitInput => {
     audience: v.audience, limitRule, limitQty, limitScope, cooldownHours, validWeekdays: weekdays,
     validFromTime: from === "" ? null : from, validToTime: to === "" ? null : to,
     startsAtLocal: v.startsAt === "" ? null : v.startsAt, endsAtLocal: v.endsAt === "" ? null : v.endsAt, maxRedemptions,
+    winbackDays, progressiveEvery, progressiveDiscountValue, notifyMembers: v.offerType === "horario_morto" && (v.notifyMembers === "on" || v.notifyMembers === "true"),
   };
 });
 

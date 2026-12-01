@@ -21,7 +21,7 @@ export interface ModeratorActor {
 export type Moderator = ModeratorActor & { schoolId: string };
 
 /** What the database refused, in terms the use case turns into a message. */
-export type Refusal = "monthly_cap" | "flash_in_past" | "flash_too_long" | "offer_type_unavailable" | "offer_limit_fixed" | "offer_type_fixed";
+export type Refusal = "monthly_cap" | "flash_in_past" | "flash_too_long" | "event_in_past" | "event_too_long" | "offer_limit_fixed" | "offer_type_fixed";
 export type Refused = { refused: Refusal; cap?: number };
 
 export interface BenefitStore {

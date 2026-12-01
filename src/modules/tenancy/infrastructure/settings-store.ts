@@ -35,13 +35,15 @@ export interface SchoolSettingsView {
   valueCaptureMode: ValueCaptureMode;
   whatsapp: string | null;
   logoUrl: string | null;
+  /** D150: promotion alerts per person per week. */
+  weeklyPushCap: number;
 }
 
 /** The configuration screen, as the viewer's session (RLS: staff of the school). */
 export async function schoolSettings(viewer: SessionIdentity, schoolId: string): Promise<SchoolSettingsView | null> {
   const [row] = await withUserTransaction(viewer, (tx) =>
-    tx.execute<{ name: string; member_code_prefix: string; brand_color: string; value_capture_mode: ValueCaptureMode; whatsapp_number: string | null; logo_path: string | null }>(sql`
-      select s.name, s.member_code_prefix, ss.brand_color, ss.value_capture_mode::text as value_capture_mode, ss.whatsapp_number, ss.logo_path
+    tx.execute<{ name: string; member_code_prefix: string; brand_color: string; value_capture_mode: ValueCaptureMode; whatsapp_number: string | null; logo_path: string | null; weekly_push_cap: number }>(sql`
+      select s.name, s.member_code_prefix, ss.brand_color, ss.value_capture_mode::text as value_capture_mode, ss.whatsapp_number, ss.logo_path, ss.weekly_push_cap::int as weekly_push_cap
         from app.schools s join app.school_settings ss on ss.school_id = s.id
        where s.id = ${schoolId}`),
   );
@@ -53,5 +55,6 @@ export async function schoolSettings(viewer: SessionIdentity, schoolId: string):
     valueCaptureMode: row.value_capture_mode,
     whatsapp: row.whatsapp_number,
     logoUrl: row.logo_path ? logoUrl(row.logo_path) : null,
+    weeklyPushCap: Number(row.weekly_push_cap),
   };
 }

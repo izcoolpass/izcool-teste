@@ -9,7 +9,8 @@ const HINTS: Record<string, Refused["refused"]> = {
   monthly_promo_cap: "monthly_cap",
   flash_in_past: "flash_in_past",
   flash_too_long: "flash_too_long",
-  offer_type_unavailable: "offer_type_unavailable",
+  event_in_past: "event_in_past",
+  event_too_long: "event_too_long",
   offer_limit_fixed: "offer_limit_fixed",
   offer_type_fixed: "offer_type_fixed",
 };

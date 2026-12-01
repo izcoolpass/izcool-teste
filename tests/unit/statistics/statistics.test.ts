@@ -36,7 +36,7 @@ describe("statistics query", () => {
 });
 
 describe("adminStatistics", () => {
-  const data = { scopeName: null, clients: null, cards: { active: 0, activated: 0, withPhoto: 0 }, usage: { uses: { current: 0, previous: 0 }, savedCents: { current: 0, previous: 0 }, courtesies: { current: 0, previous: 0 } }, ranking: { schools: [], stores: [], offers: [] }, partnerships: { started: 0, ended: 0, paused: 0, pendingOffers: 0 }, pauses: { resumed: 0, avgPauseSeconds: null, pausedEverywhere: 0, pausedSomewhere: 0, storesPausedByAdmin: 0, pausedNow: [] } };
+  const data = { scopeName: null, clients: null, cards: { active: 0, activated: 0, withPhoto: 0 }, usage: { uses: { current: 0, previous: 0 }, savedCents: { current: 0, previous: 0 }, courtesies: { current: 0, previous: 0 } }, ranking: { schools: [], stores: [], offers: [] }, partnerships: { started: 0, ended: 0, paused: 0, pendingOffers: 0 }, pauses: { resumed: 0, avgPauseSeconds: null, pausedEverywhere: 0, pausedSomewhere: 0, storesPausedByAdmin: 0, pausedNow: [] }, business: null, health: null, nps: [] };
   const actor: StatisticsActor = { accountId: ID, isSuperAdmin: true };
 
   it("refuses anyone but the super admin before reading", async () => {

@@ -1,12 +1,14 @@
 import { BellOff } from "lucide-react";
 import type { Metadata, Route } from "next";
+import { NpsQuestion } from "@/modules/feedback";
 import { requireActor } from "@/modules/identity";
-import { InboxList, listInbox, MarkAllReadButton, NOTIFICATIONS_PAGE_SIZE, pageOf } from "@/modules/notifications";
+import { InboxList, listInbox, MarkAllReadButton, NOTIFICATIONS_PAGE_SIZE, pageOf, promotionsEnabled, PushToggle, vapidPublicKey, viewerOf } from "@/modules/notifications";
 import { Badge } from "@/shared/ui/badge";
 import { EmptyState } from "@/shared/ui/feedback";
 import Link from "next/link";
 import { PageHeader, Pagination } from "@/shared/ui/navigation";
-import { markNotificationsReadAction } from "./actions";
+import { markNotificationsReadAction, removePushSubscriptionAction, savePushSubscriptionAction } from "./actions";
+import { answerNpsAction } from "./nps-action";
 
 export const metadata: Metadata = { title: "Avisos" };
 
@@ -14,7 +16,8 @@ export const metadata: Metadata = { title: "Avisos" };
 export default async function NotificationsPage({ searchParams }: PageProps<"/carteirinha/notificacoes">) {
   const actor = await requireActor("membro");
   const page = pageOf((await searchParams).page);
-  const inbox = await listInbox(actor.accountId, page);
+  const publicKey = vapidPublicKey();
+  const [inbox, promotionsOn] = await Promise.all([listInbox(actor.accountId, page), publicKey ? promotionsEnabled(viewerOf(actor)) : true]);
 
   return (
     <div className="flex flex-col gap-6">
@@ -23,6 +26,7 @@ export default async function NotificationsPage({ searchParams }: PageProps<"/ca
         description="O resultado do que você pediu e os recados da escola. Abrir esta página não marca nada como lido."
         actions={inbox.unread > 0 ? <Badge tone="info">{inbox.unread === 1 ? "1 não lido" : `${inbox.unread} não lidos`}</Badge> : undefined}
       />
+      {publicKey ? <PushToggle publicKey={publicKey} promotionsOn={promotionsOn} save={savePushSubscriptionAction} remove={removePushSubscriptionAction} /> : null}
       {inbox.unread > 0 ? (
         <div>
           <MarkAllReadButton action={markNotificationsReadAction} />
@@ -36,7 +40,11 @@ export default async function NotificationsPage({ searchParams }: PageProps<"/ca
       ) : inbox.items.length === 0 ? (
         <EmptyState icon={<BellOff />} title="Nenhum aviso por aqui" reason="Quando uma foto, um pedido ou a escola tiver novidade para você, o aviso aparece nesta lista." />
       ) : (
-        <InboxList items={inbox.items} markRead={markNotificationsReadAction} />
+        <InboxList
+          items={inbox.items}
+          markRead={markNotificationsReadAction}
+          answer={(item) => (item.kind === "nps_request" && !item.read ? <NpsQuestion notificationId={item.id} question={item.title} action={answerNpsAction} /> : null)}
+        />
       )}
       <Pagination
         page={page}

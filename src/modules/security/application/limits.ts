@@ -50,6 +50,8 @@ export const RATE_LIMITS = {
   schoolNoticePreviewAccount: { bucket: "school_notice_preview.account", limit: 60, windowSeconds: HOUR }, // own bucket: previewing never spends the send budget
   schoolNoticeAccount: { bucket: "school_notice.account", limit: 20, windowSeconds: HOUR },
   schoolNoticeSchool: { bucket: "school_notice.school", limit: 40, windowSeconds: HOUR },
+  // Web Push (D150): turning the phone alerts on or off, per account.
+  pushSubscriptionAccount: { bucket: "push_subscription.account", limit: 30, windowSeconds: HOUR },
   // "Sou responsável por um aluno" (D136): every well-formed attempt counts, matched or not, so the form cannot
   // be used to guess card codes and birth dates. Both buckets are spent on each attempt; both fail closed.
   guardianClaimHour: { bucket: "guardian_claim.account_hour", limit: 5, windowSeconds: HOUR },

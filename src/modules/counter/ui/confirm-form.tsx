@@ -1,5 +1,6 @@
 "use client";
 
+import { TrendingUp } from "lucide-react";
 import { useActionState, useEffect, useState, useTransition } from "react";
 import { clientTerms } from "@/shared/domain/client-terms";
 import { Button } from "@/shared/ui/button";
@@ -26,6 +27,7 @@ function OfferChoice({ card, value, onChange }: { card: LookupCardView; value: s
           <span className="flex flex-col">
             <span className="text-title-md">{o.discountText} · {o.title}</span>
             <span className="text-body-md text-subtle-foreground">{o.rulesText}</span>
+            {o.note ? <span className="flex items-center gap-1.5 text-label-md text-approved"><TrendingUp aria-hidden className="size-4 shrink-0" />{o.note}</span> : null}
             {o.verdict.ok ? null : <span className="text-label-md text-denied">Não vale agora</span>}
           </span>
         </label>

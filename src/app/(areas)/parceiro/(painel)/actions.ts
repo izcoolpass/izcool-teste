@@ -1,12 +1,14 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { redirect } from "next/navigation";
 import { requireActor, type FormState } from "@/modules/identity";
 import {
   changePartnershipAsPartner, createCounterLink, createStaff, generateAccessCode, LOCATION_FORM_FIELDS, partnerActor, partnersDeps, removeLocation, removePartnerLogo, resetStaffPin, revokeCounterDevice, rotateCounterLink, saveLocation, setStaffStatus, updatePartnerProfile, updateStaff, uploadPartnerLogo,
 } from "@/modules/partners";
 import { cancelUseAsOwner, counterActor, ownerCancelDeps } from "@/modules/counter";
+import { deliverPendingPush } from "@/modules/notifications";
 import { createBenefit, offerOwner, offersDeps, setBenefitStatus, updateBenefit } from "@/modules/offers";
 import { formText } from "@/shared/kernel/form-data";
 import { fail } from "@/shared/kernel/result";
@@ -15,6 +17,9 @@ import { fail } from "@/shared/kernel/result";
 
 const PROFILE_FIELDS = ["tradeName", "legalName", "cnpj", "categoryId", "description", "phone", "whatsapp", "instagram", "website", "avgTicket"] as const;
 const DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
+
+/** D150: a published offer may have queued pushes; send them after the response, never blocking the store. */
+const sendQueuedPush = () => after(() => deliverPendingPush(100).catch(() => undefined));
 
 const fields = (data: FormData, names: readonly string[]) => Object.fromEntries(names.map((n) => [n, formText(data, n)]));
 
@@ -108,12 +113,13 @@ export async function partnershipAction(_: FormState, data: FormData): Promise<F
 /** Offers (D103). The store comes from the profile; the school and the approval come from the database. */
 const BENEFIT_FIELDS = [
   "benefitId", "partnershipId", "title", "description", "terms", "offerType", "discountType", "discountValue", "audience", "limitRule", "limitQty",
-  "limitScope", "cooldownHours", "weekdays", "validFromTime", "validToTime", "startsAt", "endsAt", "maxRedemptions",
+  "limitScope", "cooldownHours", "weekdays", "validFromTime", "validToTime", "startsAt", "endsAt", "maxRedemptions", "winbackDays", "progressiveEvery", "progressiveDiscountValue", "notifyMembers",
 ] as const;
 
 export async function createBenefitAction(_: FormState, data: FormData): Promise<FormState> {
   const result = await createBenefit(offersDeps(), offerOwner(await requireActor("parceiro")), fields(data, BENEFIT_FIELDS));
   if (!result.success) return result;
+  sendQueuedPush();
   revalidatePath("/parceiro", "layout");
   redirect(`/parceiro/ofertas?${result.data.approval === "pending" ? "criada=aguardando" : "criada=publicada"}`);
 }
@@ -121,13 +127,17 @@ export async function createBenefitAction(_: FormState, data: FormData): Promise
 export async function updateBenefitAction(_: FormState, data: FormData): Promise<FormState> {
   const result = await updateBenefit(offersDeps(), offerOwner(await requireActor("parceiro")), fields(data, BENEFIT_FIELDS));
   if (!result.success) return result;
+  sendQueuedPush();
   revalidatePath("/parceiro", "layout");
   redirect(`/parceiro/ofertas?${result.data.approval === "pending" ? "salva=aguardando" : "salva=ok"}`);
 }
 
 export async function benefitStatusAction(_: FormState, data: FormData): Promise<FormState> {
   const result = await setBenefitStatus(offersDeps(), offerOwner(await requireActor("parceiro")), fields(data, ["benefitId", "status"]));
-  if (result.success) revalidatePath("/parceiro", "layout");
+  if (result.success) {
+    sendQueuedPush();
+    revalidatePath("/parceiro", "layout");
+  }
   return result;
 }
 

@@ -1,6 +1,6 @@
 import type { Metadata, Route } from "next";
 import { requireActor } from "@/modules/identity";
-import { adminStatistics, ClientsBlock, PartnershipsBlock, PausesBlock, RankingBlock, UsageBlock, statisticsActor, statisticsDeps } from "@/modules/statistics";
+import { adminStatistics, BusinessBlock, ClientsBlock, HealthBlock, NpsBlock, PartnershipsBlock, PausesBlock, RankingBlock, UsageBlock, statisticsActor, statisticsDeps } from "@/modules/statistics";
 import { ChipLinks, NETWORK_PERIODS, type NetworkPeriod } from "@/modules/tenancy";
 import { Alert } from "@/shared/ui/alert";
 import { BackLink, PageHeader } from "@/shared/ui/navigation";
@@ -39,8 +39,11 @@ export default async function StatisticsPage({ searchParams }: PageProps<"/admin
       />
       <ChipLinks label="Período das estatísticas" items={chips} />
       <ClientsBlock stats={stats} />
+      <BusinessBlock business={stats.business} />
+      <HealthBlock health={stats.health} />
       <UsageBlock stats={stats} />
       <RankingBlock stats={stats} />
+      <NpsBlock rows={stats.nps} period={stats.period} own={false} />
       <PartnershipsBlock stats={stats} />
       <PausesBlock stats={stats} />
     </div>

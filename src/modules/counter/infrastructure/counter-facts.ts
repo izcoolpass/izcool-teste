@@ -1,8 +1,9 @@
 import { sql, type SQL } from "drizzle-orm";
-import { discountLabel, limitLabel, scheduleLabel } from "@/modules/offers";
+import { discountLabel, limitLabel, offerRuleLabel, scheduleLabel } from "@/modules/offers";
 import type { ClientKind } from "@/shared/domain/client-terms";
 import type { SqlExecutor } from "@/shared/infrastructure/db/executor";
 import type { LookupCard, OfferLine, OfferVerdictView } from "../application/ports";
+import { appliedDiscount, progressiveNote } from "../domain/progressive";
 import {
   audienceFits, benefitVerdict, cardProblems, courtesyFor, type BenefitVerdict, type CardFacts, type CourtesyReason, type DenyReason, type MemberKind, type MemberStatus, type OfferFacts, type OfferKind,
   type LimitRuleName,
@@ -82,6 +83,9 @@ export interface OfferRow {
   audience: "todos" | "alunos" | "funcionarios"; limit_rule: LimitRuleName; limit_qty: number; limit_scope: "member" | "family"; cooldown_hours: number | null;
   max_redemptions: number | null; redemptions_count: number; valid_weekdays: number[]; valid_from_time: string | null; valid_to_time: string | null;
   starts_at: string | null; ends_at: string | null; used: number; last_at: string | null; window_ends_at: string | null;
+  winback_days: number | null; progressive_every: number | null; progressive_discount_value: string | null;
+  /** Approved uses of THIS offer by THIS card, ever (only counted for progressiva; 0 otherwise). */
+  used_total: number;
 }
 
 const OFFER_COLUMNS = sql`
@@ -89,7 +93,8 @@ const OFFER_COLUMNS = sql`
   b.audience::text as audience, b.limit_rule::text as limit_rule, b.limit_qty, b.limit_scope::text as limit_scope, b.cooldown_hours,
   b.max_redemptions, b.redemptions_count, b.valid_weekdays, to_char(b.valid_from_time, 'HH24:MI') as valid_from_time,
   to_char(b.valid_to_time, 'HH24:MI') as valid_to_time, to_json(b.starts_at) #>> '{}' as starts_at, to_json(b.ends_at) #>> '{}' as ends_at,
-  u.used, to_json(u.last_at) #>> '{}' as last_at, to_json(w.ends_at) #>> '{}' as window_ends_at`;
+  b.winback_days, b.progressive_every, b.progressive_discount_value::text as progressive_discount_value,
+  u.used, to_json(u.last_at) #>> '{}' as last_at, to_json(w.ends_at) #>> '{}' as window_ends_at, t.total as used_total`;
 
 /** What this card (or its household, for family offers) already used of each offer, in the school's own calendar. */
 function usageJoins(memberId: SQL, timeZone: SQL) {
@@ -101,7 +106,11 @@ function usageJoins(memberId: SQL, timeZone: SQL) {
          and ((b.limit_scope = 'member' and r.member_id = ${memberId})
               or (b.limit_scope = 'family' and r.member_id in (select app_private.family_member_ids(${memberId}))))
          and (w.starts_at is null or r.created_at >= w.starts_at)
-    ) u on true`;
+    ) u on true
+    left join lateral (
+      select count(*)::int as total from app.redemptions r
+       where b.offer_type = 'progressiva' and r.benefit_id = b.id and r.member_id = ${memberId} and r.status = 'approved'
+    ) t on true`;
 }
 
 const LIVE_OFFER = sql`b.status = 'active' and b.approval_status = 'approved'`;
@@ -143,7 +152,7 @@ export function offerFactsOf(o: OfferRow, card: CardRow): OfferFacts {
     startsAt: date(o.starts_at), endsAt: date(o.ends_at),
     local: { weekday: card.local_dow, minutes: card.local_minutes, birthMonth: card.birth_month },
     usage: { used: o.used, lastAt: date(o.last_at), windowEndsAt: date(o.window_ends_at) },
-    firstVisit: card.visits === 0,
+    firstVisit: card.visits === 0, winbackDays: o.winback_days, lastVisitAt: date(card.last_visit_at),
   };
 }
 
@@ -156,11 +165,16 @@ export function lookupCardOf(card: CardRow, offers: readonly OfferRow[]): Lookup
   const courtesyReason: CourtesyReason | null = courtesyFor(problems);
   const lines: OfferLine[] = offers
     .filter((o) => audienceFits(o.audience, card.kind, card.holder_kind))
-    .map((o) => ({
-      benefitId: o.id, title: o.title, offerType: o.offer_type, discountText: discountLabel(o.discount_type, o.discount_value),
-      rulesText: `${limitLabel(o.limit_rule, o.limit_qty, o.limit_scope, o.cooldown_hours, o.max_redemptions)} · ${scheduleLabel(o.valid_weekdays.map(Number), o.valid_from_time, o.valid_to_time)}`,
-      verdict: viewOf(benefitVerdict(offerFactsOf(o, card), now)),
-    }));
+    .map((o) => {
+      const applied = appliedDiscount({ offerType: o.offer_type, discountValue: o.discount_value, progressiveEvery: o.progressive_every, progressiveDiscountValue: o.progressive_discount_value }, o.used_total);
+      const rule = offerRuleLabel({ offerType: o.offer_type, discountType: o.discount_type, maxRedemptions: o.max_redemptions, winbackDays: o.winback_days, progressiveEvery: o.progressive_every, progressiveDiscountValue: o.progressive_discount_value, startsAt: o.starts_at, endsAt: o.ends_at }, card.time_zone);
+      const schedule = `${limitLabel(o.limit_rule, o.limit_qty, o.limit_scope, o.cooldown_hours, o.max_redemptions)} · ${scheduleLabel(o.valid_weekdays.map(Number), o.valid_from_time, o.valid_to_time)}`;
+      return {
+        benefitId: o.id, title: o.title, offerType: o.offer_type, discountText: discountLabel(o.discount_type, applied.value), rulesText: rule ? `${schedule} · ${rule}` : schedule,
+        note: applied.bigger && applied.value ? progressiveNote(applied.nth, o.discount_type, applied.value) : null,
+        verdict: viewOf(benefitVerdict(offerFactsOf(o, card), now)),
+      };
+    });
   return {
     memberId: card.id, name: card.full_name, code: card.member_code, birthDate: card.birth_date, kind: card.kind, schoolName: card.school_name, clientKind: card.client_kind, timeZone: card.time_zone,
     validUntil: card.valid_until, photoId: card.photo_id, problems, visitNumber: card.visits + 1, lastVisitAt: card.last_visit_at,

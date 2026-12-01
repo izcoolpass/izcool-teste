@@ -26,7 +26,7 @@ const executorFor = (tx: Tx): SqlExecutor => ({
   },
 });
 
-const INPUT = { brandColor: "#0B3D91", valueCaptureMode: "real" as const, whatsapp: "+5515998765432" };
+const INPUT = { brandColor: "#0B3D91", valueCaptureMode: "real" as const, whatsapp: "+5515998765432", weeklyPushCap: 3 };
 
 async function world(tx: Tx) {
   const [coordinator, office, otherCoordinator, member, outsider] = users as [string, string, string, string, string];
@@ -42,16 +42,16 @@ async function world(tx: Tx) {
 }
 
 const settingsOf = (tx: Tx, school: string) =>
-  tx`select brand_color, value_capture_mode::text as mode, whatsapp_number, logo_path from app.school_settings where school_id = ${school}`.then((r) => r[0]);
+  tx`select brand_color, value_capture_mode::text as mode, whatsapp_number, logo_path, weekly_push_cap::int as cap from app.school_settings where school_id = ${school}`.then((r) => r[0]);
 
 describe("school configuration (D91)", () => {
   it("the coordination saves color, mode and WhatsApp, audited with before and after", () =>
     withRollback(async (tx) => {
       const w = await world(tx);
       expect(await asUser(tx, w.coordinator, (sp) => updateSettingsSql(executorFor(sp), w.school, INPUT))).toBe("ok");
-      expect(await settingsOf(tx, w.school)).toMatchObject({ brand_color: "#0B3D91", mode: "real", whatsapp_number: "+5515998765432" });
+      expect(await settingsOf(tx, w.school)).toMatchObject({ brand_color: "#0B3D91", mode: "real", whatsapp_number: "+5515998765432", cap: 3 });
       const [log] = await tx`select actor_account_id, before, after from app.audit_logs where action = 'school.settings' and entity_id = ${w.school}`;
-      expect(log).toMatchObject({ actor_account_id: w.coordinator, before: { brand_color: "#C8102E", value_capture_mode: "estimated" }, after: { brand_color: "#0B3D91", whatsapp: "+5515998765432" } });
+      expect(log).toMatchObject({ actor_account_id: w.coordinator, before: { brand_color: "#C8102E", value_capture_mode: "estimated" }, after: { brand_color: "#0B3D91", whatsapp: "+5515998765432", weekly_push_cap: 3 } });
     }));
 
   it("the office and another school's coordination change nothing", () =>

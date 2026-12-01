@@ -1,34 +1,16 @@
 import { sql, type SQL } from "drizzle-orm";
-import { NETWORK_PERIODS, REPORT_TIME_ZONE, type NetworkPeriod } from "@/modules/tenancy";
+import { REPORT_TIME_ZONE, type NetworkPeriod } from "@/modules/tenancy";
 import { decimalStringToCents } from "@/shared/domain/money";
 import type { SqlExecutor } from "@/shared/infrastructure/db/executor";
 export { isSuperAdminSql } from "@/shared/infrastructure/db/is-super-admin";
 import type { DependentsStatistics, OwnStatisticsData, Pair, RankRow, StatisticsData } from "../application/ports";
 import type { StatisticsScope } from "../domain/statistics";
+import { businessSql } from "./business-sql";
+import { healthSql } from "./health-sql";
+import { npsSql } from "./nps-sql";
+import { inCurrent, n, scoped, windowOf, windows, type Win, type WindowQuery } from "./sql-window";
 
 /** Aggregate reads of D141. Each function runs inside the caller's transaction; nothing is summed in JS. */
-
-/**
- * Current window [cs, now) and the previous one [ps, pe) of the same length. Days: N days back (as the network
- * panel). "Este mês": since the 1st in São Paulo; the previous window is the previous month up to the same elapsed time.
- */
-function windows(period: NetworkPeriod): { cs: SQL; ps: SQL; pe: SQL } {
-  const days = NETWORK_PERIODS[period].days;
-  if (days === null) {
-    const cs = sql`(date_trunc('month', now() at time zone ${REPORT_TIME_ZONE}) at time zone ${REPORT_TIME_ZONE})`;
-    const ps = sql`((date_trunc('month', now() at time zone ${REPORT_TIME_ZONE}) - interval '1 month') at time zone ${REPORT_TIME_ZONE})`;
-    return { cs, ps, pe: sql`least(${ps} + (now() - ${cs}), ${cs})` };
-  }
-  return { cs: sql`(now() - make_interval(days => ${days}))`, ps: sql`(now() - make_interval(days => ${days * 2}))`, pe: sql`(now() - make_interval(days => ${days}))` };
-}
-
-/** Filter on rows that carry school_id and/or partner_id. */
-function scoped(scope: StatisticsScope | null, school: SQL, partner: SQL): SQL {
-  if (!scope) return sql`true`;
-  if (scope.kind === "escola") return sql`${school} = ${scope.id}::uuid`;
-  if (scope.kind === "loja") return sql`${partner} = ${scope.id}::uuid`;
-  return sql`${school} in (select id from app.schools where network_id = ${scope.id}::uuid)`;
-}
 
 async function scopeNameSql(tx: SqlExecutor, scope: StatisticsScope): Promise<string | null> {
   const query = {
@@ -39,7 +21,6 @@ async function scopeNameSql(tx: SqlExecutor, scope: StatisticsScope): Promise<st
   return (await tx.execute<{ name: string }>(query))[0]?.name ?? null;
 }
 
-const n = (v: unknown) => Number(v ?? 0);
 const pair = (current: unknown, previous: unknown): Pair => ({ current: n(current), previous: n(previous) });
 
 async function clientsSql(tx: SqlExecutor): Promise<NonNullable<StatisticsData["clients"]>> {
@@ -64,16 +45,15 @@ async function cardsSql(tx: SqlExecutor, scope: StatisticsScope | null): Promise
   return { active: n(r?.active), activated: n(r?.activated), withPhoto: n(r?.with_photo) };
 }
 
-async function usageSql(tx: SqlExecutor, period: NetworkPeriod, scope: StatisticsScope | null): Promise<StatisticsData["usage"]> {
-  const { cs, ps, pe } = windows(period);
-  const cur = sql`r.created_at >= ${cs}`;
-  const prev = sql`r.created_at >= ${ps} and r.created_at < ${pe}`;
+async function usageSql(tx: SqlExecutor, w: Win, scope: StatisticsScope | null): Promise<StatisticsData["usage"]> {
+  const cur = inCurrent(sql`r.created_at`, w);
+  const prev = sql`r.created_at >= ${w.ps} and r.created_at < ${w.pe}`;
   const [r] = await tx.execute(sql`
     select (count(*) filter (where ${cur}))::int as uses_cur, (count(*) filter (where ${prev}))::int as uses_prev,
            coalesce(sum(r.saved_amount) filter (where ${cur}), 0)::text as saved_cur, coalesce(sum(r.saved_amount) filter (where ${prev}), 0)::text as saved_prev,
            (count(*) filter (where r.courtesy and ${cur}))::int as courtesy_cur, (count(*) filter (where r.courtesy and ${prev}))::int as courtesy_prev
       from app.redemptions r
-     where r.status = 'approved' and r.created_at >= ${ps} and ${scoped(scope, sql`r.school_id`, sql`r.partner_id`)}`);
+     where r.status = 'approved' and r.created_at >= ${w.ps} and ${w.ce ? sql`r.created_at < ${w.ce}` : sql`true`} and ${scoped(scope, sql`r.school_id`, sql`r.partner_id`)}`);
   return {
     uses: pair(r?.uses_cur, r?.uses_prev),
     savedCents: { current: decimalStringToCents(String(r?.saved_cur ?? "0")), previous: decimalStringToCents(String(r?.saved_prev ?? "0")) },
@@ -81,8 +61,8 @@ async function usageSql(tx: SqlExecutor, period: NetworkPeriod, scope: Statistic
   };
 }
 
-async function rankingSql(tx: SqlExecutor, period: NetworkPeriod, scope: StatisticsScope | null): Promise<StatisticsData["ranking"]> {
-  const where = sql`r.status = 'approved' and r.created_at >= ${windows(period).cs} and ${scoped(scope, sql`r.school_id`, sql`r.partner_id`)}`;
+async function rankingSql(tx: SqlExecutor, w: Win, scope: StatisticsScope | null): Promise<StatisticsData["ranking"]> {
+  const where = sql`r.status = 'approved' and ${inCurrent(sql`r.created_at`, w)} and ${scoped(scope, sql`r.school_id`, sql`r.partner_id`)}`;
   const top = (query: SQL) => tx.execute<{ id: string; name: string; detail: string | null; uses: number }>(query);
   const [schools, stores, offers] = await Promise.all([
     top(sql`select s.id, s.name, null::text as detail, count(*)::int as uses from app.redemptions r join app.schools s on s.id = r.school_id
@@ -97,10 +77,9 @@ async function rankingSql(tx: SqlExecutor, period: NetworkPeriod, scope: Statist
   return { schools: rows(schools), stores: rows(stores), offers: rows(offers) };
 }
 
-async function partnershipsSql(tx: SqlExecutor, period: NetworkPeriod, scope: StatisticsScope | null): Promise<StatisticsData["partnerships"]> {
-  const { cs } = windows(period);
+async function partnershipsSql(tx: SqlExecutor, w: Win, scope: StatisticsScope | null): Promise<StatisticsData["partnerships"]> {
   const [r] = await tx.execute(sql`
-    select (count(*) filter (where ps.started_at >= ${cs}))::int as started, (count(*) filter (where ps.ended_at >= ${cs}))::int as ended,
+    select (count(*) filter (where ${inCurrent(sql`ps.started_at`, w)}))::int as started, (count(*) filter (where ${inCurrent(sql`ps.ended_at`, w)}))::int as ended,
            (count(*) filter (where ps.status = 'paused'))::int as paused
       from app.partnerships ps where ${scoped(scope, sql`ps.school_id`, sql`ps.partner_id`)}`);
   const [b] = await tx.execute(sql`
@@ -109,8 +88,7 @@ async function partnershipsSql(tx: SqlExecutor, period: NetworkPeriod, scope: St
 }
 
 /** D142: pauses read from app.partnership_status_history (written by triggers on every status change). */
-async function pausesSql(tx: SqlExecutor, period: NetworkPeriod, scope: StatisticsScope | null): Promise<StatisticsData["pauses"]> {
-  const { cs } = windows(period);
+async function pausesSql(tx: SqlExecutor, w: Win, scope: StatisticsScope | null): Promise<StatisticsData["pauses"]> {
   const ps = scoped(scope, sql`ps.school_id`, sql`ps.partner_id`);
   const [closed, coverage, admin, now] = await Promise.all([
     // A pause closes when the next change leaves 'paused'; its length is the gap to the row that opened it.
@@ -123,7 +101,7 @@ async function pausesSql(tx: SqlExecutor, period: NetworkPeriod, scope: Statisti
         window w as (partition by h.partnership_id order by h.changed_at))
       select (count(*) filter (where previous = 'paused' and status = 'active'))::int as resumed,
              extract(epoch from avg(changed_at - prev_at) filter (where prev_status = 'paused' and status <> 'paused'))::float8 as avg_seconds
-        from t where changed_at >= ${cs}`),
+        from t where ${inCurrent(sql`changed_at`, w)}`),
     tx.execute(sql`
       select (count(*) filter (where paused > 0 and active = 0))::int as everywhere, (count(*) filter (where paused > 0 and active > 0))::int as somewhere
         from (select ps.partner_id, count(*) filter (where ps.status = 'paused') as paused, count(*) filter (where ps.status = 'active') as active
@@ -156,15 +134,19 @@ async function pausesSql(tx: SqlExecutor, period: NetworkPeriod, scope: Statisti
 export async function statisticsSql(tx: SqlExecutor, period: NetworkPeriod, scope: StatisticsScope | null): Promise<StatisticsData | null> {
   const scopeName = scope ? await scopeNameSql(tx, scope) : null;
   if (scope && scopeName === null) return null;
-  const [clients, cards, usage, ranking, partnerships, pauses] = await Promise.all([
+  const w = windows(period);
+  const [clients, cards, usage, ranking, partnerships, pauses, business, health, nps] = await Promise.all([
     scope ? Promise.resolve(null) : clientsSql(tx),
     cardsSql(tx, scope),
-    usageSql(tx, period, scope),
-    rankingSql(tx, period, scope),
-    partnershipsSql(tx, period, scope),
-    pausesSql(tx, period, scope),
+    usageSql(tx, w, scope),
+    rankingSql(tx, w, scope),
+    partnershipsSql(tx, w, scope),
+    pausesSql(tx, w, scope),
+    scope ? Promise.resolve(null) : businessSql(tx, w),
+    healthSql(tx, scope),
+    npsSql(tx, w, scope),
   ]);
-  return { scopeName, clients, cards, usage, ranking, partnerships, pauses };
+  return { scopeName, clients, cards, usage, ranking, partnerships, pauses, business, health, nps };
 }
 
 /** The role behind an own-statistics read is still active (a school role for a school, the owner for a store). */
@@ -178,8 +160,8 @@ export async function holdsScopeSql(tx: SqlExecutor, accountId: string, scope: S
 }
 
 /** Store only: approved uses per ISO weekday and per 3-hour band in the period, São Paulo time, counted in SQL. */
-async function rhythmSql(tx: SqlExecutor, period: NetworkPeriod, partnerId: string): Promise<NonNullable<OwnStatisticsData["rhythm"]>> {
-  const where = sql`r.status = 'approved' and r.created_at >= ${windows(period).cs} and r.partner_id = ${partnerId}::uuid`;
+async function rhythmSql(tx: SqlExecutor, w: Win, partnerId: string): Promise<NonNullable<OwnStatisticsData["rhythm"]>> {
+  const where = sql`r.status = 'approved' and ${inCurrent(sql`r.created_at`, w)} and r.partner_id = ${partnerId}::uuid`;
   const local = sql`(r.created_at at time zone ${REPORT_TIME_ZONE})`;
   const [days, bands] = await Promise.all([
     tx.execute<{ k: number; uses: number }>(sql`select extract(isodow from ${local})::int as k, count(*)::int as uses from app.redemptions r where ${where} group by 1`),
@@ -192,17 +174,17 @@ async function rhythmSql(tx: SqlExecutor, period: NetworkPeriod, partnerId: stri
   return { byWeekday, byBand };
 }
 
-async function staffRankingSql(tx: SqlExecutor, period: NetworkPeriod, partnerId: string): Promise<RankRow[]> {
+async function staffRankingSql(tx: SqlExecutor, w: Win, partnerId: string): Promise<RankRow[]> {
   const rows = await tx.execute<{ id: string; name: string; uses: number }>(sql`
     select st.id, st.display_name::text as name, count(*)::int as uses
       from app.redemptions r join app.partner_staff st on st.id = r.staff_id
-     where r.status = 'approved' and r.created_at >= ${windows(period).cs} and r.partner_id = ${partnerId}::uuid
+     where r.status = 'approved' and ${inCurrent(sql`r.created_at`, w)} and r.partner_id = ${partnerId}::uuid
      group by st.id, st.display_name order by uses desc, name limit 5`);
   return rows.map((r) => ({ id: r.id, name: r.name, detail: null, uses: n(r.uses) }));
 }
 
 /** D144, school only: dependents now (links and slot types) and the uses of the period by dependents against holders, all in two aggregates. */
-async function dependentsSql(tx: SqlExecutor, period: NetworkPeriod, schoolId: string): Promise<DependentsStatistics> {
+async function dependentsSql(tx: SqlExecutor, w: Win, schoolId: string): Promise<DependentsStatistics> {
   const [counts, usage] = await Promise.all([
     tx.execute(sql`
       select coalesce((select dependents_enabled from app.school_settings where school_id = ${schoolId}::uuid), false) as enabled,
@@ -218,7 +200,7 @@ async function dependentsSql(tx: SqlExecutor, period: NetworkPeriod, schoolId: s
       select (count(*) filter (where m.kind = 'dependent'))::int as dep_uses, coalesce(sum(r.saved_amount) filter (where m.kind = 'dependent'), 0)::text as dep_saved,
              (count(*) filter (where m.kind <> 'dependent'))::int as holder_uses, coalesce(sum(r.saved_amount) filter (where m.kind <> 'dependent'), 0)::text as holder_saved
         from app.redemptions r join app.members m on m.id = r.member_id
-       where r.status = 'approved' and r.school_id = ${schoolId}::uuid and r.created_at >= ${windows(period).cs}`),
+       where r.status = 'approved' and r.school_id = ${schoolId}::uuid and ${inCurrent(sql`r.created_at`, w)}`),
   ]);
   const [c, u] = [counts[0], usage[0]];
   return {
@@ -230,18 +212,31 @@ async function dependentsSql(tx: SqlExecutor, period: NetworkPeriod, schoolId: s
   };
 }
 
-/** A school's or a store's own numbers (null when the client does not exist). A store never gets card counts. */
-export async function ownStatisticsSql(tx: SqlExecutor, period: NetworkPeriod, scope: StatisticsScope): Promise<OwnStatisticsData | null> {
+/** Store only: distinct cards with an approved use in the period (a card erased since counts nowhere: its member_id is gone). */
+async function customersSql(tx: SqlExecutor, w: Win, partnerId: string): Promise<number> {
+  const [r] = await tx.execute(sql`
+    select count(distinct r.member_id)::int as customers from app.redemptions r
+     where r.status = 'approved' and ${inCurrent(sql`r.created_at`, w)} and r.partner_id = ${partnerId}::uuid`);
+  return n(r?.customers);
+}
+
+/**
+ * A school's or a store's own numbers (null when the client does not exist). A store never gets card counts.
+ * `query` is a rolling period of the screen or one whole month of the report (D153).
+ */
+export async function ownStatisticsSql(tx: SqlExecutor, query: WindowQuery, scope: StatisticsScope): Promise<OwnStatisticsData | null> {
   const scopeName = await scopeNameSql(tx, scope);
   if (scopeName === null) return null;
+  const w = windowOf(query);
+  const nps = npsSql(tx, w, scope);
   if (scope.kind === "loja") {
-    const [usage, ranking, rhythm, staff] = await Promise.all([
-      usageSql(tx, period, scope), rankingSql(tx, period, scope), rhythmSql(tx, period, scope.id), staffRankingSql(tx, period, scope.id),
+    const [usage, ranking, rhythm, staff, customers, npsRows] = await Promise.all([
+      usageSql(tx, w, scope), rankingSql(tx, w, scope), rhythmSql(tx, w, scope.id), staffRankingSql(tx, w, scope.id), customersSql(tx, w, scope.id), nps,
     ]);
-    return { scopeName, usage, cards: null, ranking: { schools: ranking.schools, stores: [], offers: ranking.offers, staff }, rhythm, dependents: null };
+    return { scopeName, usage, cards: null, ranking: { schools: ranking.schools, stores: [], offers: ranking.offers, staff }, rhythm, dependents: null, nps: npsRows, customers };
   }
-  const [cards, usage, ranking, dependents] = await Promise.all([
-    cardsSql(tx, scope), usageSql(tx, period, scope), rankingSql(tx, period, scope), dependentsSql(tx, period, scope.id),
+  const [cards, usage, ranking, dependents, npsRows] = await Promise.all([
+    cardsSql(tx, scope), usageSql(tx, w, scope), rankingSql(tx, w, scope), dependentsSql(tx, w, scope.id), nps,
   ]);
-  return { scopeName, usage, cards, ranking: { schools: [], stores: ranking.stores, offers: ranking.offers, staff: [] }, rhythm: null, dependents };
+  return { scopeName, usage, cards, ranking: { schools: [], stores: ranking.stores, offers: ranking.offers, staff: [] }, rhythm: null, dependents, nps: npsRows, customers: null };
 }

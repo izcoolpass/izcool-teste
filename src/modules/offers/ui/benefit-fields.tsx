@@ -1,6 +1,6 @@
 "use client";
 
-import { Cake, Footprints, Infinity as InfinityIcon, Zap } from "lucide-react";
+import { CalendarDays, Cake, Footprints, HeartHandshake, Hourglass, Infinity as InfinityIcon, Package, TrendingUp, Zap } from "lucide-react";
 import type { ReactNode } from "react";
 import { Card, CardHeader } from "@/shared/ui/card";
 import { Checkbox } from "@/shared/ui/checkbox";
@@ -10,16 +10,19 @@ import { SelectField } from "@/shared/ui/select-field";
 import { TextField } from "@/shared/ui/text-field";
 import { forcedLimit } from "../domain/benefit";
 import {
-  AUDIENCE_LABEL, AUDIENCES, DISCOUNT_TYPE_LABEL, DISCOUNT_TYPES, FLASH_MAX_DAYS, LIMIT_RULE_LABEL, LIMIT_RULES, LIMIT_SCOPE_LABEL, LIMIT_SCOPES,
+  AUDIENCE_LABEL, AUDIENCES, DISCOUNT_TYPE_LABEL, DISCOUNT_TYPES, EVENT_MAX_DAYS, FLASH_MAX_DAYS, LIMIT_RULE_LABEL, LIMIT_RULES, LIMIT_SCOPE_LABEL, LIMIT_SCOPES,
   OFFER_TYPE_HELP, OFFER_TYPE_LABEL, OFFER_TYPES, WEEKDAY_LONG, WEEKDAYS,
   type Audience, type DiscountType, type LimitRule, type LimitScope, type OfferType,
 } from "../domain/types";
 
 type Errors = (field: string) => string[] | undefined;
 
-const TYPE_ICON: Record<OfferType, ReactNode> = { permanente: <InfinityIcon />, relampago: <Zap />, aniversario: <Cake />, primeira_visita: <Footprints /> };
+const TYPE_ICON: Record<OfferType, ReactNode> = {
+  permanente: <InfinityIcon />, relampago: <Zap />, aniversario: <Cake />, primeira_visita: <Footprints />,
+  evento: <CalendarDays />, estoque_limitado: <Package />, reconquista: <HeartHandshake />, horario_morto: <Hourglass />, progressiva: <TrendingUp />,
+};
 
-/** The four launch types as cards. A type is chosen once: editing shows it, locked (the monthly cap counts it at creation). */
+/** The nine types as cards, each with its one-line explanation. A type is chosen once: editing shows it, locked (the monthly cap counts it at creation). */
 export function TypeSection({ value, onChange, locked, errors }: { value: OfferType; onChange: (v: OfferType) => void; locked: boolean; errors: Errors }) {
   return (
     <Card aria-labelledby="tipo-oferta">
@@ -34,11 +37,13 @@ export function TypeSection({ value, onChange, locked, errors }: { value: OfferT
   );
 }
 
-export function DiscountSection({ type, onType, value, errors }: { type: DiscountType; onType: (v: DiscountType) => void; value: string; errors: Errors }) {
+export function DiscountSection({ offerType, type, onType, value, errors }: { offerType: OfferType; type: DiscountType; onType: (v: DiscountType) => void; value: string; errors: Errors }) {
   const needsValue = type === "percent" || type === "fixed";
+  // A progressive offer raises a number, so a gift or a combo has nothing to raise.
+  const allowed = offerType === "progressiva" ? DISCOUNT_TYPES.filter((d) => d === "percent" || d === "fixed") : DISCOUNT_TYPES;
   return (
     <div className="grid gap-4 sm:grid-cols-2">
-      <SelectField name="discountType" label="Tipo de desconto" value={type} onChange={(v) => onType(v as DiscountType)} options={DISCOUNT_TYPES.map((d) => ({ value: d, label: DISCOUNT_TYPE_LABEL[d] }))} errors={errors("discountType")} />
+      <SelectField name="discountType" label="Tipo de desconto" value={type} onChange={(v) => onType(v as DiscountType)} options={allowed.map((d) => ({ value: d, label: DISCOUNT_TYPE_LABEL[d] }))} errors={errors("discountType")} />
       {type === "fixed" ? (
         <MaskedField key={type} mask="brl" name="discountValue" label="Valor do desconto (R$)" defaultValue={value} errors={errors("discountValue")} />
       ) : needsValue ? (
@@ -64,7 +69,7 @@ export function LimitSection({ type, rule, onRule, onScope, defaults, errors }: 
         <TextField name="limitQty" label="Quantos usos" defaultValue={defaults.qty} inputMode="numeric" errors={errors("limitQty")} />
       ) : null}
       {rule === "cooldown" ? <TextField name="cooldownHours" label="Intervalo entre usos (horas)" defaultValue={defaults.cooldown} inputMode="numeric" errors={errors("cooldownHours")} /> : null}
-      {rule === "total_pool" ? <TextField name="maxRedemptions" label="Estoque total de usos" defaultValue={defaults.max} inputMode="numeric" errors={errors("maxRedemptions")} /> : null}
+      {rule === "total_pool" && type !== "estoque_limitado" ? <TextField name="maxRedemptions" label="Estoque total de usos" defaultValue={defaults.max} inputMode="numeric" errors={errors("maxRedemptions")} /> : null}
     </div>
   );
 }
@@ -73,7 +78,8 @@ export function ScheduleSection({ days, onDays, type, defaults, errors }: {
   days: readonly number[]; onDays: (d: number[]) => void; type: OfferType;
   defaults: { from: string; to: string; startsAt: string; endsAt: string }; errors: Errors;
 }) {
-  const flash = type === "relampago";
+  const windowed = type === "relampago" || type === "evento";
+  const maxDays = type === "evento" ? EVENT_MAX_DAYS : FLASH_MAX_DAYS;
   return (
     <div className="flex flex-col gap-4">
       <input type="hidden" name="weekdays" value={days.join(",")} />
@@ -89,11 +95,12 @@ export function ScheduleSection({ days, onDays, type, defaults, errors }: {
         {errors("weekdays")?.map((e) => <p key={e} role="alert" className="text-[13px] text-denied">{e}</p>)}
       </fieldset>
       <div className="grid gap-4 sm:grid-cols-2">
+        {type === "horario_morto" ? <p className="text-body-md text-muted-foreground sm:col-span-2">Escolha dias específicos da semana, um horário, ou os dois: é o que faz esta oferta valer só nos momentos de pouco movimento.</p> : null}
         <TextField type="time" name="validFromTime" label="Horário: das" optional defaultValue={defaults.from} errors={errors("validFromTime")} />
         <TextField type="time" name="validToTime" label="Horário: até" optional defaultValue={defaults.to} errors={errors("validToTime")} />
-        <TextField type="datetime-local" name="startsAt" label="Começa em" optional={!flash} defaultValue={defaults.startsAt} errors={errors("startsAt")} />
-        <TextField type="datetime-local" name="endsAt" label="Termina em" optional={!flash} defaultValue={defaults.endsAt} errors={errors("endsAt")}
-          description={flash ? `No máximo ${FLASH_MAX_DAYS} dias. Vale no horário da instituição.` : "Vale no horário da instituição."} />
+        <TextField type="datetime-local" name="startsAt" label="Começa em" optional={!windowed} defaultValue={defaults.startsAt} errors={errors("startsAt")} />
+        <TextField type="datetime-local" name="endsAt" label="Termina em" optional={!windowed} defaultValue={defaults.endsAt} errors={errors("endsAt")}
+          description={windowed ? `No máximo ${maxDays} dias. Vale no horário da instituição.` : "Vale no horário da instituição."} />
       </div>
     </div>
   );

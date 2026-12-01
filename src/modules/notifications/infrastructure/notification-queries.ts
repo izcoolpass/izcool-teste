@@ -9,6 +9,8 @@ import { internalLink, NOTICE_AUDIENCES, NOTIFICATIONS_PAGE_SIZE, type NoticeAud
 
 export interface InboxItem {
   id: string;
+  /** `app.notification_kind`, e.g. "nps_request" (D152) gets an inline answer. */
+  kind: string;
   title: string;
   body: string;
   /** Internal path or null. */
@@ -27,14 +29,14 @@ export interface Inbox {
   unread: number;
 }
 
-type Row = { id: string; title: string; body: string; deep_link: string | null; read_at: string | null; created_at: string; time_zone: string | null; school_name: string | null };
+type Row = { id: string; kind: string; title: string; body: string; deep_link: string | null; read_at: string | null; created_at: string; time_zone: string | null; school_name: string | null };
 
 /** One page of the inbox (newest first, 20) with the totals; a fixed number of statements. */
 export async function listInbox(accountId: string, page: number): Promise<Inbox> {
   return withUserTransaction({ accountId }, async (tx) => {
     const [rows, counts] = await Promise.all([
       tx.execute<Row>(sql`
-        select n.id, n.title, n.body, n.deep_link, n.read_at::text as read_at, n.created_at::text as created_at, s.time_zone, s.name as school_name
+        select n.id, n.kind::text as kind, n.title, n.body, n.deep_link, n.read_at::text as read_at, n.created_at::text as created_at, s.time_zone, s.name as school_name
           from app.notifications n left join app.schools s on s.id = n.school_id
          where n.account_id = ${accountId}::uuid and n.kind <> 'courtesy_granted'
          order by n.created_at desc, n.id desc
@@ -46,7 +48,7 @@ export async function listInbox(accountId: string, page: number): Promise<Inbox>
     const [head] = [...counts];
     const several = Number(head?.schools ?? 0) > 1;
     const items = [...rows].map((r) => ({
-      id: r.id, title: r.title, body: r.body, link: internalLink(r.deep_link), read: r.read_at !== null, createdAt: r.created_at, timeZone: r.time_zone ?? DEFAULT_TIME_ZONE,
+      id: r.id, kind: r.kind, title: r.title, body: r.body, link: internalLink(r.deep_link), read: r.read_at !== null, createdAt: r.created_at, timeZone: r.time_zone ?? DEFAULT_TIME_ZONE,
       schoolName: several ? r.school_name : null,
     }));
     return { items, total: Number(head?.total ?? 0), unread: Number(head?.unread ?? 0) };

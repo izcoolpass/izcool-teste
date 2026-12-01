@@ -8,14 +8,15 @@ import type { Audience, BenefitStatus, DiscountType, LimitRule, LimitScope, Offe
 
 export type TermsRow = {
   offer_type: OfferType; discount_type: DiscountType; discount_value: string | null; audience: Audience; limit_rule: LimitRule; limit_qty: number;
-  limit_scope: LimitScope; cooldown_hours: number | null; max_redemptions: number | null; valid_weekdays: number[];
+  limit_scope: LimitScope; cooldown_hours: number | null; max_redemptions: number | null; winback_days: number | null; progressive_every: number | null;
+  progressive_discount_value: string | null; valid_weekdays: number[];
   valid_from_time: string | null; valid_to_time: string | null; starts_at: string | null; ends_at: string | null;
 };
 
 /** The columns of OfferTerms, for `b` = app.benefits. Times come back as "HH:MM", instants as ISO. */
 export const TERMS_COLUMNS = sql`
   b.offer_type::text as offer_type, b.discount_type::text as discount_type, b.discount_value::text as discount_value, b.audience::text as audience,
-  b.limit_rule::text as limit_rule, b.limit_qty, b.limit_scope::text as limit_scope, b.cooldown_hours, b.max_redemptions, b.valid_weekdays,
+  b.limit_rule::text as limit_rule, b.limit_qty, b.limit_scope::text as limit_scope, b.cooldown_hours, b.max_redemptions, b.winback_days, b.progressive_every, b.progressive_discount_value::text as progressive_discount_value, b.valid_weekdays,
   to_char(b.valid_from_time, 'HH24:MI') as valid_from_time, to_char(b.valid_to_time, 'HH24:MI') as valid_to_time,
   to_json(b.starts_at) #>> '{}' as starts_at, to_json(b.ends_at) #>> '{}' as ends_at`;
 
@@ -23,13 +24,14 @@ export function termsOf(r: TermsRow): OfferTerms {
   return {
     offerType: r.offer_type, discountType: r.discount_type, discountValue: r.discount_value, audience: r.audience, limitRule: r.limit_rule,
     limitQty: r.limit_qty, limitScope: r.limit_scope, cooldownHours: r.cooldown_hours, maxRedemptions: r.max_redemptions,
+    winbackDays: r.winback_days, progressiveEvery: r.progressive_every, progressiveDiscountValue: r.progressive_discount_value,
     validWeekdays: [...r.valid_weekdays].map(Number), validFromTime: r.valid_from_time, validToTime: r.valid_to_time, startsAt: r.starts_at, endsAt: r.ends_at,
   };
 }
 
 type StoreRow = TermsRow & {
   id: string; partnership_id: string; school_name: string; time_zone: string; title: string; description: string | null; terms: string | null;
-  status: BenefitStatus; approval: ReviewStatus; review_note: string | null; redemptions_count: number; starts_local: string | null; ends_local: string | null;
+  status: BenefitStatus; approval: ReviewStatus; review_note: string | null; redemptions_count: number; notify_members: boolean; starts_local: string | null; ends_local: string | null;
 };
 
 /** The parcerias the store can create offers for now (active ones). */
@@ -47,7 +49,7 @@ export async function storeBenefits(viewer: SessionIdentity, partnerId: string, 
   const rows = await withUserTransaction(viewer, (tx) =>
     tx.execute<StoreRow>(sql`
       select b.id, b.partnership_id, s.name as school_name, s.time_zone, b.title, b.description, b.terms, b.status::text as status,
-             b.approval_status::text as approval, b.review_note, b.redemptions_count,
+             b.approval_status::text as approval, b.review_note, b.redemptions_count, b.notify_members,
              to_char(b.starts_at at time zone s.time_zone, 'YYYY-MM-DD"T"HH24:MI') as starts_local,
              to_char(b.ends_at at time zone s.time_zone, 'YYYY-MM-DD"T"HH24:MI') as ends_local, ${TERMS_COLUMNS}
         from app.benefits b join app.schools s on s.id = b.school_id
@@ -57,7 +59,7 @@ export async function storeBenefits(viewer: SessionIdentity, partnerId: string, 
   );
   return rows.map((r) => ({
     ...termsOf(r), id: r.id, partnershipId: r.partnership_id, schoolName: r.school_name, timeZone: r.time_zone, title: r.title, description: r.description,
-    terms: r.terms, status: r.status, approval: r.approval, reviewNote: r.review_note, redemptionsCount: r.redemptions_count,
+    terms: r.terms, status: r.status, approval: r.approval, reviewNote: r.review_note, redemptionsCount: r.redemptions_count, notifyMembers: r.notify_members,
     startsAtLocal: r.starts_local, endsAtLocal: r.ends_local,
   }));
 }

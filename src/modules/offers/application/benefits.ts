@@ -1,7 +1,7 @@
 import { formatWait, RATE_LIMITS, type RateCheck } from "@/modules/security";
 import { fail, failFromZod, ok, type Result } from "@/shared/kernel/result";
 import { benefitInput, benefitStatusInput, reviewBenefitInput } from "../domain/benefit";
-import { FLASH_MAX_DAYS, type ReviewStatus } from "../domain/types";
+import { EVENT_MAX_DAYS, FLASH_MAX_DAYS, type ReviewStatus } from "../domain/types";
 import type { Moderator, ModeratorActor, OfferOwner, OfferOwnerActor, OffersDeps, Refused } from "./ports";
 
 const OWNER_ONLY = "Só o responsável pela loja cria e edita ofertas.";
@@ -55,10 +55,12 @@ function refusal({ refused, cap }: Refused): Result<never> {
       return fail("VALIDATION_FAILED", { message: "O fim da oferta relâmpago já passou.", fields: { endsAt: ["Escolha uma data de fim no futuro."] } });
     case "flash_too_long":
       return fail("VALIDATION_FAILED", { message: `A oferta relâmpago dura no máximo ${FLASH_MAX_DAYS} dias.`, fields: { endsAt: [`A oferta relâmpago dura no máximo ${FLASH_MAX_DAYS} dias.`] } });
+    case "event_in_past":
+      return fail("VALIDATION_FAILED", { message: "O fim do evento já passou.", fields: { endsAt: ["Escolha uma data de fim no futuro."] } });
+    case "event_too_long":
+      return fail("VALIDATION_FAILED", { message: `O evento dura no máximo ${EVENT_MAX_DAYS} dias.`, fields: { endsAt: [`O evento dura no máximo ${EVENT_MAX_DAYS} dias.`] } });
     case "offer_type_fixed":
       return fail("PRECONDITION_FAILED", { message: "O tipo de uma oferta não muda depois de criada. Crie uma nova oferta com o outro tipo." });
-    case "offer_type_unavailable":
-      return fail("VALIDATION_FAILED", { message: "Este tipo de oferta ainda não está disponível.", fields: { offerType: ["Escolha um dos tipos da lista."] } });
     case "offer_limit_fixed":
       return fail("VALIDATION_FAILED", { message: "Esse tipo de oferta tem um limite fixo de uso." });
   }

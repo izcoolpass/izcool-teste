@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { benefitInput, forcedLimit, localMinutes } from "@/modules/offers/domain/benefit";
+import { benefitInput, forcedLimit, localMinutes, narrowsTheWeek } from "@/modules/offers/domain/benefit";
 import { dateTimeLabel, discountLabel, limitLabel, offerTiming, scheduleLabel } from "@/modules/offers/domain/describe";
 import { refusalOf } from "@/modules/offers/infrastructure/pg-errors";
 
@@ -71,10 +71,81 @@ describe("offer input (US7.1)", () => {
   it("titles are one clean line and unknown types are refused", () => {
     expect(fields({ title: "ab" })).toEqual(["title"]);
     expect(fields({ title: "x".repeat(81) })).toEqual(["title"]);
-    expect(fields({ offerType: "evento" })).toEqual(["offerType"]);
+    expect(fields({ offerType: "sorteio" })).toEqual(["offerType"]);
     expect(benefitInput.parse(form({ title: "Café‮​ com bolo" })).title).toBe("Café com bolo");
     expect(fields({ description: "x".repeat(601) })).toEqual(["description"]);
     expect(fields({ terms: "x".repeat(1001) })).toEqual(["terms"]);
+  });
+});
+
+describe("the five newer types (D149)", () => {
+  const event = { offerType: "evento", startsAt: "2030-02-02T08:00", endsAt: "2030-02-10T22:00" };
+
+  it("evento needs both ends, the end after the start, and at most 31 days", () => {
+    expect(fields({ offerType: "evento" })).toEqual(["endsAt", "startsAt"]);
+    expect(benefitInput.parse(form(event))).toMatchObject({ offerType: "evento", startsAtLocal: "2030-02-02T08:00", endsAtLocal: "2030-02-10T22:00" });
+    expect(fields({ ...event, endsAt: "2030-02-02T08:00" })).toEqual(["endsAt"]);
+    expect(fields({ ...event, endsAt: "2030-03-05T08:00" })).toBeNull(); // 31 days exactly
+    expect(fields({ ...event, endsAt: "2030-03-05T08:01" })).toEqual(["endsAt"]);
+  });
+
+  it("estoque_limitado needs a stock of 1 to 10.000", () => {
+    const stock = { offerType: "estoque_limitado" };
+    expect(fields(stock)).toEqual(["maxRedemptions"]);
+    expect(fields({ ...stock, maxRedemptions: "0" })).toEqual(["maxRedemptions"]);
+    expect(fields({ ...stock, maxRedemptions: "10001" })).toEqual(["maxRedemptions"]);
+    expect(benefitInput.parse(form({ ...stock, maxRedemptions: "10000" })).maxRedemptions).toBe(10_000);
+    expect(benefitInput.parse(form({ ...stock, maxRedemptions: "50" })).maxRedemptions).toBe(50);
+  });
+
+  it("reconquista needs winback days from 30 to 180, and no other type keeps them", () => {
+    const winback = { offerType: "reconquista" };
+    expect(fields(winback)).toEqual(["winbackDays"]);
+    expect(fields({ ...winback, winbackDays: "29" })).toEqual(["winbackDays"]);
+    expect(fields({ ...winback, winbackDays: "181" })).toEqual(["winbackDays"]);
+    expect(benefitInput.parse(form({ ...winback, winbackDays: "30" })).winbackDays).toBe(30);
+    expect(benefitInput.parse(form({ ...winback, winbackDays: "180" })).winbackDays).toBe(180);
+    expect(benefitInput.parse(form({ winbackDays: "60" })).winbackDays).toBeNull();
+  });
+
+  it("horario_morto must narrow the week, the day, or both", () => {
+    const dead = { offerType: "horario_morto" };
+    expect(fields(dead)).toEqual(["weekdays"]);
+    expect(benefitInput.parse(form({ ...dead, weekdays: "1,2,3" })).validWeekdays).toEqual([1, 2, 3]);
+    expect(benefitInput.parse(form({ ...dead, validFromTime: "14:00", validToTime: "17:00" })).validFromTime).toBe("14:00");
+    expect(narrowsTheWeek([0, 1, 2, 3, 4, 5, 6], null)).toBe(false);
+    expect(narrowsTheWeek([0, 1, 2, 3, 4, 5, 6], "14:00")).toBe(true);
+    expect(narrowsTheWeek([1], null)).toBe(true);
+  });
+
+  it("notifyMembers is kept only for horario_morto", () => {
+    expect(benefitInput.parse(form({ offerType: "horario_morto", weekdays: "2", notifyMembers: "on" })).notifyMembers).toBe(true);
+    expect(benefitInput.parse(form({ offerType: "horario_morto", weekdays: "2" })).notifyMembers).toBe(false);
+    expect(benefitInput.parse(form({ notifyMembers: "on" })).notifyMembers).toBe(false);
+  });
+
+  it("progressiva needs every 2 to 10 uses and a bigger discount of the same kind", () => {
+    const progressive = { offerType: "progressiva", discountValue: "10", progressiveEvery: "5", progressiveDiscountValue: "30" };
+    expect(benefitInput.parse(form(progressive))).toMatchObject({ progressiveEvery: 5, progressiveDiscountValue: "30.00", discountValue: "10.00" });
+    expect(fields({ ...progressive, progressiveEvery: "1" })).toEqual(["progressiveEvery"]);
+    expect(fields({ ...progressive, progressiveEvery: "11" })).toEqual(["progressiveEvery"]);
+    expect(fields({ ...progressive, progressiveEvery: "" })).toEqual(["progressiveEvery"]);
+    expect(fields({ ...progressive, progressiveDiscountValue: "10" })).toEqual(["progressiveDiscountValue"]);
+    expect(fields({ ...progressive, progressiveDiscountValue: "5" })).toEqual(["progressiveDiscountValue"]);
+    expect(fields({ ...progressive, progressiveDiscountValue: "101" })).toEqual(["progressiveDiscountValue"]);
+    expect(fields({ ...progressive, progressiveDiscountValue: "" })).toEqual(["progressiveDiscountValue"]);
+    expect(benefitInput.parse(form({ ...progressive, discountType: "fixed", discountValue: "5,00", progressiveDiscountValue: "R$ 12,50" }))).toMatchObject({ discountValue: "5.00", progressiveDiscountValue: "12.50" });
+    expect(fields({ ...progressive, discountType: "fixed", discountValue: "5,00", progressiveDiscountValue: "5,00" })).toEqual(["progressiveDiscountValue"]);
+  });
+
+  it("progressiva takes only percent and fixed", () => {
+    const progressive = { offerType: "progressiva", progressiveEvery: "3", progressiveDiscountValue: "30" };
+    expect(fields({ ...progressive, discountType: "gift", discountValue: "" })).toEqual(["discountType"]);
+    expect(fields({ ...progressive, discountType: "combo", discountValue: "" })).toEqual(["discountType"]);
+  });
+
+  it("other types carry no progressive fields, whatever the form sent", () => {
+    expect(benefitInput.parse(form({ progressiveEvery: "5", progressiveDiscountValue: "30" }))).toMatchObject({ progressiveEvery: null, progressiveDiscountValue: null });
   });
 });
 
@@ -124,6 +195,9 @@ describe("database refusals", () => {
     expect(refusalOf({ code: "P0001", hint: "monthly_promo_cap", message: "monthly promotion cap reached (4)" })).toEqual({ refused: "monthly_cap", cap: 4 });
     expect(refusalOf({ cause: { code: "P0001", hint: "flash_too_long" } })).toEqual({ refused: "flash_too_long" });
     expect(refusalOf({ code: "P0001", hint: "offer_type_fixed" })).toEqual({ refused: "offer_type_fixed" });
+    expect(refusalOf({ code: "P0001", hint: "event_too_long" })).toEqual({ refused: "event_too_long" });
+    expect(refusalOf({ code: "P0001", hint: "event_in_past" })).toEqual({ refused: "event_in_past" });
+    expect(refusalOf({ code: "P0001", hint: "offer_type_unavailable" })).toBeNull();
     expect(refusalOf({ code: "P0001", hint: "constructor" })).toBeNull();
     expect(refusalOf({ code: "42501", hint: "flash_too_long" })).toBeNull();
     expect(refusalOf(new Error("boom"))).toBeNull();

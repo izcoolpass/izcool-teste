@@ -1,5 +1,5 @@
 /*
- * izcool pass service worker (D92). Its only job: when a page cannot load, show offline.html.
+ * izcool pass service worker (D92). Its jobs: when a page cannot load, show offline.html; show Web Push notices (D150, below).
  *
  * It NEVER stores a page that was loaded signed in, an API answer, a photo or a logo. The cache
  * holds only offline.html, offline.css, offline.js and the three brand images the page shows (static files with
@@ -45,4 +45,43 @@ self.addEventListener("fetch", (event) => {
   if (OFFLINE_FILES.includes(url.pathname) && url.pathname !== "/offline.html") {
     event.respondWith(fetch(request).catch(() => fromCache(url.pathname)));
   }
+});
+
+/*
+ * D150 — Web Push. The payload is { title, body, url } written by the server: the store and offer title and an internal
+ * link, never a member name or CPF. The worker stores nothing; it only shows the notice and opens the link.
+ */
+const FALLBACK_URL = "/carteirinha/notificacoes";
+// Same rule as the inbox deep link: an internal path only ("/x", never "//host").
+const internalPath = (value) => (typeof value === "string" && value.startsWith("/") && !value.startsWith("//") ? value : FALLBACK_URL);
+
+self.addEventListener("push", (event) => {
+  let data = {};
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch {
+    data = {};
+  }
+  const title = typeof data.title === "string" && data.title ? data.title : "izcool pass";
+  const body = typeof data.body === "string" ? data.body : "";
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      body,
+      icon: "/icons/icon-192.png",
+      badge: "/icons/monochrome-512.png",
+      data: { url: internalPath(data.url) },
+    }),
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const target = new URL(internalPath(event.notification.data && event.notification.data.url), self.location.origin);
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((windows) => {
+      const open = windows.find((client) => new URL(client.url).origin === self.location.origin);
+      if (open) return open.focus().then(() => ("navigate" in open ? open.navigate(target.href) : undefined));
+      return self.clients.openWindow(target.href);
+    }),
+  );
 });

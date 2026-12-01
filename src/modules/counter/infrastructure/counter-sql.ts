@@ -3,6 +3,7 @@ import type { SqlExecutor } from "@/shared/infrastructure/db/executor";
 import type { Attendant, CancelOutcome, ConfirmOutcome, ConfirmRequest, CounterDevice, LookupDigests, LookupOutcome, Method, RecentUse } from "../application/ports";
 import type { CounterTarget } from "../domain/identifier";
 import { DEVICE_TTL } from "./link-sql";
+import { appliedDiscount } from "../domain/progressive";
 import { computeSaving, maxPurchaseCents, purchaseMissing, type Saving } from "../domain/savings";
 import { audienceFits, benefitVerdict, cardProblems, courtesyFor } from "../domain/verdict";
 import { cardById, cardFactsOf, cardsByCode, cardsByCpf, lockedOffer, lookupCardOf, offerFactsOf, offersForCards } from "./counter-facts";
@@ -163,7 +164,9 @@ export async function confirmSql(tx: SqlExecutor, device: CounterDevice, attenda
 
   if (purchaseMissing(basis.mode, request.purchaseCents)) return { rejected: "purchase_required" };
   if (request.purchaseCents !== null && request.purchaseCents > maxPurchaseCents(basis.avgTicketCents)) return { rejected: "purchase_too_high" };
-  const saving = computeSaving({ discountType: offer.discount_type, discountValue: offer.discount_value, purchaseCents: request.purchaseCents, avgTicketCents: basis.avgTicketCents });
+  // D149: a progressive offer's bigger discount is decided here, from this card's earlier uses counted under the offer's lock.
+  const applied = appliedDiscount({ offerType: offer.offer_type, discountValue: offer.discount_value, progressiveEvery: offer.progressive_every, progressiveDiscountValue: offer.progressive_discount_value }, offer.used_total);
+  const saving = computeSaving({ discountType: offer.discount_type, discountValue: applied.value, purchaseCents: request.purchaseCents, avgTicketCents: basis.avgTicketCents });
 
   const [row] = await tx.execute<{ id: string }>(sql`
     insert into app.redemptions (school_id, partner_id, location_id, benefit_id, member_id, member_kind, member_code, staff_id, method, status,

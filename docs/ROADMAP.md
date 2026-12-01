@@ -1,6 +1,6 @@
 # Roadmap — o que está pronto, o que falta para o piloto e o que vem depois
 
-Atualizado em 2026-11-29. Este arquivo substitui o "plano de implementação" que o código e o
+Atualizado em 2026-11-30. Este arquivo substitui o "plano de implementação" que o código e o
 `CLAUDE.md` citavam como "plan §N" / "plan Phase N" e que nunca esteve no repositório. As regras de
 cada entrega estão em [DECISIONS.md](DECISIONS.md); a arquitetura, em
 [SPECKS/REBUILD-BLUEPRINT.md](../SPECKS/REBUILD-BLUEPRINT.md) §3.
@@ -157,11 +157,20 @@ códigos para o suporte) em formulários e telas de erro; cadeia de auditoria ex
     exclui a própria conta em "Minha conta" com um código no e-mail (precisa do `RESEND_API_KEY` para o e-mail sair).
     Migrações `20261202000100`–`0400` aplicadas no TESTE; **produção ainda não**.
 
-17. **Feito no código (D154, branch `feat/optional-mfa`):** verificação em duas etapas opcional em "Minha conta" da
+16. **Feito (D149–D153, branch `feat/data-push-offers`):** os 5 tipos de oferta, push com teto semanal, bloco
+    Negócio e health score do super admin, NPS de 1 toque e relatório mensal em PDF. Em 2026-11-30, na máquina com o
+    banco: migrações `20261203000100`–`0600` aplicadas no TESTE (a `0600` traz as correções da revisão do Opus:
+    reconquista com a mesma regra do balcão e 3 dias de folga, NPS sem ligação com a pessoa, pergunta de NPS que nunca
+    derruba o uso, relatório avisado nos dias 1 a 3, aparelho compartilhado passa o push para quem entrou);
+    `verify`, 571 testes de integração, build e browser check (390 e 1280 px) feitos. **Produção ainda não.**
+    Chaves novas: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (`node scripts/gen-keys.mjs --vapid`, que imprime só essas três) no
+    `.env.local` e na Vercel; sem elas o push fica desligado e o resto funciona. Push só funciona no build de
+    produção (o service worker não registra no `npm run dev`).
+17. **Feito (D154, PR #46):** verificação em duas etapas opcional em "Minha conta" da
     coordenação, da rede e da loja, com um guia antes de ativar (como funciona e quais apps instalar). Sem migração.
 
-**O que falta para cumprir o PRD** está no [PRD.md](PRD.md) §0.4: cobrança (Asaas), revisão jurídica, push e os
-outros tipos de oferta, MRR e health score, e os itens menores (impersonação, offline, vitrine).
+**O que falta para cumprir o PRD** está no [PRD.md](PRD.md) §0.4: cobrança (Asaas), revisão jurídica e os itens menores
+(impersonação, offline, vitrine). Push, os outros tipos de oferta, MRR, health score, NPS e PDF saíram com D149–D153.
 
 **Sugestões do assistente:** revisão jurídica dos textos legais (D43); uma segunda pessoa com acesso às contas;
 teste automático do balcão de ponta a ponta no Playwright; a escola ver quais lojas os alunos mais usam

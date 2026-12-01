@@ -8,11 +8,11 @@ import type { SchoolSettingsInput } from "../domain/settings";
  * trigger keep commercial settings with the platform, and every change is audited (D91).
  */
 
-type Before = { brand_color: string; value_capture_mode: string; whatsapp_number: string | null; logo_path: string | null };
+type Before = { brand_color: string; value_capture_mode: string; whatsapp_number: string | null; logo_path: string | null; weekly_push_cap: number };
 
 async function lockSettings(tx: SqlExecutor, schoolId: string): Promise<Before | null> {
   const [row] = await tx.execute<Before>(sql`
-    select brand_color, value_capture_mode::text as value_capture_mode, whatsapp_number, logo_path
+    select brand_color, value_capture_mode::text as value_capture_mode, whatsapp_number, logo_path, weekly_push_cap::int as weekly_push_cap
       from app.school_settings where school_id = ${schoolId} for update`);
   return row ?? null;
 }
@@ -27,13 +27,13 @@ export async function updateSettingsSql(tx: SqlExecutor, schoolId: string, input
   const updated = await tx.execute(sql`
     update app.school_settings
        set brand_color = ${input.brandColor}, value_capture_mode = ${input.valueCaptureMode}::app.value_capture_mode,
-           whatsapp_number = ${input.whatsapp}
+           whatsapp_number = ${input.whatsapp}, weekly_push_cap = ${input.weeklyPushCap}
      where school_id = ${schoolId}
     returning school_id`);
   if (updated.length === 0) return "not_found";
   await audit(tx, "school.settings", schoolId,
-    { brand_color: before.brand_color, value_capture_mode: before.value_capture_mode, whatsapp: before.whatsapp_number },
-    { brand_color: input.brandColor, value_capture_mode: input.valueCaptureMode, whatsapp: input.whatsapp });
+    { brand_color: before.brand_color, value_capture_mode: before.value_capture_mode, whatsapp: before.whatsapp_number, weekly_push_cap: Number(before.weekly_push_cap) },
+    { brand_color: input.brandColor, value_capture_mode: input.valueCaptureMode, whatsapp: input.whatsapp, weekly_push_cap: input.weeklyPushCap });
   return "ok";
 }
 
