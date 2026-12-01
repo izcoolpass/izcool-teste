@@ -12,7 +12,7 @@ export function ImportErrorsTable({ summary, kind }: { summary: ImportSummary; k
   const label = (field: string | null) => IMPORT_FIELDS[kind].find((f) => f.key === field)?.label ?? null;
   return (
     <section aria-labelledby="erros" className="flex flex-col gap-2">
-      <h2 id="erros" className="text-title-sm font-semibold">Linhas que não serão importadas</h2>
+      <h2 id="erros" className="text-title-md">Linhas que não serão importadas</h2>
       <p className="text-body-md text-muted-foreground">Corrija na planilha, salve de novo e gere a prévia outra vez. O número é a linha no arquivo, contando o cabeçalho como linha 1.</p>
       <DataTable
         caption="Linhas com erro"
@@ -45,7 +45,7 @@ export function ImportWarningsTable({ summary }: { summary: ImportSummary }) {
   if (summary.warnings.length === 0) return null;
   return (
     <section aria-labelledby="ajustes" className="flex flex-col gap-2">
-      <h2 id="ajustes" className="text-title-sm font-semibold">Ajustes automáticos</h2>
+      <h2 id="ajustes" className="text-title-md">Ajustes automáticos</h2>
       <p className="text-body-md text-muted-foreground">Estas linhas entram na importação. Conferimos o que foi ajustado para você.</p>
       <DataTable
         caption="Ajustes automáticos"

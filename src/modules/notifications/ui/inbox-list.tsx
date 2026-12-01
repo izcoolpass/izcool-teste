@@ -17,7 +17,7 @@ function Item({ item, markRead, answer }: { item: InboxItem; markRead: Action; a
   return (
     <li className={cn("flex flex-col gap-3 rounded-card p-4 ring-1 ring-card-ring", item.read ? "bg-card" : "bg-brand-soft")}>
       <div className="flex flex-wrap items-start justify-between gap-2">
-        <h2 className="font-display text-title-sm font-semibold">{item.title}</h2>
+        <h2 className="text-title-md">{item.title}</h2>
         {item.read ? (
           <Badge icon={<CircleCheck aria-hidden />}>Lida</Badge>
         ) : (
