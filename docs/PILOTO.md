@@ -121,7 +121,7 @@ No projeto `izcool-live`:
    | Invite user | Sua conta no Izcool pass está pronta | `invite.html` |
    | Magic link or OTP | Confirme seu e-mail no Izcool pass | `magic_link.html` |
    | Change email address | Confirme seu novo e-mail no Izcool pass | `email_change.html` |
-   | Reset password | Criar uma senha nova no Izcool pass | `recovery.html` |
+   | Reset password | Criar uma senha nova no Izcool pass | `reset_password.html` |
    | Reauthentication | Seu código de confirmação do Izcool pass | `reauthentication.html` |
 
    Em **Notifications** (avisos de segurança), ligue e cole:
