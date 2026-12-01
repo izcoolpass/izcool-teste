@@ -254,7 +254,7 @@ content_path = "./supabase/templates/invite.html"
 
 [auth.email.template.recovery]
 subject = "Criar uma senha nova no Izcool pass"
-content_path = "./supabase/templates/recovery.html"
+content_path = "./supabase/templates/reset_password.html"
 
 [auth.email.template.magic_link]
 subject = "Confirme seu e-mail no Izcool pass"
