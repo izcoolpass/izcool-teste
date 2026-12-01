@@ -36,7 +36,7 @@ npm run db:seed-volume     # opcional: "Colégio Volume" com 3.000 alunos, para 
 1. **Authentication → URL Configuration:** Site URL = URL do app (ex.: `http://localhost:3000`);
    Redirect URLs inclui `<URL do app>/**`.
 2. **Authentication → Email Templates:** cole `supabase/templates/invite.html` (Invite user),
-   `recovery.html` (Reset password) e `magic_link.html` (Magic link). Todos levam a `/auth/confirm`.
+   `reset_password.html` (Reset password) e `magic_link.html` (Magic link). Todos levam a `/auth/confirm`.
 3. **Authentication → SMTP:** sem SMTP próprio o Supabase só envia para e-mails da equipe do projeto
    (ver docs/BACKLOG.md). Login com senha e o seed funcionam sem e-mail.
 

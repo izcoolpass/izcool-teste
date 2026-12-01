@@ -12,6 +12,7 @@ pouco; **histórico** = registro congelado, só para consulta.
 | [BACKLOG.md](BACKLOG.md) | O que ficou para depois, com por que existe, o que trava e como validar | Vivo |
 | [../CLAUDE.md](../CLAUDE.md) e [../AGENTS.md](../AGENTS.md) | Regras para quem programa (humano ou IA), produção e identidade dos commits | Base |
 | [../CONTEXT.md](../CONTEXT.md) | Glossário: as palavras do produto e o sentido combinado | Base |
+| [PASTAS.md](PASTAS.md) | Árvore das pastas do repositório e para que serve cada uma | Base |
 
 ## Produto e regras
 

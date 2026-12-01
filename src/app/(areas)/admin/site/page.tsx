@@ -23,7 +23,7 @@ const fieldsOf = (keys: readonly SiteKey[], row: SiteRow): SectionField[] =>
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <details className="group rounded-card border border-border bg-card">
-      <summary className="flex min-h-11 cursor-pointer items-center px-5 py-3 text-title-sm font-semibold marker:hidden">{title}</summary>
+      <summary className="flex min-h-11 cursor-pointer items-center px-5 py-3 text-title-md marker:hidden">{title}</summary>
       <div className="flex flex-col gap-5 border-t border-border p-5">{children}</div>
     </details>
   );
