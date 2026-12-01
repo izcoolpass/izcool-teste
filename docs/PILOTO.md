@@ -106,7 +106,7 @@ No projeto `izcool-live`:
    | Campo | Valor |
    | --- | --- |
    | Sender email | `nao-responda@izcool.com.br` |
-   | Sender name | `izcool pass` |
+   | Sender name | `Izcool pass` |
    | Host / Port | `smtp.resend.com` / `465` |
    | Username | `resend` |
    | Password | a chave `izcool-live` do Resend |
@@ -117,19 +117,19 @@ No projeto `izcool-live`:
 
    | Item no painel | Assunto | Arquivo |
    | --- | --- | --- |
-   | Confirm sign up | Sua conta no izcool pass é criada pela escola | `confirmation.html` |
-   | Invite user | Sua conta no izcool pass está pronta | `invite.html` |
-   | Magic link or OTP | Confirme seu e-mail no izcool pass | `magic_link.html` |
-   | Change email address | Confirme seu novo e-mail no izcool pass | `email_change.html` |
-   | Reset password | Criar uma senha nova no izcool pass | `recovery.html` |
-   | Reauthentication | Seu código de confirmação do izcool pass | `reauthentication.html` |
+   | Confirm sign up | Sua conta no Izcool pass é criada pela escola | `confirmation.html` |
+   | Invite user | Sua conta no Izcool pass está pronta | `invite.html` |
+   | Magic link or OTP | Confirme seu e-mail no Izcool pass | `magic_link.html` |
+   | Change email address | Confirme seu novo e-mail no Izcool pass | `email_change.html` |
+   | Reset password | Criar uma senha nova no Izcool pass | `recovery.html` |
+   | Reauthentication | Seu código de confirmação do Izcool pass | `reauthentication.html` |
 
    Em **Notifications** (avisos de segurança), ligue e cole:
 
    | Item no painel | Assunto | Arquivo |
    | --- | --- | --- |
-   | Email address changed | Seu e-mail do izcool pass foi alterado | `email_changed_notification.html` |
-   | Password changed | Sua senha do izcool pass foi alterada | `password_changed_notification.html` |
+   | Email address changed | Seu e-mail do Izcool pass foi alterado | `email_changed_notification.html` |
+   | Password changed | Sua senha do Izcool pass foi alterada | `password_changed_notification.html` |
 
    O cadastro público é fechado, então o "Confirm sign up" só responde a um pedido perdido. Os outros
    avisos (telefone, login social, verificação em duas etapas) não se aplicam ao izcool pass.

@@ -249,39 +249,39 @@ otp_expiry = 900
 # Every link lands on /auth/confirm with a token_hash (interstitial, V30). The hosted projects need
 # the same templates pasted in Dashboard → Authentication → Email Templates (see README).
 [auth.email.template.invite]
-subject = "Sua conta no izcool pass está pronta"
+subject = "Sua conta no Izcool pass está pronta"
 content_path = "./supabase/templates/invite.html"
 
 [auth.email.template.recovery]
-subject = "Criar uma senha nova no izcool pass"
+subject = "Criar uma senha nova no Izcool pass"
 content_path = "./supabase/templates/recovery.html"
 
 [auth.email.template.magic_link]
-subject = "Confirme seu e-mail no izcool pass"
+subject = "Confirme seu e-mail no Izcool pass"
 content_path = "./supabase/templates/magic_link.html"
 
 # Sign-ups are closed; this only answers a stray request and points to the invite/code flows.
 [auth.email.template.confirmation]
-subject = "Sua conta no izcool pass é criada pela escola"
+subject = "Sua conta no Izcool pass é criada pela escola"
 content_path = "./supabase/templates/confirmation.html"
 
 [auth.email.template.reauthentication]
-subject = "Seu código de confirmação do izcool pass"
+subject = "Seu código de confirmação do Izcool pass"
 content_path = "./supabase/templates/reauthentication.html"
 
 [auth.email.template.email_change]
-subject = "Confirme seu novo e-mail no izcool pass"
+subject = "Confirme seu novo e-mail no Izcool pass"
 content_path = "./supabase/templates/email_change.html"
 
 # D115: the OLD address is told that the login e-mail changed.
 [auth.email.notification.email_changed]
 enabled = true
-subject = "Seu e-mail do izcool pass foi alterado"
+subject = "Seu e-mail do Izcool pass foi alterado"
 content_path = "./supabase/templates/email_changed_notification.html"
 
 [auth.email.notification.password_changed]
 enabled = true
-subject = "Sua senha do izcool pass foi alterada"
+subject = "Sua senha do Izcool pass foi alterada"
 content_path = "./supabase/templates/password_changed_notification.html"
 
 [auth.sms]

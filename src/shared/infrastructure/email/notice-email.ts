@@ -40,11 +40,16 @@ const oneLine = (value: string | undefined, max = 200) => (value ?? "").replace(
 const LOGO_PATH = "/brand/email-logo-600.png";
 
 function page(siteUrl: string, title: string, paragraphs: readonly string[], link?: { url: string; label: string }): { html: string; text: string } {
-  const logo = `<p style="margin:0 0 20px"><img src="${escapeHtml(`${siteUrl.replace(/\/+$/, "")}${LOGO_PATH}`)}" alt="Izcool pass" width="150" style="display:block;border:0;height:auto;width:150px" /></p>`;
-  const body = paragraphs.map((p) => `<p style="margin:0 0 12px">${escapeHtml(p)}</p>`).join("");
-  const anchor = link ? `<p style="margin:0 0 12px"><a href="${escapeHtml(link.url)}">${escapeHtml(link.label)}</a></p>` : "";
+  // Same layout as supabase/templates/*.html (brand v1.3): logo, white card, blue button, support footer.
+  const logo = `<tr><td style="padding:0 8px 16px"><img src="${escapeHtml(`${siteUrl.replace(/\/+$/, "")}${LOGO_PATH}`)}" alt="Izcool pass" width="150" style="display:block;border:0;height:auto;width:150px" /></td></tr>`;
+  const body = paragraphs.map((p) => `<p style="margin:0 0 16px;font-size:16px;line-height:24px">${escapeHtml(p)}</p>`).join("");
+  const button = link
+    ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 0"><tr><td style="border-radius:10px;background:#1a4bff"><a href="${escapeHtml(link.url)}" style="display:inline-block;padding:14px 28px;font-size:16px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:10px">${escapeHtml(link.label)}</a></td></tr></table>`
+    : "";
+  const card = `<tr><td style="background:#ffffff;border:1px solid #e6eaf8;border-radius:16px;padding:32px 28px"><h1 style="margin:0 0 12px;font-size:22px;line-height:28px;font-weight:800">${escapeHtml(title)}</h1>${body}${button}</td></tr>`;
+  const footer = `<tr><td style="padding:16px 8px 0;font-size:12px;line-height:18px;color:#545678">Izcool pass · carteirinha digital e rede de benefícios. Dúvidas: ${SUPPORT_CONTACT}</td></tr>`;
   return {
-    html: `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#0d0b26">${logo}<h1 style="font-size:18px;margin:0 0 16px">${escapeHtml(title)}</h1>${body}${anchor}</div>`,
+    html: `<div style="margin:0;padding:24px 12px;background:#f6f8ff;font-family:Inter,'Segoe UI',Arial,sans-serif;color:#0d0b26"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;margin:0 auto">${logo}${card}${footer}</table></div>`,
     text: [title, ...paragraphs, ...(link ? [`${link.label}: ${link.url}`] : [])].join("\n\n"),
   };
 }

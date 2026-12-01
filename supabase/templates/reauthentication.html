@@ -1,14 +1,15 @@
 <!doctype html>
 <html lang="pt-BR">
-  <body style="margin:0;padding:24px;background:#f0f0f2;font-family:Inter,Segoe UI,Arial,sans-serif;color:#1c1c1e">
-    <table role="presentation" width="100%" style="max-width:480px;margin:0 auto;background:#ffffff;border-radius:12px;padding:32px">
-      <tr><td>
-        <p style="margin:0 0 16px;font-size:20px;font-weight:800;color:#0060df">izcool pass</p>
-        <h1 style="margin:0 0 12px;font-size:20px">Confirme que é você</h1>
-        <p style="margin:0 0 16px;font-size:15px;line-height:22px">Para concluir uma alteração na sua conta, digite este código no izcool pass. Ele vale por poucos minutos e funciona uma única vez.</p>
-        <p style="margin:0 0 24px;font-size:28px;font-weight:800;letter-spacing:6px">{{ .Token }}</p>
-        <p style="margin:0;font-size:13px;line-height:18px;color:#6c6c70">Não foi você? Não passe este código para ninguém e troque sua senha em Minha conta.</p>
+  <head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><meta name="color-scheme" content="light" /><title>Confirme que é você</title></head>
+  <body style="margin:0;padding:24px 12px;background:#f6f8ff;font-family:Inter,'Segoe UI',Arial,sans-serif;color:#0d0b26">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;margin:0 auto">
+      <tr><td style="padding:0 8px 16px"><img src="{{ .SiteURL }}/brand/email-logo-600.png" alt="Izcool pass" width="150" style="display:block;border:0;height:auto;width:150px" /></td></tr>
+      <tr><td style="background:#ffffff;border:1px solid #e6eaf8;border-radius:16px;padding:32px 28px">
+        <h1 style="margin:0 0 12px;font-size:22px;line-height:28px;font-weight:800">Confirme que é você</h1>
+        <p style="margin:0 0 24px;font-size:16px;line-height:24px">Para concluir uma alteração na sua conta, digite este código no Izcool pass. Ele vale por poucos minutos e funciona uma única vez.</p>
+        <p style="margin:0 0 24px;padding:16px;background:#eef2ff;border-radius:10px;text-align:center;font-size:30px;font-weight:800;letter-spacing:8px;color:#0f2fb8">{{ .Token }}</p><p style="margin:0;font-size:14px;line-height:20px;color:#545678">Não foi você? Não passe este código para ninguém e troque sua senha em Minha conta.</p>
       </td></tr>
+      <tr><td style="padding:16px 8px 0;font-size:12px;line-height:18px;color:#545678">Izcool pass · carteirinha digital e rede de benefícios. Dúvidas: <a href="mailto:contato@izcool.com.br" style="color:#545678">contato@izcool.com.br</a></td></tr>
     </table>
   </body>
 </html>
