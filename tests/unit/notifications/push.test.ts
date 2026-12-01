@@ -51,7 +51,7 @@ describe("payload and delivery answers", () => {
       title: "Loja X: 30% off", body: "Oferta nova", url: "/carteirinha/beneficios?oferta=abc",
     });
     for (const deepLink of ["//evil.example", "https://evil.example", null]) {
-      expect(JSON.parse(pushPayload({ title: "t", body: "b", deepLink })).url).toBe("/carteirinha/notificacoes");
+      expect(JSON.parse(pushPayload({ title: "t", body: "b", deepLink })).url).toBe("/avisos");
     }
     expect(JSON.parse(pushPayload({ title: "t".repeat(300), body: "b".repeat(900), deepLink: null }))).toMatchObject({ title: "t".repeat(120), body: "b".repeat(200) });
   });
@@ -104,7 +104,7 @@ describe("save and remove use cases", () => {
 
 describe("deliverPendingPush", () => {
   const device = (id: string) => ({ id, endpoint: `https://fcm.googleapis.com/fcm/send/${id}`, p256dh: P256DH, auth: AUTH });
-  const due = (id: string, devices: string[]): DuePush => ({ notificationId: id, title: "Loja: oferta", body: "Veja no catálogo.", deepLink: "/carteirinha/beneficios", devices: devices.map(device) });
+  const due = (id: string, devices: string[]): DuePush => ({ notificationId: id, title: "Loja: oferta", body: "Veja no catálogo.", deepLink: "/carteirinha/beneficios", sendId: null, devices: devices.map(device) });
 
   function run(queue: DuePush[], answer: (id: string) => "sent" | "gone" | "failed" | "throw") {
     const sender: PushSender = {
@@ -115,14 +115,14 @@ describe("deliverPendingPush", () => {
       }),
     };
     const store = { claimDue: vi.fn(async () => queue), record: vi.fn(async () => undefined), queueAutomatic: vi.fn(async () => 7) };
-    const deps: PushDeliveryDeps = { store, sender };
+    const deps: PushDeliveryDeps = { store, sender, sign: () => "s".repeat(22) };
     return { deps, sender, store };
   }
 
   it("without VAPID keys nothing is claimed or queued", async () => {
     const store = { claimDue: vi.fn(async () => []), record: vi.fn(async () => undefined), queueAutomatic: vi.fn(async () => 1) };
-    expect(await deliverPendingPush({ store, sender: null }, 50)).toEqual({ skipped: "push_not_configured" });
-    expect(await queueAutomaticOfferPushes({ store, sender: null })).toEqual({ skipped: "push_not_configured" });
+    expect(await deliverPendingPush({ store, sender: null, sign: () => "" }, 50)).toEqual({ skipped: "push_not_configured" });
+    expect(await queueAutomaticOfferPushes({ store, sender: null, sign: () => "" })).toEqual({ skipped: "push_not_configured" });
     expect(store.claimDue).not.toHaveBeenCalled();
     expect(store.queueAutomatic).not.toHaveBeenCalled();
   });
@@ -132,14 +132,14 @@ describe("deliverPendingPush", () => {
     expect(await deliverPendingPush(deps, 100)).toEqual({ claimed: 2, delivered: 1, failed: 2, removed: 1 });
     expect(sender.send).toHaveBeenCalledTimes(4);
     expect(JSON.parse((vi.mocked(sender.send).mock.calls[0]![1]))).toEqual({ title: "Loja: oferta", body: "Veja no catálogo.", url: "/carteirinha/beneficios" });
-    expect(store.record).toHaveBeenCalledWith({ succeeded: ["ok"], failed: ["flaky", "boom"], gone: ["dead"] });
+    expect(store.record).toHaveBeenCalledWith({ succeeded: ["ok"], failed: ["flaky", "boom"], gone: ["dead"] }, []);
   });
 
   it("a device in two notices counts once; a success beats a failure for the same device", async () => {
     let calls = 0;
     const { deps, store } = run([due("n1", ["phone"]), due("n2", ["phone"])], () => (calls++ === 0 ? "failed" : "sent"));
     expect(await deliverPendingPush(deps, 100)).toEqual({ claimed: 2, delivered: 1, failed: 0, removed: 0 });
-    expect(store.record).toHaveBeenCalledWith({ succeeded: ["phone"], failed: [], gone: [] });
+    expect(store.record).toHaveBeenCalledWith({ succeeded: ["phone"], failed: [], gone: [] }, []);
   });
 
   it("notices of accounts with no device are claimed (so they are not retried) and record nothing", async () => {

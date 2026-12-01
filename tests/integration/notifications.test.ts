@@ -194,7 +194,7 @@ it("a deep link cannot point at another host", () =>
   }));
 
 const notice = (tx: Tx, accountId: string, school: string, audience: string, title = "Reunião de pais") =>
-  asUser(tx, accountId, (sp) => sp<{ status: string; recipients: number }[]>`select status, recipients from app.send_school_notice(${school}::uuid, ${title}, 'Sábado às 9h.', ${audience})`);
+  asUser(tx, accountId, (sp) => sp<{ status: string; recipients: number }[]>`select status, recipients from app.send_school_notice(${school}::uuid, ${title}, 'Sábado às 9h.', ${audience}, false)`);
 
 describe("school notice", () => {
   const preview = (tx: Tx, accountId: string, school: string, audience: string) =>
@@ -245,9 +245,9 @@ describe("school notice", () => {
       await expectPgError(notice(tx, w.other, w.school, "all"), PERMISSION_DENIED);
       await assignRole(tx, w.guardianA, "super_admin");
       await expectPgError(notice(tx, w.guardianA, w.school, "all"), PERMISSION_DENIED);
-      await expectPgError(asUser(tx, w.admin, (sp) => sp`select * from app.send_school_notice(null::uuid, 'Titulo', 'Texto', 'all')`), PERMISSION_DENIED);
-      await expectPgError(asUser(tx, w.admin, (sp) => sp`select * from app.send_school_notice(${w.school}::uuid, null, 'Texto', 'all')`), "22023");
-      await expectPgError(asUser(tx, w.admin, (sp) => sp`select * from app.send_school_notice(${w.school}::uuid, 'Titulo', null, 'all')`), "22023");
+      await expectPgError(asUser(tx, w.admin, (sp) => sp`select * from app.send_school_notice(null::uuid, 'Titulo', 'Texto', 'all', false)`), PERMISSION_DENIED);
+      await expectPgError(asUser(tx, w.admin, (sp) => sp`select * from app.send_school_notice(${w.school}::uuid, null, 'Texto', 'all', false)`), "22023");
+      await expectPgError(asUser(tx, w.admin, (sp) => sp`select * from app.send_school_notice(${w.school}::uuid, 'Titulo', null, 'all', false)`), "22023");
       await expectPgError(asUser(tx, w.admin, (sp) => sp`insert into app.notifications (account_id, kind, title, body) values (${w.owner}, 'school_notice', 'Falso', 'Falso')`), PERMISSION_DENIED);
     }));
 });

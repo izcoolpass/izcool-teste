@@ -29,7 +29,7 @@ function worker(network: (request: Request) => Promise<Response>) {
   };
   const caches = {
     open: vi.fn(async () => cache),
-    keys: vi.fn(async () => ["izcool-offline-v2", "izcool-offline-v3"]),
+    keys: vi.fn(async () => ["izcool-offline-v2", "izcool-offline-v4"]),
     delete: vi.fn(async () => true),
     match: vi.fn(async (key: string) => store.get(key)?.clone()),
   };
@@ -120,6 +120,6 @@ describe("service worker (D92)", () => {
     const sw = worker(online);
     await sw.activate();
     expect(sw.caches.delete).toHaveBeenCalledWith("izcool-offline-v2");
-    expect(sw.caches.delete).not.toHaveBeenCalledWith("izcool-offline-v3");
+    expect(sw.caches.delete).not.toHaveBeenCalledWith("izcool-offline-v4");
   });
 });

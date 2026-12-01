@@ -6,7 +6,7 @@
  * no data, fetched without cookies). The member's carteirinha salva (D93) lives in the page's own storage, written by the
  * card screen and erased at sign-in; it never holds a photo or a CPF. Bump VERSION to replace the cache.
  */
-const VERSION = "3";
+const VERSION = "4";
 const CACHE = `izcool-offline-v${VERSION}`;
 const OFFLINE_FILES = ["/offline.html", "/offline.css", "/offline.js", "/brand/izcool-pass-logo.svg", "/brand/izcool-pass-logo-negativo.svg", "/brand/zeca.svg"];
 
@@ -48,12 +48,25 @@ self.addEventListener("fetch", (event) => {
 });
 
 /*
- * D150 — Web Push. The payload is { title, body, url } written by the server: the store and offer title and an internal
+ * D150 — Web Push. The payload is { title, body, url, sid, sig } written by the server: the store and offer title and an internal
  * link, never a member name or CPF. The worker stores nothing; it only shows the notice and opens the link.
+ * D155: sid (send id) and sig (server signature) are echoed to /api/push/signal as "displayed" and "clicked": counted per send,
+ * never tied to a person, no cookie. Failures are swallowed.
  */
-const FALLBACK_URL = "/carteirinha/notificacoes";
+const FALLBACK_URL = "/avisos";
 // Same rule as the inbox deep link: an internal path only ("/x", never "//host").
 const internalPath = (value) => (typeof value === "string" && value.startsWith("/") && !value.startsWith("//") ? value : FALLBACK_URL);
+
+const signal = (sid, sig, kind) => {
+  if (typeof sid !== "string" || typeof sig !== "string") return Promise.resolve();
+  return fetch("/api/push/signal", {
+    method: "POST",
+    credentials: "omit",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ sid, sig, signal: kind }),
+    keepalive: true,
+  }).catch(() => undefined);
+};
 
 self.addEventListener("push", (event) => {
   let data = {};
@@ -69,16 +82,18 @@ self.addEventListener("push", (event) => {
       body,
       icon: "/icons/icon-192.png",
       badge: "/icons/monochrome-512.png",
-      data: { url: internalPath(data.url) },
-    }),
+      data: { url: internalPath(data.url), sid: data.sid, sig: data.sig },
+    }).then(() => signal(data.sid, data.sig, "displayed")).catch(() => undefined),
   );
 });
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
+  const info = event.notification.data || {};
+  const counted = signal(info.sid, info.sig, "clicked");
   const target = new URL(internalPath(event.notification.data && event.notification.data.url), self.location.origin);
   event.waitUntil(
-    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((windows) => {
+    counted.then(() => self.clients.matchAll({ type: "window", includeUncontrolled: true })).then((windows) => {
       const open = windows.find((client) => new URL(client.url).origin === self.location.origin);
       if (open) return open.focus().then(() => ("navigate" in open ? open.navigate(target.href) : undefined));
       return self.clients.openWindow(target.href);

@@ -69,6 +69,8 @@ export const schoolSettings = app.table("school_settings", {
   promoApprovalMode: promoApprovalMode().notNull().default("auto"),
   monthlyPromoCap: smallint().notNull().default(4),
   weeklyPushCap: smallint().notNull().default(2),
+  /** D155: the super admin froze the weekly cap; the school cannot edit it. */
+  pushCapLocked: boolean().notNull().default(false),
   whatsappNumber: text(),
   createdAt: createdAt(),
   updatedAt: updatedAt(),

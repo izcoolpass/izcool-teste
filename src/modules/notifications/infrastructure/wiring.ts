@@ -1,11 +1,17 @@
 import "server-only";
 import type { Actor } from "@/modules/identity";
 import { rateLimiter } from "@/modules/security";
+import type { PlatformNoticeDeps } from "../application/platform-ports";
 import type { NoticeActor, NotificationDeps, Viewer } from "../application/ports";
 import { notificationStore } from "./notification-store";
+import { platformNoticeStore } from "./platform-store";
 
 export function notificationDeps(): NotificationDeps {
   return { store: notificationStore, limiter: rateLimiter };
+}
+
+export function platformNoticeDeps(): PlatformNoticeDeps {
+  return { store: platformNoticeStore, limiter: rateLimiter };
 }
 
 export function viewerOf(actor: Actor): Viewer {

@@ -26,10 +26,10 @@ export const notificationStore: NotificationStore = {
 
   send: (actor, schoolId, notice) =>
     withUserTransaction(identity(actor), async (tx): Promise<SendOutcome> => {
-      const [row] = await executorOf(tx).execute<{ status: string; recipients: number }>(
-        sql`select status, recipients from app.send_school_notice(${schoolId}::uuid, ${notice.title}::text, ${notice.body}::text, ${notice.audience}::text)`,
+      const [row] = await executorOf(tx).execute<{ status: string; recipients: number; push_queued: number }>(
+        sql`select status, recipients, push_queued from app.send_school_notice(${schoolId}::uuid, ${notice.title}::text, ${notice.body}::text, ${notice.audience}::text, ${notice.push}::boolean)`,
       );
-      if (row?.status === "ok") return { status: "ok", recipients: Number(row.recipients) };
-      return { status: row?.status === "cap" ? "cap" : "empty" };
+      if (row?.status === "ok") return { status: "ok", recipients: Number(row.recipients), pushQueued: Number(row.push_queued) };
+      return { status: row?.status === "cap" || row?.status === "push_cap" ? row.status : "empty" };
     }),
 };

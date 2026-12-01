@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { Alert } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
 import { Card, CardHeader } from "@/shared/ui/card";
+import { Checkbox } from "@/shared/ui/checkbox";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { FormError, fieldErrors, type FormState } from "@/shared/ui/form-status";
 import { SelectField } from "@/shared/ui/select-field";
@@ -17,7 +18,7 @@ type Action = (state: FormState, data: FormData) => Promise<FormState>;
 type Terms = Pick<ClientTerms, "Students" | "Employees" | "students">;
 
 /** D145 — write a notice; the number of accounts it reaches is shown before the coordination confirms. Disabled once the week's cap is spent. */
-export function SchoolNoticeForm({ terms, usedThisWeek, preview, send }: { terms: Terms; usedThisWeek: number; preview: Action; send: Action }) {
+export function SchoolNoticeForm({ terms, usedThisWeek, pushUsed = false, preview, send }: { terms: Terms; usedThisWeek: number; /** D155: this week's push notice is already spent. */ pushUsed?: boolean; preview: Action; send: Action }) {
   const [audience, setAudience] = useState<NoticeAudience>("all");
   const [draft, setDraft] = useState<FormData | null>(null);
   const [recipients, setRecipients] = useState(0);
@@ -47,14 +48,17 @@ export function SchoolNoticeForm({ terms, usedThisWeek, preview, send }: { terms
         setDraft(null);
         setAudience("all");
         setFormKey((k) => k + 1);
-        toast.success("Aviso enviado.");
+        const askedPush = draft.get("push") !== null;
+        const pushed = (result.data as { pushQueued?: number }).pushQueued ?? 0;
+        // Paused by the platform (D155) or everyone over the weekly cap: the notice reached the inbox only.
+        toast.success(askedPush && pushed === 0 ? "Aviso enviado só para a caixa de avisos: o push está pausado ou todos já atingiram o limite da semana." : "Aviso enviado.");
       } else setDraft(null);
     });
   };
 
   return (
     <Card aria-labelledby="notice-form-title">
-      <CardHeader id="notice-form-title" title="Novo aviso" description={`Chega na caixa de avisos do app. Sem link e sem e-mail. ${NOTICE_WEEKLY_CAP} por semana (${usedThisWeek} nos últimos 7 dias).`} />
+      <CardHeader id="notice-form-title" title="Novo aviso" description={`Chega na caixa de avisos do app e, se você marcar, também no celular. Sem e-mail. ${NOTICE_WEEKLY_CAP} por semana (${usedThisWeek} nos últimos 7 dias).`} />
       {capped ? <Alert tone="warning" title="Limite da semana atingido">Quando o aviso mais antigo passar de 7 dias, você pode enviar outro.</Alert> : null}
       <form key={formKey} onSubmit={(e) => { e.preventDefault(); review(new FormData(e.currentTarget)); }} className="flex flex-col gap-4">
         <FormError state={draft ? null : state} title="Não foi possível enviar" />
@@ -65,6 +69,9 @@ export function SchoolNoticeForm({ terms, usedThisWeek, preview, send }: { terms
           options={NOTICE_AUDIENCES.map((a) => ({ value: a, label: audienceLabel(a, terms), description: audienceHint(a, terms) }))}
           errors={fieldErrors(state, "audience")}
         />
+        <Checkbox name="push" value="on" isDisabled={capped || pushUsed} description={pushUsed ? "O push da semana já foi usado. Quando o último passar de 7 dias, você pode usar outro." : "Chega como notificação no aparelho de quem ativou os avisos. Só um aviso por semana pode ir assim."}>
+          Enviar também no celular (1 por semana)
+        </Checkbox>
         <div className="flex justify-end">
           <Button type="submit" loading={checking} isDisabled={capped}>Revisar e enviar</Button>
         </div>

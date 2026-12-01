@@ -1,8 +1,8 @@
 import { formatWait, RATE_LIMITS } from "@/modules/security";
 import { fail, failFromZod, ok, type Result } from "@/shared/kernel/result";
-import { pushPayload, pushRemoveInput, pushSubscriptionInput, type DeliveryOutcome } from "../domain/push";
+import { pushPayload, pushRemoveInput, pushSignalInput, pushSubscriptionInput, tallyBySend, type DeliveryOutcome } from "../domain/push";
 import type { Viewer } from "./ports";
-import type { DeliveryReport, DeviceSubscription, PushDeliveryDeps, PushSubscriptionDeps } from "./push-ports";
+import type { DeliveryReport, DeviceSubscription, PushDeliveryDeps, PushSignalDeps, PushSubscriptionDeps } from "./push-ports";
 
 const limited = (seconds: number) => fail("RATE_LIMITED", { message: `Muitas alterações seguidas. Aguarde ${formatWait(seconds)} e tente de novo.`, retryAfterSeconds: seconds });
 
@@ -48,11 +48,16 @@ export async function deliverPendingPush(deps: PushDeliveryDeps, limit: number):
   if (!deps.sender) return { skipped: "push_not_configured" };
   const due = await deps.store.claimDue(Math.max(1, Math.min(Math.trunc(limit), 500)));
   const report: DeliveryReport = { succeeded: [], failed: [], gone: [] };
-  const jobs = due.flatMap((n) => n.devices.map((device) => ({ device, payload: pushPayload(n) })));
+  const jobs = due.flatMap((n) => {
+    const payload = pushPayload({ ...n, signal: n.sendId ? { sid: n.sendId, sig: deps.sign(n.sendId) } : null });
+    return n.devices.map((device) => ({ device, payload, sendId: n.sendId }));
+  });
+  const results: { sendId: string | null; outcome: DeliveryOutcome }[] = [];
   for (let i = 0; i < jobs.length; i += SEND_BATCH) {
     const batch = jobs.slice(i, i + SEND_BATCH);
     const outcomes = await Promise.all(batch.map((job) => sendSafely(deps, job.device, job.payload)));
     outcomes.forEach((outcome, index) => {
+      results.push({ sendId: batch[index]!.sendId, outcome });
       const id = batch[index]!.device.id;
       (outcome === "sent" ? report.succeeded : outcome === "gone" ? report.gone : report.failed).push(id);
     });
@@ -61,7 +66,7 @@ export async function deliverPendingPush(deps: PushDeliveryDeps, limit: number):
   const unique = (ids: string[]) => [...new Set(ids)];
   const final: DeliveryReport = { succeeded: unique(report.succeeded), failed: unique(report.failed), gone: unique(report.gone) };
   final.failed = final.failed.filter((id) => !final.succeeded.includes(id) && !final.gone.includes(id));
-  if (jobs.length > 0) await deps.store.record(final);
+  if (jobs.length > 0) await deps.store.record(final, tallyBySend(results));
   return { claimed: due.length, delivered: final.succeeded.length, failed: final.failed.length, removed: final.gone.length };
 }
 
@@ -69,4 +74,18 @@ export async function deliverPendingPush(deps: PushDeliveryDeps, limit: number):
 export async function queueAutomaticOfferPushes(deps: PushDeliveryDeps): Promise<{ skipped: "push_not_configured" } | { skipped?: undefined; queued: number }> {
   if (!deps.sender) return { skipped: "push_not_configured" };
   return { queued: await deps.store.queueAutomatic() };
+}
+
+/**
+ * D155 — the service worker reports "displayed" or "clicked" for a send. Public and anonymous: no account, no cookie.
+ * The signature proves the id came from a push we sent; the answer never says whether an id exists.
+ * A device can count more than once inside the rate limit, so the numbers are approximate.
+ */
+export async function recordPushSignal(deps: PushSignalDeps, raw: unknown, ip: string | null): Promise<Result<{ recorded: true }>> {
+  const parsed = pushSignalInput.safeParse(raw);
+  if (!parsed.success) return failFromZod(parsed.error);
+  const verdict = await deps.limiter.hit([{ rule: RATE_LIMITS.pushSignalIp, key: ip ?? "unknown" }]);
+  if (!verdict.allowed) return limited(verdict.retryAfterSeconds);
+  if (deps.verify(parsed.data.sid, parsed.data.sig)) await deps.store.record(parsed.data.sid, parsed.data.signal);
+  return ok({ recorded: true });
 }

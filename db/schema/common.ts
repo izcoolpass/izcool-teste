@@ -54,7 +54,7 @@ export const denyReason = app.enum("deny_reason", [
 export const valueMode = app.enum("value_mode", ["estimated", "real"]);
 export const consentDoc = app.enum("consent_doc", ["termos_uso", "privacidade", "termo_aluno", "termo_responsavel", "ciencia_dependente_pago", "contrato_escola", "termo_parceiro"]);
 export const notificationKind = app.enum("notification_kind", [
-  "photo_approved", "photo_rejected", "dependent_approved", "dependent_rejected", "change_request_decided", "courtesy_granted", "access_link_sent", "school_notice", "promotion", "card_status_changed", "offer_published", "nps_request", "monthly_report",
+  "photo_approved", "photo_rejected", "dependent_approved", "dependent_rejected", "change_request_decided", "courtesy_granted", "access_link_sent", "school_notice", "promotion", "card_status_changed", "offer_published", "nps_request", "monthly_report", "platform_notice", "system_notice",
 ]);
 export const outboxStatus = app.enum("outbox_status", ["pending", "sent", "failed", "dead"]);
 export const securitySeverity = app.enum("security_severity", ["info", "warning", "critical"]);

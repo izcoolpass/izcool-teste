@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import { BarChart3, Pencil } from "lucide-react";
 import { dependentsEnabledOf } from "@/modules/dependents";
+import { SchoolPushCapForm, schoolPushControl, viewerOf } from "@/modules/notifications";
 import { requireActor, SubmitForm } from "@/modules/identity";
 import { CoordinatorEmailDialog, INVITE_LABEL, inviteStatuses, schoolDetail, schoolEditStore, SchoolStatusBadge, SchoolStatusDialog, type SchoolDetail } from "@/modules/tenancy";
 import { CLIENT_KIND_LABEL, clientTerms } from "@/shared/domain/client-terms";
@@ -15,6 +16,7 @@ import { Card, CardHeader } from "@/shared/ui/card";
 import { formatDate, formatInteger } from "@/shared/ui/format";
 import { BackLink, PageHeader } from "@/shared/ui/navigation";
 import { Meter } from "@/shared/ui/stats";
+import { saveSchoolPushCapAction } from "./push-actions";
 import { changeSchoolStatusAction, correctCoordinatorEmailAction, resendInviteAction } from "../../actions";
 import { AdminMemberList } from "./_member-list";
 
@@ -52,6 +54,7 @@ export default async function SchoolDetailPage({ params, searchParams }: PagePro
   const school = await schoolDetail({ accountId: actor.accountId }, id.data);
   if (!school) notFound();
   const [history, dependents] = await Promise.all([schoolEditStore.history({ accountId: actor.accountId }, school.id), dependentsEnabledOf({ accountId: actor.accountId }, school.id)]);
+  const pushControl = await schoolPushControl(viewerOf(actor), school.id);
   const invites = new Map((await inviteStatuses(school.staff.map((s) => s.accountId))).map((i) => [i.accountId, i]));
   const query = await searchParams;
   const justCreated = query.criada === "1";
@@ -105,6 +108,7 @@ export default async function SchoolDetailPage({ params, searchParams }: PagePro
           <Facts school={school} dependents={dependents} />
         </div>
       </Card>
+      {pushControl ? <SchoolPushCapForm schoolId={school.id} control={pushControl} action={saveSchoolPushCapAction} /> : null}
       <ChangeHistoryCard entries={history} empty="Nenhuma alteração de dados ou de situação depois do cadastro." />
       <Card aria-labelledby="equipe">
         <CardHeader id="equipe" title={t.kind === "company" ? t.Staff : `${t.Admin} e ${t.staff}`} description="O convite vai sempre para o e-mail da pessoa; o link nunca aparece aqui." />

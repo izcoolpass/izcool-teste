@@ -38,6 +38,8 @@ export const noticeInput = z.object({
   title: text(2, TITLE_MAX, "O título"),
   body: text(2, BODY_MAX, "O texto"),
   audience: z.enum(NOTICE_AUDIENCES, "Escolha quem recebe o aviso."),
+  /** D155: also push to phones (checkbox: "on"/"true"; absent = false). The school may do it in 1 notice a week. */
+  push: z.string().optional().transform((v) => v === "on" || v === "true"),
 });
 export type NoticeInput = z.infer<typeof noticeInput>;
 

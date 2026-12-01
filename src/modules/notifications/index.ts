@@ -13,7 +13,8 @@ export type { NoticeActor, Viewer } from "./application/ports";
 
 // Reads and wiring
 export { listInbox, listSentSchoolNotices, unreadCountSql, type Inbox, type InboxItem, type SentNotice } from "./infrastructure/notification-queries";
-export { noticeActor, notificationDeps, viewerOf } from "./infrastructure/wiring";
+export { unreadNotificationCount } from "./infrastructure/unread-count";
+export { noticeActor, notificationDeps, platformNoticeDeps, viewerOf } from "./infrastructure/wiring";
 
 // UI
 export { InboxList } from "./ui/inbox-list";
@@ -28,3 +29,17 @@ export { deliverPendingPush, pushSubscriptionDeps, queueAutomaticOfferPushes } f
 export { promotionsEnabled } from "./infrastructure/push-session-store";
 export { vapidPublicKey } from "./infrastructure/web-push-sender";
 export { PushToggle } from "./ui/push-toggle";
+
+// D155 — the super admin's notices and push controls, delivery numbers, signed displayed/clicked signal
+export {
+  PAUSABLE_SOURCE_LABEL, PAUSABLE_SOURCES, PLATFORM_KINDS, PLATFORM_ROLE_LABEL, PLATFORM_ROLES, PLATFORM_SCOPES,
+  type PausableSource, type PlatformAudience, type PlatformRole, type PlatformScope,
+} from "./domain/platform";
+export { previewPlatformNotice, saveSchoolPushCap, savePlatformPushSettings, sendPlatformNotice, type PlatformNoticeRaw } from "./application/platform";
+export type { AudienceReach } from "./application/platform-ports";
+export { platformPushSettings, recentSends, schoolPushControl, type PlatformPushSettings, type SchoolPushControl, type SendRow } from "./infrastructure/privileged-platform-reads";
+export { recordPushSignal } from "./infrastructure/push-jobs";
+export { PlatformNoticeForm, type AudienceOptions } from "./ui/platform-notice-form";
+export { PushControls } from "./ui/push-controls";
+export { SchoolPushCapForm } from "./ui/school-push-cap-form";
+export { SendsTable } from "./ui/sends-table";

@@ -1,7 +1,9 @@
-import type { Metadata } from "next";
+import { Megaphone } from "lucide-react";
+import type { Metadata, Route } from "next";
 import { notFound } from "next/navigation";
 import { requireActor } from "@/modules/identity";
 import { AccountActions, AccountActivity, AccountFacts, AccountProfiles, accountDetail, AccountStatusBadge, supportActor, supportDeps } from "@/modules/support";
+import { ButtonLink } from "@/shared/ui/button-link";
 import { BackLink, PageHeader } from "@/shared/ui/navigation";
 import { changeEmailAction, resendInviteAction, sendPasswordResetAction, setAccountStatusAction, signOutEverywhereAction, unlockAttemptsAction } from "../actions";
 
@@ -17,7 +19,14 @@ export default async function AccountDetailPage({ params }: PageProps<"/admin/co
   return (
     <div className="flex flex-col gap-6">
       <BackLink href="/admin/contas">Contas</BackLink>
-      <PageHeader title={account.fullName} description={<AccountStatusBadge status={account.status} />} />
+      <PageHeader title={account.fullName} description={<AccountStatusBadge status={account.status} />}
+        actions={
+          <ButtonLink href={`/admin/avisos?conta=${account.id}` as Route} variant="secondary">
+            <Megaphone aria-hidden />
+            Mandar aviso
+          </ButtonLink>
+        }
+      />
       <AccountActions
         account={account}
         viewerId={admin.accountId}

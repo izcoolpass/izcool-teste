@@ -62,6 +62,8 @@ export const notifications = app.table("notifications", {
   isPush: boolean().notNull().default(false),
   sentAt: timestamp({ withTimezone: true }),
   readAt: timestamp({ withTimezone: true }),
+  /** D155: the send (campaign) this row belongs to; every is_push row carries one. */
+  sendId: uuid(),
   createdAt: createdAt(),
 });
 
@@ -73,7 +75,41 @@ export const schoolNotices = app.table("school_notices", {
   title: text().notNull(),
   audience: text().notNull(),
   recipientCount: integer().notNull(),
+  withPush: boolean().notNull().default(false),
+  sendId: uuid(),
   createdAt: createdAt(),
+});
+
+/** D155 — one row per send with its aggregate counters (never tied to a person). No session access. */
+export const notificationSends = app.table("notification_sends", {
+  id: uuid().primaryKey().defaultRandom(),
+  source: text().$type<"system" | "platform_notice" | "school_notice" | "offer" | "birthday" | "winback">().notNull(),
+  schoolId: uuid(),
+  partnerId: uuid(),
+  benefitId: uuid(),
+  createdBy: uuid(),
+  title: text().notNull(),
+  audience: jsonb().$type<Record<string, unknown>>().notNull().default({}),
+  createdAt: createdAt(),
+  recipients: integer().notNull().default(0),
+  pushQueued: integer().notNull().default(0),
+  skippedCap: integer().notNull().default(0),
+  devicesTargeted: integer().notNull().default(0),
+  delivered: integer().notNull().default(0),
+  failed: integer().notNull().default(0),
+  removed: integer().notNull().default(0),
+  displayed: integer().notNull().default(0),
+  clicked: integer().notNull().default(0),
+});
+
+/** D155 — single-row platform switches for push (pause per source or all, maximum weekly cap). */
+export const platformPushSettings = app.table("platform_push_settings", {
+  id: boolean().primaryKey().default(true),
+  pausedAll: boolean().notNull().default(false),
+  pausedSources: text().array().notNull().default([]),
+  maxWeeklyCap: smallint().notNull().default(7),
+  updatedBy: uuid(),
+  updatedAt: updatedAt(),
 });
 
 export type OutboxTopic = "auth.invite" | "auth.recovery" | "auth.verify_email" | "email.notice";

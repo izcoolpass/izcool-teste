@@ -1,5 +1,6 @@
-import { Send } from "lucide-react";
+import { Send, Smartphone } from "lucide-react";
 import type { ClientTerms } from "@/shared/domain/client-terms";
+import { Badge } from "@/shared/ui/badge";
 import { Card, CardHeader } from "@/shared/ui/card";
 import { EmptyState } from "@/shared/ui/feedback";
 import { formatDate, formatTime } from "@/shared/ui/format";
@@ -17,7 +18,10 @@ export function SentNotices({ notices, terms }: { notices: readonly SentNotice[]
         <ul className="divide-y divide-border">
           {notices.map((n) => (
             <li key={n.id} className="flex flex-col gap-1 py-3">
-              <span className="font-display font-semibold">{n.title}</span>
+              <span className="flex flex-wrap items-center gap-2">
+                <span className="font-display font-semibold">{n.title}</span>
+                {n.withPush ? <Badge tone="info" icon={<Smartphone aria-hidden />}>Com push no celular</Badge> : null}
+              </span>
               <span className="tabular text-label-sm text-muted-foreground">
                 {formatDate(n.createdAt, n.timeZone)}, {formatTime(n.createdAt, n.timeZone)} · {audienceLabel(n.audience, terms)} · {n.recipients === 1 ? "1 conta" : `${n.recipients.toLocaleString("pt-BR")} contas`}
               </span>

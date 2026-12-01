@@ -10,13 +10,13 @@ import { usePushDevice } from "./use-push-device";
 type Action = (state: FormState, data: FormData) => Promise<FormState>;
 
 /** D150 — "Avisos no celular". Asks for permission only when the person presses the button. */
-export function PushToggle({ publicKey, promotionsOn, save, remove }: { publicKey: string; promotionsOn: boolean; save: Action; remove: Action }) {
+export function PushToggle({ publicKey, promotionsOn, staff = false, save, remove }: { publicKey: string; promotionsOn: boolean; /** D155: staff inboxes have no promotions part. */ staff?: boolean; save: Action; remove: Action }) {
   const { support, subscribed, pending, enable, disable } = usePushDevice(publicKey, save, remove);
 
   return (
     <Card aria-labelledby="avisos-celular" className="flex flex-col gap-4">
-      <CardHeader id="avisos-celular" title="Avisos no celular" description="Receba no aparelho as ofertas novas das lojas parceiras, no máximo o limite semanal da sua escola." />
-      {!promotionsOn ? (
+      <CardHeader id="avisos-celular" title="Avisos no celular" description={staff ? "Receba no aparelho os comunicados da plataforma e os avisos importantes desta conta." : "Receba no aparelho as ofertas novas das lojas parceiras, no máximo o limite semanal da sua escola."} />
+      {!staff && !promotionsOn ? (
         <Alert tone="info" title="Promoções desligadas na sua conta">
           Enquanto estiverem desligadas, as ofertas novas não chegam por aviso. Os avisos desta página continuam aparecendo aqui.
         </Alert>

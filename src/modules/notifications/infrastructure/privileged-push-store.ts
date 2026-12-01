@@ -3,11 +3,12 @@ import { sql } from "drizzle-orm";
 import { executorOf } from "@/shared/infrastructure/db/executor";
 import { withSystemTransaction } from "@/shared/infrastructure/db/privileged";
 import type { DeliveryReport, DeviceSubscription, DuePush, PushDeliveryStore } from "../application/push-ports";
-import { PUSH_MAX_FAILURES, PUSH_WINDOW_HOURS } from "../domain/push";
+import { PUSH_MAX_FAILURES, PUSH_WINDOW_HOURS, type SendTally } from "../domain/push";
 
-type NoticeRow = { id: string; account_id: string; title: string; body: string; deep_link: string | null };
+type NoticeRow = { id: string; account_id: string; title: string; body: string; deep_link: string | null; send_id: string | null };
 type DeviceRow = { id: string; account_id: string; endpoint: string; p256dh: string; auth_secret: string };
 
+const intArray = (values: readonly number[]) => sql`array[${sql.join(values.map((v) => sql`${v}::int`), sql`, `)}]::int[]`;
 const uuidList = (ids: readonly string[]) => sql.join(ids.map((id) => sql`${id}::uuid`), sql`, `);
 
 /**
@@ -22,12 +23,14 @@ export const privilegedPushStore: PushDeliveryStore = {
       const notices = await db.execute<NoticeRow>(sql`
         with due as (
           select n.id from app.notifications n
+           left join app.notification_sends s on s.id = n.send_id
            where n.is_push and n.sent_at is null and n.created_at > now() - make_interval(hours => ${PUSH_WINDOW_HOURS})
+             and (s.id is null or s.source = 'system' or not app_private.push_paused(s.source))  -- D155: a paused type is not sent (system never)
            order by n.created_at, n.id
            limit ${limit}
-           for update skip locked)
+           for update of n skip locked)
         update app.notifications n set sent_at = now() from due where n.id = due.id
-        returning n.id, n.account_id, n.title, n.body, n.deep_link`);
+        returning n.id, n.account_id, n.title, n.body, n.deep_link, n.send_id`);
       if (notices.length === 0) return [];
       const accounts = [...new Set(notices.map((n) => n.account_id))];
       const devices = await db.execute<DeviceRow>(sql`
@@ -38,10 +41,10 @@ export const privilegedPushStore: PushDeliveryStore = {
         list.push({ id: d.id, endpoint: d.endpoint, p256dh: d.p256dh, auth: d.auth_secret });
         byAccount.set(d.account_id, list);
       }
-      return notices.map((n) => ({ notificationId: n.id, title: n.title, body: n.body, deepLink: n.deep_link, devices: byAccount.get(n.account_id) ?? [] }));
+      return notices.map((n) => ({ notificationId: n.id, title: n.title, body: n.body, deepLink: n.deep_link, sendId: n.send_id, devices: byAccount.get(n.account_id) ?? [] }));
     }),
 
-  record: (report: DeliveryReport) =>
+  record: (report: DeliveryReport, tallies: readonly SendTally[]) =>
     withSystemTransaction({ actorAccountId: null, purpose: "push: record delivery results" }, async (tx) => {
       const db = executorOf(tx);
       if (report.succeeded.length > 0) {
@@ -53,6 +56,13 @@ export const privilegedPushStore: PushDeliveryStore = {
       }
       if (report.gone.length > 0) {
         await db.execute(sql`delete from app.push_subscriptions where id in (${uuidList(report.gone)})`);
+      }
+      // D155: one UPDATE ... FROM unnest for every send of the run.
+      if (tallies.length > 0) {
+        await db.execute(sql`select app_private.record_send_delivery(
+          array[${sql.join(tallies.map((t) => sql`${t.sendId}::uuid`), sql`, `)}]::uuid[],
+          ${intArray(tallies.map((t) => t.targeted))}, ${intArray(tallies.map((t) => t.delivered))},
+          ${intArray(tallies.map((t) => t.failed))}, ${intArray(tallies.map((t) => t.removed))})`);
       }
     }),
 

@@ -52,6 +52,12 @@ export const RATE_LIMITS = {
   schoolNoticeSchool: { bucket: "school_notice.school", limit: 40, windowSeconds: HOUR },
   // Web Push (D150): turning the phone alerts on or off, per account.
   pushSubscriptionAccount: { bucket: "push_subscription.account", limit: 30, windowSeconds: HOUR },
+  // Platform notices (D155): the super admin's sends reach every account, so they are tight; the preview has its own bucket.
+  platformNoticeAdmin: { bucket: "platform_notice.admin", limit: 10, windowSeconds: HOUR },
+  platformNoticePreviewAdmin: { bucket: "platform_notice_preview.admin", limit: 120, windowSeconds: HOUR },
+  platformPushSettingsAdmin: { bucket: "platform_push_settings.admin", limit: 60, windowSeconds: HOUR },
+  // The service worker's "displayed"/"clicked" signal (D155): public, per client IP; two per notice and a few notices a day fit.
+  pushSignalIp: { bucket: "push_signal.ip", limit: 120, windowSeconds: HOUR },
   // "Sou responsável por um aluno" (D136): every well-formed attempt counts, matched or not, so the form cannot
   // be used to guess card codes and birth dates. Both buckets are spent on each attempt; both fail closed.
   guardianClaimHour: { bucket: "guardian_claim.account_hour", limit: 5, windowSeconds: HOUR },

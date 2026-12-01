@@ -12,7 +12,7 @@ export async function previewSchoolNoticeAction(_: FormState, data: FormData): P
 }
 
 export async function sendSchoolNoticeAction(_: FormState, data: FormData): Promise<FormState> {
-  const result = await sendSchoolNotice(notificationDeps(), noticeActor(await requireActor("escola")), formTexts(data, ["title", "body", "audience"]));
+  const result = await sendSchoolNotice(notificationDeps(), noticeActor(await requireActor("escola")), formTexts(data, ["title", "body", "audience", "push"]));
   if (result.success) revalidatePath("/escola/avisos");
   return result;
 }
