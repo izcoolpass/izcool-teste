@@ -1,6 +1,6 @@
 import type { Route } from "next";
 import { requireActor } from "@/modules/identity";
-import { CardsBlock, CustomersBlock, DependentsBlock, NpsBlock, OwnRankingBlock, ownStatistics, ownStatisticsActor, ReportForm, reportMonthOptions, RhythmBlock, statisticsDeps, UsageBlock } from "@/modules/statistics";
+import { CardsBlock, CustomersBlock, DependentsBlock, NpsBlock, OwnRankingBlock, ownPushStatistics, ownStatistics, ownStatisticsActor, PushBlock, ReportForm, reportMonthOptions, RhythmBlock, statisticsDeps, UsageBlock } from "@/modules/statistics";
 import { ChipLinks, NETWORK_PERIODS, type NetworkPeriod } from "@/modules/tenancy";
 import { Alert } from "@/shared/ui/alert";
 import { PageHeader } from "@/shared/ui/navigation";
@@ -20,6 +20,7 @@ export async function OwnStatisticsPage({ area, path, searchParams }: { area: "e
     );
   }
   const stats = result.data;
+  const push = await ownPushStatistics(actor.accountId, stats.period, stats.scope);
   const href = (period: NetworkPeriod) => (period === "30d" ? path : (`${path}?periodo=${period}` as Route));
   const chips = Object.entries(NETWORK_PERIODS).map(([key, p]) => ({ key, text: p.label, href: href(key as NetworkPeriod), current: stats.period === key }));
   return (
@@ -34,6 +35,7 @@ export async function OwnStatisticsPage({ area, path, searchParams }: { area: "e
       <OwnRankingBlock stats={stats} />
       <RhythmBlock stats={stats} />
       <NpsBlock rows={stats.nps} period={stats.period} own={stats.scope.kind === "loja"} />
+      {push ? <PushBlock push={push} period={stats.period} kind={stats.scope.kind === "loja" ? "loja" : "escola"} /> : null}
     </div>
   );
 }

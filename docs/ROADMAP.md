@@ -173,7 +173,11 @@ códigos para o suporte) em formulários e telas de erro; cadeia de auditoria ex
     máximo da plataforma, teto por escola com trava, caixa de avisos com sino para coordenação, rede e loja, push no aviso
     da escola (1 por semana) e os contadores de cada envio (entregues, exibidos, clicados, lidos). Migrações
     `20261204000100`–`0400` aplicadas no TESTE; **produção ainda não**. Falta conferir num celular de verdade no site de
-    testes. **PR 2:** o painel de push em Estatísticas.
+    testes.
+19. **Feito no código (D155 PR 2, branch `feat/push-statistics`):** bloco "Push e avisos" em `/admin/estatisticas`
+    (aparelhos, contas com aparelho, promoções desligadas, envios por tipo, entregues, exibidos, clicados, lidos, as 10
+    instituições com mais push), o mesmo bloco da escola em `/escola/estatisticas` e o alcance das ofertas da loja.
+    Migração `20261205000100` (índice) aplicada no TESTE; **produção ainda não**.
 
 **O que falta para cumprir o PRD** está no [PRD.md](PRD.md) §0.4: cobrança (Asaas), revisão jurídica e os itens menores
 (impersonação, offline, vitrine). Push, os outros tipos de oferta, MRR, health score, NPS e PDF saíram com D149–D153.
