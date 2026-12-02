@@ -5,6 +5,7 @@ import type { CounterTarget } from "../domain/identifier";
 import type { Shift } from "../domain/shift";
 import type { CourtesyReason, DenyDetail, DenyReason, OfferKind } from "../domain/verdict";
 import type { Saving } from "../domain/savings";
+import type { OfflineRefusal } from "../domain/offline";
 
 /** The store's own session behind the active profile (the counter inside the panel). `partnerId` comes from the profile, never from input. */
 export interface OwnerActor {
@@ -220,4 +221,81 @@ export interface LinkDeps extends CounterDeps {
   deviceTokenDigest(token: string): string;
   /** HMAC(store ‖ normalised personal code). */
   accessCodeDigest(partnerId: string, code: string): string;
+}
+
+// ---------------------------------------------------------------------------------------------
+// D156 — offline counter mode
+// ---------------------------------------------------------------------------------------------
+
+/** One card that is valid at the store right now, as the server reads it (the name is already cut to the first one). */
+export interface OfflineCardRow {
+  code: string;
+  firstName: string;
+  /** A dependent takes its holder's kind, like the offer audience. */
+  kind: "student" | "employee";
+  validUntil: string | null;
+  schoolId: string;
+}
+
+/** A live offer of the store that could apply offline: no personal data. */
+export interface OfflineOfferRow {
+  benefitId: string;
+  schoolId: string;
+  title: string;
+  offerType: string;
+  discountText: string;
+  rulesText: string;
+  audience: "todos" | "alunos" | "funcionarios";
+}
+
+export interface OfflineData {
+  cards: OfflineCardRow[];
+  offers: OfflineOfferRow[];
+}
+
+/** One pending use, validated: `at` is the instant the attendant registered it. The attendant is the batch's, checked once. */
+export interface OfflineUse {
+  clientId: string;
+  code: string;
+  benefitId: string;
+  at: string;
+  purchaseCents: number | null;
+  /** The attempts-log digest of the code (same domain as the online lookup); null when the text is not a member code. */
+  inputDigest: string | null;
+}
+
+export interface OfflineItemResult {
+  clientId: string;
+  result: "approved" | "refused";
+  reason?: OfflineRefusal;
+  /** True when the receipt already existed: nothing was written this time. */
+  duplicate: boolean;
+  /** A refused use of a known card, for the batch's summary notification (never returned to the browser). */
+  refusedCard?: { schoolId: string; code: string };
+}
+
+/** The anti-scan block of the online lookup, applied to the batch. */
+export type OfflineItemOutcome = { blocked: { retryAfterSeconds: number; reason: "misses" | "hourly" } } | OfflineItemResult;
+
+export interface OfflineStore {
+  /** null when the store's offline mode is off or the store is not active. One set-based read of the eligible cards. */
+  snapshotData(device: DeviceActor): Promise<OfflineData | null>;
+  /** One transaction per item, idempotent by (store, client id), after the anti-scan check. `outOfWindow`: the instant is not acceptable. */
+  syncItem(device: DeviceActor, attendant: Attendant, item: OfflineUse, outOfWindow: boolean): Promise<OfflineItemOutcome>;
+  /** ONE summary notification for one school of the batch (inbox + push, own send row). */
+  notifyRefused(device: DeviceActor, schoolId: string, count: number, body: string): Promise<void>;
+  /** The `counter.offline_synced` audit row: counts only. */
+  recordSync(device: DeviceActor, counts: { approved: number; refused: number; duplicates: number }): Promise<void>;
+}
+
+export interface OfflineDeps extends CounterDeps {
+  offline: OfflineStore;
+  /** A fresh random 32-byte key, base64url. One per snapshot. */
+  newSnapshotKey(): string;
+  /** base64url(HMAC-SHA256(key, code)), with the key as `newSnapshotKey` gave it. */
+  hashCode(key: string, code: string): string;
+  /** Server-signed proof that THIS device got a list for THIS attendant at `issuedAt`, for a shift ending at `shiftEndsAt` (ISO texts, exactly as issued). */
+  signSyncToken(deviceId: string, staffId: string, issuedAt: string, shiftEndsAt: string): string;
+  /** Constant-time check of a token against the device, the attendant and the instant. */
+  verifySyncToken(token: string, deviceId: string, staffId: string, issuedAt: string, shiftEndsAt: string): boolean;
 }

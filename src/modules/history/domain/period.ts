@@ -59,7 +59,7 @@ export const memberHistoryQuery = z.object({ pagina: pageNumber });
 export const storeHistoryQuery = z.object({
   de: z.string().max(10).optional().catch(undefined),
   ate: z.string().max(10).optional().catch(undefined),
-  situacao: z.enum(["approved", "cancelled"]).optional().catch(undefined),
+  situacao: z.enum(["approved", "cancelled", "offline_invalidated"]).optional().catch(undefined),
   pagina: pageNumber,
 });
 

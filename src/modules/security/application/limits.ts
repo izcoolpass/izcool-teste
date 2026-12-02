@@ -135,6 +135,9 @@ export const RATE_LIMITS = {
   counterPinDevice: { bucket: "counter_pin.device", limit: 20, windowSeconds: 15 * MIN },
   counterPinLockDevice: { bucket: "counter_pin_lock.device", limit: 1, windowSeconds: 15 * MIN },
   counterWriteStaff: { bucket: "counter_write.staff", limit: 120, windowSeconds: HOUR },
+  // Offline counter (D156): the list for a device (refreshed hourly, plus page loads) and the sync of its pending uses.
+  offlineSnapshotDevice: { bucket: "offline_snapshot.device", limit: 30, windowSeconds: HOUR },
+  offlineSyncDevice: { bucket: "offline_sync.device", limit: 20, windowSeconds: HOUR },
 } as const satisfies Record<string, RateRule>;
 
 /** "5 minutos", "1 hora e 10 minutos" — the wait shown to the user. */

@@ -11,6 +11,7 @@ import { MaskedField } from "@/shared/ui/masked-field";
 import { withNetworkGuard } from "@/shared/ui/network-guard";
 import type { LookupCardView } from "../application/counter";
 import type { Method, UseResult } from "../application/ports";
+import { signalNetworkDown } from "./network-down";
 
 const CONFIRM_OFFLINE = "Sem conexão. Confira em Registros se o uso entrou antes de tentar de novo.";
 
@@ -40,7 +41,7 @@ function OfferChoice({ card, value, onChange }: { card: LookupCardView; value: s
 export function ConfirmForm({ card, method, courtesy, action, onResult }: { card: LookupCardView; method: Method; courtesy: boolean; action: ConfirmAction; onResult: (use: UseResult) => void }) {
   const first = card.offers.find((o) => o.verdict.ok)?.benefitId ?? "";
   const [benefit, setBenefit] = useState(first);
-  const [guarded] = useState(() => withNetworkGuard(action, CONFIRM_OFFLINE));
+  const [guarded] = useState(() => signalNetworkDown(withNetworkGuard(action, CONFIRM_OFFLINE)));
   const [state, submit, pending] = useActionState(guarded, null);
   const [, startTransition] = useTransition();
   useEffect(() => {

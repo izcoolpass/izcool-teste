@@ -178,6 +178,13 @@ códigos para o suporte) em formulários e telas de erro; cadeia de auditoria ex
     (aparelhos, contas com aparelho, promoções desligadas, envios por tipo, entregues, exibidos, clicados, lidos, as 10
     instituições com mais push), o mesmo bloco da escola em `/escola/estatisticas` e o alcance das ofertas da loja.
     Migração `20261205000100` (índice) aplicada no TESTE; **produção ainda não**.
+20. **Feito no código (D156, branch `feat/offline-counter`):** modo offline do balcão com lista mínima (resumo do
+    código, primeiro nome, tipo e validade; nunca CPF, nome completo ou foto), ligado por loja pelo super admin, até 24 h
+    e 50 pendentes dentro do turno, sincronização assinada pelo turno (aparelho, atendente, emissão e fim do turno), as
+    mesmas regras do balcão (limites contados no dia do uso e no de hoje), consultas contadas no limite anti-varredura e
+    um aviso-resumo por escola para os recusados. Migrações `20261206000050`–`0200` aplicadas no TESTE; **produção ainda
+    não**. Falta o teste de ponta a ponta num celular no site de testes (ligar o modo, abrir o turno, modo avião,
+    registrar, voltar a internet).
 
 **O que falta para cumprir o PRD** está no [PRD.md](PRD.md) §0.4: cobrança (Asaas), revisão jurídica e os itens menores
 (impersonação, offline, vitrine). Push, os outros tipos de oferta, MRR, health score, NPS e PDF saíram com D149–D153.

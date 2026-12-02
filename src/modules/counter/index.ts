@@ -7,10 +7,16 @@ export { computeSaving, maxPurchaseCents, parsePurchase } from "./domain/savings
 export { isLinkCode } from "@/shared/domain/counter-access";
 export { linkPath, LINK_BASE_PATH } from "./domain/shift";
 export { denyText } from "./domain/messages";
-export { counterActor, counterDeps, counterLinkDeps } from "./infrastructure/wiring";
+export { counterActor, counterDeps, counterLinkDeps, offlineLinkDeps } from "./infrastructure/wiring";
+export { getOfflineSnapshot, shapeSnapshot, syncInput, syncOfflineUses, type OfflineMember, type OfflineOffer, type OfflineSnapshot, type OfflineSnapshotView, type OfflineSyncAnswer, type OfflineSyncSummary } from "./application/offline";
+export { setOfflineCounter } from "./application/offline-admin";
+export { offlineCounterEnabled, offlineFlagStore } from "./infrastructure/offline-flag";
+export { normaliseOfflineCode, OFFLINE_MAX_PENDING, OFFLINE_SNAPSHOT_TTL_MS, type OfflineRefusal } from "./domain/offline";
+export type { DeviceActor, OfflineDeps } from "./application/ports";
 export { cancelUseAsOwner } from "./application/owner-cancel";
 export { ownerCancelDeps } from "./infrastructure/privileged-owner-cancel";
 export { AccessCodeForm } from "./ui/access-code-form";
 export { CounterScreen } from "./ui/counter-screen";
+export { OfflineCounter } from "./ui/offline-counter";
 export { PinPad } from "./ui/pin-pad";
 export { CancelUseButton, RecentList } from "./ui/recent-list";
