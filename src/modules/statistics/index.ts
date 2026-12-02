@@ -5,6 +5,8 @@ export { MIN_NPS_ANSWERS, npsScore } from "./domain/nps";
 export { businessMetrics, type BusinessMetrics } from "./domain/business";
 export { monthLabel, noticeMonth, reportMonthOptions, reportMonths, type ReportMonth } from "./domain/report-month";
 
+export { pushRates, PUSH_SOURCE_LABEL, PUSH_SOURCES, rate, shapeSources, sumCounters, type PushData } from "./domain/push";
+
 // Use cases (called by the pages and route handlers with `statisticsDeps()` / `reportDeps()` and the actors below)
 export { adminStatistics, ownStatistics, parseStatisticsQuery } from "./application/statistics";
 export { monthlyReport } from "./application/report";
@@ -12,6 +14,8 @@ export type { AdminStatistics, DependentsStatistics, HealthRow, HealthStatistics
 
 // Infrastructure
 export { ownStatisticsActor, reportDeps, sendMonthlyReportNotices, statisticsActor, statisticsDeps } from "./infrastructure/wiring";
+
+export { adminPushStatistics, ownPushStatistics } from "./infrastructure/privileged-push-store";
 
 // UI
 export { ClientsBlock, PartnershipsBlock, RankingBlock, UsageBlock } from "./ui/statistics-blocks";
@@ -22,3 +26,4 @@ export { BusinessBlock } from "./ui/business-block";
 export { HealthBlock } from "./ui/health-block";
 export { NpsBlock } from "./ui/nps-block";
 export { ReportForm } from "./ui/report-form";
+export { PushBlock } from "./ui/push-block";
