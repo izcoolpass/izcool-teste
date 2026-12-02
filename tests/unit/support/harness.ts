@@ -1,4 +1,5 @@
 import { vi } from "vitest";
+import type { Profile } from "@/modules/identity";
 import type { SupportActor, SupportDeps, SupportTarget } from "@/modules/support/application/ports";
 
 export const ADMIN_ID = "11111111-1111-4111-8111-111111111111";
@@ -8,6 +9,10 @@ export const ADMIN: SupportActor = { accountId: ADMIN_ID, email: "admin@izcool.t
 export const NOT_SUPER: SupportActor = { ...ADMIN, isSuperAdmin: false };
 
 export const TARGET: SupportTarget = { id: TARGET_ID, fullName: "Maria Souza", email: "maria@gmail.com", status: "active", isSuperAdmin: false };
+
+export const CARD_PROFILE: Profile = { kind: "card", id: "33333333-3333-4333-8333-333333333333", memberKind: "student", status: "active", schoolId: "44444444-4444-4444-8444-444444444444", scopeName: "Escola Modelo", clientKind: "school" };
+export const CARD_KEY = `c:${CARD_PROFILE.id}`;
+export const WINDOW_ID = "55555555-5555-4555-8555-555555555555";
 
 export const REASON = "Pessoa perdeu o acesso ao e-mail, confirmado por WhatsApp.";
 
@@ -29,6 +34,10 @@ export function makeDeps(overrides: { store?: Partial<SupportDeps["store"]>; aut
       resendInvite: vi.fn(async () => "queued" as const),
       unlockAttempts: vi.fn(async () => ({ limitRows: 3, attendantsReset: 0 })),
       ...overrides.store,
+    },
+    impersonation: {
+      profilesOf: vi.fn(async (): Promise<readonly Profile[]> => [CARD_PROFILE]),
+      start: vi.fn(async (_admin: unknown, _targetId: string, _profileKey: string, _reason: string) => WINDOW_ID),
     },
     auth: {
       confirmPassword: vi.fn(async () => "ok" as const),

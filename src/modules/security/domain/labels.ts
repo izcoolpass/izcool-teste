@@ -34,6 +34,7 @@ export const EVENT_KIND_LABEL: Readonly<Record<string, string>> = {
   "email.not_configured": "Envio de e-mails não configurado",
   "support.email_desync": "Suporte: e-mail fora de sincronia",
   "support.reauth_failed": "Suporte: senha do admin errada",
+  "support.impersonation_write_blocked": "Modo suporte: tentativa de gravar recusada",
   "rate_limit.activation": "Limite: ativação",
   "rate_limit.confirm": "Limite: confirmação",
   "rate_limit.counter_write": "Limite: balcão",

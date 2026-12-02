@@ -233,3 +233,17 @@ export const accountDeletionCodes = app.table("account_deletion_codes", {
   attempts: smallint().notNull().default(0),
   createdAt: createdAt(),
 });
+
+/** D157 — one "see as this person" window (30 minutes, read only). No session access; only the impersonation_* definer functions touch it. */
+export const impersonationSessions = app.table("impersonation_sessions", {
+  id: uuid().primaryKey().defaultRandom(),
+  adminAccountId: uuid().notNull(),
+  adminSessionId: uuid().notNull(),
+  targetAccountId: uuid().notNull(),
+  profileKey: text().notNull(),
+  reason: text().notNull(),
+  startedAt: createdAt(),
+  expiresAt: timestamp({ withTimezone: true }).notNull(),
+  endedAt: timestamp({ withTimezone: true }),
+  endReason: text().$type<"ended" | "expired" | "replaced" | "invalid">(),
+});

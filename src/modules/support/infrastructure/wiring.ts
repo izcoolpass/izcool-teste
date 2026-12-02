@@ -1,6 +1,6 @@
 import "server-only";
 import { after } from "next/server";
-import { deliverOutbox, type Actor } from "@/modules/identity";
+import { deliverOutbox, loadTargetContext, startImpersonation, type Actor } from "@/modules/identity";
 import { rateLimiter, securityEvents } from "@/modules/security";
 import { digest } from "@/shared/infrastructure/crypto/pii";
 import { serverEnv } from "@/shared/infrastructure/env";
@@ -12,6 +12,10 @@ import { privilegedSupportStore } from "./privileged-support-store";
 export function supportDeps(): SupportDeps {
   return {
     store: privilegedSupportStore,
+    impersonation: {
+      profilesOf: async (accountId) => (await loadTargetContext(accountId))?.profiles ?? [],
+      start: (admin, targetId, profileKey, reason) => startImpersonation({ ...admin, requestIp: admin.requestIp ?? undefined }, targetId, profileKey, reason),
+    },
     auth: privilegedSupportAuth,
     limiter: rateLimiter,
     events: securityEvents,

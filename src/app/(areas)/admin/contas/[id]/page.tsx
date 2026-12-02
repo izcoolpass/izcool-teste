@@ -2,17 +2,18 @@ import { Megaphone } from "lucide-react";
 import type { Metadata, Route } from "next";
 import { notFound } from "next/navigation";
 import { requireActor } from "@/modules/identity";
-import { AccountActions, AccountActivity, AccountFacts, AccountProfiles, accountDetail, AccountStatusBadge, supportActor, supportDeps } from "@/modules/support";
+import { AccountActions, AccountActivity, AccountFacts, AccountProfiles, accountDetail, AccountStatusBadge, supportActor, supportDeps, viewableProfiles } from "@/modules/support";
 import { ButtonLink } from "@/shared/ui/button-link";
 import { BackLink, PageHeader } from "@/shared/ui/navigation";
-import { changeEmailAction, resendInviteAction, sendPasswordResetAction, setAccountStatusAction, signOutEverywhereAction, unlockAttemptsAction } from "../actions";
+import { changeEmailAction, resendInviteAction, sendPasswordResetAction, setAccountStatusAction, signOutEverywhereAction, startSupportViewAction, unlockAttemptsAction } from "../actions";
 
 export const metadata: Metadata = { title: "Conta" };
 
 /** D117 — one account: who it is, how it signs in, what happened, and the support actions. */
 export default async function AccountDetailPage({ params }: PageProps<"/admin/contas/[id]">) {
   const admin = await requireActor("admin");
-  const result = await accountDetail(supportDeps(), supportActor(admin), (await params).id);
+  const { id } = await params;
+  const [result, viewProfiles] = await Promise.all([accountDetail(supportDeps(), supportActor(admin), id), viewableProfiles(supportDeps(), supportActor(admin), id)]);
   if (!result.success) notFound();
   const account = result.data;
 
@@ -30,6 +31,7 @@ export default async function AccountDetailPage({ params }: PageProps<"/admin/co
       <AccountActions
         account={account}
         viewerId={admin.accountId}
+        viewProfiles={viewProfiles}
         actions={{
           passwordReset: sendPasswordResetAction,
           signOut: signOutEverywhereAction,
@@ -37,6 +39,7 @@ export default async function AccountDetailPage({ params }: PageProps<"/admin/co
           setStatus: setAccountStatusAction,
           resendInvite: resendInviteAction,
           unlock: unlockAttemptsAction,
+          startView: startSupportViewAction,
         }}
       />
       <div className="grid gap-6 lg:grid-cols-2">

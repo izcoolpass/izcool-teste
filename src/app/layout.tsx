@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import type { ReactNode } from "react";
 import { brand } from "@/shared/config/brand";
 import { isDemoMode, serverEnv } from "@/shared/infrastructure/env";
+import { IMPERSONATING_HEADER } from "@/shared/infrastructure/http/impersonation-cookie";
 import { DemoBanner } from "@/shared/ui/demo-banner";
 import { Toaster } from "@/shared/ui/toaster";
 import { Analytics } from "./_shell/analytics";
@@ -46,6 +47,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const nonce = requestHeaders.get("x-nonce") ?? undefined;
   // D124: the marketing site is a plain public page: no app shell (demo banner, toasts, service worker, product metrics).
   const isSite = requestHeaders.get("x-surface") === "site";
+  // D157: support mode records nothing in the browser (no metrics, no service worker).
+  const impersonating = requestHeaders.get(IMPERSONATING_HEADER) === "1";
   return (
     <html lang="pt-BR" className={`${inter.variable} ${jetbrainsMono.variable} ${outfit.variable}`}>
       <head>
@@ -58,8 +61,12 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         {isSite ? null : (
           <>
             <Toaster />
-            <ServiceWorker />
-            <Analytics />
+            {impersonating ? null : (
+              <>
+                <ServiceWorker />
+                <Analytics />
+              </>
+            )}
           </>
         )}
       </body>

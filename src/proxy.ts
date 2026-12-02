@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { demoDecision, hostDecision, isSitePath, type HostKind } from "@/shared/config/hosts";
+import { demoDecision, hostDecision, isImpersonationViewPath, isSitePath, type HostKind } from "@/shared/config/hosts";
 import { ROUTE_ACCESS } from "@/shared/config/routes";
 import { findRouteRule } from "@/shared/domain/access";
 import { serverEnv } from "@/shared/infrastructure/env";
@@ -9,13 +9,14 @@ import {
   MAINTENANCE_PATH,
   decideMaintenance,
 } from "@/shared/infrastructure/http/maintenance";
+import { IMPERSONATING_HEADER, IMPERSONATION_COOKIE, readImpersonationCookie } from "@/shared/infrastructure/http/impersonation-cookie";
 import { requestHostKind } from "@/shared/infrastructure/http/request-host";
 import { hasAuthCookie, refreshAuthCookies } from "@/shared/infrastructure/supabase/proxy-session";
 
 /** Files that set their own browser lifetime: private ones (D90, D91) and the public site images and icons, which are immutable (D130, D131). */
 const PRIVATE_FILE_PREFIXES = ["/api/fotos/", "/api/logos/", "/api/site-assets/", "/api/brand-icon/"];
 /** Set here and only here: a client-sent copy must never reach the app (M3). */
-const INTERNAL_REQUEST_HEADERS = ["x-nonce", "x-pathname", "x-surface", "content-security-policy"];
+const INTERNAL_REQUEST_HEADERS = ["x-nonce", "x-pathname", "x-surface", "content-security-policy", IMPERSONATING_HEADER];
 
 /** Router prefetches: same gate and headers, but no Auth round trip (they are speculative). */
 function isPrefetch(headers: Headers): boolean {
@@ -35,11 +36,17 @@ export async function proxy(request: NextRequest) {
   const kind = requestHostKind(request.headers, env, request.nextUrl.hostname);
   const { pathname, search } = request.nextUrl;
   const demo = env.DEMO_MODE === "on";
-  const decision = demoDecision(demo, pathname) ?? hostDecision(kind, pathname, env.APP_ENV, env.ADMIN_SITE_URL, search, env.MARKETING_SITE_URL, env.NEXT_PUBLIC_SITE_URL);
+  // D157: a validly signed support-mode cookie (whether its window is still live is the guard's call, per request).
+  const impersonating = readImpersonationCookie(request.cookies.get(IMPERSONATION_COOKIE)?.value, env.COOKIE_KEYS) !== null;
+  const decision = demoDecision(demo, pathname) ?? hostDecision(kind, pathname, env.APP_ENV, env.ADMIN_SITE_URL, search, env.MARKETING_SITE_URL, env.NEXT_PUBLIC_SITE_URL, impersonating);
+  // Support mode shows the person's pages read only: nothing but GET/HEAD and no Server Action reaches them (the guard records the attempt).
+  const viewing = impersonating && isImpersonationViewPath(pathname);
+  // Server Actions go on to the guard, which records the attempt and explains it; the read-only transaction is the last line.
+  if (viewing && !["GET", "HEAD"].includes(request.method) && !request.headers.has("next-action")) return new NextResponse(null, { status: 403 });
   let response: NextResponse;
   if (decision.action === "notFound") response = new NextResponse(null, { status: 404 });
   else if (decision.action === "redirect") response = NextResponse.redirect(new URL(decision.to, request.url), 307);
-  else response = await pipeline(request, env, kind, decision.action === "rewrite" ? decision.to : null);
+  else response = await pipeline(request, env, kind, decision.action === "rewrite" ? decision.to : null, viewing);
   // D121: the demo is never indexed, whatever the path.
   if (kind === "admin" || demo) response.headers.set("X-Robots-Tag", "noindex, nofollow");
   return response;
@@ -49,7 +56,7 @@ export async function proxy(request: NextRequest) {
  * `rewriteTo` (D124) is the internal path a marketing address maps to (`/alunos` → `/site/alunos`): the
  * route-access rule and the "site" surface follow it, while `x-pathname` keeps what the visitor typed.
  */
-async function pipeline(request: NextRequest, env: ReturnType<typeof serverEnv>, kind: HostKind, rewriteTo: string | null) {
+async function pipeline(request: NextRequest, env: ReturnType<typeof serverEnv>, kind: HostKind, rewriteTo: string | null, viewing: boolean) {
   const isProduction = env.APP_ENV === "production";
   const { pathname, search } = request.nextUrl;
   const servedPath = rewriteTo ?? pathname;
@@ -96,6 +103,7 @@ async function pipeline(request: NextRequest, env: ReturnType<typeof serverEnv>,
   requestHeaders.set("x-nonce", nonce);
   requestHeaders.set("x-pathname", `${pathname}${search}`.slice(0, 300));
   if (isSitePath(servedPath)) requestHeaders.set("x-surface", "site");
+  if (viewing) requestHeaders.set(IMPERSONATING_HEADER, "1");
   requestHeaders.set("Content-Security-Policy", csp);
 
   const response =

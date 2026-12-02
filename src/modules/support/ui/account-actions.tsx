@@ -1,9 +1,11 @@
 "use client";
 
-import { KeyRound, LockOpen, LogOut, Mail, MailPlus, ShieldCheck, ShieldOff } from "lucide-react";
+import { Eye, KeyRound, LockOpen, LogOut, Mail, MailPlus, ShieldCheck, ShieldOff } from "lucide-react";
 import { fieldErrors } from "@/shared/ui/form-status";
+import { SelectField } from "@/shared/ui/select-field";
 import { TextField } from "@/shared/ui/text-field";
 import type { AccountDetail } from "../application/ports";
+import type { ViewableProfile } from "../domain/impersonation";
 import { SupportActionDialog, type SupportAction } from "./support-action-dialog";
 
 export interface AccountActionHandlers {
@@ -13,10 +15,12 @@ export interface AccountActionHandlers {
   setStatus: SupportAction;
   resendInvite: SupportAction;
   unlock: SupportAction;
+  /** D157: opens support mode; on success the action redirects into the person's area. */
+  startView: SupportAction;
 }
 
 /** Which support actions this account offers; the use case re-checks every rule (D117). */
-export function AccountActions({ account, viewerId, actions }: { account: AccountDetail; viewerId: string; actions: AccountActionHandlers }) {
+export function AccountActions({ account, viewerId, actions, viewProfiles }: { account: AccountDetail; viewerId: string; actions: AccountActionHandlers; viewProfiles: readonly ViewableProfile[] }) {
   const { id, status, fullName } = account;
   const common = { accountId: id, description: fullName };
   return (
@@ -67,6 +71,17 @@ export function AccountActions({ account, viewerId, actions }: { account: Accoun
         >
           {() => <input type="hidden" name="status" value="active" />}
         </SupportActionDialog>
+      ) : null}
+      {viewProfiles.length > 0 ? (
+        <SupportActionDialog
+          {...common} action={actions.startView} triggerLabel="Ver como esta pessoa" triggerIcon={<Eye />} title="Ver como esta pessoa?" icon={<Eye />} requirePassword
+          consequence="Você abre o que a pessoa vê, só para olhar, por 30 minutos. Nada é gravado em nome dela e ela não é avisada. Cada página que você abrir fica no histórico de auditoria em seu nome."
+          confirmLabel="Abrir modo suporte" successMessage="Modo suporte aberto."
+        >
+          {(state) => <SelectField name="profileKey" label="Perfil" defaultValue={viewProfiles[0]?.key ?? ""} options={viewProfiles.map((p) => ({ value: p.key, label: p.label }))} isRequired errors={fieldErrors(state, "profileKey")} />}
+        </SupportActionDialog>
+      ) : status === "active" && !account.isSuperAdmin && id !== viewerId ? (
+        <p className="self-center text-body-md text-muted-foreground">Ver como esta pessoa: a conta não tem perfil para ver.</p>
       ) : null}
       <SupportActionDialog
         {...common} action={actions.unlock} triggerLabel="Liberar bloqueios" triggerIcon={<LockOpen />} title="Liberar bloqueios de tentativas?" icon={<LockOpen />}

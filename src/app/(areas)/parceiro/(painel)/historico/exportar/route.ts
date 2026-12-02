@@ -1,6 +1,7 @@
 import { historyDeps, storeHistoryExport, storeViewer } from "@/modules/history";
 import { requireActor } from "@/modules/identity";
 import { httpStatusFor } from "@/shared/kernel/errors";
+import { supportModeRefusal } from "@/shared/kernel/support-mode";
 
 /**
  * US9.2 — the store history as a spreadsheet, with the same filters as the screen (`de`, `ate`,
@@ -9,6 +10,7 @@ import { httpStatusFor } from "@/shared/kernel/errors";
  */
 export async function GET(request: Request) {
   const actor = await requireActor("parceiro");
+  if (actor.impersonation) return supportModeRefusal();
   const query = Object.fromEntries(new URL(request.url).searchParams);
   const result = await storeHistoryExport(historyDeps(), storeViewer(actor), query);
   if (!result.success) {

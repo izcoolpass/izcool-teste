@@ -177,6 +177,8 @@ export type MemberCard = MemberSelf & { memberId: string; schoolId: string };
 /** Who asks for a photo file: a card holder (their own card) or school staff (their school). */
 export interface PhotoViewer {
   accountId: string;
+  /** D157: the account whose view budget is spent (the super admin in support mode, never the person being viewed). */
+  budgetAccountId?: string | undefined;
   requestIp: string | null;
   memberId: string | null;
   schoolId: string | null;

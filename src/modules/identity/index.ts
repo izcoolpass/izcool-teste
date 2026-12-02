@@ -1,5 +1,6 @@
 // Domain
 export { PASSWORD_MIN } from "./domain/credentials";
+export { impersonableProfiles, untilLabel, type ImpersonationInfo } from "./domain/impersonation";
 export { areaOf, catalogCardsOf, guardianScopeName, homeOf, openCardOf, profileKey, profileLabel, type CardProfile, type DependentProfile, type GuardianProfile, type OpenCard, type Profile, type RoleProfile, type StaffRole } from "./domain/profiles";
 
 // Use cases (called by thin Server Action adapters in src/app with `identityDeps()`)
@@ -16,6 +17,8 @@ export { PHONE_HELP, readAccountProfile, updateAccountProfile, type AccountProfi
 
 // Request-bound infrastructure
 export { ADMIN_VERIFICATION_PATH, requireActor, requireSession, sessionState, type Actor, type SessionState } from "./infrastructure/guard";
+export { clearImpersonationCookie, setImpersonationCookie } from "./infrastructure/impersonation-cookie-store";
+export { endImpersonation, startImpersonation, loadTargetContext } from "./infrastructure/impersonation-repo";
 export { endSession, homeFor, selectProfile } from "./infrastructure/profile-session";
 export { identityDeps } from "./infrastructure/wiring";
 export { confirmPassword, supabaseMailer } from "./infrastructure/supabase-mailer";

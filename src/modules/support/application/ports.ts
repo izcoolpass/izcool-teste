@@ -1,4 +1,4 @@
-import type { DigestDomain } from "@/modules/identity";
+import type { DigestDomain, Profile } from "@/modules/identity";
 import type { RateLimiter, SecurityEventSink } from "@/modules/security";
 import type { MemberCode } from "@/shared/domain/member-code";
 import type { AccountStatus } from "../domain/support";
@@ -148,8 +148,17 @@ export interface SupportAuth {
   setEmail(accountId: string, email: string): Promise<"ok" | "taken" | "invalid" | "error">;
 }
 
+/** D157: the window lives in the identity module (the request guard reads it); support only opens it. */
+export interface ImpersonationPort {
+  /** The account's profiles as the account itself sees them. */
+  profilesOf(accountId: string): Promise<readonly Profile[]>;
+  /** ONE transaction (SQL function, as the admin): replaces the admin's open window, opens the new one, audits. Returns the window id. */
+  start(admin: { accountId: string; sessionId: string; requestIp: string | null }, targetId: string, profileKey: string, reason: string): Promise<string>;
+}
+
 export interface SupportDeps {
   store: SupportStore;
+  impersonation: ImpersonationPort;
   auth: SupportAuth;
   limiter: RateLimiter;
   events: SecurityEventSink;

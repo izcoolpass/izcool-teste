@@ -100,12 +100,12 @@ export async function photoFile(deps: Pick<MembershipDeps, "photos" | "photoFile
   const parsed = photoFileInput.safeParse(raw);
   if (!parsed.success || (!viewer.memberId && !viewer.schoolId)) return fail("NOT_FOUND");
   const [verdict, photo] = await Promise.all([
-    deps.limiter.hit([{ rule: RATE_LIMITS.photoViewAccount, key: viewer.accountId }]),
+    deps.limiter.hit([{ rule: RATE_LIMITS.photoViewAccount, key: viewer.budgetAccountId ?? viewer.accountId }]),
     deps.photos.viewable(viewer, parsed.data.photoId),
   ]);
   if (!verdict.allowed) {
     await deps.events.record({
-      kind: "rate_limit.photo_view", severity: "warning", statusCode: 429, actorAccountId: viewer.accountId, schoolId: viewer.schoolId, ip: viewer.requestIp,
+      kind: "rate_limit.photo_view", severity: "warning", statusCode: 429, actorAccountId: viewer.budgetAccountId ?? viewer.accountId, schoolId: viewer.schoolId, ip: viewer.requestIp,
     });
     return fail("RATE_LIMITED", {
       message: `Muitas fotos seguidas. Aguarde ${formatWait(verdict.retryAfterSeconds)} e atualize a página.`,

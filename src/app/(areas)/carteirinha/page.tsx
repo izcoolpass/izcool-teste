@@ -34,7 +34,7 @@ export default async function CardHome() {
     return (
       <div className="flex flex-col gap-6">
         <PageHeader title="Carteirinha" />
-        <SavedCardWriter card={null} />
+        {actor.impersonation ? null : <SavedCardWriter card={null} />}
         <EmptyState icon={<CreditCard />} title="Carteirinha indisponível" reason={`Não encontramos a carteirinha deste perfil. Troque de perfil ou fale com a ${t.org}.`} />
       </div>
     );
@@ -59,9 +59,12 @@ export default async function CardHome() {
         photoDate={card.photoApprovedAt ? formatDate(card.photoApprovedAt) : null}
       />
       {/* D93: the copy shown without internet — no photo, no CPF. */}
-      <SavedCardWriter
-        card={{ title: role.title, fullName: card.fullName, schoolName: card.schoolName, brandColor: card.brandColor, memberCode: card.memberCode, validUntil, status: CARD_STATUS[card.state] }}
-      />
+      {/* D157: never store the person's card in the admin's browser. */}
+      {actor.impersonation ? null : (
+        <SavedCardWriter
+          card={{ title: role.title, fullName: card.fullName, schoolName: card.schoolName, brandColor: card.brandColor, memberCode: card.memberCode, validUntil, status: CARD_STATUS[card.state] }}
+        />
+      )}
       <InstallAppPrompt />
       {card.schoolWhatsapp ? (
         <a href={whatsappLink(card.schoolWhatsapp)} className={cn(buttonVariants({ variant: "secondary" }), "mx-auto")} target="_blank" rel="noopener noreferrer">

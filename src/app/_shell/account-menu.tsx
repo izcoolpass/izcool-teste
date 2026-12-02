@@ -20,7 +20,8 @@ export function AccountMenu({ actor }: { actor: Actor }) {
         <UserRound aria-hidden />
         Minha conta
       </Link>
-      <SubmitForm action={signOutAction} label="Sair" variant="ghost" size="sm" block />
+      {/* D157: in support mode the banner's "Encerrar" is the only way out (signing out would be refused anyway). */}
+      {actor.impersonation ? null : <SubmitForm action={signOutAction} label="Sair" variant="ghost" size="sm" block />}
     </div>
   );
 }

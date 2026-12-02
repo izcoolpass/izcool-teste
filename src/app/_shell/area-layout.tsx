@@ -14,6 +14,7 @@ import { MobileMenu } from "@/shared/ui/shell/mobile-nav";
 import { PanelShell } from "@/shared/ui/shell/panel-shell";
 import { RefreshOnFocus } from "@/shared/ui/refresh-on-focus";
 import { AccountMenu } from "./account-menu";
+import { ImpersonationBanner } from "./impersonation-banner";
 import { NotificationBell } from "./notification-bell";
 
 /** The active profile's school or network; `requireActor` is cached, so this shares the page's check. */
@@ -118,8 +119,15 @@ export function AreaLayout({ area, wide = false, clientKind = null, children }: 
   const nav = navFor(area, clientKind);
   const groups = withBadges(nav, mark);
   const menuMark = groups === nav ? null : mark(null);
+  const banner = (
+    <Suspense fallback={null}>
+      <ImpersonationBanner area={area} />
+    </Suspense>
+  );
   if (area === "membro") {
     return (
+      <>
+      {banner}
       <MemberShell
         schoolName={name}
         topRight={
@@ -136,10 +144,13 @@ export function AreaLayout({ area, wide = false, clientKind = null, children }: 
         <RefreshOnFocus />
         {children}
       </MemberShell>
+      </>
     );
   }
   const bellArea = area in BELL_ROUTE ? (area as BellArea) : null;
   return (
+    <>
+    {banner}
     <PanelShell
       tenantName={name} groups={groups} footer={footer} menuMark={menuMark} wide={wide}
       topRight={bellArea ? <Suspense fallback={<NotificationBell href={BELL_ROUTE[bellArea]} count={0} />}><BellLink area={bellArea} /></Suspense> : undefined}
@@ -147,5 +158,6 @@ export function AreaLayout({ area, wide = false, clientKind = null, children }: 
       <RefreshOnFocus />
       {children}
     </PanelShell>
+    </>
   );
 }

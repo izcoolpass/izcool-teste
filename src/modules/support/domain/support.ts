@@ -59,4 +59,7 @@ export const AUDIT_ACTION_LABEL: Record<string, string> = {
   "support.reactivate": "Conta reativada",
   "support.resend_invite": "Convite reenviado",
   "support.unlock_attempts": "Bloqueios liberados",
+  "impersonation.start": "Modo suporte aberto",
+  "impersonation.view": "Página vista no modo suporte",
+  "impersonation.end": "Modo suporte encerrado",
 };
