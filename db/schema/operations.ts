@@ -243,3 +243,17 @@ export const offlineSyncReceipts = app.table("offline_sync_receipts", {
   reason: text(),
   createdAt: createdAt(),
 }, (t) => [primaryKey({ columns: [t.partnerId, t.clientId] })]);
+
+/** D157 — one "see as this person" window (30 minutes, read only). No session access; only the impersonation_* definer functions touch it. */
+export const impersonationSessions = app.table("impersonation_sessions", {
+  id: uuid().primaryKey().defaultRandom(),
+  adminAccountId: uuid().notNull(),
+  adminSessionId: uuid().notNull(),
+  targetAccountId: uuid().notNull(),
+  profileKey: text().notNull(),
+  reason: text().notNull(),
+  startedAt: createdAt(),
+  expiresAt: timestamp({ withTimezone: true }).notNull(),
+  endedAt: timestamp({ withTimezone: true }),
+  endReason: text().$type<"ended" | "expired" | "replaced" | "invalid">(),
+});

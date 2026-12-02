@@ -57,6 +57,17 @@ describe("withUserTransaction", () => {
     expect(seen?.role).toBe("authenticated");
   });
 
+  it("D157: readOnly turns the transaction read only, writable overrides it, and the first write is refused", async () => {
+    const probe = sql`select current_setting('transaction_read_only') as ro`;
+    const [ro] = await withUserTransaction({ accountId }, async (tx) => await tx.execute<{ ro: string }>(probe), { readOnly: true });
+    expect(ro?.ro).toBe("on");
+    const [rw] = await withUserTransaction({ accountId }, async (tx) => await tx.execute<{ ro: string }>(probe), { readOnly: true, writable: true });
+    expect(rw?.ro).toBe("off");
+    await expect(
+      withUserTransaction({ accountId }, async (tx) => await tx.execute(sql`update app.accounts set full_name = full_name where false`), { readOnly: true }),
+    ).rejects.toMatchObject({ cause: { message: expect.stringMatching(/read-only/i) } });
+  });
+
   it("refuses a malformed account id before touching the database", async () => {
     await expect(withUserTransaction({ accountId: "not-a-uuid" }, async () => 1)).rejects.toThrow("invalid account id");
   });

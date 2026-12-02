@@ -37,6 +37,9 @@ const ADMIN_HOST_PATHS = [
   "/sentry-tunnel",
 ] as const;
 
+/** D157: the area pages and image routes a support-mode window shows on the admin address (only with a valid `up_imp` cookie). */
+const IMPERSONATION_VIEW_PATHS = ["/escola", "/rede", "/parceiro", "/carteirinha", "/api/fotos", "/api/logos", "/api/lojas", "/api/brand-icon"] as const;
+
 /** Lowercase hostname without port; null when the value is not a usable host. */
 export function normalizeHost(value: string | null | undefined): string | null {
   if (!value) return null;
@@ -78,6 +81,12 @@ function isUnder(pathname: string, prefix: string): boolean {
   return pathname === prefix || pathname.startsWith(`${prefix}/`);
 }
 
+/** D157: paths that render as the person being viewed in support mode: read only, no Server Action, no write. */
+export function isImpersonationViewPath(pathname: string): boolean {
+  const path = trimTrailingSlash(pathname);
+  return IMPERSONATION_VIEW_PATHS.some((prefix) => isUnder(path, prefix));
+}
+
 export function isAdminPath(pathname: string): boolean {
   return isUnder(trimTrailingSlash(pathname), "/admin");
 }
@@ -110,13 +119,15 @@ function marketingDecision(pathname: string, appUrl: string, search: string): Ho
   return { action: "rewrite", to: `/site${path}` };
 }
 
-export function hostDecision(kind: HostKind, pathname: string, appEnv: AppEnv, adminUrl?: string, search = "", marketingUrl?: string, appUrl?: string): HostDecision {
+export function hostDecision(kind: HostKind, pathname: string, appEnv: AppEnv, adminUrl?: string, search = "", marketingUrl?: string, appUrl?: string, impersonating = false): HostDecision {
   if (kind === "marketing") return marketingDecision(pathname, appUrl ?? marketingUrl ?? "", search);
   const path = trimTrailingSlash(pathname);
 
   if (kind === "admin") {
     if (path === "/") return { action: "redirect", to: "/admin" };
-    return ADMIN_HOST_PATHS.some((prefix) => isUnder(path, prefix)) ? { action: "next" } : { action: "notFound" };
+    // D157: with a valid support-mode cookie the admin address also shows the person's area; without it, nothing changes.
+    const open = ADMIN_HOST_PATHS.some((prefix) => isUnder(path, prefix)) || (impersonating && isImpersonationViewPath(path));
+    return open ? { action: "next" } : { action: "notFound" };
   }
 
   if (kind === "other" && appEnv !== "production") return { action: "next" };

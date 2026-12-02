@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { adminMfaRequired, APP_PATHS_ON_MARKETING, classifyHost, demoDecision, hostDecision, MARKETING_PATHS, normalizeHost, type HostConfig } from "@/shared/config/hosts";
+import { adminMfaRequired, APP_PATHS_ON_MARKETING, classifyHost, demoDecision, hostDecision, isImpersonationViewPath, MARKETING_PATHS, normalizeHost, type HostConfig } from "@/shared/config/hosts";
 
 const config: HostConfig = { appUrl: "https://app.izcool.com.br", adminUrl: "https://admin.izcool.com.br", appEnv: "production" };
 
@@ -49,6 +49,16 @@ describe("hostDecision (D119)", () => {
     for (const path of ["/escola", "/rede/x", "/carteirinha", "/administrador", "/adminx", "/loginx", "/ativar", "/termos", "/api/cron/purge", "/api/fotos/1", "/contas"]) {
       expect(decide("admin", path), path).toEqual({ action: "notFound" });
     }
+  });
+
+  it("D157: with the support-mode cookie the admin host also opens the person's area and image routes, and nothing else", () => {
+    const withCookie = (path: string) => hostDecision("admin", path, "production", ADMIN, "", undefined, undefined, true);
+    for (const path of ["/escola", "/escola/membros/1", "/rede", "/parceiro/ofertas", "/carteirinha", "/api/fotos/1", "/api/logos/1", "/api/lojas/1", "/api/brand-icon"]) {
+      expect(withCookie(path), path).toEqual({ action: "next" });
+    }
+    for (const path of ["/escolax", "/ativar", "/api/cron/purge", "/termos", "/contas"]) expect(withCookie(path), path).toEqual({ action: "notFound" });
+    expect(isImpersonationViewPath("/escola/x")).toBe(true);
+    expect(isImpersonationViewPath("/admin/contas")).toBe(false);
   });
 
   it("app host redirects /admin/** to the admin host keeping path and query", () => {

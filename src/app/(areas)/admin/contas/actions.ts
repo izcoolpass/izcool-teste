@@ -1,8 +1,10 @@
 "use server";
 
+import type { Route } from "next";
 import { revalidatePath } from "next/cache";
-import { requireActor, type FormState } from "@/modules/identity";
-import { changeEmailAssisted, resendInvite, searchAccounts, sendPasswordReset, setAccountStatus, signOutEverywhere, supportActor, supportDeps, unlockAttempts, type AccountSearchOutcome } from "@/modules/support";
+import { redirect } from "next/navigation";
+import { requireActor, setImpersonationCookie, type FormState } from "@/modules/identity";
+import { changeEmailAssisted, resendInvite, searchAccounts, sendPasswordReset, setAccountStatus, signOutEverywhere, startSupportView, supportActor, supportDeps, unlockAttempts, type AccountSearchOutcome } from "@/modules/support";
 import { formText } from "@/shared/kernel/form-data";
 import type { Result } from "@/shared/kernel/result";
 
@@ -51,4 +53,14 @@ export async function unlockAttemptsAction(_: FormState, data: FormData): Promis
 export async function searchAccountsAction(data: FormData): Promise<Result<AccountSearchOutcome>> {
   const actor = supportActor(await requireActor("admin"));
   return searchAccounts(supportDeps(), actor, formText(data, "q"));
+}
+
+/** D157 — opens support mode: the window is created by the use case, the signed cookie marks this browser, then the person's area opens. */
+export async function startSupportViewAction(_: FormState, data: FormData): Promise<FormState> {
+  const admin = await requireActor("admin");
+  const raw = Object.fromEntries(["accountId", "reason", "adminPassword", "profileKey"].map((f) => [f, formText(data, f)]));
+  const result = await startSupportView(supportDeps(), supportActor(admin), admin.sessionId, raw);
+  if (!result.success) return result;
+  await setImpersonationCookie(result.data.windowId, admin.accountId);
+  redirect(result.data.redirectTo as Route);
 }

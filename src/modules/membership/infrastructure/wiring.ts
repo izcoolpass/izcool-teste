@@ -48,7 +48,7 @@ export function memberSelf(actor: Actor): MemberSelf {
 
 /** Who asks for a photo file (D90): the active card's holder, or staff of the active school. */
 export function photoViewer(actor: Actor): PhotoViewer {
-  return { accountId: actor.accountId, requestIp: actor.requestIp, memberId: memberSelf(actor).memberId, schoolId: membershipActor(actor).schoolId };
+  return { accountId: actor.accountId, budgetAccountId: actor.impersonation?.adminAccountId, requestIp: actor.requestIp, memberId: memberSelf(actor).memberId, schoolId: membershipActor(actor).schoolId };
 }
 
 /** Where a printed code is used, as people type it: "app.exemplo.com.br/ativar". */

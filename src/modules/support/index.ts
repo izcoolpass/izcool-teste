@@ -1,12 +1,14 @@
 // Domain
 export { classifyAccountQuery, escapeLike, ROLE_LABEL, type AccountQuery, type AccountStatus } from "./domain/support";
 
+export type { ViewableProfile } from "./domain/impersonation";
 export { parseAccountListQuery, type AccountListQuery } from "./domain/account-list";
 
 // Use cases
 export { resendInvite, setAccountStatus, sendPasswordReset, signOutEverywhere } from "./application/account-actions";
 export { changeEmailAssisted } from "./application/email-change";
 export { accountDetail, echoable, listAccounts, searchAccounts, type AccountSearchOutcome } from "./application/read";
+export { startSupportView, viewableProfiles } from "./application/impersonation";
 export { unlockAttempts } from "./application/unlock";
 export type { AccountDetail, AccountPage, AccountSummary, SupportActor, SupportDeps, SupportStore } from "./application/ports";
 

@@ -1,6 +1,7 @@
 import { requireActor } from "@/modules/identity";
 import { networkReport, networkReportDeps } from "@/modules/tenancy";
 import { httpStatusFor } from "@/shared/kernel/errors";
+import { supportModeRefusal } from "@/shared/kernel/support-mode";
 
 /**
  * D94 — the network panel as a CSV download (`?periodo=7d|30d|90d|mes`). Counts per unit only, for
@@ -8,6 +9,7 @@ import { httpStatusFor } from "@/shared/kernel/errors";
  */
 export async function GET(request: Request) {
   const actor = await requireActor("rede");
+  if (actor.impersonation) return supportModeRefusal();
   const query = Object.fromEntries(new URL(request.url).searchParams);
   const result = await networkReport(networkReportDeps(), { accountId: actor.accountId, requestIp: actor.requestIp }, query);
   if (!result.success) {

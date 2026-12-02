@@ -7,6 +7,8 @@ import { Section } from "./account-page";
 /** D154 — the optional second step in "Minha conta" of the school, network and store areas. */
 export async function MfaAccountSection({ area }: { area: Area }) {
   const actor = await requireActor(area);
+  // D157: the status is read from the signed-in Auth session — in support mode that is the admin's, not the person's.
+  if (actor.impersonation) return null;
   const status = await readMfaStatus(mfaDeps(), { accountId: actor.accountId });
   const account = `${AREA_HOME[area]}/conta`;
   return (

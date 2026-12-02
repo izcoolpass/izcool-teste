@@ -14,6 +14,10 @@ const REASONS: Record<string, { title: string; body: string }> = {
     title: "Sua conta está suspensa",
     body: `O acesso foi pausado pela escola ou pela administração do ${brand.name}. Fale com a secretaria da escola para entender o motivo.`,
   },
+  "modo-suporte": {
+    title: "O modo suporte é só para olhar",
+    body: "No modo suporte não dá para mudar nada em nome da pessoa. Nada foi gravado. Para corrigir algo, use as ações da conta em Contas.",
+  },
   mfa: {
     title: "Confirme sua identidade",
     body: "Esta área exige verificação em duas etapas. Entre de novo e conclua a verificação para continuar.",

@@ -1,6 +1,7 @@
 import { requireActor } from "@/modules/identity";
 import { monthlyReport, ownStatisticsActor, reportDeps } from "@/modules/statistics";
 import { httpStatusFor } from "@/shared/kernel/errors";
+import { supportModeRefusal } from "@/shared/kernel/support-mode";
 
 /**
  * D153 — the school's monthly report as a PDF (`?mes=YYYY-MM`: the last 12 complete months or the current one).
@@ -8,6 +9,7 @@ import { httpStatusFor } from "@/shared/kernel/errors";
  */
 export async function GET(request: Request) {
   const actor = await requireActor("escola");
+  if (actor.impersonation) return supportModeRefusal();
   const query = Object.fromEntries(new URL(request.url).searchParams);
   const result = await monthlyReport(reportDeps(), { ...ownStatisticsActor(actor), requestIp: actor.requestIp }, "escola", query);
   if (!result.success) {
