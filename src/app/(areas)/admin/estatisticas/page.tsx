@@ -1,6 +1,6 @@
 import type { Metadata, Route } from "next";
 import { requireActor } from "@/modules/identity";
-import { adminStatistics, BusinessBlock, ClientsBlock, HealthBlock, NpsBlock, PartnershipsBlock, PausesBlock, RankingBlock, UsageBlock, statisticsActor, statisticsDeps } from "@/modules/statistics";
+import { adminPushStatistics, adminStatistics, BusinessBlock, ClientsBlock, HealthBlock, NpsBlock, PartnershipsBlock, PausesBlock, PushBlock, RankingBlock, UsageBlock, statisticsActor, statisticsDeps } from "@/modules/statistics";
 import { ChipLinks, NETWORK_PERIODS, type NetworkPeriod } from "@/modules/tenancy";
 import { Alert } from "@/shared/ui/alert";
 import { BackLink, PageHeader } from "@/shared/ui/navigation";
@@ -23,6 +23,7 @@ export default async function StatisticsPage({ searchParams }: PageProps<"/admin
     );
   }
   const stats = result.data;
+  const push = await adminPushStatistics(actor.accountId, stats.period, stats.scope);
   const scopeQuery = stats.scope ? `${stats.scope.kind}=${stats.scope.id}` : "";
   const href = (period: NetworkPeriod) => {
     const query = [period === "30d" ? "" : `periodo=${period}`, scopeQuery].filter(Boolean).join("&");
@@ -46,6 +47,7 @@ export default async function StatisticsPage({ searchParams }: PageProps<"/admin
       <NpsBlock rows={stats.nps} period={stats.period} own={false} />
       <PartnershipsBlock stats={stats} />
       <PausesBlock stats={stats} />
+      <PushBlock push={push} period={stats.period} kind={stats.scope?.kind === "loja" ? "loja" : "admin"} />
     </div>
   );
 }
