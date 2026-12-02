@@ -63,7 +63,7 @@ export async function attendantSql(tx: SqlExecutor, partnerId: string, staffId: 
   return { id: row.id, name: row.name, locationId: row.location_id };
 }
 
-const ipOf = (ip: string | null) => sql`(case when ${ip}::text ~ '^[0-9a-fA-F:.]{3,45}$' then ${ip}::text::inet end)`;
+export const ipOf = (ip: string | null) => sql`(case when ${ip}::text ~ '^[0-9a-fA-F:.]{3,45}$' then ${ip}::text::inet end)`;
 
 /** Counts of the attempts log in the last hour, for one attendant (`staffId`) or the whole store (null). */
 async function scanCounts(tx: SqlExecutor, partnerId: string, staffId: string | null) {
@@ -77,7 +77,7 @@ async function scanCounts(tx: SqlExecutor, partnerId: string, staffId: string | 
 }
 
 /** Anti-scan (D33, US8.2): too many misses or too many lookups, by attendant and by store, counted from the attempts log. */
-async function scanBlock(tx: SqlExecutor, partnerId: string, staffId: string): Promise<{ retryAfterSeconds: number; reason: "misses" | "hourly" } | null> {
+export async function scanBlock(tx: SqlExecutor, partnerId: string, staffId: string): Promise<{ retryAfterSeconds: number; reason: "misses" | "hourly" } | null> {
   for (const [who, missLimit, hourlyLimit] of [[staffId, MISS_LIMIT, HOURLY_LIMIT], [null, STORE_MISS_LIMIT, STORE_HOURLY_LIMIT]] as const) {
     const row = await scanCounts(tx, partnerId, who);
     if (!row) continue;
@@ -100,15 +100,15 @@ export async function lookupSql(tx: SqlExecutor, device: CounterDevice, attendan
   return { cards: found.map((card) => lookupCardOf(card, offers.get(card.id) ?? [])) };
 }
 
-const money = (cents: number) => `${Math.trunc(cents / 100)}.${String(cents % 100).padStart(2, "0")}`;
-const centsOf = (value: string | null): number | null => (value === null ? null : Math.round(Number(value) * 100));
+export const money = (cents: number) => `${Math.trunc(cents / 100)}.${String(cents % 100).padStart(2, "0")}`;
+export const centsOf = (value: string | null): number | null => (value === null ? null : Math.round(Number(value) * 100));
 
 interface SavingBasis {
   mode: "estimated" | "real";
   avgTicketCents: number | null;
 }
 
-async function savingBasis(tx: SqlExecutor, schoolId: string, partnerId: string): Promise<SavingBasis> {
+export async function savingBasis(tx: SqlExecutor, schoolId: string, partnerId: string): Promise<SavingBasis> {
   const [row] = await tx.execute<{ mode: "estimated" | "real"; avg_ticket: string | null }>(sql`
     select ss.value_capture_mode::text as mode, p.avg_ticket::text as avg_ticket from app.school_settings ss, app.partners p where ss.school_id = ${schoolId} and p.id = ${partnerId}`);
   return { mode: row?.mode ?? "estimated", avgTicketCents: centsOf(row?.avg_ticket ?? null) };

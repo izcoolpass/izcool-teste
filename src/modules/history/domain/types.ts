@@ -1,8 +1,8 @@
-/** What the history screens list: a use that stood, or one that was cancelled. Denied attempts are never listed. */
-export type UseStatus = "approved" | "cancelled";
+/** What the history screens list: a use that stood, one that was cancelled, or (store only, D156) an offline use the server refused at sync. Denied attempts are never listed. */
+export type UseStatus = "approved" | "cancelled" | "offline_invalidated";
 export type UseMemberKind = "student" | "employee" | "dependent";
 
-export const USE_STATUS_LABEL: Record<UseStatus, string> = { approved: "Registrado", cancelled: "Cancelado" };
+export const USE_STATUS_LABEL: Record<UseStatus, string> = { approved: "Registrado", cancelled: "Cancelado", offline_invalidated: "Recusado offline" };
 export const MEMBER_KIND_LABEL: Record<UseMemberKind, string> = { student: "Aluno", employee: "Funcionário", dependent: "Dependente" };
 
 /** Shown when the person behind a use was erased (D58): the history stays, the member code does not. */
@@ -50,6 +50,10 @@ export interface StoreUse {
   cancelReason: string | null;
   /** D147: approved and under 24 h old, so the owner may still cancel it. */
   cancellable: boolean;
+  /** D156: registered offline and decided at sync. */
+  offline?: boolean;
+  /** D156: why an `offline_invalidated` use was refused (a counter deny reason). */
+  denyReason?: string | null;
 }
 
 export interface StoreHistory {

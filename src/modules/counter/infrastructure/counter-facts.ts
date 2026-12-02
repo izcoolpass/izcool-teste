@@ -22,17 +22,20 @@ export interface CardRow {
   visits: number; last_visit_at: string | null; courtesy_used: boolean; value_mode: "estimated" | "real"; db_now: string;
 }
 
-const CARD_COLUMNS = sql`
+/** The card's columns with the school's clock read at `at` (`now()` for the counter, the use's own instant for an offline sync). */
+const cardColumns = (at: SQL) => sql`
   m.id, m.kind::text as kind, m.status::text as status, m.full_name, m.member_code, to_char(m.birth_date, 'YYYY-MM-DD') as birth_date,
   to_char(m.valid_until, 'YYYY-MM-DD') as valid_until, s.id as school_id, s.name as school_name, s.kind::text as client_kind, s.time_zone, s.status::text as school_status,
   ps.status::text as partnership_status, p.status::text as store_status, l.status::text as link_status, h.status::text as holder_status, h.kind::text as holder_kind,
-  (m.valid_until is not null and m.valid_until < (now() at time zone s.time_zone)::date) as expired,
+  (m.valid_until is not null and m.valid_until < (${at} at time zone s.time_zone)::date) as expired,
   (select mp.id from app.member_photos mp where mp.member_id = m.id and mp.status = 'approved' and mp.is_current limit 1) as photo_id,
-  (extract(month from (now() at time zone s.time_zone)) = extract(month from m.birth_date)) as birth_month,
-  extract(dow from (now() at time zone s.time_zone))::int as local_dow,
-  (extract(hour from (now() at time zone s.time_zone)) * 60 + extract(minute from (now() at time zone s.time_zone)))::int as local_minutes,
+  (extract(month from (${at} at time zone s.time_zone)) = extract(month from m.birth_date)) as birth_month,
+  extract(dow from (${at} at time zone s.time_zone))::int as local_dow,
+  (extract(hour from (${at} at time zone s.time_zone)) * 60 + extract(minute from (${at} at time zone s.time_zone)))::int as local_minutes,
   v.visits, to_json(v.last_visit_at) #>> '{}' as last_visit_at,
-  exists (select 1 from app.courtesy_grants cg where cg.member_id = m.id) as courtesy_used, ss.value_capture_mode::text as value_mode, to_json(now()) #>> '{}' as db_now`;
+  exists (select 1 from app.courtesy_grants cg where cg.member_id = m.id) as courtesy_used, ss.value_capture_mode::text as value_mode, to_json(${at}) #>> '{}' as db_now`;
+
+const CARD_COLUMNS = cardColumns(sql`now()`);
 
 /**
  * Cards this store may see: those of a school it has a parceria with. `activeOnly` (lookup, photo)
@@ -59,6 +62,13 @@ export async function cardsByCpf(tx: SqlExecutor, partnerId: string, cpfDigest: 
 
 export async function cardsByCode(tx: SqlExecutor, partnerId: string, code: string): Promise<CardRow[]> {
   return tx.execute<CardRow & Record<string, unknown>>(sql`select ${CARD_COLUMNS} ${cardsFrom(partnerId, true)} where m.member_code = ${code} limit 1`);
+}
+
+/** D156 — the card of a pending offline use, through an ACTIVE parceria like the online lookup (an ended one answers not-found), with the school's clock at the use's own instant. */
+export async function cardByCodeAt(tx: SqlExecutor, partnerId: string, code: string, at: string | null): Promise<CardRow | null> {
+  const clock = at === null ? sql`now()` : sql`${at}::timestamptz`;
+  const [row] = await tx.execute<CardRow & Record<string, unknown>>(sql`select ${cardColumns(clock)} ${cardsFrom(partnerId, true)} where m.member_code = ${code} limit 1`);
+  return row ?? null;
 }
 
 /** One card for the confirmation, whatever the parceria's status (see `cardsFrom`). */

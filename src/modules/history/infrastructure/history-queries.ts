@@ -45,14 +45,14 @@ export async function memberUsesSql(tx: SqlExecutor, card: { memberId: string; s
 
 type StoreRow = {
   id: string; created_at: Date | string; status: UseStatus; school_name: string; time_zone: string; member_code: string | null; member_kind: UseMemberKind | null;
-  title: string | null; attendant: string; purchase_amount: string | null; discount_amount: string; saved_amount: string; courtesy: boolean; cancel_reason: string | null; cancellable: boolean;
+  title: string | null; attendant: string; purchase_amount: string | null; discount_amount: string; saved_amount: string; courtesy: boolean; cancel_reason: string | null; cancellable: boolean; offline_validated: boolean; deny_reason: string | null;
 };
 
 const toStoreUse = (r: StoreRow): StoreUse => ({
   id: r.id, at: new Date(r.created_at), timeZone: r.time_zone, schoolName: r.school_name, memberCode: r.member_code, memberKind: r.member_kind,
   benefitTitle: r.title, attendant: r.attendant, purchaseCents: r.purchase_amount === null ? null : decimalStringToCents(r.purchase_amount),
   discountCents: decimalStringToCents(r.discount_amount), savedCents: decimalStringToCents(r.saved_amount), status: r.status, courtesy: r.courtesy, cancelReason: r.cancel_reason,
-  cancellable: r.cancellable,
+  cancellable: r.cancellable, offline: r.offline_validated, denyReason: r.deny_reason,
 });
 
 /** The calendar days the owner typed are days in `timeZone`; Postgres turns them into instants, so the server's zone never matters. */
@@ -67,17 +67,17 @@ export async function storeUsesSql(tx: SqlExecutor, partnerId: string, filters: 
            coalesce(sum(r.saved_amount) filter (where r.status = 'approved'), 0)::text as saved,
            (count(*) filter (where ${status}::text = '' or r.status::text = ${status}))::int as listed
       from app.redemptions r
-     where r.partner_id = ${partnerId} and r.status in ('approved', 'cancelled') and ${inPeriod(filters)}`);
+     where r.partner_id = ${partnerId} and r.status in ('approved', 'cancelled', 'offline_invalidated') and ${inPeriod(filters)}`);
   const rows = await tx.execute<StoreRow & Record<string, unknown>>(sql`
     select r.id, r.created_at, r.status::text as status, sc.name as school_name, sc.time_zone, r.member_code, r.member_kind::text as member_kind,
            b.title, st.display_name::text as attendant, r.purchase_amount::text as purchase_amount, r.discount_amount::text as discount_amount,
-           r.saved_amount::text as saved_amount, r.courtesy, r.cancel_reason,
+           r.saved_amount::text as saved_amount, r.courtesy, r.cancel_reason, r.offline_validated, r.deny_reason::text as deny_reason,
            (r.status = 'approved' and r.created_at > now() - interval '24 hours') as cancellable
       from app.redemptions r
       join app.schools sc on sc.id = r.school_id
       join app.partner_staff st on st.id = r.staff_id and st.partner_id = r.partner_id
       left join app.benefits b on b.id = r.benefit_id and b.partner_id = r.partner_id
-     where r.partner_id = ${partnerId} and r.status in ('approved', 'cancelled') and ${inPeriod(filters)}
+     where r.partner_id = ${partnerId} and r.status in ('approved', 'cancelled', 'offline_invalidated') and ${inPeriod(filters)}
        and (${status}::text = '' or r.status::text = ${status})
      order by r.created_at desc, r.id desc
      limit ${limit} offset ${offset}`);

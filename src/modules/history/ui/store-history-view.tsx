@@ -1,4 +1,5 @@
 import { Receipt } from "lucide-react";
+import { denyText } from "@/modules/counter";
 import type { Route } from "next";
 import type { ReactNode } from "react";
 import { formatBrl } from "@/shared/domain/money";
@@ -33,7 +34,7 @@ const columns: readonly Column<StoreUse>[] = [
   { key: "attendant", header: "Atendente", cell: (u) => u.attendant },
   { key: "purchase", header: "Compra", align: "right", cell: (u) => money(u.purchaseCents) },
   { key: "saved", header: "Economia", align: "right", cell: (u) => (u.status === "approved" ? money(u.savedCents) : "—") },
-  { key: "status", header: "Situação", cell: (u) => <UseStatusBadge status={u.status} courtesy={u.courtesy} /> },
+  { key: "status", header: "Situação", cell: (u) => <UseStatusBadge status={u.status} courtesy={u.courtesy} offline={u.offline} reason={u.denyReason ? denyText(u.denyReason as Parameters<typeof denyText>[0]).title : null} /> },
 ];
 
 interface Props {

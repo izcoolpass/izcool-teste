@@ -118,9 +118,9 @@ códigos para o suporte) em formulários e telas de erro; cadeia de auditoria ex
 ## Próximos passos (lista do dono, atualizada em 2026-12-02)
 
 **Agora**
-1. Produção espera a ordem do dono: D137 a D155 ainda não foram publicadas. Produção tem as migrações até
-   `20261124000200`; antes do código ela precisa das 21 seguintes, de `20261128000100` (D139) a
-   `20261205000100` (D155 PR 2), na ordem dos nomes. Chaves novas na Vercel de produção: `VAPID_*` (D150) e
+1. Produção espera a ordem do dono: D137 a D157 ainda não foram publicadas. Produção tem as migrações até
+   `20261124000200`; antes do código ela precisa das 26 seguintes, de `20261128000100` (D139) a
+   `20261207000100` (D157), na ordem dos nomes. Chaves novas na Vercel de produção: `VAPID_*` (D150) e
    `RESEND_API_KEY` (D148).
 2. **Feito pelo dono:** SMTP próprio no Supabase, projeto Vercel `izcool-teste` e domínio do site.
 3. **Lembrar o dono depois:** D122, a demonstração com fotos e logos e o balcão de ponta a ponta.
@@ -179,12 +179,19 @@ códigos para o suporte) em formulários e telas de erro; cadeia de auditoria ex
     (aparelhos, contas com aparelho, promoções desligadas, envios por tipo, entregues, exibidos, clicados, lidos, as 10
     instituições com mais push), o mesmo bloco da escola em `/escola/estatisticas` e o alcance das ofertas da loja.
     Migração `20261205000100` (índice) aplicada no TESTE; **produção ainda não**.
-20. **Feito no código (D157, branch `feat/impersonation`), PR 1 de N:** modo suporte só leitura. Em `/admin/contas/[id]`,
+20. **Feito (D156, PR #51):** modo offline do balcão com lista mínima (resumo do
+    código, primeiro nome, tipo e validade; nunca CPF, nome completo ou foto), ligado por loja pelo super admin, até 24 h
+    e 50 pendentes dentro do turno, sincronização assinada pelo turno (aparelho, atendente, emissão e fim do turno), as
+    mesmas regras do balcão (limites contados no dia do uso e no de hoje), consultas contadas no limite anti-varredura e
+    um aviso-resumo por escola para os recusados. Migrações `20261206000050`–`0200` aplicadas no TESTE; **produção ainda
+    não**. Falta o teste de ponta a ponta num celular no site de testes (ligar o modo, abrir o turno, modo avião,
+    registrar, voltar a internet).
+21. **Feito no código (D157, branch `feat/impersonation`), PR 1 de N:** modo suporte só leitura. Em `/admin/contas/[id]`,
     "Ver como esta pessoa" (perfil, motivo, senha da admin) abre por 30 minutos o que a pessoa vê, com faixa vermelha e
     Encerrar; nada grava em nome dela (proxy, guard e transação só leitura no banco), cada página vista vai para a
     auditoria e cada tentativa de ação vira evento de segurança. Migração `20261207000100` aplicada no TESTE; **produção
-    ainda não**. **Ordem:** o PR do modo offline (`feat/offline-counter`, D156, migração `20261206000100`) entra antes,
-    porque as duas migrações reescrevem `lock_down_functions()`. Próximos PRs: liberar ações uma a uma, marcadas na
+    ainda não**. Vem depois do modo offline (#51): as duas migrações
+    reescrevem `lock_down_functions()` e a de D157 mantém a função do D156. Próximos PRs: liberar ações uma a uma, marcadas na
     auditoria com a impersonação. Falta conferir no `admin-teste` com a verificação em duas etapas.
 
 **O que falta para cumprir o PRD** está no [PRD.md](PRD.md) §0.4: cobrança (Asaas), revisão jurídica e os itens menores
