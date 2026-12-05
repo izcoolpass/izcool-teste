@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "5805f8ba-dc80-45a1-ae68-67e85318f9b4",
+  "status": "current",
+  "command": "deliver",
+  "type": "lifecycle",
+  "input": "C:\\dev\\izcool-pass\\PRD\\diagramas\\src\\dependente.lifecycle.json",
+  "output": "C:\\dev\\izcool-pass\\PRD\\diagramas\\dependente.html",
+  "specification": {
+    "sha256": "c84c9d8b7e3809bf025b8cd746c4c9e9b29e79f7b170cbe9a420db955d43c94b",
+    "bytes": 2450
+  },
+  "artifact": {
+    "sha256": "0ed0225f285b5709cab66485596e659d9b8faf4e8fece194102bad0c15a9236c",
+    "bytes": 939290
+  }
+}

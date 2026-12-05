@@ -1,0 +1,28 @@
+{
+  "schema_version": 1, "diagram_type": "sequence",
+  "meta": { "title": "Balcão offline com lista mínima (D156)", "locale": "pt-BR", "output": "diagramas/offline.html", "quality_profile": "showcase" },
+  "participants": [
+    { "id": "att", "type": "external", "label": "Atendente", "sublabel": "link do balcão" },
+    { "id": "dev", "type": "frontend", "label": "Aparelho", "sublabel": "navegador do balcão" },
+    { "id": "app", "type": "backend", "label": "Servidor", "sublabel": "motor do balcão" },
+    { "id": "ntf", "type": "messagebus", "label": "Avisos", "sublabel": "loja e escola" }
+  ],
+  "segments": [
+    { "from": 140, "to": 210, "label": "Com internet" },
+    { "from": 220, "to": 320, "label": "Sem internet" },
+    { "from": 330, "to": 460, "label": "Reconciliação" }
+  ],
+  "messages": [
+    { "id": "o1", "from": "dev", "to": "app", "y": 160, "label": "baixa lista (a cada hora)", "variant": "default" },
+    { "id": "o2", "from": "app", "to": "dev", "y": 190, "label": "HMAC do código, 1º nome, tipo, validade, ofertas", "variant": "return" },
+    { "id": "o3", "from": "att", "to": "dev", "y": 245, "label": "digita só o código (CPF não vale)", "variant": "emphasis" },
+    { "id": "o4", "from": "dev", "to": "att", "y": 275, "label": "uso pendente (máx. 50, sem foto)", "variant": "dashed" },
+    { "id": "o5", "from": "dev", "to": "app", "y": 350, "label": "envia pendentes (idempotente)", "variant": "emphasis" },
+    { "id": "o6", "from": "app", "to": "dev", "y": 385, "label": "aprovado → uso offline", "variant": "return" },
+    { "id": "o7", "from": "app", "to": "ntf", "y": 420, "label": "recusado → offline_invalidated + motivo", "variant": "security" },
+    { "id": "o8", "from": "ntf", "to": "att", "y": 448, "label": "dono e coordenação avisados, sem nome nem CPF", "variant": "return" }
+  ],
+  "cards": [
+    { "dot": "amber", "title": "Limites", "items": ["Só lojas em que o super admin ligou o modo", "Lista vale 24 h; apagada ao encerrar o turno", "Uso com mais de 24 h é recusado"] }
+  ]
+}

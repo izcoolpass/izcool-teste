@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "workflow",
+  "quality": "showcase",
+  "specification": {
+    "path": "C:\\dev\\izcool-pass\\PRD\\diagramas\\src\\balcao.workflow.json",
+    "sha256": "6c73e4c024cb8fd801fe989850be9d470bfe207268db127703f02d55430d7ccb",
+    "bytes": 4330
+  },
+  "artifact": {
+    "path": "C:\\dev\\izcool-pass\\PRD\\diagramas\\balcao.html",
+    "sha256": "24c3a72963ccb6f0400d8d57e11741b7d131076d6fe3b5c97e3bbd03f966e2dd",
+    "bytes": 948424
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [
+    {
+      "code": "i18n/locale-fallback",
+      "severity": "warning",
+      "message": "meta.locale \"pt-BR\" has no bundled catalog and no usable meta.translations; the Viewer chrome and <html lang> fall back to English.",
+      "subject": {
+        "diagramType": "workflow",
+        "path": "/meta/locale"
+      },
+      "evidence": {
+        "locale": "pt-BR",
+        "bundledLocales": [
+          "en",
+          "zh-CN",
+          "zh-TW",
+          "es",
+          "ko",
+          "ar",
+          "ru"
+        ]
+      },
+      "supportedFixes": [
+        "Supply meta.translations for this locale.",
+        "Use a bundled locale: en, zh-CN, zh-TW, es, ko, ar, ru."
+      ]
+    }
+  ],
+  "diagnosticSummary": {
+    "total": 1,
+    "shown": 1,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "C:\\dev\\izcool-pass\\PRD\\diagramas\\balcao.finalize.json",
+    "summaryReceipt": "C:\\dev\\izcool-pass\\PRD\\diagramas\\balcao.finalize-summary.json",
+    "browserCheckReceipt": "C:\\dev\\izcool-pass\\PRD\\diagramas\\balcao.browser-check.json"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 4700,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}

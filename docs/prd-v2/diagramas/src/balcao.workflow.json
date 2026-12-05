@@ -1,0 +1,234 @@
+{
+ "schema_version": 2,
+ "diagram_type": "workflow",
+ "meta": {
+  "title": "Balcão: do PIN ao uso registrado (D104, D139)",
+  "locale": "pt-BR",
+  "output": "diagramas/balcao.html",
+  "quality_profile": "showcase"
+ },
+ "lanes": [
+  {
+   "id": "att",
+   "label": "Atendente"
+  },
+  {
+   "id": "srv",
+   "label": "Servidor (motor privilegiado)"
+  },
+  {
+   "id": "deny",
+   "label": "Recusa e exceções",
+   "variant": "exception"
+  },
+  {
+   "id": "db",
+   "label": "Registros"
+  }
+ ],
+ "mainPath": [
+  "shift",
+  "lookup",
+  "scope",
+  "verdict",
+  "green",
+  "recheck",
+  "saved"
+ ],
+ "nodes": [
+  {
+   "id": "shift",
+   "lane": "att",
+   "col": 0,
+   "type": "external",
+   "label": "Abre turno",
+   "sublabel": "PIN de 4 números"
+  },
+  {
+   "id": "lookup",
+   "lane": "att",
+   "col": 1,
+   "type": "frontend",
+   "label": "Digita CPF ou código",
+   "sublabel": "campo único"
+  },
+  {
+   "id": "scope",
+   "lane": "srv",
+   "col": 2,
+   "type": "security",
+   "label": "Escopo da busca",
+   "sublabel": "só escolas com parceria ativa"
+  },
+  {
+   "id": "verdict",
+   "lane": "srv",
+   "col": 3,
+   "type": "backend",
+   "label": "Veredito por oferta",
+   "sublabel": "foto, situação, validade, horário, limite"
+  },
+  {
+   "id": "green",
+   "lane": "att",
+   "col": 4,
+   "type": "frontend",
+   "label": "Tela verde e confirmar",
+   "sublabel": "confere o rosto; valor real ou estimado"
+  },
+  {
+   "id": "recheck",
+   "lane": "srv",
+   "col": 5,
+   "type": "security",
+   "label": "Repete o veredito",
+   "sublabel": "trava a oferta; mudou? vermelho"
+  },
+  {
+   "id": "saved",
+   "lane": "db",
+   "col": 5,
+   "type": "database",
+   "label": "redemptions",
+   "sublabel": "economia em centavos"
+  },
+  {
+   "id": "attempt",
+   "lane": "db",
+   "col": 2,
+   "type": "database",
+   "label": "redemption_attempts",
+   "sublabel": "HMAC próprio, sem CPF"
+  },
+  {
+   "id": "red",
+   "lane": "deny",
+   "col": 3,
+   "type": "security",
+   "label": "Tela vermelha",
+   "sublabel": "motivo explícito, nunca o CPF"
+  },
+  {
+   "id": "courtesy",
+   "lane": "deny",
+   "col": 4,
+   "type": "messagebus",
+   "label": "Cortesia",
+   "sublabel": "1 vez por pessoa: suspenso ou vencido"
+  },
+  {
+   "id": "lock",
+   "lane": "deny",
+   "col": 2,
+   "type": "security",
+   "label": "Bloqueio",
+   "sublabel": "5 sem resultado/15 min ou 120/h"
+  },
+  {
+   "id": "cancel",
+   "lane": "deny",
+   "col": 5,
+   "type": "messagebus",
+   "label": "Cancelar em 24 h",
+   "sublabel": "atendente: os seus; dono: todos"
+  }
+ ],
+ "edges": [
+  {
+   "id": "e1",
+   "from": "shift",
+   "to": "lookup"
+  },
+  {
+   "id": "e2",
+   "from": "lookup",
+   "to": "scope",
+   "label": "consulta",
+   "variant": "emphasis"
+  },
+  {
+   "id": "e3",
+   "from": "scope",
+   "to": "verdict"
+  },
+  {
+   "id": "e4",
+   "from": "verdict",
+   "to": "green",
+   "label": "aprovado",
+   "variant": "emphasis"
+  },
+  {
+   "id": "e7",
+   "from": "recheck",
+   "to": "saved",
+   "label": "grava",
+   "variant": "emphasis"
+  },
+  {
+   "id": "e8",
+   "from": "scope",
+   "to": "attempt",
+   "label": "registra tentativa",
+   "variant": "dashed"
+  },
+  {
+   "id": "e9",
+   "from": "verdict",
+   "to": "red",
+   "label": "negado",
+   "variant": "security",
+   "role": "error"
+  },
+  {
+   "id": "e10",
+   "from": "red",
+   "to": "courtesy",
+   "label": "só motivo administrativo",
+   "variant": "dashed",
+   "role": "branch"
+  },
+  {
+   "id": "e11",
+   "from": "scope",
+   "to": "lock",
+   "label": "excesso",
+   "variant": "security",
+   "role": "error"
+  },
+  {
+   "id": "e12",
+   "from": "saved",
+   "to": "cancel",
+   "variant": "dashed",
+   "role": "branch"
+  },
+  {
+   "id": "e6",
+   "from": "green",
+   "to": "recheck",
+   "label": "confirma",
+   "variant": "emphasis"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "cyan",
+   "title": "O servidor decide",
+   "items": [
+    "A mesma função pura roda na consulta e na confirmação",
+    "Toque duplo em 10 s devolve o primeiro registro",
+    "Turno: 30 min parado ou 12 h no total"
+   ]
+  },
+  {
+   "dot": "rose",
+   "title": "Motivos de recusa",
+   "items": [
+    "nao_encontrado, foto_pendente, dependente_nao_aprovado",
+    "aluno_suspenso, vinculo_encerrado, matricula_cancelada, carteirinha_vencida",
+    "escola_inativa, parceria_encerrada, promocao_encerrada, fora_do_horario, esgotado, limite_atingido"
+   ]
+  }
+ ]
+}

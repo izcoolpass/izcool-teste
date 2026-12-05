@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "83030f81-7434-445d-910c-134116482ab0",
+  "status": "current",
+  "command": "deliver",
+  "type": "sequence",
+  "input": "C:\\dev\\izcool-pass\\PRD\\diagramas\\src\\ativacao.sequence.json",
+  "output": "C:\\dev\\izcool-pass\\PRD\\diagramas\\ativacao.html",
+  "specification": {
+    "sha256": "76447b69372dd80020d29e71dc7c53f5b05bb39ababd8b647a90b2ae1eaefc40",
+    "bytes": 2788
+  },
+  "artifact": {
+    "sha256": "6488d89e339bcafb62cbe129ffc9f42d2d251ee1dd056c365249bee14d6f3ec7",
+    "bytes": 936473
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "95cd10ea-b56e-42d9-85fe-ec95ce5c7385",
+  "status": "current",
+  "command": "deliver",
+  "type": "tree",
+  "input": "C:\\dev\\izcool-pass\\PRD\\diagramas\\src\\rotas.tree.json",
+  "output": "C:\\dev\\izcool-pass\\PRD\\diagramas\\rotas.html",
+  "specification": {
+    "sha256": "fc57bf3e3d896fa9bed56124d0b5109fde23e35d6610b7a73abae047717e31e3",
+    "bytes": 6522
+  },
+  "artifact": {
+    "sha256": "3c2b04aa6b5077d2f6b0e26ff269acb322d8a099a914356a17501490c1b77a34",
+    "bytes": 1018197
+  }
+}

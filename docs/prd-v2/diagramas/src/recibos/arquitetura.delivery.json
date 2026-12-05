@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "4068ac87-2f08-4753-bf67-33d4c6eb91b9",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "C:\\dev\\izcool-pass\\PRD\\diagramas\\src\\arquitetura.architecture.json",
+  "output": "C:\\dev\\izcool-pass\\PRD\\diagramas\\arquitetura.html",
+  "specification": {
+    "sha256": "a9aa5447e2ee8a60a00748ade02ff5756eb940fd4716175a7ebebf2baeb63262",
+    "bytes": 3133
+  },
+  "artifact": {
+    "sha256": "43d3cb37a06b18e26e1e9df5af79ab9e5de6ba9a4fdb5b33143e909243f0f6c6",
+    "bytes": 952156
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "lifecycle",
+  "quality": "showcase",
+  "specification": {
+    "path": "C:\\dev\\izcool-pass\\PRD\\diagramas\\src\\dependente.lifecycle.json",
+    "sha256": "c84c9d8b7e3809bf025b8cd746c4c9e9b29e79f7b170cbe9a420db955d43c94b",
+    "bytes": 2450
+  },
+  "artifact": {
+    "path": "C:\\dev\\izcool-pass\\PRD\\diagramas\\dependente.html",
+    "sha256": "0ed0225f285b5709cab66485596e659d9b8faf4e8fece194102bad0c15a9236c",
+    "bytes": 939290
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [
+    {
+      "code": "i18n/locale-fallback",
+      "severity": "warning",
+      "message": "meta.locale \"pt-BR\" has no bundled catalog and no usable meta.translations; the Viewer chrome and <html lang> fall back to English.",
+      "subject": {
+        "diagramType": "lifecycle",
+        "path": "/meta/locale"
+      },
+      "evidence": {
+        "locale": "pt-BR",
+        "bundledLocales": [
+          "en",
+          "zh-CN",
+          "zh-TW",
+          "es",
+          "ko",
+          "ar",
+          "ru"
+        ]
+      },
+      "supportedFixes": [
+        "Supply meta.translations for this locale.",
+        "Use a bundled locale: en, zh-CN, zh-TW, es, ko, ar, ru."
+      ]
+    }
+  ],
+  "diagnosticSummary": {
+    "total": 1,
+    "shown": 1,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "C:\\dev\\izcool-pass\\PRD\\diagramas\\dependente.finalize.json",
+    "summaryReceipt": "C:\\dev\\izcool-pass\\PRD\\diagramas\\dependente.finalize-summary.json",
+    "browserCheckReceipt": "C:\\dev\\izcool-pass\\PRD\\diagramas\\dependente.browser-check.json"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 3349,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "diagram_type": "tree",
+  "meta": {
+    "title": "izcool pass: mapa de rotas por área",
+    "locale": "pt-BR",
+    "output": "diagramas/rotas.html",
+    "quality_profile": "standard"
+  },
+  "layout": { "direction": "right" },
+  "nodes": [
+    { "id": "root", "label": "izcool pass", "sublabel": "endereço decide o que abre (D119, D124)" },
+
+    { "id": "site", "label": "izcool.com.br", "parent": "root", "sublabel": "site de apresentação, público" },
+    { "id": "s_home", "label": "/", "parent": "site", "sublabel": "início" },
+    { "id": "s_aud", "label": "/alunos · /escolas · /lojas", "parent": "site", "sublabel": "páginas por público" },
+    { "id": "s_misc", "label": "/seguranca · /contato", "parent": "site" },
+
+    { "id": "pub", "label": "Público (app)", "parent": "root", "sublabel": "sem sessão" },
+    { "id": "p_login", "label": "/login", "parent": "pub", "sublabel": "e-mail ou CPF + senha" },
+    { "id": "p_ativar", "label": "/ativar", "parent": "pub", "sublabel": "código impresso + CPF + nascimento" },
+    { "id": "p_senha", "label": "/esqueci-senha", "parent": "pub" },
+    { "id": "p_confirm", "label": "/auth/confirm", "parent": "pub", "sublabel": "tela intermediária do link (D79)" },
+    { "id": "p_termos", "label": "/termos · /termos/proxima", "parent": "pub" },
+    { "id": "p_balcao", "label": "/balcao/[codigo]", "parent": "pub", "sublabel": "balconista: link + código pessoal + PIN (D139)" },
+    { "id": "p_err", "label": "/acesso-negado · /muitas-tentativas · /manutencao · /link-expirado", "parent": "pub" },
+
+    { "id": "ses", "label": "Com sessão, sem perfil", "parent": "root" },
+    { "id": "x_convite", "label": "/convite", "parent": "ses", "sublabel": "senha + termos no primeiro acesso" },
+    { "id": "x_perfil", "label": "/escolher-perfil", "parent": "ses", "sublabel": "uma conta, vários perfis (D64)" },
+    { "id": "x_aceite", "label": "/aceite", "parent": "ses", "sublabel": "nova versão de termo (D126)" },
+    { "id": "x_outros", "label": "/redefinir-senha · /conta/senha · /ativar/concluir · /avisos", "parent": "ses" },
+
+    { "id": "membro", "label": "Membro /carteirinha", "parent": "root", "sublabel": "aluno, funcionário, dependente, responsável" },
+    { "id": "m_card", "label": "/carteirinha", "parent": "membro", "sublabel": "cartão white-label + código" },
+    { "id": "m_ben", "label": "/beneficios · /beneficios/[id]", "parent": "membro", "sublabel": "catálogo" },
+    { "id": "m_hist", "label": "/historico", "parent": "membro", "sublabel": "Você já economizou R$ X" },
+    { "id": "m_av", "label": "/notificacoes", "parent": "membro", "sublabel": "caixa de avisos, NPS" },
+    { "id": "m_cad", "label": "/foto · /dados · /dependentes", "parent": "membro" },
+    { "id": "m_conta", "label": "/conta", "parent": "membro", "sublabel": "e-mail, senha, excluir conta" },
+
+    { "id": "escola", "label": "Escola /escola", "parent": "root", "sublabel": "coordenação/RH e secretaria" },
+    { "id": "e_painel", "label": "/escola", "parent": "escola", "sublabel": "painel" },
+    { "id": "e_alunos", "label": "/alunos (+novo, importar, [id])", "parent": "escola" },
+    { "id": "e_func", "label": "/funcionarios (+novo, importar, [id])", "parent": "escola" },
+    { "id": "e_fila", "label": "/moderacao · /solicitacoes · /dependentes", "parent": "escola", "sublabel": "filas de análise" },
+    { "id": "e_lojas", "label": "/parceiros · /ofertas", "parent": "escola", "sublabel": "lojas e aprovação de ofertas" },
+    { "id": "e_dados", "label": "/estatisticas (+relatorio PDF)", "parent": "escola" },
+    { "id": "e_com", "label": "/avisos · /notificacoes", "parent": "escola" },
+    { "id": "e_cfg", "label": "/codigos · /config · /conta", "parent": "escola" },
+
+    { "id": "parc", "label": "Loja /parceiro", "parent": "root", "sublabel": "dono da loja" },
+    { "id": "l_painel", "label": "/parceiro", "parent": "parc", "sublabel": "painel" },
+    { "id": "l_balcao", "label": "/balcao (+registros)", "parent": "parc", "sublabel": "turno por PIN no aparelho do dono" },
+    { "id": "l_hist", "label": "/historico (+exportar CSV)", "parent": "parc", "sublabel": "cancelar em 24 h" },
+    { "id": "l_ofertas", "label": "/ofertas (+nova, [id])", "parent": "parc", "sublabel": "9 tipos" },
+    { "id": "l_escolas", "label": "/escolas", "parent": "parc", "sublabel": "aceitar ou pausar parceria" },
+    { "id": "l_loja", "label": "/perfil · /enderecos · /equipe", "parent": "parc", "sublabel": "atendentes, PIN, link do balcão" },
+    { "id": "l_outros", "label": "/estatisticas · /notificacoes · /conta", "parent": "parc" },
+
+    { "id": "rede", "label": "Rede /rede", "parent": "root", "sublabel": "franqueadora, só leitura" },
+    { "id": "r_painel", "label": "/rede", "parent": "rede", "sublabel": "unidades, comparar, pede atenção" },
+    { "id": "r_unid", "label": "/rede/unidades/[id]", "parent": "rede" },
+    { "id": "r_outros", "label": "/relatorio · /notificacoes · /conta", "parent": "rede" },
+
+    { "id": "admin", "label": "Super admin admin.izcool.com.br", "parent": "root", "sublabel": "TOTP obrigatório (D120)" },
+    { "id": "a_rede", "label": "/escolas · /redes · /parceiros", "parent": "admin", "sublabel": "criar e editar com motivo" },
+    { "id": "a_contas", "label": "/contas · /contas/[id]", "parent": "admin", "sublabel": "suporte, modo suporte (D157)" },
+    { "id": "a_avisos", "label": "/avisos", "parent": "admin", "sublabel": "comunicados e push" },
+    { "id": "a_fin", "label": "/financeiro · /estatisticas · /planos", "parent": "admin" },
+    { "id": "a_site", "label": "/site · /marca", "parent": "admin" },
+    { "id": "a_seg", "label": "/seguranca · /auditoria · /documentos · /retencao", "parent": "admin" },
+
+    { "id": "api", "label": "APIs /api", "parent": "root", "sublabel": "rotas de servidor" },
+    { "id": "api_img", "label": "/fotos · /logos · /lojas · /site-assets · /brand-icon", "parent": "api", "sublabel": "imagens com checagem de acesso" },
+    { "id": "api_cron", "label": "/cron/[job]", "parent": "api", "sublabel": "outbox, maintenance, photos, retention, push, monthly-report" },
+    { "id": "api_ops", "label": "/health · /push/signal", "parent": "api" }
+  ],
+  "cards": [
+    { "dot": "cyan", "title": "Regra de acesso", "items": ["Mapa único ROUTE_ACCESS: rota fora do mapa é negada", "Um teste compara o mapa com as pastas de src/app", "requireActor confere de novo em cada página e ação"] }
+  ]
+}

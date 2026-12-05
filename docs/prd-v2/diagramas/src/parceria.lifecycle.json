@@ -1,0 +1,27 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": { "title": "Parceria escola ↔ loja (D102, D142)", "locale": "pt-BR", "output": "diagramas/parceria.html", "quality_profile": "showcase" },
+  "mainPath": ["invite", "pending", "active"],
+  "states": [
+    { "id": "invite", "type": "start", "label": "Convite da escola", "sublabel": "nome, e-mail, categoria", "step": "01" },
+    { "id": "pending", "type": "waiting", "label": "Aguardando a loja", "sublabel": "e-mail de quem já tem loja", "step": "02" },
+    { "id": "active", "type": "success", "label": "Ativa", "sublabel": "membros usam os benefícios", "step": "03" },
+    { "id": "paused", "type": "waiting", "label": "Pausada", "sublabel": "pela loja ou pela escola" },
+    { "id": "ended", "type": "failure", "label": "Encerrada", "sublabel": "pela escola" },
+    { "id": "blocked", "type": "neutral", "label": "Loja bloqueada", "sublabel": "pelo super admin" }
+  ],
+  "transitions": [
+    { "id": "p1", "from": "invite", "to": "pending", "label": "loja existente" },
+    { "id": "p2", "from": "pending", "to": "active", "label": "loja aceita" },
+    { "id": "p0", "from": "invite", "to": "active", "label": "e-mail novo: loja nasce ativa", "variant": "emphasis" },
+    { "id": "p3", "from": "active", "to": "paused", "label": "pausar" },
+    { "id": "p4", "from": "paused", "to": "active", "label": "retomar" },
+    { "id": "p5", "from": "active", "to": "ended", "label": "escola encerra", "variant": "security" },
+    { "id": "p6", "from": "ended", "to": "pending", "label": "novo convite reabre" },
+    { "id": "p7", "from": "active", "to": "blocked", "label": "admin bloqueia", "variant": "security" }
+  ],
+  "cards": [
+    { "dot": "cyan", "title": "Resposta neutra", "items": ["A escola vê sempre Convite enviado", "Não descobre quais e-mails são de lojistas", "Toda mudança vai para partnership_status_history"] }
+  ]
+}

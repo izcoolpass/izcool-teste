@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "29778694-0c58-4689-90d9-39670649a81f",
+  "status": "current",
+  "command": "deliver",
+  "type": "lifecycle",
+  "input": "C:\\dev\\izcool-pass\\PRD\\diagramas\\src\\parceria.lifecycle.json",
+  "output": "C:\\dev\\izcool-pass\\PRD\\diagramas\\parceria.html",
+  "specification": {
+    "sha256": "99f8fc161ac7ebada3f0d0a3d26ccf59c4c52c72aebd69b24c28b770866881af",
+    "bytes": 1906
+  },
+  "artifact": {
+    "sha256": "daecbe5030b40732657e1c53103f66fec2447287fd5ea2ef5906835429d98700",
+    "bytes": 936193
+  }
+}

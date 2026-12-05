@@ -1,0 +1,136 @@
+{
+ "schema_version": 3,
+ "diagram_type": "lifecycle",
+ "meta": {
+  "title": "Dependente: do pedido à carteirinha (D10, D18, D144)",
+  "locale": "pt-BR",
+  "output": "diagramas/dependente.html",
+  "quality_profile": "showcase"
+ },
+ "mainPath": [
+  "requested",
+  "pending",
+  "approved",
+  "photo",
+  "active"
+ ],
+ "states": [
+  {
+   "id": "requested",
+   "type": "start",
+   "label": "Pedido",
+   "sublabel": "pelo titular",
+   "step": "01"
+  },
+  {
+   "id": "pending",
+   "type": "waiting",
+   "label": "Fila da escola",
+   "sublabel": "e-mail + wa.me",
+   "step": "02"
+  },
+  {
+   "id": "approved",
+   "type": "decision",
+   "label": "Aprovado",
+   "sublabel": "CPF travado 6 meses",
+   "step": "03"
+  },
+  {
+   "id": "photo",
+   "type": "waiting",
+   "label": "Foto",
+   "sublabel": "em moderação",
+   "step": "04"
+  },
+  {
+   "id": "active",
+   "type": "success",
+   "label": "Ativo",
+   "sublabel": "carteirinha liberada",
+   "step": "05"
+  },
+  {
+   "id": "rejected",
+   "type": "failure",
+   "label": "Recusado",
+   "sublabel": "com motivo"
+  },
+  {
+   "id": "suspended",
+   "type": "waiting",
+   "label": "Suspenso em cascata",
+   "sublabel": "titular suspenso, sem estorno"
+  },
+  {
+   "id": "removed",
+   "type": "neutral",
+   "label": "Removido",
+   "sublabel": "vaga segue travada até o prazo"
+  }
+ ],
+ "transitions": [
+  {
+   "id": "t1",
+   "from": "requested",
+   "to": "pending",
+   "label": "envia"
+  },
+  {
+   "id": "t2",
+   "from": "pending",
+   "to": "approved",
+   "label": "aprova"
+  },
+  {
+   "id": "t3",
+   "from": "approved",
+   "to": "photo",
+   "label": "foto"
+  },
+  {
+   "id": "t4",
+   "from": "photo",
+   "to": "active",
+   "label": "aprovada"
+  },
+  {
+   "id": "t5",
+   "from": "pending",
+   "to": "rejected",
+   "label": "escola recusa",
+   "variant": "security"
+  },
+  {
+   "id": "t6",
+   "from": "active",
+   "to": "suspended",
+   "label": "titular suspenso",
+   "variant": "security"
+  },
+  {
+   "id": "t7",
+   "from": "suspended",
+   "to": "active",
+   "label": "escola reativa"
+  },
+  {
+   "id": "t8",
+   "from": "active",
+   "to": "removed",
+   "label": "titular ou escola remove"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "amber",
+   "title": "Vagas",
+   "items": [
+    "Até 4: grátis definidas pela escola + pacote pago de 2",
+    "Vagas pagas mostram EM BREVE até a cobrança",
+    "A trava de 6 meses é da vaga, não da pessoa",
+    "18+ ganha login próprio; menor aparece no perfil do titular"
+   ]
+  }
+ ]
+}

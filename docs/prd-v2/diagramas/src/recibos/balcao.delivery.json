@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "50e6b50f-4d1a-4f14-9f8b-b7abcc56f7f6",
+  "status": "current",
+  "command": "deliver",
+  "type": "workflow",
+  "input": "C:\\dev\\izcool-pass\\PRD\\diagramas\\src\\balcao.workflow.json",
+  "output": "C:\\dev\\izcool-pass\\PRD\\diagramas\\balcao.html",
+  "specification": {
+    "sha256": "6c73e4c024cb8fd801fe989850be9d470bfe207268db127703f02d55430d7ccb",
+    "bytes": 4330
+  },
+  "artifact": {
+    "sha256": "24c3a72963ccb6f0400d8d57e11741b7d131076d6fe3b5c97e3bbd03f966e2dd",
+    "bytes": 948424
+  }
+}

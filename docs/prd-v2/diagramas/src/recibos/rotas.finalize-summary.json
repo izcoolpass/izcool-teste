@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "tree",
+  "quality": "standard",
+  "specification": {
+    "path": "C:\\dev\\izcool-pass\\PRD\\diagramas\\src\\rotas.tree.json",
+    "sha256": "fc57bf3e3d896fa9bed56124d0b5109fde23e35d6610b7a73abae047717e31e3",
+    "bytes": 6522
+  },
+  "artifact": {
+    "path": "C:\\dev\\izcool-pass\\PRD\\diagramas\\rotas.html",
+    "sha256": "3c2b04aa6b5077d2f6b0e26ff269acb322d8a099a914356a17501490c1b77a34",
+    "bytes": 1018197
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [
+    {
+      "code": "i18n/locale-fallback",
+      "severity": "warning",
+      "message": "meta.locale \"pt-BR\" has no bundled catalog and no usable meta.translations; the Viewer chrome and <html lang> fall back to English.",
+      "subject": {
+        "diagramType": "tree",
+        "path": "/meta/locale"
+      },
+      "evidence": {
+        "locale": "pt-BR",
+        "bundledLocales": [
+          "en",
+          "zh-CN",
+          "zh-TW",
+          "es",
+          "ko",
+          "ar",
+          "ru"
+        ]
+      },
+      "supportedFixes": [
+        "Supply meta.translations for this locale.",
+        "Use a bundled locale: en, zh-CN, zh-TW, es, ko, ar, ru."
+      ]
+    }
+  ],
+  "diagnosticSummary": {
+    "total": 1,
+    "shown": 1,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "C:\\dev\\izcool-pass\\PRD\\diagramas\\rotas.finalize.json",
+    "summaryReceipt": "C:\\dev\\izcool-pass\\PRD\\diagramas\\rotas.finalize-summary.json",
+    "browserCheckReceipt": "C:\\dev\\izcool-pass\\PRD\\diagramas\\rotas.browser-check.json"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.4",
+    "availableVersion": "3.3.4",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-05T11:58:31.371Z",
+    "source": "network",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 6875,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}

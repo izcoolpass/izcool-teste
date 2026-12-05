@@ -1,0 +1,39 @@
+{
+  "schema_version": 1, "diagram_type": "architecture",
+  "meta": { "title": "izcool pass: visão do sistema", "locale": "pt-BR", "output": "diagramas/arquitetura.html", "quality_profile": "showcase" },
+  "layout": { "mode": "auto" },
+  "components": [
+    { "id": "people", "type": "external", "label": "Pessoas", "sublabel": "membro, escola, loja, rede" },
+    { "id": "counter", "type": "external", "label": "Balconista", "sublabel": "link /balcao, sem conta" },
+    { "id": "admin", "type": "external", "label": "Super admin", "sublabel": "admin.izcool.com.br" },
+    { "id": "proxy", "type": "security", "label": "Proxy", "sublabel": "endereço, sessão, ROUTE_ACCESS" },
+    { "id": "next", "type": "backend", "label": "App Next.js 16", "sublabel": "páginas, Server Actions", "tag": "Vercel" },
+    { "id": "modules", "type": "backend", "label": "Módulos de domínio", "sublabel": "19 módulos: casos de uso + Drizzle" },
+    { "id": "auth", "type": "security", "label": "Supabase Auth", "sublabel": "senha, TOTP, links" },
+    { "id": "pg", "type": "database", "label": "Postgres", "sublabel": "schema app, RLS, partições" },
+    { "id": "storage", "type": "database", "label": "Storage privado", "sublabel": "fotos, logos" },
+    { "id": "cron", "type": "messagebus", "label": "Vercel Cron", "sublabel": "/api/cron/[job]" },
+    { "id": "push", "type": "cloud", "label": "Web Push", "sublabel": "VAPID, teto semanal" },
+    { "id": "obs", "type": "cloud", "label": "Sentry e PostHog", "sublabel": "sem dado pessoal" }
+  ],
+  "boundaries": [
+    { "kind": "security-group", "label": "Servidor: o navegador nunca fala com o banco", "wraps": ["proxy", "next", "modules"] }
+  ],
+  "connections": [
+    { "id": "c1", "from": "people", "to": "proxy", "label": "HTTPS", "variant": "emphasis" },
+    { "id": "c2", "from": "counter", "to": "proxy", "label": "cookie do aparelho" },
+    { "id": "c3", "from": "admin", "to": "proxy", "label": "sessão + TOTP", "variant": "security" },
+    { "id": "c4", "from": "proxy", "to": "next" },
+    { "id": "c5", "from": "next", "to": "modules", "label": "use case" },
+    { "id": "c6", "from": "modules", "to": "pg", "label": "SQL como sessão", "variant": "emphasis" },
+    { "id": "c7", "from": "modules", "to": "auth", "label": "login, convites", "variant": "security" },
+    { "id": "c8", "from": "modules", "to": "storage", "label": "imagem reprocessada" },
+    { "id": "c9", "from": "cron", "to": "modules", "label": "outbox, push, retenção", "variant": "dashed" },
+    { "id": "c10", "from": "modules", "to": "push", "label": "avisos", "variant": "dashed" },
+    { "id": "c11", "from": "next", "to": "obs", "label": "erros e métricas", "variant": "dashed" }
+  ],
+  "cards": [
+    { "dot": "cyan", "title": "Camadas", "items": ["src/app: rotas finas, sem consulta", "modules/<m>: domain, application, infrastructure, ui", "Migrations SQL são a fonte da verdade"] },
+    { "dot": "rose", "title": "Segurança", "items": ["RLS como segunda tranca; CPF cifrado + HMAC", "Cliente privilegiado só no balcão, Auth, retenção e outbox", "Efeitos externos saem pelo outbox"] }
+  ]
+}

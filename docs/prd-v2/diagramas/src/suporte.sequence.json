@@ -1,0 +1,28 @@
+{
+  "schema_version": 1, "diagram_type": "sequence",
+  "meta": { "title": "Modo suporte: ver como a pessoa, só leitura (D157)", "locale": "pt-BR", "output": "diagramas/suporte.html", "quality_profile": "showcase" },
+  "participants": [
+    { "id": "adm", "type": "external", "label": "Super admin", "sublabel": "admin.izcool.com.br + TOTP" },
+    { "id": "app", "type": "backend", "label": "Proxy e guard", "sublabel": "servidor" },
+    { "id": "db", "type": "database", "label": "Postgres", "sublabel": "transação só leitura" },
+    { "id": "aud", "type": "messagebus", "label": "Auditoria", "sublabel": "em nome da admin" }
+  ],
+  "segments": [
+    { "from": 140, "to": 240, "label": "Início" },
+    { "from": 250, "to": 360, "label": "Navegação" },
+    { "from": 370, "to": 430, "label": "Fim" }
+  ],
+  "messages": [
+    { "id": "s1", "from": "adm", "to": "app", "y": 160, "label": "perfil do alvo + motivo + própria senha", "variant": "security" },
+    { "id": "s2", "from": "app", "to": "aud", "y": 190, "label": "início com motivo", "variant": "dashed" },
+    { "id": "s3", "from": "app", "to": "adm", "y": 220, "label": "faixa vermelha: 30 min fixos", "variant": "return" },
+    { "id": "s4", "from": "adm", "to": "app", "y": 270, "label": "abre página como o alvo", "variant": "emphasis" },
+    { "id": "s5", "from": "app", "to": "db", "y": 298, "label": "lê com o escopo do alvo (read only)", "variant": "default" },
+    { "id": "s6", "from": "app", "to": "aud", "y": 326, "label": "página vista", "variant": "dashed" },
+    { "id": "s7", "from": "adm", "to": "app", "y": 352, "label": "tenta gravar → recusado + evento de segurança", "variant": "security" },
+    { "id": "s8", "from": "app", "to": "aud", "y": 410, "label": "fim: encerrado, venceu ou substituído", "variant": "dashed" }
+  ],
+  "cards": [
+    { "dot": "rose", "title": "Garantias", "items": ["Nenhuma sessão é criada para o alvo; ele não é avisado", "Nunca outro super admin, conta suspensa ou convidada", "1 sessão ativa por admin"] }
+  ]
+}
