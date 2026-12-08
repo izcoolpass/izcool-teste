@@ -1,6 +1,6 @@
-# Validação de D146 a D157 no site de testes
+# Validação de D137 a D157 no site de testes
 
-Lista do dono para liberar D146 a D157 para a produção (D158). Tudo no site de testes,
+Lista do dono para liberar D137 a D157 para a produção (D158). Nenhuma delas está na produção ainda. Tudo no site de testes,
 https://izcool-teste-alpha.vercel.app, com os logins do seed (`login.txt`). Abra cada tela no celular e
 no computador. Marque `[x]` no que passou; anote ao lado o que falhou e mande para o assistente.
 
@@ -8,6 +8,82 @@ Quando tudo estiver marcado: troque a etiqueta para `validado` e siga o [OPERACA
 (migrations de produção primeiro, depois `git push producao main`).
 
 ---
+
+## D137 — Alertas verificados, primeiros passos, Termos do cadastro
+
+- [ ] `/admin/seguranca` → um evento → "Marcar como verificado" com motivo (10 a 300) → sai dos contadores de `/admin`
+- [ ] Escola e loja com todos os passos feitos → o cartão "Primeiros passos" some
+- [ ] Link "Ler os Termos" do formulário de senha → `/termos?origem=cadastro` sem o link "Entrar"
+- [ ] Escola → Configurações → trocar a cor e salvar → a cor nova continua no formulário
+
+## D138 — Validade obrigatória para aluno
+
+- [ ] Cadastrar aluno sem validade → recusa "Informe a validade da carteirinha"; o campo já vem com 31/12
+- [ ] Funcionário continua sem validade
+- [ ] Planilha com aluno novo sem validade → recebe 31/12; aluno existente mantém a sua
+
+## D139 — Balcão por link da loja + código pessoal
+
+- [ ] Dono da loja → Atendentes → o link `/balcao/<código>` aparece e pode ser copiado
+- [ ] "Gerar código" de um atendente → mostra `XXXX-XXXX` uma vez só
+- [ ] Abrir o link num aparelho novo (aba anônima) → pede o código pessoal → código certo abre o turno
+- [ ] No mesmo aparelho, outro dia: o turno abre só com o PIN de 4 números
+- [ ] "Outro atendente? Use o seu código" funciona no mesmo aparelho
+- [ ] "Trocar link" → o link antigo deixa de abrir e o aparelho sai
+- [ ] Gerar o código de novo → o aparelho daquele atendente sai
+- [ ] Loja pausada → o link não abre o balcão
+- [ ] Pelo link não se chega a nenhuma tela do painel do dono
+
+## D140 — Aluno em duas escolas
+
+Use um CPF com carteirinha em duas escolas.
+
+- [ ] App → Benefícios mostra as ofertas das duas escolas, cada uma com o nome da escola
+- [ ] Balcão → busca por CPF → aparece a lista para escolher a carteirinha
+- [ ] Escolher uma → veredito normal; "Trocar carteirinha" volta para a lista
+- [ ] Busca pelo código da carteirinha vai direto, sem a lista
+- [ ] O histórico da loja mostra a escola certa
+
+## D141 — Estatísticas do super admin
+
+- [ ] `/admin/estatisticas` abre com 30 dias; 7 dias, 90 dias e "este mês" trocam os números
+- [ ] Os blocos Clientes, Uso e economia (com variação), Ranking e Parcerias aparecem
+- [ ] Página de uma escola, de uma loja e de uma rede → "Ver estatísticas" → a tela filtrada só por ela
+- [ ] Nenhum nome, CPF ou código de aluno aparece
+
+## D142 — Histórico de pausas das parcerias
+
+- [ ] Escola → pausar uma parceria e depois reativar
+- [ ] `/admin/estatisticas` → bloco "Pausas das parcerias" conta a volta e mostra a lista das pausadas agora com "desde"
+
+## D143 — Escola ou Empresa
+
+- [ ] Super admin → editar um cliente → tipo "Empresa" (pede motivo)
+- [ ] Entrar como coordenação dessa empresa → as telas dizem "colaborador", "RH", "gestor de RH", e o menu mostra "Colaboradores"
+- [ ] Voltar para "Escola" → as palavras voltam
+- [ ] Admin e loja falam "instituição"
+
+## D144 — Dependentes
+
+- [ ] Super admin → liberar dependentes numa escola (edição de suporte, com motivo)
+- [ ] Titular → `/carteirinha/dependentes` → pedir um dependente menor (nome, CPF, nascimento, parentesco)
+- [ ] Pedir um dependente de 18 anos ou mais → o formulário pede o e-mail
+- [ ] Vagas pagas mostram "EM BREVE"
+- [ ] Coordenação → fila → aprovar o menor → ele aparece na troca de perfil do titular
+- [ ] Aprovar o adulto → chega o convite de login no e-mail dele
+- [ ] Recusar exige motivo
+- [ ] O mesmo CPF não pode ser pedido duas vezes na mesma escola
+- [ ] Remover dependente (titular ou escola) com motivo → a vaga fica travada
+- [ ] Suspender o titular → o dependente é suspenso junto; reativar → volta junto
+
+## D145 — Caixa de notificações do membro
+
+- [ ] `/carteirinha/notificacoes` lista os avisos com o número de não lidos no menu
+- [ ] "Marcar como lida" e "Marcar todas como lidas" funcionam
+- [ ] Aprovar ou recusar a foto, a correção, o dependente e suspender ou reativar → chega o aviso automático
+- [ ] Carteirinha de menor → o responsável também recebe ("Carteirinha de <nome>")
+- [ ] Coordenação → mandar um aviso para todos, só alunos, só funcionários ou só dependentes → mostra a contagem antes
+- [ ] O 4º aviso da escola na mesma semana é recusado
 
 ## D146 — Redes (super admin)
 
