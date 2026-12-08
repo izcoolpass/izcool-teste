@@ -43,6 +43,19 @@ export const sessionState = cache(async (): Promise<SessionState> => {
   return { kind: "active", claims, context, resolution: resolveActiveProfile(context.profiles, selectedKey) };
 });
 
+/**
+ * Whether the entry pages (`/`, `/login`) should send this request on to the person's area. On the app address a
+ * session that only holds the super admin profile stays put: /admin lives on the admin address, whose own cookie
+ * this session is not, so following it would land on the admin sign-in page.
+ */
+export async function enterSignedIn(): Promise<boolean> {
+  const state = await sessionState();
+  if (state.kind !== "active") return false;
+  const { profiles } = state.context;
+  const adminOnly = profiles.length > 0 && profiles.every((p) => areaOf(p) === "admin");
+  return !(adminOnly && (await currentHostKind()) === "app");
+}
+
 export interface Actor {
   accountId: string;
   sessionId: string;
