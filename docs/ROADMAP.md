@@ -119,7 +119,8 @@ códigos para o suporte) em formulários e telas de erro; cadeia de auditoria ex
 
 **Agora**
 1. Produção espera a ordem do dono: D137 a D157 ainda não foram publicadas, e **D146 a D157 ainda não foram
-   validadas pelo dono** (2026-12-08). Pelo D158, primeiro o dono valida no site de testes; só depois o envio. Produção tem as migrações até
+   validadas pelo dono** (2026-12-08). Pelo D158, primeiro o dono valida no site de testes
+   ([VALIDACAO-D146-D157.md](VALIDACAO-D146-D157.md)); só depois o envio. Produção tem as migrações até
    `20261124000200`; antes do código ela precisa das 26 seguintes, de `20261128000100` (D139) a
    `20261207000100` (D157), na ordem dos nomes. Chaves novas na Vercel de produção: `VAPID_*` (D150) e
    `RESEND_API_KEY` (D148).
