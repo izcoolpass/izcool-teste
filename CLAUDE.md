@@ -3,7 +3,7 @@
 Read [AGENTS.md](AGENTS.md) first (production passphrase, forbidden actions, commit identity).
 Map of all docs: [docs/README.md](docs/README.md); domain glossary: [CONTEXT.md](CONTEXT.md).
 Source of truth: `SPECKS/` (architecture, data, security findings V01–V34) → `docs/DECISIONS.md`
-(D01–D157) → `docs/PRD.md`. Visual source of truth: `docs/design-system/izcool-pass-design-system.html`
+(D01–D158) → `docs/PRD.md`. Visual source of truth: `docs/design-system/izcool-pass-design-system.html`
 (the live `:root` block) + `docs/design-system/DESIGN-SYSTEM-IA.md`; the old Stitch screens were removed (D127): layout follows the existing app screens.
 UI copy is **pt-BR** ("você", no "!"); code, comments and identifiers are English.
 
@@ -96,7 +96,9 @@ supabase/migrations/ SQL-first migrations = source of truth (D75). Never edit an
 - Never `isolation: "worktree"` here.
 
 **Git**
-- Branch from `main`: `feat/…`, `fix/…`, `docs/…`. One PR per round of work.
+- Branch from `main`: `feat/d###-…`, `fix/…`, `docs/…`, `chore/…`. One PR per subject (D158).
+- `main` holds only owner-validated work (D158): the owner tests each PR on its Vercel preview before merging.
+  Label new PRs `aguardando-validação`; the owner switches them to `validado` or `não-enviar-ainda`.
 - Stage by explicit path and read `git status --short` before every commit. Never `git add -A`,
   `git add .` or `git commit -a` (the owner keeps credential notes like `login.txt` in the root).
 - Commit as `izcoolpass` (AGENTS.md). Never force-push.

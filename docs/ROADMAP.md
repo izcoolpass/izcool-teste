@@ -1,6 +1,6 @@
 # Roadmap — o que está pronto, o que falta para o piloto e o que vem depois
 
-Atualizado em 2026-11-30. Este arquivo substitui o "plano de implementação" que o código e o
+Atualizado em 2026-12-08. Este arquivo substitui o "plano de implementação" que o código e o
 `CLAUDE.md` citavam como "plan §N" / "plan Phase N" e que nunca esteve no repositório. As regras de
 cada entrega estão em [DECISIONS.md](DECISIONS.md); a arquitetura, em
 [SPECKS/REBUILD-BLUEPRINT.md](../SPECKS/REBUILD-BLUEPRINT.md) §3.
@@ -118,7 +118,8 @@ códigos para o suporte) em formulários e telas de erro; cadeia de auditoria ex
 ## Próximos passos (lista do dono, atualizada em 2026-12-02)
 
 **Agora**
-1. Produção espera a ordem do dono: D137 a D157 ainda não foram publicadas. Produção tem as migrações até
+1. Produção espera a ordem do dono: D137 a D157 ainda não foram publicadas, e **D146 a D157 ainda não foram
+   validadas pelo dono** (2026-12-08). Pelo D158, primeiro o dono valida no site de testes; só depois o envio. Produção tem as migrações até
    `20261124000200`; antes do código ela precisa das 26 seguintes, de `20261128000100` (D139) a
    `20261207000100` (D157), na ordem dos nomes. Chaves novas na Vercel de produção: `VAPID_*` (D150) e
    `RESEND_API_KEY` (D148).
