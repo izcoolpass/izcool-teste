@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { AuthHeading, DemoLoginForm, LoginForm, sessionState } from "@/modules/identity";
+import { AuthHeading, DemoLoginForm, enterSignedIn, LoginForm } from "@/modules/identity";
 import { SavedCardEraser } from "@/modules/membership";
 import { brand } from "@/shared/config/brand";
 import { INSTITUTION } from "@/shared/domain/client-terms";
@@ -17,7 +17,7 @@ export const metadata: Metadata = { title: "Entrar" };
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const params = await searchParams;
   const next = safeReturnPath(typeof params.next === "string" ? params.next : null);
-  if ((await sessionState()).kind === "active") redirect((await currentHostKind()) === "admin" ? "/admin" : "/escolher-perfil");
+  if (await enterSignedIn()) redirect((await currentHostKind()) === "admin" ? "/admin" : "/escolher-perfil");
 
   if (isDemoMode()) {
     // D121: personas instead of the e-mail form; no recovery, activation or other link that needs e-mail.
