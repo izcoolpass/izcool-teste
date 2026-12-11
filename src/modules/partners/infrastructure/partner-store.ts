@@ -77,9 +77,9 @@ export const counterLinkStore: CounterLinkStore = {
 };
 
 export const partnershipStore: PartnershipStore = {
-  async change(actor, partnershipId, side, decide) {
+  async change(actor, partnershipId, side, decide, reason) {
     try {
-      return await withUserTransaction(identity(actor), (tx) => changePartnershipSql(executorOf(tx), partnershipId, side, decide));
+      return await withUserTransaction(identity(actor), (tx) => changePartnershipSql(executorOf(tx), partnershipId, side, decide, reason));
     } catch (error) {
       // The guard trigger refused a transition the use case table allowed: same answer, nothing changed.
       if (pgErrorOf(error).hint === "partnership_transition") return "refused";

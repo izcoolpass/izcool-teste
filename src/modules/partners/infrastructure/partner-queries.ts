@@ -2,7 +2,7 @@ import "server-only";
 import { sql } from "drizzle-orm";
 import { withUserTransaction, type SessionIdentity } from "@/shared/infrastructure/db/session";
 import { executorOf } from "@/shared/infrastructure/db/executor";
-import type { CategoryOption, CounterLinkView, StaffDeviceView, LocationView, PartnerProfileView, SchoolPartnershipView, StaffView, StorePartnershipView, StoreStatusName } from "../application/read-models";
+import type { CategoryOption, CounterLinkView, StaffDeviceView, LocationView, PartnerProfileView, SchoolPartnershipView, StaffView, StorePartnershipNotice, StorePartnershipView, StoreStatusName } from "../application/read-models";
 import type { PartnershipStatusName } from "../application/ports";
 import type { OpeningHours } from "../domain/location";
 import { partnerLogoUrl } from "../domain/profile";
@@ -69,6 +69,23 @@ export async function storePartnerships(viewer: SessionIdentity, partnerId: stri
        order by (ps.status = 'pending') desc, (ps.status = 'ended'), s.name`),
   );
   return rows.map((r) => ({ id: r.id, schoolName: r.school_name, status: r.status, startedAt: r.started_at }));
+}
+
+/** How long an ended parceria stays on the store's Painel. */
+export const ENDED_NOTICE_DAYS = 30;
+
+/** D142 — the store's paused parcerias and those ended in the last ENDED_NOTICE_DAYS, newest change first (owner session, RLS). */
+export async function storePartnershipNotices(viewer: SessionIdentity, partnerId: string): Promise<StorePartnershipNotice[]> {
+  const rows = await withUserTransaction(viewer, (tx) =>
+    tx.execute<{ id: string; school_name: string; client_kind: StorePartnershipNotice["clientKind"]; status: StorePartnershipNotice["status"]; since: string; reason: string | null; changed_by: StorePartnershipNotice["by"] }>(sql`
+      select ps.id, s.name as school_name, s.kind::text as client_kind, ps.status::text as status,
+             to_char(ps.status_changed_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') as since, ps.status_reason as reason, ps.status_changed_by as changed_by
+        from app.partnerships ps join app.schools s on s.id = ps.school_id
+       where ps.partner_id = ${partnerId}
+         and (ps.status = 'paused' or (ps.status = 'ended' and ps.status_changed_at > now() - make_interval(days => ${ENDED_NOTICE_DAYS})))
+       order by ps.status_changed_at desc, s.name`),
+  );
+  return rows.map((r) => ({ id: r.id, schoolName: r.school_name, clientKind: r.client_kind, status: r.status, since: r.since, reason: r.reason, by: r.changed_by }));
 }
 
 /** The school's parcerias with the store, its category and how many benefícios are on offer. */

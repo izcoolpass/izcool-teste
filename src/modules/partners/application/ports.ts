@@ -65,13 +65,15 @@ export type PartnershipChange = { from: PartnershipStatusName; to: PartnershipSt
 export interface PartnershipStore {
   /**
    * ONE transaction as the actor's session: read the current status under lock, let the caller
-   * decide the target, update (the DB guard re-checks the transition for this actor) and audit.
+   * decide the target, update with the reason (the DB guard re-checks the transition for this actor),
+   * audit, and the DB trigger notifies the other side.
    */
   change(
     actor: { accountId: string; requestIp: string | null },
     partnershipId: string,
     side: "school" | "partner",
     decide: (current: PartnershipStatusName) => PartnershipStatusName | null,
+    reason: string | null,
   ): Promise<PartnershipChange | "not_found" | "refused">;
 }
 

@@ -1,6 +1,7 @@
 /** What the store has done so far: the facts the checklist is computed from. */
 export interface OnboardingFacts {
-  activePartnership: boolean;
+  /** The status of each of the store's parcerias. */
+  partnerships: readonly ("pending" | "active" | "paused" | "ended")[];
   phone: string | null;
   whatsapp: string | null;
   locations: number;
@@ -31,9 +32,16 @@ export interface Onboarding {
  * something the owner can see in the screens: an optional field never holds a step open, so the
  * profile asks only for a way to reach the store (phone or WhatsApp).
  */
+/**
+ * The invite step is done once a parceria was accepted and still stands: a PAUSED one counts (D142). A pause
+ * is a separate state the Painel shows on its own; it never sends the store back to "accept an invite".
+ * Only pending or ended parcerias leave the store with nothing to sell to, so the step is open again.
+ */
+export const partnershipStepDone = (statuses: OnboardingFacts["partnerships"]) => statuses.some((s) => s === "active" || s === "paused");
+
 export function storeOnboarding(f: OnboardingFacts): Onboarding {
   const steps: OnboardingStep[] = [
-    { id: "partnership", label: "Aceitar o convite de uma instituição", href: "/parceiro/escolas", done: f.activePartnership, hint: "Uma escola ou empresa precisa convidar a loja. Quando o convite chegar, aceite aqui." },
+    { id: "partnership", label: "Aceitar o convite de uma instituição", href: "/parceiro/escolas", done: partnershipStepDone(f.partnerships), hint: "Uma escola ou empresa precisa convidar a loja. Quando o convite chegar, aceite aqui." },
     { id: "profile", label: "Completar o perfil da loja", href: "/parceiro/perfil", done: Boolean(f.phone || f.whatsapp), hint: "Informe um telefone ou o WhatsApp para quem tem a carteirinha falar com a loja." },
     { id: "address", label: "Cadastrar o endereço", href: "/parceiro/enderecos", done: f.locations > 0, hint: "Cadastre rua, número, bairro e os horários de funcionamento." },
     { id: "staff", label: "Cadastrar um atendente com PIN", href: "/parceiro/equipe", done: f.activeStaff > 0, hint: "Cada atendente tem um PIN de 4 números para abrir o turno no balcão." },

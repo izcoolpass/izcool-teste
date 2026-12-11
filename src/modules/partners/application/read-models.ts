@@ -1,3 +1,4 @@
+import type { ClientKind } from "@/shared/domain/client-terms";
 import type { OpeningHours } from "../domain/location";
 import type { PartnershipStatusName } from "./ports";
 
@@ -72,6 +73,24 @@ export interface StorePartnershipView {
   schoolName: string;
   status: PartnershipStatusName;
   startedAt: string | null;
+}
+
+/**
+ * D142 — a parceria of the store that is paused, or ended in the last days: the Painel shows it as a
+ * banner instead of the first steps (the steps stay done; the pause is a separate state).
+ */
+export interface StorePartnershipNotice {
+  id: string;
+  schoolName: string;
+  /** Picks the words (escola · empresa) through clientTerms. */
+  clientKind: ClientKind;
+  status: "paused" | "ended";
+  /** ISO instant of the change. */
+  since: string;
+  /** Null on parcerias paused or ended before reasons were asked. */
+  reason: string | null;
+  /** Who made the change: the store itself, the school, or the platform; null when unknown (older rows). */
+  by: "school" | "partner" | "platform" | null;
 }
 
 /** A parceria seen by the school. */

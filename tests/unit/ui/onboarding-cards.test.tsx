@@ -7,7 +7,7 @@ import { SchoolChecklist } from "@/modules/tenancy/ui/school-checklist";
 import { clientTerms } from "@/shared/domain/client-terms";
 
 const schoolDone = { hasLogo: true, registered: 10, activated: 5, activePartners: 1, approvedPhoto: true };
-const storeDone = { activePartnership: true, phone: "+5511987654321", whatsapp: null, locations: 1, activeStaff: 1, offers: 1 };
+const storeDone = { partnerships: ["active" as const], phone: "+5511987654321", whatsapp: null, locations: 1, activeStaff: 1, offers: 1 };
 
 describe("onboarding cards are for onboarding only", () => {
   it("the school's first steps card shows while something is open and disappears when everything is done", () => {

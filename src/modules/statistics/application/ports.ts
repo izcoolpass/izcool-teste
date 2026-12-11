@@ -57,17 +57,23 @@ export interface StatisticsData {
   usage: { uses: Pair; savedCents: Pair; courtesies: Pair };
   ranking: { schools: RankRow[]; stores: RankRow[]; offers: RankRow[] };
   partnerships: { started: number; ended: number; paused: number; pendingOffers: number };
-  /** D142. `resumed` and `avgPauseSeconds` are for the period; the rest is "now". */
+  /** D142. `started`, `startedByStore`, `resumed` and `avgPauseSeconds` are for the period; the rest is "now". */
   pauses: {
+    /** Partnerships that went from active to paused in the period (seed inserts and store-level pauses excluded). */
+    started: number;
+    /** Of `started`, the ones the store paused itself; the rest were paused by the school (or the platform). */
+    startedByStore: number;
+    /** Paused partnerships that became active again in the period. */
     resumed: number;
+    /** Pauses that closed in the period (resumed or ended), from the pause to its close. */
     avgPauseSeconds: number | null;
     /** Stores whose every live partnership (active or paused) is paused. */
     pausedEverywhere: number;
     /** Stores paused in some schools and active in others. */
     pausedSomewhere: number;
     storesPausedByAdmin: number;
-    /** Oldest first, at most 10. `since` is a Postgres timestamptz string. */
-    pausedNow: { id: string; store: string; school: string; since: string }[];
+    /** Oldest first, at most 10. `since` is an ISO instant; `reason` is null on pauses made before reasons were asked. */
+    pausedNow: { id: string; store: string; school: string; since: string; by: "school" | "partner" | "platform" | null; reason: string | null }[];
   };
   /** D151. Platform-wide only: null when the view is narrowed to one client. */
   business: BusinessMetrics | null;

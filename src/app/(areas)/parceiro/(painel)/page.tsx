@@ -21,7 +21,7 @@ export default async function PartnerHome() {
       <OnboardingChecklist
         partnerId={owner.partnerId}
         onboarding={storeOnboarding({
-          activePartnership: partnerships.some((p) => p.status === "active"),
+          partnerships: partnerships.map((p) => p.status),
           phone: profile?.phone ?? null,
           whatsapp: profile?.whatsapp ?? null,
           locations: locations.length,

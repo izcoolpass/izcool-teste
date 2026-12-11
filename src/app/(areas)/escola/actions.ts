@@ -154,10 +154,10 @@ export async function inviteStoreAction(_: FormState, data: FormData): Promise<F
   return result;
 }
 
-/** US6.2 — pause, resume or end a parceria. */
+/** US6.2 — pause, resume or end a parceria; pausing and ending carry a reason the store reads (D142). */
 export async function schoolPartnershipAction(_: FormState, data: FormData): Promise<FormState> {
   const actor = schoolPartnersActor(await requireActor("escola"));
-  const result = await changePartnershipAsSchool(partnersDeps(), actor, { partnershipId: formText(data, "partnershipId"), action: formText(data, "action") });
+  const result = await changePartnershipAsSchool(partnersDeps(), actor, { partnershipId: formText(data, "partnershipId"), action: formText(data, "action"), reason: formText(data, "reason") });
   if (result.success) revalidatePath("/escola", "layout");
   return result;
 }
