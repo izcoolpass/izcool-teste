@@ -7,8 +7,10 @@ import type { FormState } from "@/shared/ui/form-status";
 import { formatDate, formatDateTimeShort } from "@/shared/ui/format";
 import type { OwnDependent, OwnDependentsView } from "../application/ports";
 import { DEPENDENT_STATUS_LABEL, RELATIONSHIP_LABEL, type SlotView } from "../domain/dependent";
+import type { OwnSlotRelease } from "../infrastructure/privileged-dependent-store";
 import { DependentRequestForm } from "./dependent-request-form";
 import { RemoveDependentButton, WithdrawDependentButton } from "./remove-dependent-button";
+import { SlotReleaseStatus } from "./slot-release-status";
 
 type Action = (state: FormState, data: FormData) => Promise<FormState>;
 
@@ -20,19 +22,26 @@ function SlotStatus({ slot }: { slot: SlotView }): ReactNode {
   return <SoonTag />;
 }
 
-function Slots({ slots, dependents }: { slots: readonly SlotView[]; dependents: readonly OwnDependent[] }) {
+function Slots({ slots, dependents, releases, org, requestRelease }: { slots: readonly SlotView[]; dependents: readonly OwnDependent[]; releases: readonly OwnSlotRelease[]; org: string; requestRelease: Action }) {
   const names = new Map(dependents.map((d) => [d.memberId, d.fullName]));
+  const bySlot = new Map(releases.map((r) => [r.slotIndex, r]));
   return (
-    <ul aria-label="Vagas de dependentes" className="grid gap-3 sm:grid-cols-2">
-      {slots.map((slot) => (
-        <li key={slot.index} className="flex min-h-14 items-center justify-between gap-3 rounded-control bg-subtle px-4 py-3">
-          <span className="flex min-w-0 flex-col">
-            <span className="text-label-sm text-muted-foreground">Vaga {slot.index}</span>
-            <span className="truncate font-semibold">{(slot.memberId && names.get(slot.memberId)) || (slot.type === "paid" ? "Vaga extra" : "Vaga grátis")}</span>
-          </span>
-          <SlotStatus slot={slot} />
-        </li>
-      ))}
+    <ul aria-label="Vagas de dependentes" className="grid gap-3 md:grid-cols-2">
+      {slots.map((slot) => {
+        const release = slot.state === "locked" ? bySlot.get(slot.index) : undefined;
+        return (
+          <li key={slot.index} className="flex flex-col gap-3 rounded-control bg-subtle px-4 py-3">
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <span className="flex min-w-0 flex-col">
+                <span className="text-label-sm text-muted-foreground">Vaga {slot.index}</span>
+                <span className="font-semibold break-words">{(slot.memberId && names.get(slot.memberId)) || (slot.type === "paid" ? "Vaga extra" : "Vaga grátis")}</span>
+              </span>
+              <SlotStatus slot={slot} />
+            </div>
+            {release ? <SlotReleaseStatus release={release} org={org} action={requestRelease} /> : null}
+          </li>
+        );
+      })}
     </ul>
   );
 }
@@ -59,14 +68,14 @@ function DependentRow({ d, remove }: { d: OwnDependent; remove: Action }) {
 }
 
 /** D144 — the holder's page: slots, the people asked for, and the request form while a free slot is open. */
-export function OwnDependents({ view, request, remove }: { view: OwnDependentsView; request: Action; remove: Action }) {
+export function OwnDependents({ view, releases, request, remove, requestRelease }: { view: OwnDependentsView; releases: readonly OwnSlotRelease[]; request: Action; remove: Action; requestRelease: Action }) {
   const t = clientTerms(view.clientKind);
   const canAsk = view.slots.some((s) => s.state === "available" && s.type === "free");
   return (
     <div className="flex flex-col gap-6">
       <Card aria-labelledby="vagas">
-        <CardHeader id="vagas" title="Vagas" description="Cada vaga grátis vale para uma pessoa. As vagas extras chegam em breve." />
-        <Slots slots={view.slots} dependents={view.dependents} />
+        <CardHeader id="vagas" title="Vagas" description="Cada vaga grátis vale para uma pessoa. Depois de uma remoção, a vaga fica travada até o fim dos 6 meses da aprovação. As vagas extras chegam em breve." />
+        <Slots slots={view.slots} dependents={view.dependents} releases={releases} org={t.org} requestRelease={requestRelease} />
       </Card>
       {view.dependents.length > 0 ? (
         <Card aria-labelledby="pessoas">

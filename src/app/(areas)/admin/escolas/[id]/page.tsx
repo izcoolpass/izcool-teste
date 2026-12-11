@@ -18,6 +18,7 @@ import { BackLink, PageHeader } from "@/shared/ui/navigation";
 import { Meter } from "@/shared/ui/stats";
 import { saveSchoolPushCapAction } from "./push-actions";
 import { changeSchoolStatusAction, correctCoordinatorEmailAction, resendInviteAction } from "../../actions";
+import { AdminSchoolDependents } from "./_dependents";
 import { AdminMemberList } from "./_member-list";
 
 export const metadata: Metadata = { title: "Instituição" };
@@ -93,6 +94,7 @@ export default async function SchoolDetailPage({ params, searchParams }: PagePro
         </div>
       </Card>
       <AdminMemberList accountId={actor.accountId} schoolId={school.id} searchParams={query} />
+      <AdminSchoolDependents accountId={actor.accountId} schoolId={school.id} />
       <Card aria-labelledby="dados">
         <CardHeader
           id="dados"

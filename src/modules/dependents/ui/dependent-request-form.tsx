@@ -27,6 +27,14 @@ function looksAdult(birthDate: string): boolean {
   return iso !== null && isAdultOn(iso, today);
 }
 
+/** A CPF or e-mail already in use: the message says what clashed; this says what to do (not the generic CONFLICT text). */
+function conflictDetails(state: FormState, org: string, staff: string) {
+  if (!state || state.success || state.error.code !== "CONFLICT") return undefined;
+  const field = state.error.fields?.cpf ? "o CPF" : state.error.fields?.email ? "o e-mail" : null;
+  if (!field) return undefined;
+  return `Confira ${field} digitado no formulário. Se estiver certo, essa pessoa já está cadastrada nesta ${org}: fale com a ${staff} antes de pedir de novo. Nada foi enviado.`;
+}
+
 /** D144 — the holder asks for a dependent. The lock warning comes before the button; the school's WhatsApp comes after sending (D38). */
 export function DependentRequestForm({ action, org, staff, whatsapp, canAsk }: { action: Action; org: string; staff: string; whatsapp: string | null; canAsk: boolean }) {
   const [sent, setSent] = useState<{ name: string; adult: boolean; round: number } | null>(null);
@@ -58,7 +66,7 @@ export function DependentRequestForm({ action, org, staff, whatsapp, canAsk }: {
       ) : null}
       {canAsk ? (
         <Form key={sent?.round ?? 0} action={submit} className="flex flex-col gap-4">
-          <FormError state={state} title="Não foi possível enviar o pedido" />
+          <FormError state={state} title="Não foi possível enviar o pedido" details={conflictDetails(state, org, staff)} />
           <TextField name="fullName" label="Nome completo" autoComplete="off" isRequired errors={fieldErrors(state, "fullName")} />
           <MaskedField mask="cpf" name="cpf" label="CPF" autoComplete="off" isRequired errors={fieldErrors(state, "cpf")} />
           <MaskedField mask="date" name="birthDate" label="Data de nascimento" placeholder="dd/mm/aaaa" autoComplete="off" isRequired onValueChange={(v) => setAdult(looksAdult(v))} errors={fieldErrors(state, "birthDate")} />

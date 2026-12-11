@@ -57,6 +57,13 @@ export async function requestSlotReleaseSql(tx: SqlExecutor, holder: ScopedHolde
   const requestId = created!.id;
   await tx.execute(sql`select app.write_audit('dependent_slot.requested', 'dependent_slot', ${requestId}::uuid, ${holder.schoolId}::uuid, null, null,
     ${json({ request_id: requestId, slot_id: row.slot_id, slot_index: row.slot_index, member_id: row.removed_member_id, holder_member_id: holder.memberId, by: "holder" })}, ${reason})`);
+  // D160 (owner): the coordination/RH is told in the bell; no name in the notice, the list shows who asked.
+  await tx.execute(sql`insert into app.notifications (account_id, school_id, kind, title, body, deep_link)
+    select distinct ra.account_id, ${holder.schoolId}::uuid, 'dependent_slot_requested'::app.notification_kind, 'Pedido para liberar vaga de dependente',
+           ${`Um titular pediu para liberar a vaga ${row.slot_index} de dependente. Veja o motivo e decida em Dependentes, na aba Pedidos de vaga.`},
+           '/escola/dependentes?tab=pedidos'
+      from app.role_assignments ra join app.accounts a on a.id = ra.account_id and a.status = 'active'
+     where ra.role = 'school_admin' and ra.status = 'active' and ra.school_id = ${holder.schoolId}`);
   return { kind: "created", requestId };
 }
 
