@@ -21,7 +21,11 @@ type WithDevice = LinkSession & { actor: NonNullable<LinkSession["actor"]> };
 async function withDevice<T>(code: string, work: (session: WithDevice) => Promise<Result<T>>): Promise<Result<T>> {
   if (!isLinkCode(code)) return refuse({ reason: "link_unknown" });
   const session = await linkSession(code);
-  if (!session.state) return closedRefusal(session.opening);
+  if (!session.state) {
+    // The store was paused (or the link rotated) mid-shift: the page now shows its own screen.
+    refresh(code);
+    return closedRefusal(session.opening);
+  }
   if (!session.actor) {
     refresh(code);
     return refuse(deviceRefusal(session.state.device));
@@ -39,7 +43,8 @@ export async function enrollAction(code: string, _: FormState, data: FormData): 
   if (!isLinkCode(code)) return refuse({ reason: "link_unknown" });
   const { deps, opening, request } = await linkSession(code);
   const result = await enrollWithCode(deps, code, opening, { code: formText(data, "code") }, request);
-  if (result.success) refresh(code);
+  // Success, or the link stopped opening (paused store, rotated link): the page shows what comes next.
+  if (result.success || !opening.state) refresh(code);
   return result;
 }
 

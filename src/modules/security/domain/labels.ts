@@ -111,6 +111,8 @@ export const AUDIT_ACTION_LABEL: Readonly<Record<string, string>> = {
   "counter_device.enrolled": "Aparelho liberado no balcão",
   "counter_device.staff_revoked": "Atendente desligado de um aparelho",
   "staff.access_code_set": "Código de atendente gerado",
+  "counter_store_code.set": "Código da loja do balcão gerado",
+  "counter_device.revoked": "Aparelho do balcão desconectado",
   "member.update": "Cadastro alterado pela instituição",
   "support.member_update": "Suporte: cadastro de membro alterado",
   "support.school_update": "Suporte: dados da instituição alterados",

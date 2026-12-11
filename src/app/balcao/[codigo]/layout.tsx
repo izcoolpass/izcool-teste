@@ -1,6 +1,5 @@
 import { LogOut } from "lucide-react";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import { linkPath } from "@/modules/counter";
 import { SubmitForm } from "@/modules/identity";
 import { CounterNav } from "@/shared/ui/shell/counter-nav";
@@ -17,13 +16,13 @@ export const metadata: Metadata = { title: "Balcão", robots: { index: false, fo
  */
 export default async function LinkCounterLayout({ children, params }: LayoutProps<"/balcao/[codigo]">) {
   const { codigo } = await params;
-  const { state } = await linkSession(codigo);
-  if (!state) notFound();
-  const attendant = await linkAttendant(codigo);
+  const { state, closed } = await linkSession(codigo);
+  // D159: a link that does not open still gets the shell; the page explains why (paused store, rotated link).
+  const attendant = state ? await linkAttendant(codigo) : null;
   const base = linkPath(codigo);
   return (
     <CounterShell
-      storeName={state.link.storeName}
+      storeName={state?.link.storeName ?? (closed?.reason === "store_paused" ? closed.storeName : "Balcão")}
       nav={attendant ? <CounterNav items={[{ href: base, label: "Validar", exact: true }, { href: `${base}/registros`, label: "Registros", exact: false }]} /> : null}
       attendant={
         attendant ? (
@@ -31,9 +30,9 @@ export default async function LinkCounterLayout({ children, params }: LayoutProp
             <span>{attendant.name}</span>
             <SubmitForm action={endShiftAction.bind(null, codigo)} label={<><LogOut aria-hidden /> Encerrar turno</>} variant="ghost" size="sm" block={false} successMessage="Turno encerrado." />
           </>
-        ) : (
+        ) : state ? (
           <span className="text-inverse-foreground/75">Sem turno aberto</span>
-        )
+        ) : null
       }
     >
       {children}

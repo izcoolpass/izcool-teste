@@ -28,7 +28,7 @@ function useLinkAction(action: Action, success: string, close: () => void) {
 
 /**
  * D139 — the store's counter link, on top of Atendentes. The owner reads and copies it any time (the code
- * is not the secret: the attendant's personal code is). Rotating it stops the old link and switches off every device.
+ * is not the secret: the store code is, D159). Rotating it stops the old link and switches off every device.
  */
 export function CounterLinkCard({ link, url, actions }: { link: CounterLinkView | null; url: string | null; actions: { create: Action; rotate: Action } }) {
   const [confirming, setConfirming] = useState(false);
@@ -39,7 +39,7 @@ export function CounterLinkCard({ link, url, actions }: { link: CounterLinkView 
       <CardHeader
         id="link-balcao"
         title="Link do balcão"
-        description="O balconista abre este link no aparelho dele e entra com o código de atendente, sem acessar o painel da loja."
+        description="O atendente abre este link no computador ou celular do balcão, sem acessar o painel da loja. Na primeira vez, o aparelho pede o código da loja; depois, cada atendente entra com o próprio PIN."
         action={link ? <Button variant="secondary" size="sm" onPress={() => setConfirming(true)}><RefreshCw aria-hidden /> Trocar link</Button> : <Button size="sm" loading={create.pending} onPress={create.send}><Link2 aria-hidden /> Criar link</Button>}
       />
       <FormError state={create.state} title="Não foi possível criar o link" />
@@ -55,7 +55,7 @@ export function CounterLinkCard({ link, url, actions }: { link: CounterLinkView 
         isOpen={confirming}
         onOpenChange={setConfirming}
         title="Trocar o link do balcão?"
-        description="O link atual deixa de abrir e todos os aparelhos ligados a ele saem do balcão. Cada atendente precisa digitar o código de novo no link novo."
+        description="O link atual deixa de abrir e todos os aparelhos ligados a ele saem do balcão. Envie o link novo aos atendentes; em cada aparelho, alguém digita o código da loja de novo."
         confirmLabel="Trocar link"
         pending={rotate.pending}
         onConfirm={rotate.send}

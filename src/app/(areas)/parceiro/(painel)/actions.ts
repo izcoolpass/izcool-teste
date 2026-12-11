@@ -78,7 +78,7 @@ export async function staffStatusAction(_: FormState, data: FormData): Promise<F
   return result;
 }
 
-/** D139 - the counter link, the attendants personal codes and their devices. */
+/** D139/D159 - the counter link, the store code and the store's devices. */
 export async function createCounterLinkAction(): Promise<FormState> {
   const result = await createCounterLink(partnersDeps(), partnerActor(await requireActor("parceiro")));
   if (result.success) revalidatePath("/parceiro/equipe");
@@ -91,15 +91,6 @@ export async function rotateCounterLinkAction(): Promise<FormState> {
   return result;
 }
 
-/**
- * D159 — the per-attendant code is gone: the counter link is released with the STORE's code. Kept only so the
- * current team screen compiles until phase 2 replaces its dialog; it never writes anything.
- */
-export async function accessCodeAction(): Promise<FormState> {
-  await requireActor("parceiro");
-  return fail("PRECONDITION_FAILED", { message: "Agora o balcão usa um código único da loja. Gere o código da loja na tela da equipe." });
-}
-
 /** D159 — the store's one activation code. It travels back once, in this response; every device of the store is signed out. */
 export async function storeCodeAction(): Promise<FormState> {
   const result = await generateStoreCode(storeCodeDeps(), counterActor(await requireActor("parceiro")));
@@ -108,7 +99,7 @@ export async function storeCodeAction(): Promise<FormState> {
 }
 
 export async function revokeDeviceAction(_: FormState, data: FormData): Promise<FormState> {
-  const result = await revokeCounterDevice(partnersDeps(), partnerActor(await requireActor("parceiro")), fields(data, ["staffId", "deviceId"]));
+  const result = await revokeCounterDevice(partnersDeps(), partnerActor(await requireActor("parceiro")), fields(data, ["deviceId"]));
   if (result.success) revalidatePath("/parceiro/equipe");
   return result;
 }

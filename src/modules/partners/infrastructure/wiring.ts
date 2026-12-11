@@ -31,8 +31,6 @@ export function partnersDeps(): PartnersDeps {
     // HMAC(store ‖ PIN): the same PIN in two stores gives two digests, and a digest cannot be replayed elsewhere (V11).
     pinDigest: (partnerId, pin) => digest(`${partnerId}:${pin}`, serverEnv().PII_HMAC_KEY, "pin"),
     newLinkCode: counterAccess.linkCode,
-    newAccessCode: counterAccess.accessCode,
-    accessCodeDigest: counterAccess.accessCodeDigest,
     newId: () => randomUUID(),
     limiter: rateLimiter,
     events: securityEvents,

@@ -1,11 +1,14 @@
 "use client";
 
-import { KeyRound } from "lucide-react";
-import { useActionState, useState, useTransition, type ReactNode } from "react";
+import { CircleHelp, KeyRound } from "lucide-react";
+import { useActionState, useState, useTransition } from "react";
 import { Button } from "@/shared/ui/button";
-import { FormError, fieldErrors, type FormState } from "@/shared/ui/form-status";
+import { fieldErrors, type FormState } from "@/shared/ui/form-status";
 import { keepFormSubmit } from "@/shared/ui/keep-form";
 import { TextField } from "@/shared/ui/text-field";
+import { linkRefusalOf, type LinkRefusal } from "../domain/link-refusal";
+import { CounterPanel, GuideBox } from "./counter-panel";
+import { RefusalAlert, RefusalNotice } from "./refusal-alert";
 
 type Action = (state: FormState, data: FormData) => Promise<FormState>;
 
@@ -16,31 +19,34 @@ const mask = (value: string) => {
 };
 
 /**
- * D139 — "Digite o seu código de atendente": the personal code that releases this device. It is sent
- * once, in the request body, and never stored in the browser; the answer opens the shift.
+ * D159 — "Digite o código da loja": the store's code releases THIS device once; then each attendant opens the shift
+ * with their own PIN. `notice` says why a known device has to be released again. The code is sent once, in the
+ * request body, and never stored in the browser.
  */
-export function AccessCodeForm({ action, footer }: { action: Action; footer?: ReactNode }) {
+export function AccessCodeForm({ action, notice = null }: { action: Action; notice?: LinkRefusal | null }) {
   const [state, submit, pending] = useActionState(action, null);
   const [, startTransition] = useTransition();
   const [value, setValue] = useState("");
   return (
-    <form onSubmit={keepFormSubmit(submit, startTransition)} className="mx-auto flex w-full max-w-md flex-col gap-5 px-4 py-10">
-      <div className="flex items-center gap-3 text-center sm:block">
-        <span aria-hidden className="grid size-14 shrink-0 place-items-center rounded-full bg-brand-soft text-brand-soft-foreground sm:mx-auto sm:mb-3 [&_svg]:size-7">
-          <KeyRound />
-        </span>
-        <div className="min-w-0 flex-1">
-          <h1 className="text-headline-md">Entrar no balcão</h1>
-          <p className="mt-1 text-body-md text-muted-foreground">Digite o seu código de atendente. Quem cuida da loja gera o código para você.</p>
-        </div>
-      </div>
-      <FormError state={state} title="Não foi possível entrar" />
-      <TextField
-        name="code" label="Código de atendente" size="lg" value={value} onChange={(v) => setValue(mask(v))} autoComplete="off" spellCheck="false" autoFocus
-        placeholder="XXXX-XXXX" errors={fieldErrors(state, "code")} inputClassName="text-center text-xl tracking-widest uppercase"
-      />
-      <Button type="submit" size="lg" block loading={pending} isDisabled={value.replace("-", "").length < 8}>Entrar</Button>
-      {footer}
-    </form>
+    <CounterPanel
+      icon={<KeyRound />}
+      title="Liberar este aparelho"
+      intro={<p>Digite o código da loja para usar o balcão neste computador ou celular.</p>}
+      aside={
+        <GuideBox icon={<CircleHelp aria-hidden />} title="Onde consigo o código?">
+          <p>Peça o código da loja ao responsável da loja. Ele aparece em Atendentes, no painel da loja. Você só digita este código uma vez neste aparelho.</p>
+          <p>Depois, cada atendente abre o turno com o próprio PIN.</p>
+        </GuideBox>
+      }
+    >
+      <form onSubmit={keepFormSubmit(submit, startTransition)} className="flex flex-col gap-5">
+        {state ? <RefusalAlert state={state} title="Não foi possível liberar o aparelho" /> : notice ? <RefusalNotice refusal={notice} /> : null}
+        <TextField
+          name="code" label="Código da loja" size="lg" value={value} onChange={(v) => setValue(mask(v))} autoComplete="off" spellCheck="false" autoFocus
+          placeholder="XXXX-XXXX" errors={linkRefusalOf(state) ? undefined : fieldErrors(state, "code")} inputClassName="text-center text-xl tracking-widest uppercase"
+        />
+        <Button type="submit" size="lg" block loading={pending} isDisabled={value.replace("-", "").length < 8}>Liberar aparelho</Button>
+      </form>
+    </CounterPanel>
   );
 }

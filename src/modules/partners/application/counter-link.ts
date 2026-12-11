@@ -1,6 +1,5 @@
-import { formatAccessCode } from "@/shared/domain/counter-access";
 import { fail, failFromZod, ok, type Result } from "@/shared/kernel/result";
-import { accessCodeInput, CODE_ATTEMPTS, revokeDeviceInput } from "../domain/counter-link";
+import { CODE_ATTEMPTS, revokeDeviceInput } from "../domain/counter-link";
 import { ownerOf } from "./guards";
 import type { PartnerActor, PartnersDeps } from "./ports";
 
@@ -35,29 +34,12 @@ export async function rotateCounterLink(deps: PartnersDeps, actor: PartnerActor)
   return fail("INTERNAL", { message: "Não foi possível trocar o link. Tente de novo." });
 }
 
-/**
- * A new personal code for one attendant. The code is returned ONCE, formatted `XXXX-XXXX`; only its
- * HMAC(store ‖ code) is kept. The previous code and the attendant's devices stop working.
- */
-export async function generateAccessCode(deps: PartnersDeps, actor: PartnerActor, raw: Record<string, string>): Promise<Result<{ code: string }>> {
-  const who = await ownerOf(deps, actor);
-  if (!who.success) return who;
-  const parsed = accessCodeInput.safeParse(raw);
-  if (!parsed.success) return failFromZod(parsed.error);
-  for (let attempt = 0; attempt < CODE_ATTEMPTS; attempt += 1) {
-    const code = deps.newAccessCode();
-    const outcome = await deps.counterLinks.setAccessCode(who.data, parsed.data.staffId, deps.accessCodeDigest(who.data.partnerId, code));
-    if (outcome === "not_found") return fail("NOT_FOUND", { message: "Atendente não encontrado." });
-    if (outcome === "ok") return ok({ code: formatAccessCode(code) });
-  }
-  return fail("INTERNAL", { message: "Não foi possível gerar o código. Tente de novo." });
-}
-
+/** D159 — one device of the store stops opening shifts until someone types the store code on it again. */
 export async function revokeCounterDevice(deps: PartnersDeps, actor: PartnerActor, raw: Record<string, string>): Promise<Result<{ revoked: true }>> {
   const who = await ownerOf(deps, actor);
   if (!who.success) return who;
   const parsed = revokeDeviceInput.safeParse(raw);
   if (!parsed.success) return failFromZod(parsed.error);
-  const outcome = await deps.counterLinks.revokeDevice(who.data, parsed.data.staffId, parsed.data.deviceId);
-  return outcome === "ok" ? ok({ revoked: true }) : fail("NOT_FOUND", { message: "Este aparelho já foi desligado." });
+  const outcome = await deps.counterLinks.revokeDevice(who.data, parsed.data.deviceId);
+  return outcome === "ok" ? ok({ revoked: true }) : fail("NOT_FOUND", { message: "Este aparelho já foi desconectado." });
 }

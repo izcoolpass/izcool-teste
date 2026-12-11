@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { attendantByPinSql, attendantSql } from "@/modules/counter/infrastructure/counter-sql";
 import { deviceByTokenDigestSql, enrollSql, linkByCodeSql } from "@/modules/counter/infrastructure/link-sql";
 import type { LinkContext } from "@/modules/counter/application/ports";
-import { createLinkSql, revokeDeviceSql, rotateLinkSql, staffDevicesSql, activeLinkSql } from "@/modules/partners/infrastructure/counter-link-sql";
+import { createLinkSql, revokeDeviceSql, rotateLinkSql, storeDevicesSql, activeLinkSql } from "@/modules/partners/infrastructure/counter-link-sql";
 import { testUserIds } from "./support/auth-users";
 import { executorFor } from "./support/counter";
 import { asUser, attempt, CHECK_VIOLATION, expectPgError, FK_VIOLATION, PERMISSION_DENIED, sql, UNIQUE_VIOLATION, withRollback, type Tx } from "./support/db";
@@ -70,12 +70,12 @@ describe("tenant isolation of links, devices and enrolments (RLS)", () => {
       expect((await w.as(w.ownerA, (s) => s`select id, store_enrolled_at is not null as enrolled from app.counter_devices`))).toEqual([{ id: deviceId, enrolled: true }]);
 
       expect(await w.asOwner(w.ownerB, (e) => activeLinkSql(e, w.partnerA))).toBeNull();
-      expect(await w.asOwner(w.ownerB, (e) => staffDevicesSql(e, w.partnerA))).toEqual([]);
+      expect(await w.asOwner(w.ownerB, (e) => storeDevicesSql(e, w.partnerA))).toEqual([]);
       expect(await w.as(w.ownerB, (s) => s`select id from app.counter_devices`)).toHaveLength(0);
       // RLS filters the rows: the updates touch nothing, they do not fail.
       expect(await w.as(w.ownerB, (s) => s`update app.counter_links set revoked_at = now() where id = ${w.linkA} returning id`)).toHaveLength(0);
       expect(await w.as(w.ownerB, (s) => s`update app.counter_devices set revoked_at = now() where id = ${deviceId} returning id`)).toHaveLength(0);
-      expect(await w.asOwner(w.ownerB, (e) => revokeDeviceSql(e, w.partnerA, w.ana, deviceId))).toBe("not_found");
+      expect(await w.asOwner(w.ownerB, (e) => revokeDeviceSql(e, w.partnerA, deviceId))).toBe("not_found");
       await expectPgError(attempt(tx, () => w.as(w.ownerB, (s) => s`insert into app.counter_links (partner_id, code, created_by) values (${w.partnerA}, ${CODE_B}, ${w.ownerB})`)), PERMISSION_DENIED);
       const [still] = await tx`select count(*)::int as n from app.counter_devices where revoked_at is null and partner_id = ${w.partnerA}`;
       expect(still?.n).toBe(1);
@@ -199,7 +199,7 @@ describe("what the owner can switch off", () => {
       // The cookie path is the old link's: its token now finds a revoked device (the old link itself no longer opens).
       expect(await deviceByTokenDigestSql(w.system, w.linkA, token)).toEqual({ id: deviceId, status: "revoked" });
       expect(await attendantSql(w.system, w.partnerA, w.ana, deviceId)).toBeNull();
-      expect(await w.asOwner(w.ownerA, (e) => staffDevicesSql(e, w.partnerA))).toEqual([]);
+      expect(await w.asOwner(w.ownerA, (e) => storeDevicesSql(e, w.partnerA))).toEqual([]);
       const [active] = await tx`select count(*)::int as n from app.counter_links where partner_id = ${w.partnerA} and revoked_at is null`;
       expect(active?.n).toBe(1);
       const audit = await tx`select action, after::text as after from app.audit_logs where partner_id = ${w.partnerA} and action = 'counter_link.rotated'`;
@@ -207,5 +207,18 @@ describe("what the owner can switch off", () => {
       expect(String(audit[0]?.after)).toContain('"devices_revoked": 1');
       // The other store has no link to rotate; rotating twice on a revoked state is impossible.
       expect(await w.asOwner(w.ownerB, (e) => rotateLinkSql(e, w.partnerB, w.ownerB, "q4t7xk2m9c"))).toBe("no_link");
+    }));
+
+  it("D159: the owner sees the store's released devices and disconnects one, with its audit row", () =>
+    withRollback(async (tx) => {
+      const w = await world(tx);
+      const { deviceId, token } = await release(w);
+      expect(await w.asOwner(w.ownerA, (e) => storeDevicesSql(e, w.partnerA))).toMatchObject([{ deviceId, label: "Chrome · Android" }]);
+      expect(await w.asOwner(w.ownerA, (e) => revokeDeviceSql(e, w.partnerA, deviceId))).toBe("ok");
+      expect(await deviceByTokenDigestSql(w.system, w.linkA, token)).toEqual({ id: deviceId, status: "revoked" });
+      expect(await w.asOwner(w.ownerA, (e) => storeDevicesSql(e, w.partnerA))).toEqual([]);
+      expect(await w.asOwner(w.ownerA, (e) => revokeDeviceSql(e, w.partnerA, deviceId))).toBe("not_found");
+      const audit = await tx`select action from app.audit_logs where partner_id = ${w.partnerA} and action = 'counter_device.revoked'`;
+      expect(audit).toHaveLength(1);
     }));
 });

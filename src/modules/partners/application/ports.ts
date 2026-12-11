@@ -49,14 +49,13 @@ export interface StaffStore {
   setStatus(actor: PartnerOwner, staffId: string, status: "active" | "suspended"): Promise<WriteOutcome | Conflict>;
 }
 
-/** D139 - the counter link, the personal codes and the devices. Every call is ONE transaction as the owner session (RLS), with its audit row. */
+/** D139/D159 - the counter link and the store's devices. Every call is ONE transaction as the owner session (RLS), with its audit row. */
 export interface CounterLinkStore {
   create(actor: PartnerOwner, code: string): Promise<{ id: string } | "exists" | "code_taken">;
   /** Revokes the active link and its devices and opens the new one. */
   rotate(actor: PartnerOwner, code: string): Promise<{ id: string } | "no_link" | "code_taken">;
-  /** Sets the code and switches off that attendant devices. */
-  setAccessCode(actor: PartnerOwner, staffId: string, digest: string): Promise<WriteOutcome | "code_taken">;
-  revokeDevice(actor: PartnerOwner, staffId: string, deviceId: string): Promise<WriteOutcome>;
+  /** D159 - switches one device of the store off. */
+  revokeDevice(actor: PartnerOwner, deviceId: string): Promise<WriteOutcome>;
 }
 
 export type PartnershipStatusName = "pending" | "active" | "paused" | "ended";
@@ -109,10 +108,8 @@ export interface PartnersDeps {
   images: { logo(bytes: Uint8Array): Promise<{ webp: Uint8Array } | "unreadable" | "too_small"> };
   outbox: { deliverSoon(): void };
   pinDigest(partnerId: string, pin: string): string;
-  /** D139 - random codes and the HMAC of a personal code (store + code). */
+  /** D139 - a random link code. */
   newLinkCode(): string;
-  newAccessCode(): string;
-  accessCodeDigest(partnerId: string, code: string): string;
   newId(): string;
   limiter: RateLimiter;
   events: SecurityEventSink;

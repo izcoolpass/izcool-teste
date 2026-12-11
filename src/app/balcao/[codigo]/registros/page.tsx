@@ -1,5 +1,5 @@
 import type { Metadata, Route } from "next";
-import { notFound, redirect } from "next/navigation";
+import { redirect } from "next/navigation";
 import { linkPath, RecentList, recentUses } from "@/modules/counter";
 import { serverEnv } from "@/shared/infrastructure/env";
 import { Alert } from "@/shared/ui/alert";
@@ -14,9 +14,8 @@ export const metadata: Metadata = { title: "Registros do balcão" };
 export default async function LinkRecordsPage({ params }: PageProps<"/balcao/[codigo]/registros">) {
   const { codigo } = await params;
   const { deps, state, actor } = await linkSession(codigo);
-  if (!state) notFound();
-  // No live shift, or a device without anyone released on it: the counter's own page decides what to ask for.
-  if (!actor || !state.enrolled || !(await linkAttendant(codigo))) redirect(linkPath(codigo) as Route);
+  // A link that does not open, no live shift, or a device not released: the counter's own page explains what to do.
+  if (!state || !actor || !state.enrolled || !(await linkAttendant(codigo))) redirect(linkPath(codigo) as Route);
   const uses = await recentUses(deps, actor);
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 py-8">

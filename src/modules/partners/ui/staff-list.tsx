@@ -2,18 +2,17 @@ import { UserRound } from "lucide-react";
 import { Badge } from "@/shared/ui/badge";
 import { Card, CardHeader } from "@/shared/ui/card";
 import { EmptyState } from "@/shared/ui/feedback";
-import type { LocationView, StaffDeviceView, StaffView } from "../application/read-models";
+import type { LocationView, StaffView } from "../application/read-models";
 import { StaffDialog } from "./staff-dialogs";
-import { StaffDevices } from "./staff-devices";
 import { StaffRowActions, type StaffActions } from "./staff-row-actions";
 
-export function StaffList({ staff, locations, devices, actions }: { staff: readonly StaffView[]; locations: readonly LocationView[]; devices: readonly StaffDeviceView[]; actions: StaffActions }) {
+export function StaffList({ staff, locations, actions }: { staff: readonly StaffView[]; locations: readonly LocationView[]; actions: StaffActions }) {
   return (
     <Card aria-labelledby="atendentes">
       <CardHeader
         id="atendentes"
         title="Atendentes"
-        description="Cada atendente tem um PIN de 4 números. É por ele que o balcão sabe quem registrou o desconto."
+        description="Cada atendente tem o próprio PIN de 4 números e abre o turno com ele em qualquer aparelho liberado. É pelo PIN que o balcão sabe quem registrou o desconto."
         action={<StaffDialog staff={null} locations={locations} action={actions.save} />}
       />
       {staff.length === 0 ? (
@@ -29,7 +28,6 @@ export function StaffList({ staff, locations, devices, actions }: { staff: reado
                 <p className="text-body-md text-muted-foreground">{s.locationLabel ?? "Todos os endereços"}</p>
               </div>
               <StaffRowActions staff={s} locations={locations} actions={actions} />
-              <StaffDevices staff={s} devices={devices.filter((d) => d.staffId === s.id)} revoke={actions.revokeDevice} />
             </li>
           ))}
         </ul>
