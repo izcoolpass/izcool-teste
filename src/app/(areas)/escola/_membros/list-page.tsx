@@ -66,9 +66,9 @@ export async function MembersListPage({ kind, searchParams }: { kind: Registrabl
   const cpfQuery = parseCpf(query.q) !== null;
   const cpfAllowed = cpfQuery && (await authorizeCpfSearch(membershipDeps(), membershipActor(actor)));
   const page = await listMembers({ accountId: actor.accountId }, schoolId, kind, query, cpfAllowed);
-  const filtered = query.q !== "" || query.status !== "";
+  const filtered = query.q !== "" || query.status !== "" || query.foto !== "" || query.acesso !== "";
   const urlQuery: Record<string, string> = stashed ? { busca: CPF_SEARCH_MARKER } : { q: query.q };
-  const hrefFor = (p: number) => `${copy.base}?${new URLSearchParams({ ...urlQuery, status: query.status, page: String(p) })}` as Route;
+  const hrefFor = (p: number) => `${copy.base}?${new URLSearchParams({ ...urlQuery, status: query.status, foto: query.foto, acesso: query.acesso, ordem: query.ordem, sentido: query.sentido, page: String(p) })}` as Route;
   const newHref = `${copy.base}/novo` as Route;
   const { counts } = page;
 

@@ -1,9 +1,12 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { listMembersQuery } from "@/modules/membership/domain/member";
+import { adminSchoolMembers } from "@/modules/membership/infrastructure/admin-member-queries";
+import { cpfProtector } from "@/modules/membership/infrastructure/cpf-crypto";
 import { listMembers } from "@/modules/membership/infrastructure/member-queries";
 import { networkSchoolDetail, networkSchools } from "@/modules/tenancy/infrastructure/network-queries";
 import { inviteStatuses } from "@/modules/tenancy/infrastructure/privileged-school-store";
+import { parseCpf } from "@/shared/domain/cpf";
 import { closeDatabase } from "@/shared/infrastructure/db/connection";
 import { testUserIds } from "./support/auth-users";
 import { asUser, attempt, expectPgError, PERMISSION_DENIED, sql, withRollback, type Tx } from "./support/db";
@@ -83,6 +86,76 @@ describe("listMembers picks the page first, then joins details for that page onl
     expect(one.rows.map((r) => r.fullName)).toEqual([w.names[5]]);
     expect(one.total).toBe(1);
     expect((await list({ page: "9" })).rows).toEqual([]);
+  });
+
+  it("sorts by a column both ways, ties broken by name", async () => {
+    const byClass = (await list({ ordem: "detalhe" })).rows.map((r) => r.detail);
+    expect(byClass).toEqual([...byClass].sort());
+    expect(byClass[0]).toBe("Médio · 1º A");
+    const desc = await list({ ordem: "detalhe", sentido: "desc" });
+    expect(desc.rows[0]?.detail).toBe("Médio · 3º A");
+    const threeA = desc.rows.filter((r) => r.detail === "Médio · 3º A").map((r) => r.fullName);
+    expect(threeA).toEqual([...threeA].sort());
+    const byCode = (await list({ ordem: "carteirinha", sentido: "desc" })).rows.map((r) => r.memberCode);
+    expect(byCode).toEqual([...byCode].sort().reverse());
+    // An unknown sort key is the default order, not an error.
+    expect((await list({ ordem: "cpf_digest" })).rows.map((r) => r.id)).toEqual((await list({})).rows.map((r) => r.id));
+  });
+
+  it("searches the class group too, and keeps the CPF-digest path", async () => {
+    const twoA = await list({ q: "2º A" });
+    expect(twoA.total).toBe(8);
+    expect(twoA.rows.every((r) => r.detail === "Médio · 2º A")).toBe(true);
+    const [m] = await sql<{ id: string; cpf_digest: string }[]>`select id, cpf_digest from app.members where school_id = ${w.schoolA} and full_name = ${w.names[0]!}`;
+    await sql`update app.members set cpf_digest = ${cpfProtector.digest(parseCpf("52998224725")!)} where id = ${m!.id}`;
+    try {
+      const byCpf = await listMembers({ accountId: w.staff }, w.schoolA, "student", listMembersQuery.parse({ q: "529.982.247-25" }), true);
+      expect(byCpf.rows.map((r) => r.id)).toEqual([m!.id]);
+      // Without the CPF-probe budget the digest is not searched.
+      expect((await listMembers({ accountId: w.staff }, w.schoolA, "student", listMembersQuery.parse({ q: "529.982.247-25" }), false)).total).toBe(0);
+    } finally {
+      await sql`update app.members set cpf_digest = ${m!.cpf_digest} where id = ${m!.id}`;
+    }
+  });
+
+  it("filters by photo state and access, combined with status and paging", async () => {
+    const [target, other] = await sql<{ id: string }[]>`select id from app.members where school_id = ${w.schoolA} and kind = 'student' and status = 'active' order by full_name limit 2`;
+    const [photo] = await sql<{ id: string }[]>`insert into app.member_photos (member_id, school_id, storage_path) values (${target!.id}, ${w.schoolA}, ${`${target!.id}/${randomUUID()}.webp`}) returning id`;
+    // Fixture only: the photo guard lets just the member submit; `set local` keeps triggers off for this one transaction.
+    await sql.begin(async (t) => {
+      await t`set local session_replication_role = replica`;
+      await t`update app.member_photos set status = 'pending', submitted_at = now() where id = ${photo!.id}`;
+    });
+    await sql`update app.members set account_id = ${w.member} where id = ${other!.id}`;
+    try {
+      const pending = await list({ foto: "pendente" });
+      expect(pending.rows.map((r) => [r.id, r.photo])).toEqual([[target!.id, "pending"]]);
+      expect((await list({ foto: "ausente" })).total).toBe(24);
+      expect((await list({ foto: "pendente", status: "suspended" })).total).toBe(0);
+      const byPhoto = await list({ ordem: "foto", sentido: "desc" });
+      expect(byPhoto.rows[0]?.id).toBe(target!.id);
+
+      const activated = await list({ acesso: "ativado" });
+      expect(activated.rows.map((r) => r.id)).toEqual([other!.id]);
+      expect(activated.rows[0]?.activated).toBe(true);
+      const notActivated = await list({ acesso: "nao_ativado", page: "2" });
+      expect(notActivated.total).toBe(24);
+      expect(notActivated.rows).toHaveLength(4);
+      expect((await list({ ordem: "acesso", sentido: "desc" })).rows[0]?.id).toBe(other!.id);
+      // The counters ignore the list filters.
+      expect(activated.counts).toMatchObject({ all: 25, active: 22, activated: 1 });
+    } finally {
+      await sql`delete from app.member_photos where id = ${photo!.id}`;
+      await sql`update app.members set account_id = null where id = ${other!.id}`;
+    }
+  });
+
+  it("the admin list takes the same search, filters and sort", async () => {
+    const admin = (q: Record<string, string>) => adminSchoolMembers({ accountId: w.staff }, w.schoolA, listMembersQuery.parse(q));
+    expect((await admin({ q: "3º A" })).total).toBe(8);
+    expect((await admin({ acesso: "nao_ativado" })).total).toBe(26);
+    const desc = (await admin({ ordem: "nome", sentido: "desc" })).rows.map((r) => r.fullName);
+    expect(desc).toEqual([...desc].sort().reverse());
   });
 
   it("staff of another school sees nothing of it, even asking for it by id", async () => {

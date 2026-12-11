@@ -16,9 +16,9 @@ export async function AdminMemberList({ accountId, schoolId, searchParams }: { a
   const parsed = listMembersQuery.safeParse(searchParams);
   const query = parsed.success ? parsed.data : listMembersQuery.parse({});
   const page = await adminSchoolMembers({ accountId }, schoolId, query);
-  const filtered = query.q !== "" || query.status !== "";
+  const filtered = query.q !== "" || query.status !== "" || query.foto !== "" || query.acesso !== "";
   const base = `/admin/escolas/${schoolId}`;
-  const hrefFor = (p: number) => `${base}?${new URLSearchParams({ q: query.q, status: query.status, page: String(p) })}` as Route;
+  const hrefFor = (p: number) => `${base}?${new URLSearchParams({ q: query.q, status: query.status, foto: query.foto, acesso: query.acesso, ordem: query.ordem, sentido: query.sentido, page: String(p) })}` as Route;
   const link = (m: AdminMemberRow) => `${base}/membros/${m.id}` as Route;
   const columns: readonly Column<AdminMemberRow>[] = [
     {
