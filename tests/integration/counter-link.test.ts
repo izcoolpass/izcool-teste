@@ -1,14 +1,14 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { attendantByPinSql, attendantSql } from "@/modules/counter/infrastructure/counter-sql";
-import { deviceByTokenDigestSql, enrollSql, linkByCodeSql, staffByAccessCodeSql } from "@/modules/counter/infrastructure/link-sql";
+import { deviceByTokenDigestSql, enrollSql, linkByCodeSql } from "@/modules/counter/infrastructure/link-sql";
 import type { LinkContext } from "@/modules/counter/application/ports";
-import { createLinkSql, revokeDeviceSql, rotateLinkSql, setAccessCodeSql, staffDevicesSql, activeLinkSql } from "@/modules/partners/infrastructure/counter-link-sql";
+import { createLinkSql, revokeDeviceSql, rotateLinkSql, staffDevicesSql, activeLinkSql } from "@/modules/partners/infrastructure/counter-link-sql";
 import { testUserIds } from "./support/auth-users";
 import { executorFor } from "./support/counter";
 import { asUser, attempt, CHECK_VIOLATION, expectPgError, FK_VIOLATION, PERMISSION_DENIED, sql, UNIQUE_VIOLATION, withRollback, type Tx } from "./support/db";
 import { assignRole, createAccount, createPartner, createStaff, hex64 } from "./support/fixtures";
 
-/** D139 — the counter link, personal codes and released devices (migration 20261128000100). Every test rolls back. */
+/** D139/D159 — the counter link and released devices (migrations 20261128000100, 20261211000100). Every test rolls back. Store-code specifics: counter-store-code.test.ts. */
 let users: string[] = [];
 beforeAll(async () => {
   users = await testUserIds();
@@ -34,18 +34,17 @@ async function world(tx: Tx) {
   const asOwner = <T>(account: string, work: (exec: ReturnType<typeof executorFor>) => Promise<T>) => asUser(tx, account, (sp) => work(executorFor(sp)));
   const linkA = await asOwner(ownerA, (e) => createLinkSql(e, partnerA, ownerA, CODE_A));
   if (linkA === "exists") throw new Error("unexpected");
-  const context: LinkContext = { linkId: linkA.id, partnerId: partnerA, storeName: "Loja A", code: CODE_A };
+  const context: LinkContext = { linkId: linkA.id, partnerId: partnerA, storeName: "Loja A", code: CODE_A, timeZone: "America/Sao_Paulo" };
   return { tx, ownerA, ownerB, partnerA, partnerB, ana, bia, carla, system, as, asOwner, linkA: linkA.id, context };
 }
 
-/** Releases a new device for `staffId` the way the privileged path does, and returns its id. */
-async function release(w: Awaited<ReturnType<typeof world>>, staffId: string, token = hex64(), deviceId: string | null = null) {
-  // Enrolment finds the attendant by the code's digest inside its own transaction: give the attendant one if none yet.
-  const [row] = await w.tx`select access_code_digest from app.partner_staff where id = ${staffId}`;
-  let digest = row?.access_code_digest as string | null;
+/** D159 — releases a device FOR THE STORE with its activation code, the way the privileged path does (`_staffId` kept for readability of the old tests). */
+async function release(w: Awaited<ReturnType<typeof world>>, _staffId?: string, token = hex64(), deviceId: string | null = null) {
+  const [row] = await w.tx`select code_digest from app.counter_store_codes where partner_id = ${w.partnerA}`;
+  let digest = row?.code_digest as string | undefined;
   if (!digest) {
     digest = hex64();
-    await w.tx`update app.partner_staff set access_code_digest = ${digest}, access_code_set_at = now() where id = ${staffId}`;
+    await w.tx`insert into app.counter_store_codes (partner_id, code_digest) values (${w.partnerA}, ${digest})`;
   }
   const outcome = await enrollSql(w.system, { link: w.context, digest, deviceId, newTokenDigest: token, label: "Chrome · Android", requestIp: null });
   if (outcome === "gone" || outcome === "wrong_code") throw new Error(outcome);
@@ -68,17 +67,17 @@ describe("tenant isolation of links, devices and enrolments (RLS)", () => {
       const w = await world(tx);
       const { deviceId } = await release(w, w.ana);
       expect(await w.asOwner(w.ownerA, (e) => activeLinkSql(e, w.partnerA))).toMatchObject({ code: CODE_A });
-      expect((await w.asOwner(w.ownerA, (e) => staffDevicesSql(e, w.partnerA))).map((d) => d.deviceId)).toEqual([deviceId]);
+      expect((await w.as(w.ownerA, (s) => s`select id, store_enrolled_at is not null as enrolled from app.counter_devices`))).toEqual([{ id: deviceId, enrolled: true }]);
 
       expect(await w.asOwner(w.ownerB, (e) => activeLinkSql(e, w.partnerA))).toBeNull();
       expect(await w.asOwner(w.ownerB, (e) => staffDevicesSql(e, w.partnerA))).toEqual([]);
-      expect(await w.as(w.ownerB, (s) => s`select device_id from app.counter_device_staff`)).toHaveLength(0);
+      expect(await w.as(w.ownerB, (s) => s`select id from app.counter_devices`)).toHaveLength(0);
       // RLS filters the rows: the updates touch nothing, they do not fail.
       expect(await w.as(w.ownerB, (s) => s`update app.counter_links set revoked_at = now() where id = ${w.linkA} returning id`)).toHaveLength(0);
       expect(await w.as(w.ownerB, (s) => s`update app.counter_devices set revoked_at = now() where id = ${deviceId} returning id`)).toHaveLength(0);
       expect(await w.asOwner(w.ownerB, (e) => revokeDeviceSql(e, w.partnerA, w.ana, deviceId))).toBe("not_found");
       await expectPgError(attempt(tx, () => w.as(w.ownerB, (s) => s`insert into app.counter_links (partner_id, code, created_by) values (${w.partnerA}, ${CODE_B}, ${w.ownerB})`)), PERMISSION_DENIED);
-      const [still] = await tx`select count(*)::int as n from app.counter_device_staff where revoked_at is null and partner_id = ${w.partnerA}`;
+      const [still] = await tx`select count(*)::int as n from app.counter_devices where revoked_at is null and partner_id = ${w.partnerA}`;
       expect(still?.n).toBe(1);
     }));
 
@@ -96,8 +95,9 @@ describe("tenant isolation of links, devices and enrolments (RLS)", () => {
     withRollback(async (tx) => {
       const w = await world(tx);
       const { deviceId } = await release(w, w.ana);
-      expect(await w.asOwner(w.ownerA, (e) => revokeDeviceSql(e, w.partnerA, w.ana, deviceId))).toBe("ok");
-      expect(await w.as(w.ownerA, (s) => s`update app.counter_device_staff set revoked_at = null where device_id = ${deviceId} returning device_id`)).toHaveLength(0);
+      expect(await w.as(w.ownerA, (s) => s`update app.counter_devices set revoked_at = now() where id = ${deviceId} returning id`)).toHaveLength(1);
+      expect(await w.as(w.ownerA, (s) => s`update app.counter_devices set revoked_at = null where id = ${deviceId} returning id`)).toHaveLength(0);
+      await expectPgError(attempt(tx, () => w.as(w.ownerA, (s) => s`update app.counter_devices set store_enrolled_at = now() where id = ${deviceId}`)), PERMISSION_DENIED);
       await expectPgError(attempt(tx, () => w.as(w.ownerA, (s) => s`update app.counter_devices set token_digest = ${hex64()} where id = ${deviceId}`)), PERMISSION_DENIED);
       await expectPgError(attempt(tx, () => w.as(w.ownerA, (s) => s`update app.counter_links set code = ${CODE_B} where id = ${w.linkA}`)), PERMISSION_DENIED);
       await expectPgError(attempt(tx, () => w.as(w.ownerA, (s) => s`insert into app.counter_devices (partner_id, link_id, token_digest) values (${w.partnerA}, ${w.linkA}, ${hex64()})`)), PERMISSION_DENIED);
@@ -130,82 +130,22 @@ describe("constraints", () => {
     }));
 });
 
-describe("releasing a device with the personal code", () => {
-  it("the right code finds the active attendant of THIS store; a wrong one, another store's code or a suspended attendant finds nobody", () =>
-    withRollback(async (tx) => {
-      const w = await world(tx);
-      const digest = hex64();
-      await setCode(tx, w.ana, digest);
-      expect(await staffByAccessCodeSql(w.system, w.partnerA, digest)).toMatchObject({ id: w.ana, name: expect.any(String) });
-      expect(await staffByAccessCodeSql(w.system, w.partnerA, hex64())).toBeNull();
-      expect(await staffByAccessCodeSql(w.system, w.partnerB, digest)).toBeNull();
-      await tx`update app.partner_staff set status = 'suspended' where id = ${w.ana}`;
-      expect(await staffByAccessCodeSql(w.system, w.partnerA, digest)).toBeNull();
-    }));
-
-  it("enrolling creates the device and the enrolment and audits it without any secret; a second attendant reuses the device", () =>
-    withRollback(async (tx) => {
-      const w = await world(tx);
-      const first = await release(w, w.ana);
-      expect(first.created).toBe(true);
-      const second = await release(w, w.bia, hex64(), first.deviceId);
-      expect(second).toMatchObject({ deviceId: first.deviceId, created: false });
-      const enrolments = await tx`select staff_id from app.counter_device_staff where device_id = ${first.deviceId} and revoked_at is null`;
-      expect(enrolments.map((r) => r.staff_id).sort()).toEqual([w.ana, w.bia].sort());
-      const audit = await tx`select action, after::text as after from app.audit_logs where partner_id = ${w.partnerA} and action = 'counter_device.enrolled'`;
-      expect(audit).toHaveLength(2);
-      for (const row of audit) expect(String(row.after)).not.toMatch(/digest|token|[0-9a-f]{64}/);
-    }));
-
-  it("enrolment finds and locks the attendant by the code inside its own transaction: a regenerated code, a suspended attendant or a wrong code cannot enrol", () =>
-    withRollback(async (tx) => {
-      const w = await world(tx);
-      const old = hex64();
-      await setCode(tx, w.ana, old);
-      const input = { link: w.context, deviceId: null, newTokenDigest: hex64(), label: "x", requestIp: null };
-      // A code regenerated before the enrolment commits no longer matches.
-      await w.asOwner(w.ownerA, (e) => setAccessCodeSql(e, w.partnerA, w.ana, hex64()));
-      expect(await enrollSql(w.system, { ...input, digest: old })).toBe("wrong_code");
-      const current = hex64();
-      await setCode(tx, w.ana, current);
-      await tx`update app.partner_staff set status = 'suspended' where id = ${w.ana}`;
-      expect(await enrollSql(w.system, { ...input, digest: current })).toBe("wrong_code");
-      await tx`update app.partner_staff set status = 'active' where id = ${w.ana}`;
-      expect(await enrollSql(w.system, { ...input, digest: current })).toMatchObject({ attendant: { id: w.ana }, created: true });
-      expect(await enrollSql(w.system, { ...input, digest: hex64() })).toBe("wrong_code");
-      const [devices] = await tx`select count(*)::int as n from app.counter_devices where partner_id = ${w.partnerA}`;
-      expect(devices?.n).toBe(1);
-    }));
-
-  it("a link that stopped being active, or a store that was paused, releases nothing", () =>
-    withRollback(async (tx) => {
-      const w = await world(tx);
-      await setPartnerStatus(tx, w.partnerA, "paused");
-      expect(await linkByCodeSql(w.system, CODE_A)).toBeNull();
-      expect(await enrollSql(w.system, { link: w.context, digest: hex64(), deviceId: null, newTokenDigest: hex64(), label: "x", requestIp: null })).toBe("gone");
-      await setPartnerStatus(tx, w.partnerA, "active");
-      expect(await linkByCodeSql(w.system, CODE_A)).toMatchObject({ linkId: w.linkA, partnerId: w.partnerA });
-      expect(await linkByCodeSql(w.system, "zzzzzzzzzz")).toBeNull();
-    }));
-});
-
 describe("the PIN and the live shift on a device", () => {
   const PIN = hex64();
 
-  it("a PIN opens a shift on a device only for attendants released on it", () =>
+  it("D159: on a device released for the store, ANY active attendant of the store opens a shift with their PIN", () =>
     withRollback(async (tx) => {
       const w = await world(tx);
       await tx`update app.partner_staff set pin_digest = ${PIN} where id = ${w.ana}`;
-      const device = await release(w, w.bia);
-      // Ana holds the PIN but was never released here.
-      expect(await attendantByPinSql(w.system, w.partnerA, PIN, device.deviceId)).toBeNull();
-      // On the owner's counter (no device) the PIN works as always.
-      expect(await attendantByPinSql(w.system, w.partnerA, PIN, null)).toMatchObject({ id: w.ana });
-      await release(w, w.ana, hex64(), device.deviceId);
+      const device = await release(w);
       expect(await attendantByPinSql(w.system, w.partnerA, PIN, device.deviceId)).toMatchObject({ id: w.ana });
-      // Another device of the same store does not know Ana.
-      const other = await release(w, w.bia);
-      expect(await attendantByPinSql(w.system, w.partnerA, PIN, other.deviceId)).toBeNull();
+      expect(await attendantByPinSql(w.system, w.partnerA, PIN, null)).toMatchObject({ id: w.ana });
+      // Another store's attendant (Carla) never opens a shift here, whatever her PIN.
+      await tx`update app.partner_staff set pin_digest = ${PIN} where id = ${w.carla}`;
+      expect(await attendantByPinSql(w.system, w.partnerB, PIN, device.deviceId)).toBeNull();
+      // A device of the old per-attendant release (no store enrolment) opens nothing.
+      await tx`update app.counter_devices set store_enrolled_at = null where id = ${device.deviceId}`;
+      expect(await attendantByPinSql(w.system, w.partnerA, PIN, device.deviceId)).toBeNull();
     }));
 
   it("every action re-checks device, enrolment, attendant and store; the owner's own counter is unaffected", () =>
@@ -213,7 +153,7 @@ describe("the PIN and the live shift on a device", () => {
       const w = await world(tx);
       const { deviceId } = await release(w, w.ana);
       expect(await attendantSql(w.system, w.partnerA, w.ana, deviceId)).toMatchObject({ id: w.ana });
-      expect(await attendantSql(w.system, w.partnerA, w.bia, deviceId)).toBeNull(); // Bia was not released here
+      expect(await attendantSql(w.system, w.partnerA, w.bia, deviceId)).toMatchObject({ id: w.bia }); // D159: the device is the store's
       expect(await attendantSql(w.system, w.partnerA, w.ana, null)).toMatchObject({ id: w.ana });
       await tx`update app.partner_staff set status = 'suspended' where id = ${w.ana}`;
       expect(await attendantSql(w.system, w.partnerA, w.ana, deviceId)).toBeNull();
@@ -228,12 +168,12 @@ describe("the PIN and the live shift on a device", () => {
       const w = await world(tx);
       const { deviceId, token } = await release(w, w.ana);
       await tx`update app.counter_devices set last_used_at = now() - interval '29 days' where id = ${deviceId}`;
-      expect(await deviceByTokenDigestSql(w.system, w.linkA, token)).toMatchObject({ id: deviceId, enrolled: true });
+      expect(await deviceByTokenDigestSql(w.system, w.linkA, token)).toEqual({ id: deviceId, status: "enrolled" });
       expect(await attendantSql(w.system, w.partnerA, w.ana, deviceId)).toMatchObject({ id: w.ana });
       const [bumped] = await tx`select last_used_at > now() - interval '1 minute' as fresh from app.counter_devices where id = ${deviceId}`;
       expect(bumped?.fresh).toBe(true);
       await tx`update app.counter_devices set last_used_at = now() - interval '31 days' where id = ${deviceId}`;
-      expect(await deviceByTokenDigestSql(w.system, w.linkA, token)).toBeNull();
+      expect(await deviceByTokenDigestSql(w.system, w.linkA, token)).toEqual({ id: deviceId, status: "expired" });
       expect(await attendantSql(w.system, w.partnerA, w.ana, deviceId)).toBeNull();
     }));
 
@@ -241,7 +181,7 @@ describe("the PIN and the live shift on a device", () => {
     withRollback(async (tx) => {
       const w = await world(tx);
       const { token } = await release(w, w.ana);
-      expect(await deviceByTokenDigestSql(w.system, w.linkA, token)).toMatchObject({ enrolled: true });
+      expect(await deviceByTokenDigestSql(w.system, w.linkA, token)).toMatchObject({ status: "enrolled" });
       expect(await deviceByTokenDigestSql(w.system, "00000000-0000-4000-8000-000000000000", token)).toBeNull();
       expect(await deviceByTokenDigestSql(w.system, w.linkA, hex64())).toBeNull();
     }));
@@ -255,8 +195,9 @@ describe("what the owner can switch off", () => {
       const rotated = await w.asOwner(w.ownerA, (e) => rotateLinkSql(e, w.partnerA, w.ownerA, CODE_B));
       expect(rotated).not.toBe("no_link");
       expect(await linkByCodeSql(w.system, CODE_A)).toBeNull();
-      expect(await linkByCodeSql(w.system, CODE_B)).toMatchObject({ partnerId: w.partnerA });
-      expect(await deviceByTokenDigestSql(w.system, w.linkA, token)).toBeNull();
+      expect(await linkByCodeSql(w.system, CODE_B)).toMatchObject({ active: true, link: { partnerId: w.partnerA } });
+      // The cookie path is the old link's: its token now finds a revoked device (the old link itself no longer opens).
+      expect(await deviceByTokenDigestSql(w.system, w.linkA, token)).toEqual({ id: deviceId, status: "revoked" });
       expect(await attendantSql(w.system, w.partnerA, w.ana, deviceId)).toBeNull();
       expect(await w.asOwner(w.ownerA, (e) => staffDevicesSql(e, w.partnerA))).toEqual([]);
       const [active] = await tx`select count(*)::int as n from app.counter_links where partner_id = ${w.partnerA} and revoked_at is null`;
@@ -266,40 +207,5 @@ describe("what the owner can switch off", () => {
       expect(String(audit[0]?.after)).toContain('"devices_revoked": 1');
       // The other store has no link to rotate; rotating twice on a revoked state is impossible.
       expect(await w.asOwner(w.ownerB, (e) => rotateLinkSql(e, w.partnerB, w.ownerB, "q4t7xk2m9c"))).toBe("no_link");
-    }));
-
-  it("a new personal code replaces the old one and switches off that attendant's devices only", () =>
-    withRollback(async (tx) => {
-      const w = await world(tx);
-      const oldDigest = hex64();
-      await setCode(tx, w.ana, oldDigest);
-      const { deviceId } = await release(w, w.ana);
-      await release(w, w.bia, hex64(), deviceId);
-      const next = hex64();
-      expect(await w.asOwner(w.ownerA, (e) => setAccessCodeSql(e, w.partnerA, w.ana, next))).toBe("ok");
-      expect(await staffByAccessCodeSql(w.system, w.partnerA, oldDigest)).toBeNull();
-      expect(await staffByAccessCodeSql(w.system, w.partnerA, next)).toMatchObject({ id: w.ana });
-      expect(await attendantSql(w.system, w.partnerA, w.ana, deviceId)).toBeNull();
-      expect(await attendantSql(w.system, w.partnerA, w.bia, deviceId)).toMatchObject({ id: w.bia });
-      // Another store's owner cannot set the code of this attendant.
-      expect(await w.asOwner(w.ownerB, (e) => setAccessCodeSql(e, w.partnerA, w.bia, hex64()))).toBe("not_found");
-      const audit = await tx`select after::text as after from app.audit_logs where partner_id = ${w.partnerA} and action = 'staff.access_code_set'`;
-      expect(audit).toHaveLength(1);
-      expect(String(audit[0]?.after)).not.toMatch(/[0-9a-f]{64}/);
-    }));
-
-  it("switching a device off for one attendant leaves the others released on it working, and is audited", () =>
-    withRollback(async (tx) => {
-      const w = await world(tx);
-      const { deviceId } = await release(w, w.ana);
-      await release(w, w.bia, hex64(), deviceId);
-      expect(await w.asOwner(w.ownerA, (e) => revokeDeviceSql(e, w.partnerA, w.ana, deviceId))).toBe("ok");
-      expect(await w.asOwner(w.ownerA, (e) => revokeDeviceSql(e, w.partnerA, w.ana, deviceId))).toBe("not_found");
-      expect(await attendantSql(w.system, w.partnerA, w.ana, deviceId)).toBeNull();
-      expect(await attendantSql(w.system, w.partnerA, w.bia, deviceId)).toMatchObject({ id: w.bia });
-      expect(await tx`select 1 from app.audit_logs where partner_id = ${w.partnerA} and action = 'counter_device.staff_revoked'`).toHaveLength(1);
-      // The same attendant can be released again later: the enrolment reopens.
-      await release(w, w.ana, hex64(), deviceId);
-      expect(await attendantSql(w.system, w.partnerA, w.ana, deviceId)).toMatchObject({ id: w.ana });
     }));
 });

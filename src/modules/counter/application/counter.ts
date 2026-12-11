@@ -2,9 +2,12 @@ import { formatWait, RATE_LIMITS } from "@/modules/security";
 import { fail, failFromZod, ok, type Result } from "@/shared/kernel/result";
 import { z } from "zod";
 import { parseCounterInput } from "../domain/identifier";
+import { lockUntil, refuse } from "../domain/link-refusal";
 import { parsePurchase } from "../domain/savings";
 import { sameOrigin, shiftLive, type Shift } from "../domain/shift";
 import { deviceIdOf, eventWho, originOf } from "./origin";
+import { DEFAULT_TIME_ZONE } from "@/shared/domain/time-zone";
+import { triesLeft } from "./tries-left";
 import type { Attendant, CancelOutcome, CounterActor, CounterDeps, CounterDevice, DeviceActor, LookupCard, Method, RecentUse, UseResult } from "./ports";
 
 const DEVICE_ONLY = "O balcão só abre no aparelho da loja.";
@@ -66,20 +69,27 @@ export async function startShift(deps: CounterDeps, actor: CounterActor, raw: { 
  * D139 — the PIN on a released device. ONE budget per device (20 in 15 minutes) and EVERY attempt counts, right or
  * wrong: the hit is atomic and happens before the PIN is read, so parallel tries cannot pass the limit. The attempt
  * that crosses it raises the window's one critical alert (the lock bucket admits one hit per window).
+ * D159: a wrong PIN says how many tries are left (from 5 down) and a lock says until when, in the store's time zone.
  */
 async function startDeviceShift(deps: CounterDeps, d: CounterDevice & DeviceActor, raw: { pin: string }): Promise<Result<{ attendant: string }>> {
-  const verdict = await deps.limiter.hit([{ rule: RATE_LIMITS.counterPinDevice, key: d.deviceId }], { failClosed: true });
+  const budget = [{ rule: RATE_LIMITS.counterPinDevice, key: d.deviceId }];
+  const locked = (retryAfterSeconds: number) => refuse({ reason: "pin_locked", ...lockUntil(deps.now(), retryAfterSeconds, d.timeZone ?? DEFAULT_TIME_ZONE) }, retryAfterSeconds);
+  const verdict = await deps.limiter.hit(budget, { failClosed: true });
   if (!verdict.allowed) {
+    if (verdict.unavailable) return fail("UNAVAILABLE");
     const first = await deps.limiter.hit([{ rule: RATE_LIMITS.counterPinLockDevice, key: d.deviceId }], { failClosed: true });
     if (first.allowed) await deps.events.record({ kind: "counter.pin_lockout", severity: "critical", statusCode: 429, partnerId: d.partnerId, ip: d.requestIp, ...eventWho(d) });
-    return fail("RATE_LIMITED", { message: `Muitas tentativas de PIN. Aguarde ${formatWait(verdict.retryAfterSeconds)}.`, retryAfterSeconds: verdict.retryAfterSeconds });
+    return locked(verdict.retryAfterSeconds);
   }
   const parsed = pinInput.safeParse(raw);
   if (!parsed.success) return failFromZod(parsed.error);
   const attendant = await deps.store.attendantByPin(d.partnerId, deps.pinDigest(d.partnerId, parsed.data.pin), d.deviceId);
   if (!attendant) {
     await deps.events.record({ kind: "counter.pin_failed", severity: "warning", statusCode: 403, partnerId: d.partnerId, ip: d.requestIp, ...eventWho(d) });
-    return fail("FORBIDDEN", { message: "PIN incorreto.", fields: { pin: ["PIN incorreto."] } });
+    // Every attempt already counted: when none is left, the next one is the lock, so say so now.
+    const after = await deps.limiter.peek(budget, { failClosed: true });
+    if (!after.allowed && !after.unavailable) return locked(after.retryAfterSeconds);
+    return refuse({ reason: "wrong_pin", attemptsLeft: after.allowed ? await triesLeft(deps.limiter, budget) : null });
   }
   const now = deps.now();
   await deps.shifts.write({ origin: originOf(d), partnerId: d.partnerId, staffId: attendant.id, startedAt: now, lastAt: now });

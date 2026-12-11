@@ -1,6 +1,9 @@
 export { cancelUse, confirmUse, currentAttendant, endShift, lookupMember, recentUses, startShift, type LookupCardView, type LookupView } from "./application/counter";
 export { counterPhotoFile } from "./application/photo";
-export { enrollWithCode, openLink, renewDeviceCookie, type LinkState } from "./application/link";
+export { closedRefusal, deviceRefusal, enrollWithCode, openLink, renewDeviceCookie, type LinkDeviceStatus, type LinkOpening, type LinkState } from "./application/link";
+export { generateStoreCode, storeCodeStatus, type StoreCodeDeps } from "./application/store-code";
+export { storeCodeDeps } from "./infrastructure/privileged-store-code";
+export { linkRefusalOf, refuse, type LinkRefusal, type LinkRefusalReason } from "./domain/link-refusal";
 export type { Attendant, LookupCard, OfferLine, OfferVerdictView, RecentUse, UseResult } from "./application/ports";
 export { parseCounterInput } from "./domain/identifier";
 export { computeSaving, maxPurchaseCents, parsePurchase } from "./domain/savings";

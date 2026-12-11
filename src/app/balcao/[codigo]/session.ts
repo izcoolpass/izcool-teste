@@ -5,8 +5,8 @@ import { requestContext } from "@/shared/infrastructure/http/request-context";
 
 /**
  * D139 — the counter link of the URL and the device of the cookie, resolved once per request (layout,
- * page and actions share it). `state` is null for an unknown, rotated or paused link: every page then
- * answers 404, the same for all three. Nothing here proves who the attendant is: the shift does, and
+ * page and actions share it). `state` is null when the link does not open; `closed` says why (D159:
+ * `link_unknown` for an unknown or rotated code, `store_paused` for the current link of a paused store). Nothing here proves who the attendant is: the shift does, and
  * the database re-checks it on every action.
  */
 export const linkSession = cache(async (code: string) => {
@@ -15,8 +15,9 @@ export const linkSession = cache(async (code: string) => {
   const context = await requestContext();
   const request = { requestIp: context.ip, userAgent: context.userAgent };
   const deps = counterLinkDeps(code);
-  const state = await openLink(deps, code, request);
-  return { deps, state, actor: state?.actor ?? null, request };
+  const opening = await openLink(deps, code, request);
+  const { state, closed } = opening;
+  return { deps, opening, state, closed, actor: state?.actor ?? null, request };
 });
 
 export type LinkSession = Awaited<ReturnType<typeof linkSession>>;

@@ -5,9 +5,9 @@ import { after } from "next/server";
 import { redirect } from "next/navigation";
 import { requireActor, type FormState } from "@/modules/identity";
 import {
-  changePartnershipAsPartner, createCounterLink, createStaff, generateAccessCode, LOCATION_FORM_FIELDS, partnerActor, partnersDeps, removeLocation, removePartnerLogo, resetStaffPin, revokeCounterDevice, rotateCounterLink, saveLocation, setStaffStatus, updatePartnerProfile, updateStaff, uploadPartnerLogo,
+  changePartnershipAsPartner, createCounterLink, createStaff, LOCATION_FORM_FIELDS, partnerActor, partnersDeps, removeLocation, removePartnerLogo, resetStaffPin, revokeCounterDevice, rotateCounterLink, saveLocation, setStaffStatus, updatePartnerProfile, updateStaff, uploadPartnerLogo,
 } from "@/modules/partners";
-import { cancelUseAsOwner, counterActor, ownerCancelDeps } from "@/modules/counter";
+import { cancelUseAsOwner, counterActor, generateStoreCode, ownerCancelDeps, storeCodeDeps } from "@/modules/counter";
 import { deliverPendingPush } from "@/modules/notifications";
 import { createBenefit, offerOwner, offersDeps, setBenefitStatus, updateBenefit } from "@/modules/offers";
 import { formText } from "@/shared/kernel/form-data";
@@ -91,9 +91,18 @@ export async function rotateCounterLinkAction(): Promise<FormState> {
   return result;
 }
 
-/** The code travels back to the dialog once, in this response; nothing about it is revalidated or kept. */
-export async function accessCodeAction(_: FormState, data: FormData): Promise<FormState> {
-  const result = await generateAccessCode(partnersDeps(), partnerActor(await requireActor("parceiro")), fields(data, ["staffId"]));
+/**
+ * D159 — the per-attendant code is gone: the counter link is released with the STORE's code. Kept only so the
+ * current team screen compiles until phase 2 replaces its dialog; it never writes anything.
+ */
+export async function accessCodeAction(): Promise<FormState> {
+  await requireActor("parceiro");
+  return fail("PRECONDITION_FAILED", { message: "Agora o balcão usa um código único da loja. Gere o código da loja na tela da equipe." });
+}
+
+/** D159 — the store's one activation code. It travels back once, in this response; every device of the store is signed out. */
+export async function storeCodeAction(): Promise<FormState> {
+  const result = await generateStoreCode(storeCodeDeps(), counterActor(await requireActor("parceiro")));
   if (result.success) revalidatePath("/parceiro/equipe");
   return result;
 }
@@ -105,7 +114,7 @@ export async function revokeDeviceAction(_: FormState, data: FormData): Promise<
 }
 
 export async function partnershipAction(_: FormState, data: FormData): Promise<FormState> {
-  const result = await changePartnershipAsPartner(partnersDeps(), partnerActor(await requireActor("parceiro")), fields(data, ["partnershipId", "action"]));
+  const result = await changePartnershipAsPartner(partnersDeps(), partnerActor(await requireActor("parceiro")), fields(data, ["partnershipId", "action", "reason"]));
   if (result.success) revalidatePath("/parceiro", "layout");
   return result;
 }

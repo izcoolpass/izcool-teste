@@ -20,6 +20,8 @@ export interface DeviceActor {
   linkId: string;
   requestIp: string | null;
   partnerId: string;
+  /** D159 — the store's time zone, for the clock a lock message shows. Absent = Brasília time. */
+  timeZone?: string;
 }
 
 export type CounterActor = OwnerActor | DeviceActor;
@@ -122,7 +124,7 @@ export interface LookupDigests {
 }
 
 export interface CounterStore {
-  /** With `deviceId` (D139) only an attendant released on that device, while its link and the device are valid. */
+  /** With `deviceId` (D139/D159) only while that device is released for the store and its link and the device are valid. */
   attendantByPin(partnerId: string, pinDigest: string, deviceId: string | null): Promise<Attendant | null>;
   /**
    * The attendant, only while still active in a store that is itself active. With `deviceId` (D139) the
@@ -175,7 +177,15 @@ export interface LinkContext {
   partnerId: string;
   storeName: string;
   code: string;
+  /** D159 — the store's time zone (from its primary location's state). */
+  timeZone: string;
 }
+
+/** D159 — a link that is still the store's current one: open, or its store is paused / not active. */
+export type LinkLookup = { active: true; link: LinkContext } | { active: false; storeName: string };
+
+/** D159 — the device row behind a cookie of this link. */
+export type DeviceRowStatus = "enrolled" | "not_enrolled" | "revoked" | "expired";
 
 /** What the browser of the request is, as far as the link is concerned. */
 export interface LinkRequest {
@@ -185,7 +195,7 @@ export interface LinkRequest {
 
 export interface EnrollInput {
   link: LinkContext;
-  /** HMAC(store + normalised personal code): the attendant is found and locked INSIDE the enrolment transaction. */
+  /** D159 — HMAC(store + normalised STORE activation code): matched and locked INSIDE the enrolment transaction. */
   digest: string;
   /** The device of the cookie, already resolved; null when there is none. */
   deviceId: string | null;
@@ -196,15 +206,15 @@ export interface EnrollInput {
 }
 
 export interface LinkStore {
-  /** Unknown, rotated and paused all answer null: they look the same from outside. */
-  linkByCode(code: string): Promise<LinkContext | null>;
-  /** The device behind a cookie token of THIS link: not revoked, used in the last 30 days. `enrolled` = at least one live enrolment. */
-  deviceByTokenDigest(linkId: string, tokenDigest: string): Promise<{ id: string; enrolled: boolean } | null>;
+  /** Null for an unknown or rotated code (they look the same); the current link of a paused store answers `active: false`. */
+  linkByCode(code: string): Promise<LinkLookup | null>;
+  /** The device behind a cookie token of THIS link, with why it can or cannot be used; null when the token is unknown. */
+  deviceByTokenDigest(linkId: string, tokenDigest: string): Promise<{ id: string; status: DeviceRowStatus } | null>;
   /**
-   * ONE transaction: link and store still active, the attendant holding the code found and LOCKED (a code
-   * regenerated meanwhile cannot enrol), device reused or created, enrolment (re)opened, audit.
+   * D159 — ONE transaction: link and store still active, the store's activation code matched and LOCKED (a code
+   * regenerated meanwhile cannot enrol), device reused or created and released for the STORE, audit.
    */
-  enroll(input: EnrollInput): Promise<{ attendant: Attendant; deviceId: string; created: boolean } | "wrong_code" | "gone">;
+  enroll(input: EnrollInput): Promise<{ deviceId: string; created: boolean } | "wrong_code" | "gone">;
 }
 
 /** The device cookie of a link (path `/balcao/<code>`): a signed random token, nothing else. */
@@ -219,7 +229,7 @@ export interface LinkDeps extends CounterDeps {
   deviceCookie: DeviceCookie;
   newDeviceToken(): string;
   deviceTokenDigest(token: string): string;
-  /** HMAC(store ‖ normalised personal code). */
+  /** HMAC(store ‖ normalised store activation code). */
   accessCodeDigest(partnerId: string, code: string): string;
 }
 
