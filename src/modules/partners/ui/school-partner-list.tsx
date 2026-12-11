@@ -1,4 +1,5 @@
 import { Store } from "lucide-react";
+import type { ClientKind } from "@/shared/domain/client-terms";
 import { Card, CardHeader } from "@/shared/ui/card";
 import { EmptyState } from "@/shared/ui/feedback";
 import { formatInteger } from "@/shared/ui/format";
@@ -6,11 +7,12 @@ import type { FormState } from "@/shared/ui/form-status";
 import type { SchoolPartnershipView } from "../application/read-models";
 import { PartnershipActions } from "./partnership-actions";
 import { PartnershipBadge } from "./partnership-badge";
+import { StatusNote } from "./partnership-status-note";
 
 type Action = (state: FormState, data: FormData) => Promise<FormState>;
 
 /** The school's parcerias: who serves its members, with the coordination's actions. */
-export function SchoolPartnerList({ partnerships, action, canManage }: { partnerships: readonly SchoolPartnershipView[]; action: Action; canManage: boolean }) {
+export function SchoolPartnerList({ partnerships, action, canManage, clientKind }: { partnerships: readonly SchoolPartnershipView[]; action: Action; canManage: boolean; clientKind: ClientKind | null }) {
   return (
     <Card aria-labelledby="parcerias">
       <CardHeader id="parcerias" title="Lojas parceiras" description="Só a parceria ativa deixa os membros usarem os benefícios da loja." />
@@ -36,11 +38,12 @@ export function SchoolPartnerList({ partnerships, action, canManage }: { partner
                   <p className="text-body-md text-muted-foreground">
                     {formatInteger(p.activeBenefits)} {p.activeBenefits === 1 ? "benefício ativo" : "benefícios ativos"}
                   </p>
+                  <StatusNote status={p.status} since={p.statusChangedAt} reason={p.statusReason} />
                 </div>
               </div>
               <div className="flex flex-wrap items-center justify-end gap-3">
                 <PartnershipBadge partnership={p.status} store={p.storeStatus} school />
-                {canManage ? <PartnershipActions partnershipId={p.id} status={p.status} side="school" storeName={p.tradeName} action={action} /> : null}
+                {canManage ? <PartnershipActions partnershipId={p.id} status={p.status} side="school" otherName={p.tradeName} clientKind={clientKind} action={action} /> : null}
               </div>
             </li>
           ))}

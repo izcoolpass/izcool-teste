@@ -47,8 +47,6 @@ export interface StaffView {
   locationLabel: string | null;
   status: "active" | "suspended";
   lastUsedAt: string | null;
-  /** D139 — when the personal code was last generated; null = no code yet. The code itself is never readable. */
-  accessCodeSetAt: string | null;
 }
 
 /** D139 — the store's active counter link. The code is not the secret, so the owner reads it any time. */
@@ -58,9 +56,8 @@ export interface CounterLinkView {
   createdAt: string;
 }
 
-/** D139 — one device released for one attendant. */
-export interface StaffDeviceView {
-  staffId: string;
+/** D159 — one device released for the store with the store code. */
+export interface CounterDeviceView {
   deviceId: string;
   label: string | null;
   enrolledAt: string;
@@ -71,8 +68,13 @@ export interface StaffDeviceView {
 export interface StorePartnershipView {
   id: string;
   schoolName: string;
+  /** Picks the words (escola · empresa) through clientTerms. */
+  clientKind: ClientKind;
   status: PartnershipStatusName;
   startedAt: string | null;
+  /** D142 — the reason of the last pause or end (null before reasons were asked) and when the status last changed (ISO). */
+  statusReason: string | null;
+  statusChangedAt: string;
 }
 
 /**
@@ -104,4 +106,7 @@ export interface SchoolPartnershipView {
   storeStatus: StoreStatusName;
   startedAt: string | null;
   activeBenefits: number;
+  /** D142 — as on StorePartnershipView. */
+  statusReason: string | null;
+  statusChangedAt: string;
 }

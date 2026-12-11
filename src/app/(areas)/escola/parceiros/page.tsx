@@ -27,7 +27,7 @@ export default async function SchoolPartnersPage() {
           Você pode ver as lojas parceiras. Para convidar ou pausar uma loja, fale com {t.theAdmin}.
         </Alert>
       )}
-      <SchoolPartnerList partnerships={partnerships} action={schoolPartnershipAction} canManage={actor.isCoordinator} />
+      <SchoolPartnerList partnerships={partnerships} action={schoolPartnershipAction} canManage={actor.isCoordinator} clientKind={session.profile.clientKind} />
     </div>
   );
 }
