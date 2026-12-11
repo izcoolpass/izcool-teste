@@ -2,7 +2,7 @@ import "server-only";
 import { sql } from "drizzle-orm";
 import { cache } from "react";
 import type { Actor } from "@/modules/identity";
-import { unreadCountSql } from "@/modules/notifications";
+import { inboxScopeOf, unreadCountSql } from "@/modules/notifications";
 import { offersAwaitingReviewSql } from "@/modules/offers";
 import { executorOf, type SqlExecutor } from "@/shared/infrastructure/db/executor";
 import { withUserTransaction } from "@/shared/infrastructure/db/session";
@@ -20,7 +20,7 @@ export interface SchoolPendingWork {
   changeRequests: number;
   /** Store offers waiting for approval; always 0 for the office, which cannot moderate them. */
   offersToReview: number;
-  /** D144: dependent requests waiting for a decision. */
+  /** D144/D160: dependent requests and slot release requests waiting for a decision. */
   dependentRequests: number;
 }
 
@@ -66,7 +66,7 @@ const loadSchoolPendingWork = cache(async (accountId: string, schoolId: string, 
     const [queues, offersToReview, [dependents]] = await Promise.all([
       schoolQueuesSql(exec, schoolId),
       moderatesOffers ? offersAwaitingReviewSql(exec, schoolId) : 0,
-      exec.execute<{ n: number }>(sql`select count(*)::int as n from app.dependent_links where school_id = ${schoolId}::uuid and status = 'pending'`),
+      exec.execute<{ n: number }>(sql`select ((select count(*) from app.dependent_links where school_id = ${schoolId}::uuid and status = 'pending') + (select count(*) from app.dependent_slot_requests where school_id = ${schoolId}::uuid and status = 'pending'))::int as n`),
     ]);
     return { ...queues, offersToReview, dependentRequests: Number(dependents?.n ?? 0) };
   }),
@@ -82,7 +82,7 @@ export async function memberPendingWork(actor: Actor): Promise<MemberPendingWork
   const { memberId } = memberSelf(actor);
   return withUserTransaction({ accountId: actor.accountId }, async (tx) => {
     const exec = executorOf(tx);
-    const [ownPhoto, unreadNotifications] = await Promise.all([memberId ? ownPhotoPendingSql(exec, memberId) : 0, unreadCountSql(exec, actor.accountId)]);
+    const [ownPhoto, unreadNotifications] = await Promise.all([memberId ? ownPhotoPendingSql(exec, memberId) : 0, unreadCountSql(exec, actor.accountId, inboxScopeOf(actor))]);
     return { ownPhoto, unreadNotifications };
   });
 }

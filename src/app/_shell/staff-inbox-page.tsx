@@ -2,7 +2,7 @@ import { BellOff } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
 import { requireActor } from "@/modules/identity";
-import { InboxList, listInbox, MarkAllReadButton, NOTIFICATIONS_PAGE_SIZE, pageOf, PushToggle, vapidPublicKey } from "@/modules/notifications";
+import { inboxScopeOf, InboxList, listInbox, MarkAllReadButton, NOTIFICATIONS_PAGE_SIZE, pageOf, PushToggle, vapidPublicKey } from "@/modules/notifications";
 import type { Area } from "@/shared/domain/access";
 import { Badge } from "@/shared/ui/badge";
 import { EmptyState } from "@/shared/ui/feedback";
@@ -21,7 +21,7 @@ export async function StaffInboxPage({ area, basePath, searchParams, actions }: 
   const actor = await requireActor(area);
   const page = pageOf((await searchParams).page);
   const publicKey = vapidPublicKey();
-  const inbox = await listInbox(actor.accountId, page);
+  const inbox = await listInbox(inboxScopeOf(actor), page);
   const backToStart = (
     <Link href={basePath as Route} className="inline-flex h-11 items-center rounded-control border border-border px-4 font-display text-label-md text-foreground no-underline hover:bg-subtle">
       Voltar para o início da lista

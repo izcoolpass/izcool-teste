@@ -4,7 +4,7 @@
 // Domain
 export {
   audienceHint, audienceLabel, BODY_MAX, internalLink, NOTICE_AUDIENCES, NOTICE_WEEKLY_CAP, NOTIFICATIONS_PAGE_SIZE, noticeInput, pageOf, TITLE_MAX,
-  type NoticeAudience, type NoticeInput,
+  type InboxScope, type NoticeAudience, type NoticeInput,
 } from "./domain/notification";
 
 // Use cases (called by thin Server Action adapters in src/app)
@@ -14,7 +14,7 @@ export type { NoticeActor, Viewer } from "./application/ports";
 // Reads and wiring
 export { listInbox, listSentSchoolNotices, unreadCountSql, type Inbox, type InboxItem, type SentNotice } from "./infrastructure/notification-queries";
 export { unreadNotificationCount } from "./infrastructure/unread-count";
-export { noticeActor, notificationDeps, platformNoticeDeps, viewerOf } from "./infrastructure/wiring";
+export { inboxScopeOf, noticeActor, notificationDeps, platformNoticeDeps, viewerOf } from "./infrastructure/wiring";
 
 // UI
 export { InboxList } from "./ui/inbox-list";

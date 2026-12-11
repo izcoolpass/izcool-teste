@@ -1,6 +1,4 @@
 import { BellRing, CircleCheck } from "lucide-react";
-import Link from "next/link";
-import type { Route } from "next";
 import type { ReactNode } from "react";
 import { Badge } from "@/shared/ui/badge";
 import { cn } from "@/shared/ui/cn";
@@ -30,16 +28,12 @@ function Item({ item, markRead, answer }: { item: InboxItem; markRead: Action; a
       <p className="tabular text-label-sm text-muted-foreground">
         {formatDate(item.createdAt, item.timeZone)}, {formatTime(item.createdAt, item.timeZone)}
       </p>
-      {item.link || !item.read ? (
+      {/* No separate "Abrir" button (owner validation 2026-12-11): the notice text says where to go. */}
+      {item.read ? null : (
         <div className="flex flex-wrap gap-2">
-          {item.link ? (
-            <Link href={item.link as Route} className="inline-flex h-11 items-center rounded-control border border-border px-4 font-display text-label-md text-foreground no-underline hover:bg-subtle">
-              Abrir
-            </Link>
-          ) : null}
-          {item.read ? null : <MarkReadButton id={item.id} title={item.title} action={markRead} />}
+          <MarkReadButton id={item.id} title={item.title} action={markRead} />
         </div>
-      ) : null}
+      )}
     </li>
   );
 }

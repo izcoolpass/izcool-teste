@@ -1,9 +1,9 @@
 import "server-only";
-import { sql } from "drizzle-orm";
-import type { SqlExecutor } from "@/shared/infrastructure/db/executor";
+import { sql, type SQL } from "drizzle-orm";
+import { executorOf, type SqlExecutor } from "@/shared/infrastructure/db/executor";
 import { withUserTransaction } from "@/shared/infrastructure/db/session";
 import { DEFAULT_TIME_ZONE } from "@/shared/ui/format";
-import { internalLink, NOTICE_AUDIENCES, NOTIFICATIONS_PAGE_SIZE, type NoticeAudience } from "../domain/notification";
+import { internalLink, NOTICE_AUDIENCES, NOTIFICATIONS_PAGE_SIZE, STAFF_ONLY_KINDS, type InboxScope, type NoticeAudience } from "../domain/notification";
 
 /** Read side, as the account's own session: RLS keeps the inbox to its own rows (the explicit account filter is the ownership check on top). */
 
@@ -31,33 +31,55 @@ export interface Inbox {
 
 type Row = { id: string; kind: string; title: string; body: string; deep_link: string | null; read_at: string | null; created_at: string; time_zone: string | null; school_name: string | null };
 
-/** One page of the inbox (newest first, 20) with the totals; a fixed number of statements. */
-export async function listInbox(accountId: string, page: number): Promise<Inbox> {
-  return withUserTransaction({ accountId }, async (tx) => {
-    const [rows, counts] = await Promise.all([
-      tx.execute<Row>(sql`
-        select n.id, n.kind::text as kind, n.title, n.body, n.deep_link, n.read_at::text as read_at, n.created_at::text as created_at, s.time_zone, s.name as school_name
-          from app.notifications n left join app.schools s on s.id = n.school_id
-         where n.account_id = ${accountId}::uuid and n.kind <> 'courtesy_granted'
-         order by n.created_at desc, n.id desc
-         limit ${NOTIFICATIONS_PAGE_SIZE} offset ${(page - 1) * NOTIFICATIONS_PAGE_SIZE}`),
-      tx.execute<{ total: number; unread: number; schools: number }>(sql`
-        select count(*)::int as total, (count(*) filter (where read_at is null))::int as unread, count(distinct school_id)::int as schools
-          from app.notifications where account_id = ${accountId}::uuid and kind <> 'courtesy_granted'`),
-    ]);
-    const [head] = [...counts];
-    const several = Number(head?.schools ?? 0) > 1;
-    const items = [...rows].map((r) => ({
-      id: r.id, kind: r.kind, title: r.title, body: r.body, link: internalLink(r.deep_link), read: r.read_at !== null, createdAt: r.created_at, timeZone: r.time_zone ?? DEFAULT_TIME_ZONE,
-      schoolName: several ? r.school_name : null,
-    }));
-    return { items, total: Number(head?.total ?? 0), unread: Number(head?.unread ?? 0) };
-  });
+const STAFF_KINDS = sql.join(STAFF_ONLY_KINDS.map((k) => sql`${k}::app.notification_kind`), sql`, `);
+
+/** The rows of `app.notifications n` the active profile sees (rules on `InboxScope`). */
+export function visibleTo(scope: InboxScope): SQL {
+  const own = sql`n.account_id = ${scope.accountId}::uuid`;
+  if (scope.memberId === null) return scope.delegated ? sql`false` : sql`${own} and n.member_id is null and n.kind <> 'courtesy_granted'`;
+  const card = sql`${own} and n.kind not in (${STAFF_KINDS})`;
+  // D145 (owner): the adult's own card profile also sees the notices about the cards they hold or look after.
+  if (!scope.delegated) return card;
+  // The link's start: the dependent's approval or the guardianship's activation (RLS lets this account read its own links).
+  return sql`${card} and (n.member_id = ${scope.memberId}::uuid or (n.member_id is null and n.created_at >= coalesce(
+    (select coalesce(l.decided_at, l.requested_at) from app.dependent_links l where l.member_id = ${scope.memberId}::uuid and l.status = 'approved'),
+    (select max(g.activated_at) from app.guardianships g where g.member_id = ${scope.memberId}::uuid and g.guardian_account_id = ${scope.accountId}::uuid and g.status = 'active'),
+    'infinity'::timestamptz)))`;
 }
 
-/** The number on the bell: one count over the partial index of unread rows (staff-only kinds are not the member's). Runs in the caller's transaction. */
-export async function unreadCountSql(tx: SqlExecutor, accountId: string): Promise<number> {
-  const [row] = await tx.execute<{ n: number }>(sql`select count(*)::int as n from app.notifications where account_id = ${accountId}::uuid and read_at is null and kind <> 'courtesy_granted'`);
+/** One page of the inbox (newest first, 20) with the totals, in the caller's transaction; a fixed number of statements. */
+export async function listInboxSql(tx: SqlExecutor, scope: InboxScope, page: number): Promise<Inbox> {
+  const [rows, counts] = await Promise.all([
+    tx.execute<Row>(sql`
+      select n.id, n.kind::text as kind, n.title, n.body, n.deep_link, n.read_at::text as read_at, n.created_at::text as created_at, s.time_zone, s.name as school_name
+        from app.notifications n left join app.schools s on s.id = n.school_id
+       where ${visibleTo(scope)}
+       order by n.created_at desc, n.id desc
+       limit ${NOTIFICATIONS_PAGE_SIZE} offset ${(page - 1) * NOTIFICATIONS_PAGE_SIZE}`),
+    tx.execute<{ total: number; unread: number; schools: number }>(sql`
+      select count(*)::int as total, (count(*) filter (where n.read_at is null))::int as unread, count(distinct n.school_id)::int as schools
+        from app.notifications n where ${visibleTo(scope)}`),
+  ]);
+  const [head] = [...counts];
+  const several = Number(head?.schools ?? 0) > 1;
+  const items = [...rows].map((r) => ({
+    id: r.id, kind: r.kind, title: r.title, body: r.body, link: internalLink(r.deep_link), read: r.read_at !== null, createdAt: r.created_at, timeZone: r.time_zone ?? DEFAULT_TIME_ZONE,
+    schoolName: several ? r.school_name : null,
+  }));
+  return { items, total: Number(head?.total ?? 0), unread: Number(head?.unread ?? 0) };
+}
+
+export function listInbox(scope: InboxScope, page: number): Promise<Inbox> {
+  return withUserTransaction({ accountId: scope.accountId }, (tx) => listInboxSql(executorOf(tx), scope, page));
+}
+
+/**
+ * The number on the bell, in the caller's transaction. Without a scope (an older caller) it counts the whole account,
+ * staff-only kinds aside.
+ */
+export async function unreadCountSql(tx: SqlExecutor, accountId: string, scope?: InboxScope): Promise<number> {
+  const where = scope ? visibleTo(scope) : sql`n.account_id = ${accountId}::uuid and n.kind <> 'courtesy_granted'`;
+  const [row] = await tx.execute<{ n: number }>(sql`select count(*)::int as n from app.notifications n where ${where} and n.read_at is null`);
   return Number(row?.n ?? 0);
 }
 

@@ -55,6 +55,8 @@ export const notifications = app.table("notifications", {
   id: uuid().primaryKey().defaultRandom(),
   accountId: uuid().notNull(),
   schoolId: uuid(),
+  /** The card the notice is about (photo, correction, status); null = the whole account. Shown only in that card's profile. */
+  memberId: uuid(),
   kind: notificationKind().notNull(),
   title: text().notNull(),
   body: text().notNull(),

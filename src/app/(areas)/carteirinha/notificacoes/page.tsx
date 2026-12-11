@@ -2,7 +2,7 @@ import { BellOff } from "lucide-react";
 import type { Metadata, Route } from "next";
 import { NpsQuestion } from "@/modules/feedback";
 import { requireActor } from "@/modules/identity";
-import { InboxList, listInbox, MarkAllReadButton, NOTIFICATIONS_PAGE_SIZE, pageOf, promotionsEnabled, PushToggle, vapidPublicKey, viewerOf } from "@/modules/notifications";
+import { inboxScopeOf, InboxList, listInbox, MarkAllReadButton, NOTIFICATIONS_PAGE_SIZE, pageOf, promotionsEnabled, PushToggle, vapidPublicKey, viewerOf } from "@/modules/notifications";
 import { Badge } from "@/shared/ui/badge";
 import { EmptyState } from "@/shared/ui/feedback";
 import Link from "next/link";
@@ -12,12 +12,12 @@ import { answerNpsAction } from "./nps-action";
 
 export const metadata: Metadata = { title: "Avisos" };
 
-/** D145 — the account's notices, 20 per page. Valid for every member profile (card, guardian, dependent): notices are per account. */
+/** D145 — the active profile's notices, 20 per page: its card's notices and the account's (a delegated card only from the day the link began). */
 export default async function NotificationsPage({ searchParams }: PageProps<"/carteirinha/notificacoes">) {
   const actor = await requireActor("membro");
   const page = pageOf((await searchParams).page);
   const publicKey = vapidPublicKey();
-  const [inbox, promotionsOn] = await Promise.all([listInbox(actor.accountId, page), publicKey ? promotionsEnabled(viewerOf(actor)) : true]);
+  const [inbox, promotionsOn] = await Promise.all([listInbox(inboxScopeOf(actor), page), publicKey ? promotionsEnabled(viewerOf(actor)) : true]);
 
   return (
     <div className="flex flex-col gap-6">

@@ -1,6 +1,6 @@
 import { cache, Suspense, type ReactNode } from "react";
 import { requireActor, type Actor } from "@/modules/identity";
-import { unreadNotificationCount } from "@/modules/notifications";
+import { inboxScopeOf, unreadNotificationCount } from "@/modules/notifications";
 import { memberPendingWork, schoolPendingWork } from "@/modules/membership";
 import { platformPendingWork, storePendingWork } from "@/modules/partners";
 import { navFor, PENDING_ROUTE, pendingByHref, pendingTotal, withBadges, type PendingByHref, type PendingWork } from "@/shared/config/navigation";
@@ -27,8 +27,8 @@ async function AccountFooter({ area }: { area: Area }) {
 }
 
 /** What waits on the active profile, per area. The network area only has its notifications. */
-const withUnread = (load: ((actor: Actor) => Promise<PendingWork>) | null, kind: "unreadSchool" | "unreadNetwork" | "unreadStore") => async (actor: Actor): Promise<PendingWork> => {
-  const [work, unread] = await Promise.all([load ? load(actor) : {}, unreadNotificationCount(actor.accountId)]);
+const withUnread = (load: ((actor: Actor) => Promise<PendingWork>) | null, kind: "unreadSchool" | "unreadNetwork" | "unreadStore" | "unreadNotifications") => async (actor: Actor): Promise<PendingWork> => {
+  const [work, unread] = await Promise.all([load ? load(actor) : {}, unreadNotificationCount(inboxScopeOf(actor))]);
   return { ...work, [kind]: unread }; // D155: the staff bell rides the same load as the menu marks
 };
 
@@ -37,7 +37,8 @@ const PENDING_WORK: Partial<Record<Area, (actor: Actor) => Promise<PendingWork>>
   escola: withUnread(schoolPendingWork, "unreadSchool"),
   rede: withUnread(null, "unreadNetwork"),
   parceiro: withUnread(storePendingWork, "unreadStore"),
-  membro: memberPendingWork, // D145: the unread notices ride the same transaction as the photo mark
+  // D145: the bell counts what the ACTIVE profile's inbox shows (overrides memberPendingWork's account-wide count).
+  membro: memberPendingWork,
 };
 
 /**
