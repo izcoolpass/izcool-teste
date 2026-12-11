@@ -157,9 +157,11 @@ pasta por bucket (`member-photos`, `school-logos`, `partner-logos`).
 
 ## 4. Lançar uma versão
 
-1. **Conferir no site de testes.** O assistente envia para o `main` e a Vercel publica o site de testes.
-   Abra o endereço de testes e confira o que mudou, no celular e no computador. Veja também se o CI
-   do GitHub está verde.
+1. **Validar antes do merge (D158).** Cada assunto chega como um PR no `izcool-teste`, com a etiqueta
+   `aguardando-validação`. Abra a URL de preview da Vercel que aparece no PR e confira o que mudou, no
+   celular e no computador; veja também se o CI está verde. Aprovado: troque a etiqueta para `validado` e
+   faça o merge. Não aprovado ou ainda não testado: deixe o PR aberto, ele não vai para a produção. O `main`
+   fica só com o que você aprovou, então ele inteiro pode ser lançado.
 2. **Frase-chave.** Para promover para produção você escreve na conversa, literalmente:
 
    ```text
@@ -168,8 +170,8 @@ pasta por bucket (`member-photos`, `school-logos`, `partner-logos`).
 
 3. **Migration nova?** O assistente avisa antes. Se houver, você roda o [PILOTO.md](PILOTO.md) §7 primeiro
    (o script aplica só o que falta) e só depois o código vai.
-4. **Promoção.** O assistente envia o código testado ao repositório `izcool`, branch `main`. A Vercel
-   publica em 1 a 2 minutos.
+4. **Promoção.** Você digita no seu terminal `git push producao main` (o assistente prepara o resumo e
+   nunca envia a esse repositório). A Vercel publica em 1 a 2 minutos.
 5. **Etiqueta (tag).** Depois que o site de produção estiver bem, marque a versão com o nome
    `vAAAA.MM.DD-N` (ano, mês, dia e o número da versão do dia: `v2026.11.20-1`, `v2026.11.20-2`).
    No GitHub, repositório `izcool`: **Releases → Draft a new release → Choose a tag**, digite a tag e
