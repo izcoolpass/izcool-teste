@@ -1,4 +1,4 @@
-import { Search, Store, Ticket } from "lucide-react";
+import { Store, Ticket } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
 import { Badge } from "@/shared/ui/badge";
@@ -7,6 +7,7 @@ import { EmptyState } from "@/shared/ui/feedback";
 import { ScrollChips } from "@/shared/ui/scroll-chips";
 import type { CatalogBenefit, CatalogFilters } from "../application/read-models";
 import { dateTimeLabel, discountLabel, offerRuleLabel, offerTiming } from "../domain/describe";
+import { CatalogSearch } from "./catalog-search";
 import { OfferTypeBadge } from "./offer-facts";
 
 export interface CategoryChip {
@@ -22,20 +23,12 @@ const href = (filters: CatalogFilters): Route => {
   return (text ? `/carteirinha/beneficios?${text}` : "/carteirinha/beneficios") as Route;
 };
 
-/** Search and category chips as plain links and a GET form: no script needed to filter. */
+/** Category chips as plain links and a live search box that is also a GET form: no script needed to filter. */
 function Filters({ filters, categories }: { filters: CatalogFilters; categories: readonly CategoryChip[] }) {
   const chips = [{ id: "", name: "Todas" }, ...categories].map((c) => ({ key: c.id || "todas", href: href({ ...filters, category: c.id }), label: c.name, active: filters.category === c.id }));
   return (
     <div className="flex flex-col gap-3">
-      <form method="get" role="search" className="flex gap-2">
-        {filters.category ? <input type="hidden" name="categoria" value={filters.category} /> : null}
-        <label className="relative flex-1">
-          <span className="sr-only">Buscar loja ou benefício</span>
-          <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-muted-foreground" />
-          <input name="q" type="search" defaultValue={filters.q} maxLength={60} placeholder="Buscar loja ou benefício" className="h-11 w-full rounded-control border border-border bg-card pr-3 pl-10 text-[15px] outline-none focus:border-focus" />
-        </label>
-        <button type="submit" className="min-h-11 rounded-control bg-brand px-4 text-label-md font-semibold text-white">Buscar</button>
-      </form>
+      <CatalogSearch q={filters.q} category={filters.category} />
       <ScrollChips label="Categorias" chips={chips} />
     </div>
   );

@@ -1,5 +1,39 @@
+import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
+import type { Route } from "next";
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { cn } from "./cn";
+
+/** A server-rendered sort link of a column header; `direction` is set only on the column the list is sorted by. */
+export interface ColumnSort {
+  href: string;
+  direction?: "ascending" | "descending";
+}
+
+/**
+ * The sort of one column for lists sorted through the URL params `ordem` / `sentido` (asc|desc):
+ * clicking the current column flips the direction, another column starts ascending. The other params
+ * survive, empty ones are dropped and `page` restarts at 1. Pure.
+ */
+export function columnSort(base: string, params: Readonly<Record<string, string>>, key: string): ColumnSort {
+  const current = params.ordem === key;
+  const ascending = params.sentido !== "desc";
+  const next = new URLSearchParams(Object.entries(params).filter(([name, value]) => value !== "" && name !== "page"));
+  next.set("ordem", key);
+  next.set("sentido", current && ascending ? "desc" : "asc");
+  return { href: `${base}?${next}`, ...(current ? { direction: ascending ? ("ascending" as const) : ("descending" as const) } : {}) };
+}
+
+function SortHeader({ header, sort }: { header: ReactNode; sort: ColumnSort }) {
+  const Icon = sort.direction === "ascending" ? ArrowUp : sort.direction === "descending" ? ArrowDown : ArrowUpDown;
+  return (
+    <Link href={sort.href as Route} scroll={false} className="-mx-1 inline-flex min-h-11 items-center gap-1 rounded-control px-1 text-subtle-foreground no-underline hover:text-foreground hover:underline">
+      {header}
+      <Icon aria-hidden className={cn("size-3.5 shrink-0", !sort.direction && "opacity-50")} />
+      <span className="sr-only">{sort.direction ? ", inverter a ordem" : ", ordenar por esta coluna"}</span>
+    </Link>
+  );
+}
 
 export interface Column<Row> {
   key: string;
@@ -10,6 +44,8 @@ export interface Column<Row> {
   /** Hide this column in the stacked mobile card (e.g. the avatar already shown in the title). */
   hideOnCard?: boolean;
   className?: string;
+  /** Makes the header a sort link (see `columnSort`) with aria-sort and a direction icon. */
+  sort?: ColumnSort;
 }
 
 export interface DataTableProps<Row> {
@@ -38,8 +74,8 @@ export function DataTable<Row>({ caption, columns, rows, rowKey, cardTitle, acti
         <thead>
           <tr>
             {columns.map((c) => (
-              <th key={c.key} scope="col" className={cn("whitespace-nowrap bg-subtle px-4 py-2.5 text-left text-xs font-semibold text-subtle-foreground", c.align === "right" && "text-right")}>
-                {c.header}
+              <th key={c.key} scope="col" aria-sort={c.sort?.direction} className={cn("whitespace-nowrap bg-subtle px-4 py-2.5 text-left text-xs font-semibold text-subtle-foreground", c.sort && "py-0", c.align === "right" && "text-right")}>
+                {c.sort ? <SortHeader header={c.header} sort={c.sort} /> : c.header}
               </th>
             ))}
             {actions ? (

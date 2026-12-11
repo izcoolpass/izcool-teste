@@ -7,7 +7,7 @@ import { clientTerms, type ClientTerms } from "@/shared/domain/client-terms";
 import { formatCpf, parseCpf } from "@/shared/domain/cpf";
 import { Alert } from "@/shared/ui/alert";
 import { ButtonLink } from "@/shared/ui/button-link";
-import { DataTable, type Column } from "@/shared/ui/data-table";
+import { columnSort, DataTable, type Column, type ColumnSort } from "@/shared/ui/data-table";
 import { EmptyState } from "@/shared/ui/feedback";
 import { FilterBar } from "@/shared/ui/filter-bar";
 import { formatInteger } from "@/shared/ui/format";
@@ -16,13 +16,15 @@ import { Meter, StatCard, StatGrid } from "@/shared/ui/stats";
 import { changeMemberStatusAction, stashCpfSearchAction } from "../actions";
 import { memberArea } from "./copy";
 import { AccessBadge, PhotoBadge } from "./member-badges";
+import { memberSelects } from "./member-filters";
 
-function columnsFor(kind: RegistrableKind, t: ClientTerms): readonly Column<MemberRow>[] {
+function columnsFor(kind: RegistrableKind, t: ClientTerms, sort: (key: string) => ColumnSort): readonly Column<MemberRow>[] {
   const { base, detailHeader } = memberArea(kind, t);
   return [
     {
       key: "name",
       header: "Nome",
+      sort: sort("nome"),
       hideOnCard: true,
       cell: (m) => (
         <Link href={`${base}/${m.id}` as Route} className="font-semibold text-foreground no-underline hover:underline">
@@ -30,14 +32,15 @@ function columnsFor(kind: RegistrableKind, t: ClientTerms): readonly Column<Memb
         </Link>
       ),
     },
-    { key: "code", header: "Carteirinha", cell: (m) => <span className="tabular font-semibold">{m.memberCode}</span> },
+    { key: "code", header: "Carteirinha", sort: sort("carteirinha"), cell: (m) => <span className="tabular font-semibold">{m.memberCode}</span> },
     { key: "cpf", header: "CPF", cell: (m) => <span className="tabular">{m.cpfMasked}</span> },
-    { key: "detail", header: detailHeader, cell: (m) => m.detail ?? "—" },
-    { key: "photo", header: "Foto", cell: (m) => <PhotoBadge state={m.photo} /> },
-    { key: "access", header: "Acesso", cell: (m) => <AccessBadge activated={m.activated} /> },
+    { key: "detail", header: detailHeader, sort: sort("detalhe"), cell: (m) => m.detail ?? "—" },
+    { key: "photo", header: "Foto", sort: sort("foto"), cell: (m) => <PhotoBadge state={m.photo} /> },
+    { key: "access", header: "Acesso", sort: sort("acesso"), cell: (m) => <AccessBadge activated={m.activated} /> },
     {
       key: "status",
       header: "Situação",
+      sort: sort("situacao"),
       cell: (m) => (
         <div className="flex flex-wrap items-center gap-2">
           <MemberStatusBadge status={m.status} />
@@ -68,7 +71,8 @@ export async function MembersListPage({ kind, searchParams }: { kind: Registrabl
   const page = await listMembers({ accountId: actor.accountId }, schoolId, kind, query, cpfAllowed);
   const filtered = query.q !== "" || query.status !== "" || query.foto !== "" || query.acesso !== "";
   const urlQuery: Record<string, string> = stashed ? { busca: CPF_SEARCH_MARKER } : { q: query.q };
-  const hrefFor = (p: number) => `${copy.base}?${new URLSearchParams({ ...urlQuery, status: query.status, foto: query.foto, acesso: query.acesso, ordem: query.ordem, sentido: query.sentido, page: String(p) })}` as Route;
+  const listParams = { ...urlQuery, status: query.status, foto: query.foto, acesso: query.acesso, ordem: query.ordem, sentido: query.sentido };
+  const hrefFor = (p: number) => `${copy.base}?${new URLSearchParams({ ...listParams, page: String(p) })}` as Route;
   const newHref = `${copy.base}/novo` as Route;
   const { counts } = page;
 
@@ -97,10 +101,10 @@ export async function MembersListPage({ kind, searchParams }: { kind: Registrabl
           Foram muitas buscas por CPF seguidas. Enquanto isso, busque pelo nome ou pelo código da carteirinha.
         </Alert>
       ) : null}
-      <FilterBar q={stashed ? formatCpf(stashed) : query.q} stashCpf={stashCpfSearchAction} status={query.status} searchLabel={copy.search} statuses={STATUSES_BY_KIND[kind].map((s) => ({ value: s, label: MEMBER_STATUS_LABEL[s] }))} />
+      <FilterBar q={stashed ? formatCpf(stashed) : query.q} stashCpf={stashCpfSearchAction} status={query.status} selects={memberSelects(query)} searchLabel={copy.search} statuses={STATUSES_BY_KIND[kind].map((s) => ({ value: s, label: MEMBER_STATUS_LABEL[s] }))} />
       <DataTable
         caption={`${copy.title} da ${t.org}`}
-        columns={columnsFor(kind, t)}
+        columns={columnsFor(kind, t, (key) => columnSort(copy.base, listParams, key))}
         rows={page.rows}
         rowKey={(m) => m.id}
         cardTitle={(m) => <Link href={`${copy.base}/${m.id}` as Route} className="text-foreground no-underline">{m.fullName}</Link>}
@@ -108,7 +112,7 @@ export async function MembersListPage({ kind, searchParams }: { kind: Registrabl
           <EmptyState
             icon={<Users />}
             title={filtered ? "Nenhum cadastro com esses filtros" : `Nenhum ${copy.singular} cadastrado ainda`}
-            reason={filtered ? "Confira o nome ou digite o CPF completo. Você também pode escolher “Todas” em Situação." : `Cadastre o primeiro ${copy.singular} para ele receber a carteirinha.`}
+            reason={filtered ? "Confira o nome ou digite o CPF completo. Você também pode escolher “Todas” ou “Todos” em Situação, Foto e Acesso." : `Cadastre o primeiro ${copy.singular} para ele receber a carteirinha.`}
             action={filtered ? undefined : <ButtonLink href={newHref}>{copy.newLabel}</ButtonLink>}
           />
         }

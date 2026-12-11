@@ -11,12 +11,12 @@ const n = (v: number) => v.toLocaleString("pt-BR");
 
 const blockedCopy = (t: ClientTerms): Record<NonNullable<ImportSummary["blocked"]>, { title: string; text: string }> => ({
   over_limit: { title: "Passaria do limite do plano", text: `Com esta planilha a ${t.org} ficaria acima do limite de membros ativos. Encerre vínculos antigos ou fale com o ${brand.name}.` },
-  errors_in_full_sync: { title: "A sincronização total não roda com erros", text: "Corrija as linhas abaixo e gere a prévia de novo, ou use “atualizar e incluir”, que importa o resto e ignora as linhas com erro." },
+  errors_in_full_sync: { title: "A sincronização total não roda com erros", text: "Corrija as linhas abaixo, volte ao arquivo e gere a revisão de novo, ou use “atualizar e incluir”, que importa o resto e ignora as linhas com erro." },
   nothing_to_do: { title: "Nada a importar", text: "Todos os cadastros desta planilha já estão iguais no sistema." },
 });
 
 /** D135: how many guardians the sheet links, and to what. Counts only; the addresses stay masked in the lists below. */
-function GuardiansNote({ summary, applied, t }: { summary: ImportSummary; applied: boolean; t: ClientTerms }) {
+export function GuardiansNote({ summary, applied, t }: { summary: ImportSummary; applied: boolean; t: ClientTerms }) {
   const g = summary.guardians;
   if (g.links === 0 && g.skipped === 0) return null;
   return (
@@ -27,15 +27,18 @@ function GuardiansNote({ summary, applied, t }: { summary: ImportSummary; applie
   );
 }
 
-/** US3.3 summary: counts, who is created and updated, automatic fixes, lines with errors, and who a full sync would suspend. */
-export function ImportSummaryView({ summary, kind, applied, suspendedHref, terms: t }: { summary: ImportSummary; kind: RegistrableKind; applied: boolean; suspendedHref: string; terms: ClientTerms }) {
+/**
+ * US3.3 step 2 "Revisão": counts and warnings stay visible; the lists are collapsible sections, the lines
+ * that will not import first and open, then automatic fixes, then who is created and who is updated.
+ */
+export function ImportSummaryView({ summary, kind, suspendedHref, terms: t }: { summary: ImportSummary; kind: RegistrableKind; suspendedHref: string; terms: ClientTerms }) {
   const blocked = blockedCopy(t);
   return (
     <div className="flex flex-col gap-4">
-      {summary.blocked && !applied ? <Alert tone="danger" title={blocked[summary.blocked].title}>{blocked[summary.blocked].text}</Alert> : null}
+      {summary.blocked ? <Alert tone="danger" title={blocked[summary.blocked].title}>{blocked[summary.blocked].text}</Alert> : null}
       <StatGrid columns={4}>
-        <StatCard label={applied ? "Criados" : "Serão criados"} value={n(summary.created)} />
-        <StatCard label={applied ? "Atualizados" : "Serão atualizados"} value={n(summary.updated)} hint={`${n(summary.unchanged)} já estavam iguais`} />
+        <StatCard label="Serão criados" value={n(summary.created)} />
+        <StatCard label="Serão atualizados" value={n(summary.updated)} hint={`${n(summary.unchanged)} já estavam iguais`} />
         <StatCard label="Suspensos na planilha" value={n(summary.suspendedInFile)} hint="Continuam suspensos" />
         <StatCard label="Linhas com erro" value={n(summary.failed)} hint={`de ${n(summary.total)} linhas`} />
       </StatGrid>
@@ -54,7 +57,7 @@ export function ImportSummaryView({ summary, kind, applied, suspendedHref, terms
           }
         >
           A importação nunca reativa ninguém.{" "}
-          {summary.suspendedUpdated > 0 ? `${n(summary.suspendedUpdated)} ${applied ? "tiveram" : "terão"} os dados atualizados, sem mudar a situação.` : "Os dados deles não foram alterados."}
+          {summary.suspendedUpdated > 0 ? `${n(summary.suspendedUpdated)} terão os dados atualizados, sem mudar a situação.` : "Os dados deles não foram alterados."}
         </Alert>
       ) : null}
       {summary.closed > 0 ? (
@@ -63,18 +66,18 @@ export function ImportSummaryView({ summary, kind, applied, suspendedHref, terms
         </Alert>
       ) : null}
       {summary.suspended > 0 ? (
-        <Alert tone="warning" title={`${n(summary.suspended)} ${summary.suspended === 1 ? t.student : t.students} fora da planilha ${applied ? (summary.suspended === 1 ? "foi suspenso" : "foram suspensos") : (summary.suspended === 1 ? "será suspenso" : "serão suspensos")}`}>
+        <Alert tone="warning" title={`${n(summary.suspended)} ${summary.suspended === 1 ? t.student : t.students} fora da planilha ${summary.suspended === 1 ? "será suspenso" : "serão suspensos"}`}>
           Os dependentes acompanham. {summary.suspendedSample.join(", ")}
           {summary.suspended > summary.suspendedSample.length ? ` e mais ${n(summary.suspended - summary.suspendedSample.length)}.` : "."}
         </Alert>
       ) : null}
-      <GuardiansNote summary={summary} applied={applied} t={t} />
+      <GuardiansNote summary={summary} applied={false} t={t} />
       <p className="text-body-md text-muted-foreground">
         Depois da importação: {n(summary.activeAfter)} de {n(summary.memberLimit)} membros ativos no plano.
       </p>
-      <ImportPeople summary={summary} kind={kind} applied={applied} />
-      <ImportWarningsTable summary={summary} />
       <ImportErrorsTable summary={summary} kind={kind} />
+      <ImportWarningsTable summary={summary} />
+      <ImportPeople summary={summary} kind={kind} />
     </div>
   );
 }

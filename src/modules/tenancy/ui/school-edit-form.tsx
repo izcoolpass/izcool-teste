@@ -3,7 +3,7 @@
 import { Building2, ShieldCheck } from "lucide-react";
 import type { Route } from "next";
 import { useRouter } from "next/navigation";
-import { useActionState, type ReactNode } from "react";
+import { useActionState, useState, useTransition, type ReactNode } from "react";
 import { Form } from "react-aria-components";
 import { formatBrPhone } from "@/shared/domain/phone";
 import { Alert } from "@/shared/ui/alert";
@@ -11,6 +11,7 @@ import { Button } from "@/shared/ui/button";
 import { ButtonLink } from "@/shared/ui/button-link";
 import { Card, CardHeader } from "@/shared/ui/card";
 import { FormError, fieldErrors, type FormState } from "@/shared/ui/form-status";
+import { keepFormSubmit } from "@/shared/ui/keep-form";
 import { CLIENT_KIND_LABEL, CLIENT_KINDS } from "@/shared/domain/client-terms";
 import { MaskedField } from "@/shared/ui/masked-field";
 import { SelectField } from "@/shared/ui/select-field";
@@ -18,7 +19,7 @@ import { TextField } from "@/shared/ui/text-field";
 import { TextareaField } from "@/shared/ui/textarea-field";
 import { toast } from "@/shared/ui/toast-store";
 import type { SchoolEditView } from "../application/edit-ports";
-import { EDIT_REASON_MAX, EDIT_REASON_MIN, IDENTITY_LOCKED_MESSAGE } from "../domain/school-edit";
+import { EDIT_REASON_MAX, EDIT_REASON_MIN, IDENTITY_LOCKED_MESSAGE, NOTHING_CHANGED_MESSAGE } from "../domain/school-edit";
 import { UF } from "../domain/school";
 
 type Action = (state: FormState, data: FormData) => Promise<FormState>;
@@ -32,6 +33,14 @@ function SectionTitle({ icon, title, description }: { icon: ReactNode; title: st
       <CardHeader title={title} description={description} />
     </div>
   );
+}
+
+/** What to do about a refusal, where the generic explanation of the error code would mislead. */
+function refusalHelp(state: FormState): ReactNode {
+  if (!state || state.success) return undefined;
+  if (state.error.message === NOTHING_CHANGED_MESSAGE) return "Todos os campos estão iguais ao que já estava salvo. Altere pelo menos um dado antes de salvar, ou use “Cancelar” para voltar sem mudar nada.";
+  if (state.error.code === "CONFLICT") return "Outra instituição já usa o valor dos campos marcados em vermelho. Escolha outro identificador ou prefixo e salve de novo.";
+  return undefined;
 }
 
 function ReadOnly({ label, value }: { label: string; value: string }) {
@@ -58,13 +67,17 @@ export function SchoolEditForm({ school, action, doneHref }: { school: SchoolEdi
     }
     return result;
   }, null);
+  // keepFormSubmit: a refused save keeps everything typed (a plain form action resets the fields).
+  const [, startTransition] = useTransition();
+  const [reason, setReason] = useState("");
   const err = (field: string) => fieldErrors(state, field);
   const locked = school.totalMembers > 0;
+  const reasonReady = reason.trim().length >= EDIT_REASON_MIN;
 
   return (
-    <Form action={submit} className="flex flex-col gap-6">
+    <Form onSubmit={keepFormSubmit(submit, startTransition)} className="flex flex-col gap-6">
       <input type="hidden" name="schoolId" value={school.id} />
-      <FormError state={state} title="Não foi possível salvar" />
+      <FormError state={state} title="Não foi possível salvar" details={refusalHelp(state)} />
       <Card>
         <SectionTitle icon={<Building2 />} title="Dados da instituição" description="Nome, localização, plano e contato da secretaria." />
         <div className="grid gap-4 sm:grid-cols-2">
@@ -120,13 +133,13 @@ export function SchoolEditForm({ school, action, doneHref }: { school: SchoolEdi
       </Card>
 
       <Card>
-        <TextareaField name="reason" label="Motivo da alteração" rows={3} maxLength={EDIT_REASON_MAX} description={`Obrigatório, no mínimo ${EDIT_REASON_MIN} caracteres. Fica no histórico, com o seu nome.`} errors={err("reason")} />
+        <TextareaField name="reason" label="Motivo da alteração" rows={3} maxLength={EDIT_REASON_MAX} onChange={setReason} description={`Obrigatório, no mínimo ${EDIT_REASON_MIN} caracteres. Fica no histórico, com o seu nome. O botão “Salvar alterações” libera quando o motivo estiver preenchido.`} errors={err("reason")} />
       </Card>
       <div className="flex flex-wrap justify-end gap-2">
         <ButtonLink href={doneHref} variant="secondary" size="lg">
           Cancelar
         </ButtonLink>
-        <Button type="submit" size="lg" loading={pending}>
+        <Button type="submit" size="lg" loading={pending} isDisabled={!reasonReady}>
           Salvar alterações
         </Button>
       </div>

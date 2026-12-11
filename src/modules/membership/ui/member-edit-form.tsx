@@ -3,7 +3,7 @@
 import { Briefcase, GraduationCap, UserRound } from "lucide-react";
 import type { Route } from "next";
 import { useRouter } from "next/navigation";
-import { useActionState, type ReactNode } from "react";
+import { useActionState, useTransition, type ReactNode } from "react";
 import { Form } from "react-aria-components";
 import { clientTerms, type ClientTerms } from "@/shared/domain/client-terms";
 import { Alert } from "@/shared/ui/alert";
@@ -11,6 +11,7 @@ import { Button } from "@/shared/ui/button";
 import { ButtonLink } from "@/shared/ui/button-link";
 import { Card, CardHeader } from "@/shared/ui/card";
 import { FormError, fieldErrors, type FormState } from "@/shared/ui/form-status";
+import { keepFormSubmit } from "@/shared/ui/keep-form";
 import { MaskedField } from "@/shared/ui/masked-field";
 import { TextField } from "@/shared/ui/text-field";
 import { TextareaField } from "@/shared/ui/textarea-field";
@@ -85,11 +86,13 @@ export function MemberEditForm({ kind, values, identityLocked, admin, action, do
     }
     return result;
   }, null);
+  // keepFormSubmit: a refused save keeps everything typed.
+  const [, startTransition] = useTransition();
   const err = (field: string) => fieldErrors(state, field);
   const student = kind === "student";
 
   return (
-    <Form action={submit} className="flex flex-col gap-6">
+    <Form onSubmit={keepFormSubmit(submit, startTransition)} className="flex flex-col gap-6">
       <input type="hidden" name="memberId" value={values.memberId} />
       <input type="hidden" name="kind" value={kind} />
       {Object.entries(hidden).map(([name, value]) => (

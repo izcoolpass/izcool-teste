@@ -17,7 +17,7 @@ export async function NewMemberPage({ kind }: { kind: RegistrableKind }) {
         title={copy.newLabel}
         description={kind === "student" ? `O código da carteirinha sai na hora; o acesso do ${t.student} vem depois.` : `Cargo e setor aparecem só para a ${t.org}.`}
       />
-      <MemberForm kind={kind} terms={t} action={createMemberAction} {...(kind === "student" ? { suggestedValidity: suggestedStudentValidity() } : {})} />
+      <MemberForm kind={kind} terms={t} action={createMemberAction} cancelHref={copy.base} {...(kind === "student" ? { suggestedValidity: suggestedStudentValidity() } : {})} />
     </div>
   );
 }
