@@ -18,7 +18,7 @@ export async function adminEditMemberAction(_: FormState, data: FormData): Promi
   return result;
 }
 
-const SCHOOL_EDIT_FIELDS = ["schoolId", "name", "city", "state", "planId", "networkId", "whatsapp", "memberLimit", "slug", "memberCodePrefix", "reason"] as const;
+const SCHOOL_EDIT_FIELDS = ["schoolId", "kind", "name", "city", "state", "planId", "networkId", "whatsapp", "memberLimit", "slug", "memberCodePrefix", "reason"] as const;
 
 /** D133 - the super admin edits a school as support; the reason is mandatory and audited with the changed fields. */
 export async function adminEditSchoolAction(_: FormState, data: FormData): Promise<FormState> {
