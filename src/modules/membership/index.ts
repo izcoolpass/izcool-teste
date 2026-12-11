@@ -66,3 +66,4 @@ export { MEMBER_STATUS_LABEL, MemberStatusBadge, MemberStatusDialog } from "./ui
 export { accountClosureStatus, requestAccountClosure, type ClosureStatus, type RawClosureRequest } from "./application/account-closure";
 export { accountClosureDeps } from "./infrastructure/privileged-account-closure";
 export { ACCESS_FILTER_LABEL, ACCESS_FILTERS, MEMBER_SORT_KEYS, PHOTO_FILTER_LABEL, PHOTO_FILTERS, SORT_DIRECTIONS, type AccessFilter, type MemberSortKey, type PhotoFilter } from "./domain/member";
+export { AccountClosure } from "./ui/account-closure";

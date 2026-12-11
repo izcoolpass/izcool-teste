@@ -2,7 +2,7 @@ import { Repeat } from "lucide-react";
 import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
 import { GuardianClaim } from "@/modules/guardianship";
-import { accountDeletionBlocker, accountDeletionDeps, DeleteAccount } from "@/modules/membership";
+import { AccountClosure, accountClosureDeps, accountClosureStatus, accountDeletionBlocker, accountDeletionDeps, DeleteAccount } from "@/modules/membership";
 import { AccountEmail, accountProfileDeps, AccountProfileForm, formatEmailChangeDate, nextEmailChangeAt, NewPasswordForm, profileKey, profileLabel, readAccountProfile, requireActor } from "@/modules/identity";
 import type { Area } from "@/shared/domain/access";
 import { formatBrPhone } from "@/shared/domain/phone";
@@ -12,7 +12,7 @@ import { ButtonLink } from "@/shared/ui/button-link";
 import { Card } from "@/shared/ui/card";
 import { InstallAppPrompt } from "@/shared/ui/install/install-app-prompt";
 import { PageHeader } from "@/shared/ui/navigation";
-import { changePasswordAction, confirmAccountDeletionAction, requestAccountDeletionCodeAction, requestEmailChangeAction, updateAccountProfileAction } from "../(auth)/actions";
+import { changePasswordAction, confirmAccountDeletionAction, requestAccountClosureAction, requestAccountDeletionCodeAction, requestEmailChangeAction, updateAccountProfileAction } from "../(auth)/actions";
 import { cancelGuardianRequestAction, claimGuardianAction } from "./guardian-request-actions";
 
 /**
@@ -25,7 +25,8 @@ export async function AccountPage({ area, emailOutcome, after }: { area: Area; e
   if (!account) notFound();
   const active = profileKey(actor.profile);
   const nextEmailChange = nextEmailChangeAt(account.emailChangedAt, new Date());
-  const deletion = await accountDeletionBlocker(accountDeletionDeps(), { accountId: actor.accountId, requestIp: actor.requestIp });
+  const self = { accountId: actor.accountId, requestIp: actor.requestIp };
+  const [deletion, closure] = await Promise.all([accountDeletionBlocker(accountDeletionDeps(), self), accountClosureStatus(accountClosureDeps(), self)]);
   return (
     <div className="@container flex flex-col gap-6">
       <PageHeader title="Minha conta" description="Seus dados, os perfis que você usa e a senha de acesso." />
@@ -67,18 +68,34 @@ export async function AccountPage({ area, emailOutcome, after }: { area: Area; e
             </ButtonLink>
           ) : null}
         </Section>
-        <Section
-          id="responsavel"
-          title="Sou responsável por um aluno"
-          description="Já tem login e a escola ainda não ligou você ao seu filho? Peça aqui: a escola confere e responde por e-mail."
-        >
-          <GuardianClaim accountId={actor.accountId} claim={claimGuardianAction} cancel={cancelGuardianRequestAction} />
-        </Section>
+        {/* D136 — only a member can be a guardian: staff accounts (RH, coordenação, lojas) have no card. */}
+        {area === "membro" ? (
+          <Section
+            id="responsavel"
+            title="Sou responsável por um aluno"
+            description="Já tem login e a escola ainda não ligou você ao seu filho? Peça aqui: a escola confere e responde por e-mail."
+          >
+            <GuardianClaim accountId={actor.accountId} claim={claimGuardianAction} cancel={cancelGuardianRequestAction} />
+          </Section>
+        ) : null}
         {after}
         <InstallAppPrompt variant="inline" />
-        <Section id="excluir" title="Excluir conta" description="Apaga a sua conta e todos os seus dados de uma vez. Pedimos um código enviado ao seu e-mail para confirmar.">
-          <DeleteAccount email={account.email} blocked={deletion.blocked} requestCode={requestAccountDeletionCodeAction} confirm={confirmAccountDeletionAction} />
-        </Section>
+        {/* Destructive actions stay last, in one block the danger-zone styling targets (D161). */}
+        <div id="zona-perigosa" className="flex flex-col gap-4">
+          {closure.eligible ? (
+            <Section
+              id="encerrar"
+              title="Encerrar a conta"
+              description="Contas com acesso de equipe são encerradas pela equipe da izcool, porque envolvem o contrato e os dados da instituição ou da loja. Envie o pedido e a equipe entra em contato."
+            >
+              <AccountClosure status={closure} name={account.fullName} email={account.email} action={requestAccountClosureAction} />
+            </Section>
+          ) : (
+            <Section id="excluir" title="Excluir conta" description="Apaga a sua conta e todos os seus dados de uma vez. Pedimos um código enviado ao seu e-mail para confirmar.">
+              <DeleteAccount email={account.email} blocked={deletion.blocked} requestCode={requestAccountDeletionCodeAction} confirm={confirmAccountDeletionAction} />
+            </Section>
+          )}
+        </div>
       </div>
     </div>
   );
