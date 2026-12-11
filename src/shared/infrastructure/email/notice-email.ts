@@ -4,7 +4,7 @@ import { clientTerms } from "@/shared/domain/client-terms";
 /** Outcome of one delivery attempt, as the outbox worker settles it. `code` tags a failure the operator should see as an event. */
 export type NoticeOutcome = { kind: "sent" } | { kind: "retry"; error: string } | { kind: "failed"; error: string; code?: "not_configured" };
 
-export const NOTICE_KINDS = ["alert", "support_email_changed", "support_account_suspended", "support_account_reactivated", "support_signed_out", "mfa_changed", "site_contact", "guardian_linked", "guardian_request_approved", "guardian_request_rejected", "dependent_requested", "dependent_approved", "dependent_rejected", "dependent_linked", "account_deletion_code", "monthly_report"] as const;
+export const NOTICE_KINDS = ["alert", "support_email_changed", "support_account_suspended", "support_account_reactivated", "support_signed_out", "mfa_changed", "site_contact", "guardian_linked", "guardian_request_approved", "guardian_request_rejected", "dependent_requested", "dependent_approved", "dependent_rejected", "dependent_linked", "account_deletion_code", "monthly_report", "account_closure_request"] as const;
 
 /** `email.notice` rows in `app.outbox`: who gets it (one address or a short list), what it is, and the values the template needs. */
 export const noticePayload = z.object({
@@ -225,6 +225,15 @@ function accountDeletionCodeMail(data: Record<string, string>, siteUrl: string):
   return { subject: title, html, text };
 }
 
+/** D161: a staff account asks the team to close it. The producer writes the lines; each is one escaped line here. */
+function accountClosureRequestMail(data: Record<string, string>, siteUrl: string): NoticeMail | null {
+  const subject = oneLine(data.subject, 200);
+  const lines = (data.body ?? "").split("\n").map((l) => oneLine(l, 1000)).filter(Boolean).slice(0, 80);
+  if (!subject || lines.length === 0) return null;
+  const { html, text } = page(siteUrl, "Pedido de encerramento de conta", lines);
+  return { subject, html, text };
+}
+
 /** D153: the month's report is ready. A link to the statistics page of the area, no attachment, no names and no numbers. */
 function monthlyReportMail(data: Record<string, string>, siteUrl: string): NoticeMail | null {
   const month = oneLine(data.month, 40);
@@ -262,6 +271,8 @@ export function buildNotice(payload: NoticePayload, siteUrl: string): NoticeMail
       return accountDeletionCodeMail(payload.data, siteUrl);
     case "monthly_report":
       return monthlyReportMail(payload.data, siteUrl);
+    case "account_closure_request":
+      return accountClosureRequestMail(payload.data, siteUrl);
     default:
       return accountNotice(payload.kind, siteUrl);
   }
