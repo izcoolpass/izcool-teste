@@ -3,9 +3,11 @@ import { sql } from "drizzle-orm";
 import { executorOf } from "@/shared/infrastructure/db/executor";
 import { withSystemTransaction } from "@/shared/infrastructure/db/privileged";
 import { withUserTransaction } from "@/shared/infrastructure/db/session";
-import type { ApproveOutcome, DependentStore, InviteOutcome, RequestOutcome } from "../application/ports";
+import type { ApproveOutcome, DependentStore, HolderActor, InviteOutcome, RequestOutcome, SlotRequestStore } from "../application/ports";
+import type { SlotRequestEligibility } from "../domain/slot-request";
 import { approveDependentSql, inviteContactSql, inviteDependentSql, pendingContactSql, reactivateDependentSql, rejectDependentSql, removeDependentSql } from "./decision-sql";
 import { requestDependentSql } from "./dependent-sql";
+import { decideSlotReleaseSql, eligibilityOf, requestSlotReleaseSql, setSlotSwitchSql, slotFactsSql } from "./slot-request-sql";
 
 function emailTaken(error: unknown): boolean {
   const e = ((error as { cause?: unknown })?.cause ?? error) as { code?: string; constraint_name?: string };
@@ -78,5 +80,65 @@ export const privilegedDependentStore: DependentStore = {
   },
   reject: (staff, memberId, reason) => withSystemTransaction(context(staff, "dependent: reject"), (tx) => rejectDependentSql(executorOf(tx), staff, memberId, reason)),
   remove: (by, memberId, reason) =>
-    withSystemTransaction(context(by.by === "holder" ? by.holder : by.staff, "dependent: remove"), (tx) => removeDependentSql(executorOf(tx), by, memberId, reason)),
+    withSystemTransaction(context(by.by === "holder" ? by.holder : by.staff, `dependent: remove (${by.by})`), (tx) => removeDependentSql(executorOf(tx), by, memberId, reason)),
 };
+
+const uniqueViolation = (error: unknown) => (((error as { cause?: unknown })?.cause ?? error) as { code?: string }).code === "23505";
+
+/** D160 — slot release requests. The request and the decision write rows no session may write; the switch runs as the decider's session. */
+export const privilegedSlotRequestStore: SlotRequestStore = {
+  async request(holder, slotIndex, reason) {
+    try {
+      return await withSystemTransaction(context(holder, "dependent: slot request"), (tx) => requestSlotReleaseSql(executorOf(tx), holder, slotIndex, reason));
+    } catch (error) {
+      // A concurrent request for the same lock (one per lock, one pending per slot).
+      if (uniqueViolation(error)) return { kind: "already_requested" };
+      throw error;
+    }
+  },
+  decide: (decider, requestId, decision, reason) =>
+    withSystemTransaction(context(decider, "dependent: slot decision"), (tx) => decideSlotReleaseSql(executorOf(tx), decider, requestId, decision, reason)),
+  setSwitch: (decider, enabled, reason) => withUserTransaction(identity(decider), (tx) => setSlotSwitchSql(executorOf(tx), decider, enabled, reason)),
+};
+
+export interface OwnSlotRelease {
+  slotIndex: number;
+  /** End of the running lock (ISO, UTC), null when the slot is not locked. */
+  lockedUntil: string | null;
+  /** Whether the form may be offered for this slot, and why not. */
+  eligibility: SlotRequestEligibility;
+  /** The request made for the running lock, if any. */
+  request: { status: "pending" | "approved" | "rejected"; reason: string; decisionReason: string | null; createdAt: string } | null;
+}
+
+/**
+ * D160 — the holder's locked slots with the request state, for `/carteirinha/dependentes`. Read on the privileged
+ * connection because the time of a removal lives on removed links, which the holder's session no longer reads;
+ * every statement is scoped to the holder's own active card (account, card and school from the session).
+ */
+export async function listOwnSlotReleases(actor: HolderActor): Promise<OwnSlotRelease[]> {
+  if (!actor.memberId || !actor.schoolId) return [];
+  const holder = { ...actor, memberId: actor.memberId, schoolId: actor.schoolId };
+  return withSystemTransaction(context(holder, "dependent: slot view"), async (tx) => {
+    const db = executorOf(tx);
+    const [facts, requests] = await Promise.all([
+      slotFactsSql(db, holder, null, false),
+      db.execute<{ slot_id: string; status: "pending" | "approved" | "rejected"; reason: string; decision_reason: string | null; created_at: string; current: boolean }>(sql`
+        select r.slot_id, r.status, r.reason, r.decision_reason, r.created_at::text as created_at, (r.lock_until = s.cpf_locked_until) as current
+          from app.dependent_slot_requests r
+          join app.dependent_slots s on s.id = r.slot_id
+         where r.holder_member_id = ${holder.memberId} and r.school_id = ${holder.schoolId}
+           and exists (select 1 from app.members h where h.id = r.holder_member_id and h.account_id = ${holder.accountId})`),
+    ]);
+    const current = new Map(requests.filter((r) => r.current).map((r) => [r.slot_id, r]));
+    return facts
+      .filter((f) => f.locked_until !== null && !f.live)
+      .map((f) => {
+        const r = current.get(f.slot_id);
+        return {
+          slotIndex: f.slot_index, lockedUntil: f.locked_until, eligibility: eligibilityOf(f),
+          request: r ? { status: r.status, reason: r.reason, decisionReason: r.decision_reason, createdAt: r.created_at } : null,
+        };
+      });
+  });
+}

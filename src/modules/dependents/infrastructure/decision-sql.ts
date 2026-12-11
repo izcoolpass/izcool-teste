@@ -5,6 +5,7 @@ import type {
   ApproveOutcome, DependentLogin, InviteContact, InviteOutcome, PendingContact, ReactivateOutcome, RejectOutcome, RemoveBy, RemoveOutcome, ScopedStaff,
 } from "../application/ports";
 import { isAdultOn } from "../domain/dependent";
+import { removalNotices } from "../domain/notices";
 import { json } from "./dependent-sql";
 
 /**
@@ -77,6 +78,18 @@ async function queueHolderNotice(tx: SqlExecutor, kind: "dependent_approved" | "
                                         'clientKind', ${row.client_kind}::text, 'reason', ${reason ?? ""}::text)),
            concat(${kind}::text, ':', ${row.member_id}::text, ':', gen_random_uuid())
       from app.accounts a where a.id = ${row.holder_account_id}`);
+}
+
+/** D160 — inbox notices (kind `dependent_removed`) to the holder and to the dependent's own login; one per account, first name only. */
+async function queueRemovalNotices(tx: SqlExecutor, by: "institution" | "platform", schoolId: string, row: LinkRow, reason: string): Promise<void> {
+  const { holder, dependent } = removalNotices(by, row.client_kind === "company" ? "company" : "school", firstName(row.full_name), reason);
+  await tx.execute(sql`
+    insert into app.notifications (account_id, school_id, kind, title, body, deep_link)
+    select distinct on (n.account_id) n.account_id, ${schoolId}::uuid, 'dependent_removed', left(n.title, 120), left(n.body, 500), n.link
+      from (values (${row.holder_account_id}::uuid, ${holder.title}::text, ${holder.body}::text, ${holder.link}::text, 1),
+                   (${row.account_id}::uuid, ${dependent.title}::text, ${dependent.body}::text, ${dependent.link}::text, 2)) as n(account_id, title, body, link, rank)
+     where n.account_id is not null
+     order by n.account_id, n.rank`);
 }
 
 /** Pending invites of this account are replaced (D114): a link that went to the wrong inbox stops working once the new one is delivered. */
@@ -174,16 +187,18 @@ export async function rejectDependentSql(tx: SqlExecutor, actor: ScopedStaff, me
   if (row.own) return "own_household";
   await tx.execute(sql`update app.dependent_links set status = 'rejected', rejection_reason = ${reason}, decided_by = ${actor.accountId}
     where member_id = ${memberId} and school_id = ${actor.schoolId}`);
+  // D160: the reason is the audit justification, so the institution history shows it after a new request clears the link.
   await tx.execute(sql`select app.write_audit('dependent.rejected', 'dependent', ${memberId}::uuid, ${actor.schoolId}::uuid, null, null,
-    ${json({ member_id: memberId, holder_member_id: row.holder_member_id, relationship: row.relationship })}, null)`);
+    ${json({ member_id: memberId, holder_member_id: row.holder_member_id, relationship: row.relationship })}, ${reason})`);
   await queueHolderNotice(tx, "dependent_rejected", row, reason);
   return "ok";
 }
 
 /**
  * The holder removes their own dependent (the card must be theirs: ownership check against IDOR), or the
- * staff removes one of THEIR school (not of their own family, D99). Pending or approved only. The slot
- * keeps its lock: the trigger only cancels the dependent card.
+ * staff removes one of THEIR school, or the super admin one of the school in the form (not of their own
+ * family, D99). Pending or approved only. The slot keeps its lock: the trigger only cancels the dependent card.
+ * D160: a removal by the institution or the platform tells the holder and the dependent's own login, if any.
  */
 export async function removeDependentSql(tx: SqlExecutor, by: RemoveBy, memberId: string, reason: string): Promise<RemoveOutcome> {
   const schoolId = by.by === "holder" ? by.holder.schoolId : by.staff.schoolId;
@@ -192,7 +207,7 @@ export async function removeDependentSql(tx: SqlExecutor, by: RemoveBy, memberId
     : sql`true`;
   const row = await lockLink(tx, schoolId, memberId, scope);
   if (!row || (row.status !== "pending" && row.status !== "approved")) return "not_found";
-  if (by.by === "staff" && row.own) return "own_household";
+  if (by.by !== "holder" && row.own) return "own_household";
 
   await tx.execute(sql`update app.dependent_links set status = 'removed' where member_id = ${memberId} and school_id = ${schoolId}`);
   if (row.account_id) {
@@ -201,6 +216,7 @@ export async function removeDependentSql(tx: SqlExecutor, by: RemoveBy, memberId
       where topic = 'auth.invite' and status = 'pending' and dedupe_key like ${`invite:${row.account_id}:d:${memberId}%`}`);
   }
   await tx.execute(sql`select app.write_audit('dependent.removed', 'dependent', ${memberId}::uuid, ${schoolId}::uuid, null, null,
-    ${json({ member_id: memberId, holder_member_id: row.holder_member_id, relationship: row.relationship, from_status: row.status })}, ${reason})`);
+    ${json({ member_id: memberId, holder_member_id: row.holder_member_id, relationship: row.relationship, from_status: row.status, by: by.by })}, ${reason})`);
+  if (by.by !== "holder") await queueRemovalNotices(tx, by.by === "platform" ? "platform" : "institution", schoolId, row, reason);
   return "ok";
 }

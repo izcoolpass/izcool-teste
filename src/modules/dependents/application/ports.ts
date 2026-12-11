@@ -49,8 +49,8 @@ export type RemoveOutcome = "ok" | "not_found" | "own_household";
 export type ReactivateOutcome = "ok" | "not_found" | "own_household" | "not_suspended" | "holder_inactive";
 export type InviteOutcome = "ok" | "not_found" | "own_household" | "holder_inactive" | "not_adult" | "has_login" | "account_has_card" | "email_taken";
 
-/** Who removes: the holder (own dependents only) or the staff of the school (D99 applies). */
-export type RemoveBy = { by: "holder"; holder: ScopedHolder } | { by: "staff"; staff: ScopedStaff };
+/** Who removes: the holder (own dependents only), the staff of the school or the super admin as support (`staff.schoolId` from the form). D99 applies to both. */
+export type RemoveBy = { by: "holder"; holder: ScopedHolder } | { by: "staff" | "platform"; staff: ScopedStaff };
 
 /** The account an adult dependent logs in with: `plan` says how it was found or made (D134). */
 export interface DependentLogin {
@@ -121,6 +121,42 @@ export interface DependentDeps {
   outbox: { deliverSoon(): void };
   /** D121: the demo only holds fictitious e-mails. */
   demo: boolean;
+}
+
+/**
+ * D160 — who decides a slot release request and switches the request form: the institution's admin
+ * (`school_admin` of the active profile, `schoolId` from it) or the super admin (`schoolId` from the form).
+ * `by` is null for every other profile.
+ */
+export interface SlotDecider {
+  accountId: string;
+  requestIp: string | null;
+  by: "institution" | "platform" | null;
+  schoolId: string | null;
+  clientKind?: ClientKind | null;
+}
+export type ScopedDecider = SlotDecider & { by: "institution" | "platform"; schoolId: string };
+
+export type SlotRequestOutcome =
+  | { kind: "created"; requestId: string }
+  | { kind: "not_found" | "holder_inactive" | "switch_off" | "not_locked" | "already_requested" }
+  | { kind: "too_soon"; from: string };
+export type SlotDecisionOutcome = "ok" | "not_found" | "already_decided" | "own_household";
+export type SlotSwitchOutcome = "ok" | "unchanged" | "not_found";
+
+export interface SlotRequestStore {
+  /** ONE transaction: lock the holder's slot, check the D160 rules, insert the request (the lock's end read in SQL), audit `dependent_slot.requested`. */
+  request(holder: ScopedHolder, slotIndex: number, reason: string): Promise<SlotRequestOutcome>;
+  /** ONE transaction: lock the pending request of THIS school, D99, decide, free the slot on approval, audit `dependent_slot.decided`, notify the holder. */
+  decide(decider: ScopedDecider, requestId: string, decision: "approve" | "reject", reason: string | null): Promise<SlotDecisionOutcome>;
+  /** ONE transaction as the decider's own session (RLS, column grant): the switch and its audit. */
+  setSwitch(decider: ScopedDecider, enabled: boolean, reason: string | null): Promise<SlotSwitchOutcome>;
+}
+
+export interface SlotRequestDeps {
+  store: SlotRequestStore;
+  limiter: RateLimiter;
+  events: SecurityEventSink;
 }
 
 export interface EnableDeps {

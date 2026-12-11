@@ -1,0 +1,123 @@
+import { sql } from "drizzle-orm";
+import type { SqlExecutor } from "@/shared/infrastructure/db/executor";
+import type { ScopedDecider, ScopedHolder, SlotDecisionOutcome, SlotRequestOutcome, SlotSwitchOutcome } from "../application/ports";
+import { slotDecisionNotice } from "../domain/notices";
+import { slotRequestEligibility, type SlotLockFacts, type SlotRequestEligibility } from "../domain/slot-request";
+import { json } from "./dependent-sql";
+
+/**
+ * D160 — requests to free a slot still locked after a removal, inside the caller's transaction. Every statement
+ * is scoped to the holder's own card or to the decider's school. The end of the lock is compared and copied in
+ * SQL only (a timestamp read back into JS loses its microseconds).
+ */
+
+const ISO = sql.raw(`'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'`);
+
+type FactsRow = {
+  slot_id: string; slot_index: number; switch_on: boolean; live: boolean; locked_until: string | null; removed_at: string | null;
+  removed_member_id: string | null; already_requested: boolean; now: string;
+};
+
+/** The facts of the holder's slots (one row per slot, `slotIndex` = one slot), optionally locked for the request. */
+export async function slotFactsSql(tx: SqlExecutor, holder: ScopedHolder, slotIndex: number | null, lock: boolean): Promise<FactsRow[]> {
+  return tx.execute<FactsRow>(sql`
+    select s.id as slot_id, s.slot_index, coalesce(st.dependent_slot_requests_enabled, false) as switch_on,
+           exists (select 1 from app.dependent_links l where l.slot_id = s.id and l.status in ('pending', 'approved')) as live,
+           case when s.cpf_locked_until > now() then to_char(s.cpf_locked_until at time zone 'UTC', ${ISO}) end as locked_until,
+           (select to_char(max(l.updated_at) at time zone 'UTC', ${ISO}) from app.dependent_links l where l.slot_id = s.id and l.status = 'removed') as removed_at,
+           (select l.member_id from app.dependent_links l where l.slot_id = s.id and l.status = 'removed' order by l.updated_at desc limit 1) as removed_member_id,
+           exists (select 1 from app.dependent_slot_requests r where r.slot_id = s.id and r.lock_until = s.cpf_locked_until) as already_requested,
+           to_char(now() at time zone 'UTC', ${ISO}) as now
+      from app.members h
+      join app.dependent_slots s on s.holder_member_id = h.id and s.school_id = h.school_id
+      left join app.school_settings st on st.school_id = h.school_id
+     where h.id = ${holder.memberId} and h.school_id = ${holder.schoolId} and h.account_id = ${holder.accountId}
+       and h.kind in ('student', 'employee') and h.status = 'active'
+       ${slotIndex === null ? sql`` : sql`and s.slot_index = ${slotIndex}`}
+     order by s.slot_index
+       ${lock ? sql`for update of s` : sql``}`);
+}
+
+export const eligibilityOf = (row: FactsRow): SlotRequestEligibility => {
+  const facts: SlotLockFacts = { switchOn: row.switch_on, live: row.live, lockedUntil: row.locked_until, removedAt: row.removed_at, alreadyRequested: row.already_requested };
+  return slotRequestEligibility(facts, row.now);
+};
+
+export async function requestSlotReleaseSql(tx: SqlExecutor, holder: ScopedHolder, slotIndex: number, reason: string): Promise<SlotRequestOutcome> {
+  const [row] = await slotFactsSql(tx, holder, slotIndex, true);
+  if (!row) return { kind: "not_found" };
+  const verdict = eligibilityOf(row);
+  if (verdict.kind !== "eligible") return verdict;
+
+  const [created] = await tx.execute<{ id: string }>(sql`
+    insert into app.dependent_slot_requests (school_id, slot_id, holder_member_id, removed_member_id, lock_until, reason, requested_by)
+    select s.school_id, s.id, s.holder_member_id, ${row.removed_member_id}::uuid, s.cpf_locked_until, ${reason}, ${holder.accountId}::uuid
+      from app.dependent_slots s where s.id = ${row.slot_id}
+    returning id`);
+  const requestId = created!.id;
+  await tx.execute(sql`select app.write_audit('dependent_slot.requested', 'dependent_slot', ${requestId}::uuid, ${holder.schoolId}::uuid, null, null,
+    ${json({ request_id: requestId, slot_id: row.slot_id, slot_index: row.slot_index, member_id: row.removed_member_id, holder_member_id: holder.memberId, by: "holder" })}, ${reason})`);
+  return { kind: "created", requestId };
+}
+
+type RequestRow = {
+  slot_id: string; slot_index: number; holder_member_id: string; removed_member_id: string; status: string; own: boolean;
+  holder_account_id: string | null; client_kind: string; locked_until_day: string;
+};
+
+export async function decideSlotReleaseSql(
+  tx: SqlExecutor, decider: ScopedDecider, requestId: string, decision: "approve" | "reject", reason: string | null,
+): Promise<SlotDecisionOutcome> {
+  const [row] = await tx.execute<RequestRow>(sql`
+    select r.slot_id, s.slot_index, r.holder_member_id, r.removed_member_id, r.status,
+           (r.holder_member_id in (select app.my_household_member_ids())) as own,
+           h.account_id as holder_account_id, sc.kind::text as client_kind, (r.lock_until at time zone sc.time_zone)::date::text as locked_until_day
+      from app.dependent_slot_requests r
+      join app.dependent_slots s on s.id = r.slot_id and s.school_id = r.school_id
+      join app.members h on h.id = r.holder_member_id and h.school_id = r.school_id
+      join app.schools sc on sc.id = r.school_id
+     where r.id = ${requestId} and r.school_id = ${decider.schoolId}
+     for update of r, s`);
+  if (!row) return "not_found";
+  if (row.status !== "pending") return "already_decided";
+  if (row.own) return "own_household";
+
+  await tx.execute(sql`update app.dependent_slot_requests
+    set status = ${decision === "approve" ? "approved" : "rejected"}, decision_reason = ${reason}, decided_by = ${decider.accountId}::uuid, decided_at = now()
+    where id = ${requestId} and school_id = ${decider.schoolId}`);
+  if (decision === "approve") {
+    // Only the lock the request was made for: a lock that already ended or changed stays as it is.
+    await tx.execute(sql`update app.dependent_slots s set cpf_locked_until = null
+      from app.dependent_slot_requests r where r.id = ${requestId} and s.id = r.slot_id and s.cpf_locked_until = r.lock_until`);
+  }
+  await tx.execute(sql`select app.write_audit('dependent_slot.decided', 'dependent_slot', ${requestId}::uuid, ${decider.schoolId}::uuid, null, null,
+    ${json({ request_id: requestId, slot_id: row.slot_id, slot_index: row.slot_index, member_id: row.removed_member_id, holder_member_id: row.holder_member_id, decision, by: decider.by })},
+    ${reason})`);
+  if (row.holder_account_id) {
+    const notice = slotDecisionNotice(decision, decider.by, row.client_kind === "company" ? "company" : "school", row.slot_index, reason, row.locked_until_day);
+    await tx.execute(sql`insert into app.notifications (account_id, school_id, kind, title, body, deep_link)
+      values (${row.holder_account_id}::uuid, ${decider.schoolId}::uuid, 'dependent_slot_decided', left(${notice.title}, 120), left(${notice.body}, 500), ${notice.link})`);
+  }
+  return "ok";
+}
+
+/**
+ * The switch, as the decider's own session: RLS (`school_settings_update`) and the column grant stand under it.
+ * The super admin's change is a support edit (`support.school_update` with the reason, in the "Alterações" card);
+ * the institution's admin's is `dependent_slot.switch`.
+ */
+export async function setSlotSwitchSql(tx: SqlExecutor, decider: ScopedDecider, enabled: boolean, reason: string | null): Promise<SlotSwitchOutcome> {
+  const [row] = await tx.execute<{ enabled: boolean }>(sql`
+    select dependent_slot_requests_enabled as enabled from app.school_settings where school_id = ${decider.schoolId}::uuid for update`);
+  if (!row) return "not_found";
+  if (row.enabled === enabled) return "unchanged";
+  await tx.execute(sql`update app.school_settings set dependent_slot_requests_enabled = ${enabled} where school_id = ${decider.schoolId}::uuid`);
+  if (decider.by === "platform") {
+    await tx.execute(sql`select app.write_audit('support.school_update', 'school', ${decider.schoolId}::uuid, ${decider.schoolId}::uuid, null,
+      ${json({ dependent_slot_requests_enabled: String(row.enabled) })}, ${json({ dependent_slot_requests_enabled: String(enabled) })}, ${reason})`);
+  } else {
+    await tx.execute(sql`select app.write_audit('dependent_slot.switch', 'school', ${decider.schoolId}::uuid, ${decider.schoolId}::uuid, null,
+      ${json({ enabled: row.enabled })}, ${json({ enabled, by: "institution" })}, null)`);
+  }
+  return "ok";
+}

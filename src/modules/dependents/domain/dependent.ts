@@ -121,6 +121,13 @@ export const inviteDependentInput = z.object({
 
 export const removeDependentInput = z.object({ memberId: z.uuid(), reason });
 
+/** D160 — the super admin removes a dependent of any institution, as support: a longer reason, the school named in the form. */
+export const platformRemoveDependentInput = z.object({
+  schoolId: z.uuid(),
+  memberId: z.uuid(),
+  reason: z.string().trim().min(SWITCH_REASON_MIN, `Explique o motivo (mínimo ${SWITCH_REASON_MIN} caracteres).`).max(REASON_MAX, `Use até ${REASON_MAX} caracteres.`),
+});
+
 export const setDependentsEnabledInput = z.object({
   schoolId: z.uuid(),
   enabled: z.enum(["true", "false"]).transform((v) => v === "true"),

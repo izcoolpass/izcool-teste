@@ -65,6 +65,8 @@ export const schoolSettings = app.table("school_settings", {
   dependentBillingCycle: billingCycle().notNull().default("monthly"),
   /** D144: only the super admin turns dependents on, per institution. */
   dependentsEnabled: boolean().notNull().default(false),
+  /** D160: the holder may ask to free a locked slot; the institution's admin or the super admin turns it on. */
+  dependentSlotRequestsEnabled: boolean().notNull().default(false),
   valueCaptureMode: valueCaptureMode().notNull().default("estimated"),
   promoApprovalMode: promoApprovalMode().notNull().default("auto"),
   monthlyPromoCap: smallint().notNull().default(4),

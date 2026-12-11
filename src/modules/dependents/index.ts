@@ -7,13 +7,18 @@ export {
 } from "./domain/dependent";
 
 // Use cases (called by thin Server Action adapters in src/app)
-export { decideDependent, inviteDependentAccess, reactivateDependent, removeDependentAsStaff, removeOwnDependent, requestDependent } from "./application/dependents";
+export { decideDependent, inviteDependentAccess, reactivateDependent, removeDependentAsPlatform, removeDependentAsStaff, removeOwnDependent, requestDependent } from "./application/dependents";
 export { setDependentsEnabled } from "./application/enable";
-export type { HolderActor, OwnDependent, OwnDependentsView, PendingDependent, PlatformActor, StaffActor } from "./application/ports";
+export { decideSlotRelease, requestSlotRelease, setSlotRequestsEnabled } from "./application/slot-requests";
+export type { HolderActor, OwnDependent, OwnDependentsView, PendingDependent, PlatformActor, SlotDecider, StaffActor } from "./application/ports";
+export { HISTORY_EVENT_LABEL, type DependentActorRole, type DependentHistoryEvent } from "./domain/notices";
+export { historyPageInput, type SlotRequestEligibility } from "./domain/slot-request";
 
 // Reads and wiring
 export { dependentBond, listHolderDependents, type DependentBond, type HolderDependent, type HolderDependents } from "./infrastructure/dependent-detail-queries";
 export { dependentsEnabledOf, listApprovedDependents, listOwnDependents, listPendingDependents, type ApprovedDependent } from "./infrastructure/dependent-queries";
+export { listDependentHistory, listPendingSlotReleases, slotRequestsEnabledOf, type DependentHistoryPage, type DependentHistoryRow, type PendingSlotRelease } from "./infrastructure/history-queries";
+export { listOwnSlotReleases, type OwnSlotRelease } from "./infrastructure/privileged-dependent-store";
 
 // UI
 export { DependentBondCard } from "./ui/dependent-bond-card";
@@ -24,4 +29,4 @@ export { DependentsSwitch } from "./ui/dependents-switch";
 export { OwnDependents } from "./ui/own-dependents";
 export { RemoveDependentButton } from "./ui/remove-dependent-button";
 export { SchoolDependents } from "./ui/school-dependents";
-export { dependentDeps, enableDeps, holderActor, platformActor as dependentsPlatformActor, staffActor as dependentsStaffActor } from "./infrastructure/wiring";
+export { dependentDeps, enableDeps, holderActor, platformActor as dependentsPlatformActor, slotDeciderActor, slotRequestDeps, staffActor as dependentsStaffActor } from "./infrastructure/wiring";
