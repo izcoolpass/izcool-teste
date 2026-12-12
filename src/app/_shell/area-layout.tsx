@@ -1,5 +1,6 @@
+import { cookies } from "next/headers";
 import { cache, Suspense, type ReactNode } from "react";
-import { requireActor, type Actor } from "@/modules/identity";
+import { profileLabel, requireActor, type Actor } from "@/modules/identity";
 import { inboxScopeOf, unreadNotificationCount } from "@/modules/notifications";
 import { memberPendingWork, schoolPendingWork } from "@/modules/membership";
 import { platformPendingWork, storePendingWork } from "@/modules/partners";
@@ -12,6 +13,7 @@ import { Skeleton } from "@/shared/ui/feedback";
 import { MemberShell } from "@/shared/ui/shell/member-shell";
 import { MobileMenu } from "@/shared/ui/shell/mobile-nav";
 import { PanelShell } from "@/shared/ui/shell/panel-shell";
+import { isSidebarCollapsed, SIDEBAR_COOKIE } from "@/shared/ui/shell/sidebar-state";
 import { RefreshOnFocus } from "@/shared/ui/refresh-on-focus";
 import { AccountMenu } from "./account-menu";
 import { ImpersonationBanner } from "./impersonation-banner";
@@ -19,7 +21,14 @@ import { NotificationBell } from "./notification-bell";
 
 /** The active profile's school or network; `requireActor` is cached, so this shares the page's check. */
 async function ScopeName({ area }: { area: Area }) {
-  return (await requireActor(area)).profile.scopeName;
+  const name = (await requireActor(area)).profile.scopeName;
+  // The sidebar and the top bar truncate long names; the title shows the whole one.
+  return <span title={name}>{name}</span>;
+}
+
+/** The active profile under the tenant name in the sidebar: "Coordenação", "Loja parceira". */
+async function ProfileRole({ area }: { area: Area }) {
+  return profileLabel((await requireActor(area)).profile);
 }
 
 async function AccountFooter({ area }: { area: Area }) {
@@ -80,6 +89,7 @@ const BELL_ROUTE = {
 type BellArea = keyof typeof BELL_ROUTE;
 
 const nameFallback = <Skeleton className="mt-1 h-3 w-28" />;
+const roleFallback = <Skeleton className="h-3 w-20" />;
 const footerFallback = (
   <span className="flex flex-col gap-2 px-3 py-1">
     <Skeleton className="h-4 w-32" />
@@ -94,7 +104,7 @@ const footerFallback = (
  * they can never be the gate; actions that change a count revalidate the area's layout, and coming
  * back to the tab refreshes the page and the marks, for work that someone else created meanwhile).
  */
-export function AreaLayout({ area, wide = false, clientKind = null, children }: {
+export async function AreaLayout({ area, wide = false, clientKind = null, children }: {
   area: Area;
   /** Wider content column, for list-heavy areas. */
   wide?: boolean;
@@ -149,11 +159,13 @@ export function AreaLayout({ area, wide = false, clientKind = null, children }: 
     );
   }
   const bellArea = area in BELL_ROUTE ? (area as BellArea) : null;
+  const collapsed = isSidebarCollapsed((await cookies()).get(SIDEBAR_COOKIE)?.value);
   return (
     <>
     {banner}
     <PanelShell
-      tenantName={name} groups={groups} footer={footer} menuMark={menuMark} wide={wide}
+      tenantName={name} roleName={<Suspense fallback={roleFallback}><ProfileRole area={area} /></Suspense>}
+      groups={groups} footer={footer} menuMark={menuMark} wide={wide} collapsed={collapsed}
       topRight={bellArea ? <Suspense fallback={<NotificationBell href={BELL_ROUTE[bellArea]} count={0} />}><BellLink area={bellArea} /></Suspense> : undefined}
     >
       <RefreshOnFocus />

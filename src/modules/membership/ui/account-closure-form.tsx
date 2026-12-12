@@ -37,7 +37,7 @@ export function AccountClosureForm({ name, email, again, action }: { name: strin
       <MaskedField mask="phone" name="contactPhone" label="Telefone com DDD" optional autoComplete="tel" errors={err("contactPhone")} />
       <TextField name="bestTime" label="Melhor horário para falar com você" optional description="Por exemplo: dias úteis, depois das 14h." maxLength={200} errors={err("bestTime")} />
       <TextareaField name="message" label="Por que você quer encerrar a conta" description="De 10 a 1000 caracteres." rows={4} maxLength={1000} errors={err("message")} />
-      <Button variant="danger-outline" onPress={() => setConfirming(true)} isDisabled={pending} className="self-start">
+      <Button variant="danger" onPress={() => setConfirming(true)} isDisabled={pending} className="self-start">
         <Send aria-hidden />
         {again ? "Enviar de novo" : "Enviar pedido de encerramento"}
       </Button>

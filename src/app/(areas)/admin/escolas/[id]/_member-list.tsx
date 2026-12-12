@@ -46,7 +46,7 @@ export async function AdminMemberList({ accountId, schoolId, searchParams }: { a
     <Card aria-labelledby="cadastros">
       <CardHeader id="cadastros" title="Alunos e funcionários" description="Abra um cadastro para ver os dados e corrigir qualquer um deles, com motivo registrado." />
       <div className="mt-4 flex flex-col gap-4">
-        <FilterBar q={query.q} status={query.status} selects={memberSelects(query)} searchLabel="Buscar por nome, carteirinha, curso, turma, cargo ou setor" statuses={MEMBER_STATUSES.map((s) => ({ value: s, label: MEMBER_STATUS_LABEL[s] }))} />
+        <FilterBar q={query.q} status={query.status} selects={memberSelects(query)} searchLabel="Buscar" searchPlaceholder="Nome, carteirinha, curso, turma, cargo ou setor" statuses={MEMBER_STATUSES.map((s) => ({ value: s, label: MEMBER_STATUS_LABEL[s] }))} />
         <DataTable
           caption="Cadastros da instituição"
           columns={columns}

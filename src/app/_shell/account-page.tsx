@@ -1,4 +1,4 @@
-import { Repeat } from "lucide-react";
+import { Repeat, TriangleAlert } from "lucide-react";
 import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
 import { GuardianClaim } from "@/modules/guardianship";
@@ -81,7 +81,14 @@ export async function AccountPage({ area, emailOutcome, after }: { area: Area; e
         {after}
         <InstallAppPrompt variant="inline" />
         {/* Destructive actions stay last, in one block the danger-zone styling targets (D161). */}
-        <div id="zona-perigosa" className="flex flex-col gap-4">
+        <section id="zona-perigosa" aria-labelledby="zona-perigosa-titulo" className="flex flex-col gap-4 rounded-card bg-denied-bg p-4 ring-1 ring-denied">
+          <div className="flex items-start gap-3 text-denied">
+            <TriangleAlert aria-hidden className="mt-0.5 size-5 shrink-0" />
+            <div className="flex min-w-0 flex-col gap-0.5">
+              <h2 id="zona-perigosa-titulo" className="text-title-md">Zona de perigo</h2>
+              <p className="text-body-md">{closure.eligible ? "Encerrar a conta tira o seu acesso ao sistema. Confira antes de pedir." : "O que você fizer aqui não tem volta."}</p>
+            </div>
+          </div>
           {closure.eligible ? (
             <Section
               id="encerrar"
@@ -95,7 +102,7 @@ export async function AccountPage({ area, emailOutcome, after }: { area: Area; e
               <DeleteAccount email={account.email} blocked={deletion.blocked} requestCode={requestAccountDeletionCodeAction} confirm={confirmAccountDeletionAction} />
             </Section>
           )}
-        </div>
+        </section>
       </div>
     </div>
   );

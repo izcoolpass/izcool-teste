@@ -35,7 +35,7 @@ export function DeleteAccount({ email, blocked, requestCode, confirm }: { email:
       </Alert>
       <Form action={request} className="flex flex-col gap-2">
         <FormError state={requestState} title="Não foi possível enviar o código" />
-        <Button type="submit" variant={sentAt ? "secondary" : "danger-outline"} loading={requesting} className="self-start">
+        <Button type="submit" variant={sentAt ? "danger-outline" : "danger"} loading={requesting} className="self-start">
           {sentAt ? "Enviar outro código" : "Enviar código para o meu e-mail"}
         </Button>
         <p className="text-label-sm text-muted-foreground">O código vai para {email} e vale por 15 minutos.</p>

@@ -6,7 +6,7 @@ import { clientTerms, type ClientTerms } from "@/shared/domain/client-terms";
 /** Route base of the two registries a school keeps (Stitch 10 and 14). */
 export const MEMBER_BASE: Record<RegistrableKind, Route> = { student: "/escola/alunos" as Route, employee: "/escola/funcionarios" as Route };
 
-export interface MemberAreaCopy { base: Route; title: string; singular: string; newLabel: string; search: string; detailHeader: string }
+export interface MemberAreaCopy { base: Route; title: string; singular: string; newLabel: string; search: string; searchHint: string; detailHeader: string }
 
 /** The pt-BR copy of one registry, in the words of the client's kind (D143). */
 export function memberArea(kind: RegistrableKind, t: ClientTerms): MemberAreaCopy {
@@ -17,7 +17,8 @@ export function memberArea(kind: RegistrableKind, t: ClientTerms): MemberAreaCop
     title: student ? t.Students : t.Employees,
     singular,
     newLabel: `Cadastrar ${singular}`,
-    search: student ? "Buscar por nome, carteirinha, curso, turma ou CPF completo" : "Buscar por nome, carteirinha, cargo, setor ou CPF completo",
+    search: "Buscar",
+    searchHint: student ? "Nome, carteirinha, curso, turma ou CPF" : "Nome, carteirinha, cargo, setor ou CPF",
     detailHeader: student ? "Curso · turma" : "Cargo · setor",
   };
 }

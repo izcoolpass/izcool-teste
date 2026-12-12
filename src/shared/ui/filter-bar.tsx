@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useRef, useState, useTransition, type FormEvent } from "react";
 import { isValidCpf } from "@/shared/domain/cpf";
 import type { Result } from "@/shared/kernel/result";
+import { cn } from "./cn";
 import { SelectField, type SelectOption } from "./select-field";
 import { TextField } from "./text-field";
 
@@ -17,6 +18,8 @@ export interface FilterSelect {
   label: string;
   value: string;
   options: readonly SelectOption[];
+  /** e.g. `sm:hidden` for a select only phones need. */
+  className?: string;
 }
 
 /**
@@ -41,7 +44,7 @@ export function nextFilterSearch(current: string, changes: Record<string, string
  * With `stashCpf`, a full valid CPF is never put in the URL (INPUT-2): it goes to that server
  * action and the URL only says `?busca=cpf`.
  */
-export function FilterBar({ q, status, statuses, searchLabel, stashCpf, selects = [] }: { q: string; status: string; statuses: readonly SelectOption[]; searchLabel: string; stashCpf?: (cpf: string) => Promise<Result<{ busca: string }>>; selects?: readonly FilterSelect[] }) {
+export function FilterBar({ q, status, statuses, searchLabel, searchPlaceholder, stashCpf, selects = [] }: { q: string; status: string; statuses: readonly SelectOption[]; searchLabel: string; searchPlaceholder?: string; stashCpf?: (cpf: string) => Promise<Result<{ busca: string }>>; selects?: readonly FilterSelect[] }) {
   const router = useRouter();
   const pathname = usePathname();
   const [pending, startTransition] = useTransition();
@@ -83,13 +86,17 @@ export function FilterBar({ q, status, statuses, searchLabel, stashCpf, selects 
           clearTimeout(timer.current);
           timer.current = setTimeout(() => apply(value, values), TYPING_DELAY_MS);
         }}
+        placeholder={searchPlaceholder}
         leadingIcon={<Search />}
         className="min-w-56 flex-1"
       />
-      <SelectField name="status" label="Situação" value={values.status ?? ""} onChange={(value) => select("status", value)} options={[{ value: "", label: "Todas" }, ...statuses]} className="w-44" />
+      {/* Two columns on phones; in line on wider screens. */}
+      <div className="grid w-full grid-cols-2 gap-3 sm:flex sm:w-auto">
+      <SelectField name="status" label="Situação" value={values.status ?? ""} onChange={(value) => select("status", value)} options={[{ value: "", label: "Todas" }, ...statuses]} className="sm:w-44" />
       {selects.map((s) => (
-        <SelectField key={s.name} name={s.name} label={s.label} value={values[s.name] ?? ""} onChange={(value) => select(s.name, value)} options={s.options} className="w-44" />
+        <SelectField key={s.name} name={s.name} label={s.label} value={values[s.name] ?? ""} onChange={(value) => select(s.name, value)} options={s.options} className={cn("sm:w-44", s.className)} />
       ))}
+      </div>
       <p aria-live="polite" className="flex h-11 items-center gap-1.5 text-sm text-muted-foreground">
         {pending ? (
           <>
