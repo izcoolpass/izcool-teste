@@ -27,3 +27,9 @@ export { HealthBlock } from "./ui/health-block";
 export { NpsBlock } from "./ui/nps-block";
 export { ReportForm } from "./ui/report-form";
 export { PushBlock } from "./ui/push-block";
+
+// Painel summaries (home of the store owner and of the school/company)
+export { schoolPainelSummary, storePainelSummary, type SchoolPainelFacts, type SchoolPainelSummary, type SchoolQueueCounts, type StorePainelFacts, type StorePainelSummary } from "./application/painel-summary";
+export { schoolPainel, storePainel } from "./infrastructure/painel-summary-queries";
+export { SchoolPainelBlocks } from "./ui/painel-school";
+export { StorePainelBlocks } from "./ui/painel-store";

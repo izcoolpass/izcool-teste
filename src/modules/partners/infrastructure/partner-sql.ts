@@ -151,16 +151,18 @@ export async function changePartnershipSql(
   partnershipId: string,
   side: "school" | "partner",
   decide: (current: PartnershipStatusName) => PartnershipStatusName | null,
+  reason: string | null = null,
 ): Promise<PartnershipChange | "not_found" | "refused"> {
   const [row] = await tx.execute<{ status: PartnershipStatusName; school_id: string; partner_id: string }>(sql`
     select status::text as status, school_id, partner_id from app.partnerships where id = ${partnershipId} for update`);
   if (!row) return "not_found";
   const target = decide(row.status);
   if (!target) return "refused";
-  const updated = await tx.execute(sql`update app.partnerships set status = ${target}::app.partnership_status where id = ${partnershipId} returning id`);
+  // The guard keeps the reason only on a pause or an end; the notice to the other side is a trigger in this transaction.
+  const updated = await tx.execute(sql`update app.partnerships set status = ${target}::app.partnership_status, status_reason = ${reason} where id = ${partnershipId} returning id`);
   if (updated.length === 0) return "refused";
   // The audit scope guard lets a session name only schools it can read: the store names itself and carries the school in the payload.
   await audit(tx, "partnership.status", "partnership", partnershipId, row.partner_id, side === "school" ? row.school_id : null,
-    { status: row.status }, { status: target, school_id: row.school_id, by: side });
+    { status: row.status }, { status: target, school_id: row.school_id, by: side, reason });
   return { from: row.status, to: target };
 }

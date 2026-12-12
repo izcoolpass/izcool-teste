@@ -26,8 +26,8 @@ async function world(tx: Tx, options: { enabled?: boolean } = {}) {
   const w = await counterWorld(tx);
   if (options.enabled !== false) await tx`update app.partners set offline_counter_enabled = true where id = ${w.partner}`;
   const [link] = await tx<{ id: string }[]>`insert into app.counter_links (partner_id, code) values (${w.partner}, ${linkCode()}) returning id`;
-  const [dev] = await tx<{ id: string }[]>`insert into app.counter_devices (partner_id, link_id, token_digest) values (${w.partner}, ${link!.id}, ${hex64()}) returning id`;
-  for (const staff of [w.ana.id, w.bia.id]) await tx`insert into app.counter_device_staff (device_id, staff_id, partner_id) values (${dev!.id}, ${staff}, ${w.partner})`;
+  // D159: the device is released for the store (any of its active attendants works on it).
+  const [dev] = await tx<{ id: string }[]>`insert into app.counter_devices (partner_id, link_id, token_digest, store_enrolled_at) values (${w.partner}, ${link!.id}, ${hex64()}, now()) returning id`;
   const device: DeviceActor = { deviceId: dev!.id, linkId: link!.id, requestIp: null, partnerId: w.partner };
   return { ...w, device, ex: executorFor(tx) };
 }
@@ -245,13 +245,13 @@ describe("sync of a whole batch", () => {
       expect((await tx`select count(*)::int as n from app.offline_sync_receipts where partner_id = ${w.partner}`)[0]!.n).toBe(0);
     }));
 
-  it("an attendant revoked from the device refuses the whole batch (even with a valid token)", () =>
+  it("a device signed out (D159: store code regenerated) refuses the whole batch (even with a valid token)", () =>
     withRollback(async (tx) => {
       const w = await world(tx);
       const m = await card(tx, w.school);
       const b = await offer(tx, w);
       const { deps } = appDeps(tx);
-      await tx`update app.counter_device_staff set revoked_at = now() where device_id = ${w.device.deviceId} and staff_id = ${w.ana.id}`;
+      await tx`update app.counter_devices set revoked_at = now() where id = ${w.device.deviceId}`;
       expect(await syncOfflineUses(deps, w.device, batch(w, [use(w, m.member_code, b)]))).toMatchObject({ success: false, error: { code: "UNAUTHENTICATED" } });
       expect(await attemptsOf(tx, w)).toEqual([]);
     }));

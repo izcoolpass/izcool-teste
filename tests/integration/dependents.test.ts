@@ -82,7 +82,7 @@ describe("the switch (D144)", () => {
       const w = await world(tx);
       await tx`update app.school_settings set dependents_enabled = false where school_id = ${w.schoolA}`;
       expect((await request(tx, w.holder(w.student, w.holderAcc))).kind).toBe("not_enabled");
-      expect(await tx`select 1 from app.dependent_links`).toHaveLength(0);
+      expect(await tx`select 1 from app.dependent_links where school_id = ${w.schoolA}`).toHaveLength(0);
     }));
 });
 

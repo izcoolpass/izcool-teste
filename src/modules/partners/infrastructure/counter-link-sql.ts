@@ -1,13 +1,13 @@
 import { sql } from "drizzle-orm";
 import { DEVICE_TTL_DAYS } from "@/shared/domain/counter-access";
 import type { SqlExecutor } from "@/shared/infrastructure/db/executor";
-import type { CounterLinkView, StaffDeviceView } from "../application/read-models";
+import type { CounterDeviceView, CounterLinkView } from "../application/read-models";
 
 /**
  * D139 — the owner's writes on the counter link, as the OWNER's own session: RLS lets only the owner of
  * the store read or revoke its links, devices and enrolments; column grants keep the digests out of
- * reach. Each function runs inside the caller's transaction and writes its audit row there. Neither the
- * personal code nor its digest ever reaches the audit.
+ * reach. Each function runs inside the caller's transaction and writes its audit row there. No code or
+ * digest ever reaches the audit.
  */
 
 const audit = (tx: SqlExecutor, action: string, entity: string, entityId: string, partnerId: string, after: object | null) =>
@@ -36,24 +36,12 @@ export async function rotateLinkSql(tx: SqlExecutor, partnerId: string, accountI
   return row;
 }
 
-/** Sets the personal code and switches off every device of that attendant (the old code is gone, so are the places it opened). */
-export async function setAccessCodeSql(tx: SqlExecutor, partnerId: string, staffId: string, digest: string): Promise<"ok" | "not_found"> {
+/** D159 — switches ONE device of the store off: every attendant on it is out until someone types the store code again. */
+export async function revokeDeviceSql(tx: SqlExecutor, partnerId: string, deviceId: string): Promise<"ok" | "not_found"> {
   const updated = await tx.execute(sql`
-    update app.partner_staff set access_code_digest = ${digest}, access_code_set_at = now() where id = ${staffId} and partner_id = ${partnerId} returning id`);
+    update app.counter_devices set revoked_at = now() where id = ${deviceId} and partner_id = ${partnerId} and revoked_at is null returning id`);
   if (updated.length === 0) return "not_found";
-  const revoked = await tx.execute(sql`
-    update app.counter_device_staff set revoked_at = now() where staff_id = ${staffId} and partner_id = ${partnerId} and revoked_at is null returning device_id`);
-  await audit(tx, "staff.access_code_set", "partner_staff", staffId, partnerId, { devices_revoked: revoked.length });
-  return "ok";
-}
-
-/** Switches ONE device off for ONE attendant (the other attendants released on it keep working). */
-export async function revokeDeviceSql(tx: SqlExecutor, partnerId: string, staffId: string, deviceId: string): Promise<"ok" | "not_found"> {
-  const updated = await tx.execute(sql`
-    update app.counter_device_staff set revoked_at = now()
-     where device_id = ${deviceId} and staff_id = ${staffId} and partner_id = ${partnerId} and revoked_at is null returning device_id`);
-  if (updated.length === 0) return "not_found";
-  await audit(tx, "counter_device.staff_revoked", "counter_device", deviceId, partnerId, { staff_id: staffId });
+  await audit(tx, "counter_device.revoked", "counter_device", deviceId, partnerId, null);
   return "ok";
 }
 
@@ -69,13 +57,12 @@ export async function activeLinkSql(tx: SqlExecutor, partnerId: string): Promise
 
 const TTL = sql.raw(`interval '${DEVICE_TTL_DAYS} days'`);
 
-/** The devices still valid, one row per attendant and device: released-at and last use. */
-export async function staffDevicesSql(tx: SqlExecutor, partnerId: string): Promise<StaffDeviceView[]> {
-  const rows = await tx.execute<{ staff_id: string; device_id: string; label: string | null; enrolled_at: string; last_used_at: string }>(sql`
-    select e.staff_id, d.id as device_id, d.label, e.enrolled_at::text as enrolled_at, d.last_used_at::text as last_used_at
-      from app.counter_device_staff e join app.counter_devices d on d.id = e.device_id and d.partner_id = e.partner_id
-      join app.counter_links l on l.id = d.link_id and l.partner_id = d.partner_id and l.revoked_at is null
-     where e.partner_id = ${partnerId} and e.revoked_at is null and d.revoked_at is null and d.last_used_at > now() - ${TTL}
+/** D159 — the store's devices still valid: released with the store code, on the active link, used in the last days. */
+export async function storeDevicesSql(tx: SqlExecutor, partnerId: string): Promise<CounterDeviceView[]> {
+  const rows = await tx.execute<{ id: string; label: string | null; enrolled_at: string; last_used_at: string }>(sql`
+    select d.id, d.label, d.store_enrolled_at::text as enrolled_at, d.last_used_at::text as last_used_at
+      from app.counter_devices d join app.counter_links l on l.id = d.link_id and l.partner_id = d.partner_id and l.revoked_at is null
+     where d.partner_id = ${partnerId} and d.revoked_at is null and d.store_enrolled_at is not null and d.last_used_at > now() - ${TTL}
      order by d.last_used_at desc`);
-  return rows.map((r) => ({ staffId: r.staff_id, deviceId: r.device_id, label: r.label, enrolledAt: r.enrolled_at, lastUsedAt: r.last_used_at }));
+  return rows.map((r) => ({ deviceId: r.id, label: r.label, enrolledAt: r.enrolled_at, lastUsedAt: r.last_used_at }));
 }

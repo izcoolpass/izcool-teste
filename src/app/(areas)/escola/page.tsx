@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { requireActor, type Actor } from "@/modules/identity";
-import { schoolPendingWork } from "@/modules/membership";
-import { SchoolChecklist, SchoolNumbers, SchoolQueues, schoolHome, schoolOnboarding, settingsActor, type SchoolHomeFacts } from "@/modules/tenancy";
+import { schoolPainel, SchoolPainelBlocks } from "@/modules/statistics";
+import { SchoolChecklist, SchoolQueues, schoolHome, schoolOnboarding, settingsActor, type SchoolHomeFacts } from "@/modules/tenancy";
 import { clientTerms, type ClientTerms } from "@/shared/domain/client-terms";
 import { log } from "@/shared/infrastructure/logger";
 import { Alert } from "@/shared/ui/alert";
@@ -33,15 +33,17 @@ async function Checklist({ facts, isCoordinator, t }: { facts: Promise<SchoolHom
   return f ? <SchoolChecklist onboarding={schoolOnboarding(f, { isCoordinator }, t)} terms={t} /> : null;
 }
 
-async function Queues({ actor, isCoordinator }: { actor: Actor; isCoordinator: boolean }) {
-  const work = await orNull(schoolPendingWork(actor), "queues");
-  if (!work) return <Unavailable what="as filas" />;
-  return <SchoolQueues photos={work.photos} changeRequests={work.changeRequests} offersToReview={isCoordinator ? work.offersToReview : null} dependentRequests={work.dependentRequests} />;
-}
-
-async function Numbers({ facts, t }: { facts: Promise<SchoolHomeFacts | null>; t: ClientTerms }) {
-  const f = await facts;
-  return f ? <SchoolNumbers activeMembers={f.activeMembers} activated={f.activated} uses30d={f.uses30d} savings30d={f.savings30d} terms={t} /> : <Unavailable what={`os números da ${t.org}`} />;
+/** Queues first (what waits), then the numbers; every block opens the page with the full data. */
+async function Painel({ actor, t }: { actor: Actor; t: ClientTerms }) {
+  const summary = await orNull(schoolPainel(actor), "painel");
+  if (!summary) return <Unavailable what={`o resumo da ${t.org}`} />;
+  const q = summary.queues;
+  return (
+    <>
+      <SchoolQueues photos={q.photos.count} changeRequests={q.changeRequests.count} offersToReview={q.offersToReview?.count ?? null} dependentRequests={q.dependentRequests.count} />
+      <SchoolPainelBlocks summary={summary} terms={t} />
+    </>
+  );
 }
 
 const tiles = (count: number) => (
@@ -59,22 +61,19 @@ export default async function SchoolHome() {
   const actor = await requireActor("escola");
   const { isCoordinator } = settingsActor(actor);
   const t = clientTerms(actor.profile.clientKind);
-  // One read feeds the checklist and the numbers; started here, awaited inside the boundaries.
-  const facts = orNull(schoolHome(actor), "numbers");
+  // The checklist's read; started here, awaited inside its boundary.
+  const facts = orNull(schoolHome(actor), "checklist");
   return (
     <AreaHome
       actor={actor}
-      description="Acompanhe as filas que esperam por você e o uso da carteirinha."
+      description="O que espera por você e o resumo do mês. Cada número abre a página completa."
       top={
         <>
           <Suspense fallback={<Skeleton className="h-64 w-full rounded-card" />}>
             <Checklist facts={facts} isCoordinator={isCoordinator} t={t} />
           </Suspense>
-          <Suspense fallback={tiles(isCoordinator ? 3 : 2)}>
-            <Queues actor={actor} isCoordinator={isCoordinator} />
-          </Suspense>
-          <Suspense fallback={tiles(4)}>
-            <Numbers facts={facts} t={t} />
+          <Suspense fallback={<>{tiles(isCoordinator ? 4 : 3)}{tiles(3)}</>}>
+            <Painel actor={actor} t={t} />
           </Suspense>
         </>
       }

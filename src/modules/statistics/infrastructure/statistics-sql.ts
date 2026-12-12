@@ -94,12 +94,14 @@ async function pausesSql(tx: SqlExecutor, w: Win, scope: StatisticsScope | null)
     // A pause closes when the next change leaves 'paused'; its length is the gap to the row that opened it.
     tx.execute(sql`
       with t as (
-        select h.status, h.previous, h.changed_at,
+        select h.status, h.previous, h.changed_at, h.side,
                lag(h.status) over w as prev_status, lag(h.changed_at) over w as prev_at
           from app.partnership_status_history h
          where h.partnership_id is not null and ${scoped(scope, sql`h.school_id`, sql`h.partner_id`)}
         window w as (partition by h.partnership_id order by h.changed_at))
-      select (count(*) filter (where previous = 'paused' and status = 'active'))::int as resumed,
+      select (count(*) filter (where previous = 'active' and status = 'paused'))::int as started,
+             (count(*) filter (where previous = 'active' and status = 'paused' and side = 'partner'))::int as started_by_store,
+             (count(*) filter (where previous = 'paused' and status = 'active'))::int as resumed,
              extract(epoch from avg(changed_at - prev_at) filter (where prev_status = 'paused' and status <> 'paused'))::float8 as avg_seconds
         from t where ${inCurrent(sql`changed_at`, w)}`),
     tx.execute(sql`
@@ -111,22 +113,23 @@ async function pausesSql(tx: SqlExecutor, w: Win, scope: StatisticsScope | null)
     tx.execute(sql`
       select count(*)::int as paused from app.partners p
        where p.status = 'paused' and ${scope ? sql`exists (select 1 from app.partnerships ps where ps.partner_id = p.id and ${ps})` : sql`true`}`),
-    tx.execute<{ id: string; store: string; school: string; since: string }>(sql`
-      select ps.id, p.trade_name as store, s.name as school,
-             to_char(coalesce((select max(h.changed_at) from app.partnership_status_history h where h.partnership_id = ps.id and h.status = 'paused'), ps.updated_at)
-                     at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') as since
+    tx.execute<{ id: string; store: string; school: string; since: string; changed_by: StatisticsData["pauses"]["pausedNow"][number]["by"]; reason: string | null }>(sql`
+      select ps.id, p.trade_name as store, s.name as school, ps.status_changed_by as changed_by, ps.status_reason as reason,
+             to_char(ps.status_changed_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') as since
         from app.partnerships ps join app.partners p on p.id = ps.partner_id join app.schools s on s.id = ps.school_id
        where ps.status = 'paused' and ${ps}
-       order by since, p.trade_name limit 10`),
+       order by ps.status_changed_at, p.trade_name limit 10`),
   ]);
   const avg = closed[0]?.avg_seconds;
   return {
+    started: n(closed[0]?.started),
+    startedByStore: n(closed[0]?.started_by_store),
     resumed: n(closed[0]?.resumed),
     avgPauseSeconds: avg === null || avg === undefined ? null : Number(avg),
     pausedEverywhere: n(coverage[0]?.everywhere),
     pausedSomewhere: n(coverage[0]?.somewhere),
     storesPausedByAdmin: n(admin[0]?.paused),
-    pausedNow: now.map((r) => ({ id: r.id, store: r.store, school: r.school, since: r.since })),
+    pausedNow: now.map((r) => ({ id: r.id, store: r.store, school: r.school, since: r.since, by: r.changed_by, reason: r.reason })),
   };
 }
 

@@ -3,6 +3,7 @@ import { sql } from "drizzle-orm";
 import { executorOf } from "@/shared/infrastructure/db/executor";
 import { withUserTransaction, type SessionIdentity } from "@/shared/infrastructure/db/session";
 import type { NotificationStore, SendOutcome, Viewer } from "../application/ports";
+import { visibleTo } from "./notification-queries";
 
 const identity = (v: Viewer): SessionIdentity => ({ accountId: v.accountId, requestIp: v.requestIp ?? undefined });
 
@@ -14,7 +15,9 @@ const identity = (v: Viewer): SessionIdentity => ({ accountId: v.accountId, requ
 export const notificationStore: NotificationStore = {
   markRead: (viewer, id) =>
     withUserTransaction(identity(viewer), async (tx) => {
-      const [row] = await executorOf(tx).execute<{ n: number }>(sql`select app.mark_notifications_read(${id === null ? sql`null::uuid[]` : sql`array[${id}]::uuid[]`}) as n`);
+      const ids = id !== null ? sql`array[${id}]::uuid[]`
+        : viewer.inbox ? sql`array(select n.id from app.notifications n where ${visibleTo(viewer.inbox)} and n.read_at is null)` : sql`null::uuid[]`;
+      const [row] = await executorOf(tx).execute<{ n: number }>(sql`select app.mark_notifications_read(${ids}) as n`);
       return Number(row?.n ?? 0);
     }),
 

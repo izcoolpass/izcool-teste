@@ -135,9 +135,29 @@ export type MemberInput = z.output<ReturnType<typeof memberInput>>;
 
 export const PAGE_SIZE = 20;
 
+/** Sortable columns of the members list (URL `ordem`); "detalhe" is course · class or job · department. */
+export const MEMBER_SORT_KEYS = ["nome", "carteirinha", "detalhe", "foto", "acesso", "situacao"] as const;
+export type MemberSortKey = (typeof MEMBER_SORT_KEYS)[number];
+export const SORT_DIRECTIONS = ["asc", "desc"] as const;
+
+/** URL `foto`, in the order the "foto" column sorts ascending. */
+export const PHOTO_FILTERS = ["ausente", "pendente", "aprovada", "recusada"] as const;
+export type PhotoFilter = (typeof PHOTO_FILTERS)[number];
+export const PHOTO_FILTER_LABEL: Record<PhotoFilter, string> = { ausente: "Sem foto", pendente: "Foto em análise", aprovada: "Foto aprovada", recusada: "Foto reprovada" };
+
+/** URL `acesso`: whether the member already activated an account. */
+export const ACCESS_FILTERS = ["ativado", "nao_ativado"] as const;
+export type AccessFilter = (typeof ACCESS_FILTERS)[number];
+export const ACCESS_FILTER_LABEL: Record<AccessFilter, string> = { ativado: "Acesso ativado", nao_ativado: "Acesso não ativado" };
+
 export const listMembersQuery = z.object({
   q: z.string().trim().max(80).default(""),
   status: z.union([z.enum(MEMBER_STATUSES), z.literal("")]).default(""),
   page: z.coerce.number().int().min(1).max(10_000).default(1),
+  // A hand-edited or stale link falls back to the default instead of failing the page.
+  ordem: z.enum(MEMBER_SORT_KEYS).catch("nome"),
+  sentido: z.enum(SORT_DIRECTIONS).catch("asc"),
+  foto: z.union([z.enum(PHOTO_FILTERS), z.literal("")]).catch(""),
+  acesso: z.union([z.enum(ACCESS_FILTERS), z.literal("")]).catch(""),
 });
 export type ListMembersQuery = z.output<typeof listMembersQuery>;

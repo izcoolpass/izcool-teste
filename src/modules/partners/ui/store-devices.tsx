@@ -7,24 +7,23 @@ import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { formatDateTimeShort } from "@/shared/ui/format";
 import { FormError, type FormState } from "@/shared/ui/form-status";
 import { toast } from "@/shared/ui/toast-store";
-import type { StaffDeviceView, StaffView } from "../application/read-models";
+import type { CounterDeviceView } from "../application/read-models";
 
 type Action = (state: FormState, data: FormData) => Promise<FormState>;
 
-function DeviceRow({ staff, device, action }: { staff: StaffView; device: StaffDeviceView; action: Action }) {
+function DeviceRow({ device, action }: { device: CounterDeviceView; action: Action }) {
   const [confirming, setConfirming] = useState(false);
   const [, startTransition] = useTransition();
   const [state, run, pending] = useActionState(async (previous: FormState, data: FormData) => {
     const result = await action(previous, data);
     if (result?.success) {
       setConfirming(false);
-      toast.success("Aparelho desligado.");
+      toast.success("Aparelho desconectado.");
     }
     return result;
   }, null);
   const send = () => {
     const data = new FormData();
-    data.set("staffId", staff.id);
     data.set("deviceId", device.deviceId);
     startTransition(() => run(data));
   };
@@ -35,34 +34,34 @@ function DeviceRow({ staff, device, action }: { staff: StaffView; device: StaffD
         <span className="font-semibold">{name}</span>
         <span className="text-muted-foreground"> · liberado em {formatDateTimeShort(device.enrolledAt)} · último uso {formatDateTimeShort(device.lastUsedAt)}</span>
       </p>
-      <Button variant="danger-ghost" size="sm" onPress={() => setConfirming(true)}>Desligar<span className="sr-only"> {name} de {staff.displayName}</span></Button>
+      <Button variant="danger-ghost" size="sm" onPress={() => setConfirming(true)}>Desconectar<span className="sr-only"> {name}</span></Button>
       <ConfirmDialog
         isOpen={confirming}
         onOpenChange={setConfirming}
-        title={`Desligar ${name}?`}
-        description={`${staff.displayName} sai do balcão neste aparelho e precisa digitar o código de atendente para entrar de novo. Os outros atendentes deste aparelho continuam entrando.`}
-        confirmLabel="Desligar aparelho"
+        title={`Desconectar ${name}?`}
+        description="Ninguém abre turno neste aparelho até alguém digitar o código da loja nele de novo. Os outros aparelhos continuam funcionando."
+        confirmLabel="Desconectar aparelho"
         pending={pending}
         onConfirm={send}
       >
-        <FormError state={state} title="Não foi possível desligar" />
+        <FormError state={state} title="Não foi possível desconectar" />
       </ConfirmDialog>
     </li>
   );
 }
 
-/** D139 — the devices released for one attendant ("2 aparelhos"), each with a "Desligar". Nothing renders without devices. */
-export function StaffDevices({ staff, devices, revoke }: { staff: StaffView; devices: readonly StaffDeviceView[]; revoke: Action }) {
-  if (devices.length === 0) return null;
+/** D159 — the devices released with the store code, each with a "Desconectar". */
+export function StoreDevices({ devices, revoke }: { devices: readonly CounterDeviceView[]; revoke: Action }) {
+  if (devices.length === 0) return <p className="text-body-md text-muted-foreground">Nenhum aparelho liberado no momento.</p>;
   return (
     <details className="w-full text-body-md">
       <summary className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-brand-text">
         <MonitorSmartphone aria-hidden className="size-4" />
-        {devices.length === 1 ? "1 aparelho" : `${devices.length} aparelhos`}
+        {devices.length === 1 ? "1 aparelho liberado" : `${devices.length} aparelhos liberados`}
       </summary>
       <ul className="flex flex-col divide-y divide-border">
         {devices.map((d) => (
-          <DeviceRow key={d.deviceId} staff={staff} device={d} action={revoke} />
+          <DeviceRow key={d.deviceId} device={d} action={revoke} />
         ))}
       </ul>
     </details>

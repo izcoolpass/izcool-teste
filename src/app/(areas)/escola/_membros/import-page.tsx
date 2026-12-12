@@ -8,7 +8,7 @@ import { BackLink, PageHeader } from "@/shared/ui/navigation";
 import { importMembersAction } from "../actions";
 import { memberArea } from "./copy";
 
-/** Stitch 12 — CSV import with a mandatory preview (US3.3), plus the latest recorded imports. */
+/** Stitch 12 — CSV import with a mandatory review (US3.3), plus the latest recorded imports. */
 export async function ImportMembersPage({ kind }: { kind: RegistrableKind }) {
   const actor = await requireActor("escola");
   const { schoolId } = membershipActor(actor);
@@ -21,7 +21,7 @@ export async function ImportMembersPage({ kind }: { kind: RegistrableKind }) {
       <BackLink href={copy.base}>{copy.title}</BackLink>
       <PageHeader
         title={`Importar ${copy.title.toLowerCase()}`}
-        description={kind === "student" ? `Até 5.000 ${t.students} por arquivo. Você sempre vê a prévia antes de gravar.` : `Até 1.000 ${t.employees} por arquivo. Quem sai é desligado na ficha, um de cada vez.`}
+        description={kind === "student" ? `Até 5.000 ${t.students} por arquivo. Você sempre revisa o que vai mudar antes de gravar.` : `Até 1.000 ${t.employees} por arquivo. Quem sai é desligado na ficha, um de cada vez.`}
       />
       <ImportWizard kind={kind} action={importMembersAction} templateHref={`${copy.base}/importar/modelo` as Route} suspendedHref={`${copy.base}?status=suspended` as Route} listHref={copy.base as Route} terms={t} />
       {history.length > 0 ? (

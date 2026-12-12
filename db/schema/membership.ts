@@ -198,3 +198,21 @@ export const guardianRequests = app.table("guardian_requests", {
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 });
+
+/** D160 — a holder asks to free a slot still locked after a removal. Written only on the privileged connection. */
+export const dependentSlotRequests = app.table("dependent_slot_requests", {
+  id: uuid().primaryKey().defaultRandom(),
+  schoolId: uuid().notNull(),
+  slotId: uuid().notNull(),
+  holderMemberId: uuid().notNull(),
+  removedMemberId: uuid().notNull(),
+  lockUntil: timestamp({ withTimezone: true }).notNull(),
+  reason: text().notNull(),
+  /** pending · approved · rejected (CHECK in the database). */
+  status: text().notNull().default("pending"),
+  decisionReason: text(),
+  requestedBy: uuid(),
+  decidedBy: uuid(),
+  decidedAt: timestamp({ withTimezone: true }),
+  createdAt: createdAt(),
+});

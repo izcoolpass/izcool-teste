@@ -1,7 +1,7 @@
 import { RATE_LIMITS } from "@/modules/security";
 import { DEMO_EMAIL_ONLY, isDemoEmail } from "@/shared/domain/demo";
 import { fail, failFromZod, ok, type Result } from "@/shared/kernel/result";
-import { inviteStoreInput, partnershipActionInput, transitionFor, type Side } from "../domain/invite";
+import { inviteStoreInput, partnershipActionInput, transitionFor, type PARTNERSHIP_ACTIONS, type Side } from "../domain/invite";
 import { coordinatorOf, overBudget } from "./guards";
 import type { PartnerActor, PartnersDeps, PartnershipStatusName, SchoolPartnersActor } from "./ports";
 
@@ -42,22 +42,23 @@ export async function inviteStore(deps: PartnersDeps, actor: SchoolPartnersActor
   return ok(INVITED);
 }
 
-const ACTION_NOUN: Record<(typeof partnershipActionInput.shape.action.options)[number], string> = {
+const ACTION_NOUN: Record<(typeof PARTNERSHIP_ACTIONS)[number], string> = {
   accept: "aceitar", pause: "pausar", resume: "retomar", end: "encerrar",
 };
 
 /**
  * US6.2 — accept, pause, resume or end a parceria. `side` is decided by the profile, never by the
  * form: the store may only accept or pause; resuming and ending belong to the school. The DB guard
- * enforces the same table for this actor and sets the start and end times.
+ * enforces the same table for this actor and sets the start and end times. Pausing and ending need a
+ * reason (D142): in the same transaction a trigger tells the other side in its inbox, with the reason.
  */
 async function changePartnership(deps: PartnersDeps, actor: { accountId: string; requestIp: string | null }, side: Side, raw: Record<string, string>): Promise<Result<{ status: PartnershipStatusName }>> {
   const blocked = await overBudget(deps, "partnership_change", [{ rule: RATE_LIMITS.partnershipChangeAccount, key: actor.accountId }], actor);
   if (blocked) return blocked;
   const parsed = partnershipActionInput.safeParse(raw);
   if (!parsed.success) return failFromZod(parsed.error);
-  const { partnershipId, action } = parsed.data;
-  const outcome = await deps.partnerships.change(actor, partnershipId, side, (current) => transitionFor(side, current, action));
+  const { partnershipId, action, reason } = parsed.data;
+  const outcome = await deps.partnerships.change(actor, partnershipId, side, (current) => transitionFor(side, current, action), reason);
   if (outcome === "not_found") return fail("NOT_FOUND");
   if (outcome === "refused") return fail("PRECONDITION_FAILED", { message: `Não é possível ${ACTION_NOUN[action]} esta parceria agora.` });
   return ok({ status: outcome.to });

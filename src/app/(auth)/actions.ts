@@ -23,7 +23,7 @@ import {
   type FormState,
 } from "@/modules/identity";
 import { counterDeps, endShift } from "@/modules/counter";
-import { accountDeletionDeps, confirmAccountDeletion, requestAccountDeletionCode } from "@/modules/membership";
+import { accountClosureDeps, accountDeletionDeps, confirmAccountDeletion, requestAccountClosure, requestAccountDeletionCode } from "@/modules/membership";
 import { AREAS } from "@/shared/domain/access";
 import { serverEnv } from "@/shared/infrastructure/env";
 import { currentHostKind } from "@/shared/infrastructure/http/current-host";
@@ -165,4 +165,19 @@ export async function confirmAccountDeletionAction(_: FormState, data: FormData)
   if (!result.success) return result;
   await endShift(counterDeps());
   redirect("/login?motivo=conta-excluida");
+}
+
+/** D161 — a staff account (D148 refuses it) asks the team to close it; one e-mail to support and the alert list. */
+export async function requestAccountClosureAction(_: FormState, data: FormData): Promise<FormState> {
+  const actor = await requireActor(AREAS);
+  const result = await requestAccountClosure(accountClosureDeps(), { accountId: actor.accountId, requestIp: actor.requestIp }, {
+    contactName: formText(data, "contactName"),
+    contactEmail: formText(data, "contactEmail"),
+    contactPhone: formText(data, "contactPhone"),
+    bestTime: formText(data, "bestTime"),
+    message: formText(data, "message"),
+  });
+  if (!result.success) return result;
+  revalidatePath("/", "layout"); // every area has its own account page (the request date shows there)
+  return ok(result.data);
 }

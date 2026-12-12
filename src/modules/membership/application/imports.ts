@@ -192,7 +192,7 @@ export async function applyImport(deps: MembershipDeps, actor: MembershipActor, 
   const signed = deps.tokens.verify(request.token);
   const expiresAt = Number(signed?.slice(signed.lastIndexOf("|") + 1));
   if (!signed || signed.slice(0, signed.lastIndexOf("|")) !== fingerprint || !(expiresAt > deps.now())) {
-    return fail("PRECONDITION_FAILED", { message: "Confira a prévia deste arquivo antes de importar. Se você trocou o arquivo ou passou mais de 30 minutos, gere a prévia de novo." });
+    return fail("PRECONDITION_FAILED", { message: "Confira a revisão deste arquivo antes de importar. Se você trocou o arquivo ou passou mais de 30 minutos, faça a revisão de novo." });
   }
 
   const sealed = new Map(read.rows.map((r) => [r.digest, deps.cpf.seal(r.input.cpf)]));
@@ -201,8 +201,8 @@ export async function applyImport(deps: MembershipDeps, actor: MembershipActor, 
   if (!jobId) {
     return fail("PRECONDITION_FAILED", {
       message: plan.blocked === "over_limit" ? "A importação passaria do limite de membros do plano. Nada foi gravado."
-        : plan.blocked === "errors_in_full_sync" ? "A sincronização total não roda com erros na planilha. Corrija as linhas e gere a prévia de novo. Nada foi gravado."
-        : "Os cadastros mudaram desde a prévia e não há mais nada a importar. Nada foi gravado.",
+        : plan.blocked === "errors_in_full_sync" ? "A sincronização total não roda com erros na planilha. Corrija as linhas e faça a revisão de novo. Nada foi gravado."
+        : "Os cadastros mudaram desde a revisão e não há mais nada a importar. Nada foi gravado.",
     });
   }
   // The store re-plans without the reading step, so the warnings found there are added back.

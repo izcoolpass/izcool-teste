@@ -17,7 +17,7 @@ export function memberArea(kind: RegistrableKind, t: ClientTerms): MemberAreaCop
     title: student ? t.Students : t.Employees,
     singular,
     newLabel: `Cadastrar ${singular}`,
-    search: "Buscar por nome, código da carteirinha ou CPF completo",
+    search: student ? "Buscar por nome, carteirinha, curso, turma ou CPF completo" : "Buscar por nome, carteirinha, cargo, setor ou CPF completo",
     detailHeader: student ? "Curso · turma" : "Cargo · setor",
   };
 }

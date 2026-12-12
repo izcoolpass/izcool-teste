@@ -1,7 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { enableDeps, setDependentsEnabled, dependentsPlatformActor } from "@/modules/dependents";
+import {
+  decideSlotRelease, dependentDeps, enableDeps, removeDependentAsPlatform, setDependentsEnabled, setSlotRequestsEnabled, dependentsPlatformActor, slotDeciderActor, slotRequestDeps,
+} from "@/modules/dependents";
 import { requireActor, type FormState } from "@/modules/identity";
 import { adminEditMember, memberEditDeps, platformActor } from "@/modules/membership";
 import { adminEditSchool, schoolEditDeps, tenancyActor } from "@/modules/tenancy";
@@ -18,7 +20,7 @@ export async function adminEditMemberAction(_: FormState, data: FormData): Promi
   return result;
 }
 
-const SCHOOL_EDIT_FIELDS = ["schoolId", "name", "city", "state", "planId", "networkId", "whatsapp", "memberLimit", "slug", "memberCodePrefix", "reason"] as const;
+const SCHOOL_EDIT_FIELDS = ["schoolId", "kind", "name", "city", "state", "planId", "networkId", "whatsapp", "memberLimit", "slug", "memberCodePrefix", "reason"] as const;
 
 /** D133 - the super admin edits a school as support; the reason is mandatory and audited with the changed fields. */
 export async function adminEditSchoolAction(_: FormState, data: FormData): Promise<FormState> {
@@ -34,5 +36,29 @@ export async function setDependentsEnabledAction(_: FormState, data: FormData): 
   const schoolId = formText(data, "schoolId");
   const result = await setDependentsEnabled(enableDeps(), actor, formTexts(data, ["schoolId", "enabled", "reason"]));
   if (result.success) revalidatePath(`/admin/escolas/${schoolId}`, "layout");
+  return result;
+}
+
+/** D160 - the super admin removes a dependent of the institution as support; the reason is mandatory and audited, the holder is told. */
+export async function removeDependentAsPlatformAction(_: FormState, data: FormData): Promise<FormState> {
+  const actor = dependentsPlatformActor(await requireActor("admin"));
+  const result = await removeDependentAsPlatform(dependentDeps(), actor, formTexts(data, ["schoolId", "memberId", "reason"]));
+  if (result.success) revalidatePath(`/admin/escolas/${formText(data, "schoolId")}`, "layout");
+  return result;
+}
+
+/** D160 - the super admin decides a request to free a locked slot of the institution. */
+export async function decideSlotReleaseAsPlatformAction(_: FormState, data: FormData): Promise<FormState> {
+  const actor = slotDeciderActor(await requireActor("admin"));
+  const result = await decideSlotRelease(slotRequestDeps(), actor, formTexts(data, ["schoolId", "requestId", "decision", "reason"]));
+  if (result.success) revalidatePath(`/admin/escolas/${formText(data, "schoolId")}`, "layout");
+  return result;
+}
+
+/** D160 - the super admin turns the slot release form on or off for one institution; the reason is mandatory and audited. */
+export async function setSlotRequestsEnabledAsPlatformAction(_: FormState, data: FormData): Promise<FormState> {
+  const actor = slotDeciderActor(await requireActor("admin"));
+  const result = await setSlotRequestsEnabled(slotRequestDeps(), actor, formTexts(data, ["schoolId", "enabled", "reason"]));
+  if (result.success) revalidatePath(`/admin/escolas/${formText(data, "schoolId")}`, "layout");
   return result;
 }

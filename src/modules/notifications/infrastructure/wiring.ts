@@ -1,6 +1,7 @@
 import "server-only";
 import type { Actor } from "@/modules/identity";
 import { rateLimiter } from "@/modules/security";
+import { inboxScope, type InboxScope } from "../domain/notification";
 import type { PlatformNoticeDeps } from "../application/platform-ports";
 import type { NoticeActor, NotificationDeps, Viewer } from "../application/ports";
 import { notificationStore } from "./notification-store";
@@ -15,7 +16,12 @@ export function platformNoticeDeps(): PlatformNoticeDeps {
 }
 
 export function viewerOf(actor: Actor): Viewer {
-  return { accountId: actor.accountId, requestIp: actor.requestIp };
+  return { accountId: actor.accountId, requestIp: actor.requestIp, inbox: inboxScopeOf(actor) };
+}
+
+/** The notices the actor's ACTIVE profile sees (inbox, bell, "Marcar todas como lidas"). */
+export function inboxScopeOf(actor: Actor): InboxScope {
+  return inboxScope(actor.accountId, actor.profile);
 }
 
 /** Coordination (RH) writes; secretaria reads. Any other profile has no school here and every use case refuses it. */

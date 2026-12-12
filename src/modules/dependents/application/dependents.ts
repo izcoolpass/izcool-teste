@@ -3,8 +3,8 @@ import { formatWait, RATE_LIMITS, type RateRule } from "@/modules/security";
 import { clientTerms, type ClientTerms } from "@/shared/domain/client-terms";
 import { DEMO_EMAIL_ONLY, isDemoEmail } from "@/shared/domain/demo";
 import { fail, failFromZod, ok, type Result } from "@/shared/kernel/result";
-import { decideDependentInput, inviteDependentInput, reactivateDependentInput, removeDependentInput, requestDependentInput } from "../domain/dependent";
-import type { ApproveOutcome, DependentDeps, DependentLogin, HolderActor, InviteOutcome, ReactivateOutcome, ScopedHolder, ScopedStaff, StaffActor } from "./ports";
+import { decideDependentInput, inviteDependentInput, platformRemoveDependentInput, reactivateDependentInput, removeDependentInput, requestDependentInput } from "../domain/dependent";
+import type { ApproveOutcome, DependentDeps, DependentLogin, HolderActor, InviteOutcome, PlatformActor, ReactivateOutcome, ScopedHolder, ScopedStaff, StaffActor } from "./ports";
 
 const GONE = "Este pedido não está mais aguardando.";
 const OWN_FAMILY = "Você não decide pedidos que envolvem a sua própria família. Peça a outra pessoa da equipe.";
@@ -87,7 +87,9 @@ export async function requestDependent(deps: DependentDeps, actor: HolderActor, 
       // "This CPF is taken" is an answer about a person: it spends the probe budget, which fails closed.
       const probe = await throttle(deps, holder, PROBE_RULES, "cpf_probe", { failClosed: true });
       if (probe) return probe;
-      const message = outcome.kind === "cpf_holder" ? `Este CPF já tem carteirinha própria nesta ${t.org}.` : `Este CPF já é dependente nesta ${t.org}.`;
+      const message = outcome.kind === "cpf_holder"
+        ? `Este CPF já tem carteirinha própria nesta ${t.org}. Confira o número digitado; se estiver certo, essa pessoa já tem carteirinha aqui e ${t.theAdmin} pode explicar.`
+        : `Este CPF já é dependente nesta ${t.org}. Confira o número digitado; se estiver certo, essa pessoa já é dependente de alguém aqui e ${t.theAdmin} pode explicar.`;
       return fail("CONFLICT", { message, fields: { cpf: [message] } });
     }
   }
@@ -259,3 +261,19 @@ async function remove(deps: DependentDeps, by: { holder: HolderActor } | { staff
 
 export const removeOwnDependent = (deps: DependentDeps, actor: HolderActor, raw: Record<string, string>) => remove(deps, { holder: actor }, raw);
 export const removeDependentAsStaff = (deps: DependentDeps, actor: StaffActor, raw: Record<string, string>) => remove(deps, { staff: actor }, raw);
+
+/** D160 — the super admin removes a dependent of any institution as support (reason of 10 or more characters, D99 applies). The holder and the dependent's login are told. */
+export async function removeDependentAsPlatform(deps: DependentDeps, actor: PlatformActor, raw: Record<string, string>): Promise<Result<{ removed: true }>> {
+  if (!actor.isSuperAdmin) return fail("FORBIDDEN");
+  const parsed = platformRemoveDependentInput.safeParse(raw);
+  if (!parsed.success) return failFromZod(parsed.error);
+  const { schoolId, memberId, reason } = parsed.data;
+  const verdict = await deps.limiter.hit([{ rule: RATE_LIMITS.supportActionAdmin, key: actor.accountId }]);
+  if (!verdict.allowed) {
+    return fail("RATE_LIMITED", { message: `Muitas operações seguidas. Aguarde ${formatWait(verdict.retryAfterSeconds)} e tente de novo.`, retryAfterSeconds: verdict.retryAfterSeconds });
+  }
+  const outcome = await deps.store.remove({ by: "platform", staff: { accountId: actor.accountId, requestIp: actor.requestIp, schoolId } }, memberId, reason);
+  if (outcome === "not_found") return fail("NOT_FOUND", { message: "Este dependente não está mais ativo." });
+  if (outcome === "own_household") return fail("FORBIDDEN", { message: OWN_FAMILY });
+  return ok({ removed: true });
+}

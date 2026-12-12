@@ -1,12 +1,12 @@
 import type { Metadata, Route } from "next";
 import { notFound } from "next/navigation";
 import { z } from "zod";
-import { dependentsEnabledOf, DependentsSwitch } from "@/modules/dependents";
+import { dependentsEnabledOf, DependentsSwitch, slotRequestsEnabledOf, SlotRequestsSwitch } from "@/modules/dependents";
 import { requireActor } from "@/modules/identity";
 import { SchoolEditForm, schoolEditStore } from "@/modules/tenancy";
 import { Card, CardHeader } from "@/shared/ui/card";
 import { BackLink, PageHeader } from "@/shared/ui/navigation";
-import { adminEditSchoolAction, setDependentsEnabledAction } from "../../actions";
+import { adminEditSchoolAction, setDependentsEnabledAction, setSlotRequestsEnabledAsPlatformAction } from "../../actions";
 
 export const metadata: Metadata = { title: "Editar instituição" };
 
@@ -17,7 +17,8 @@ export default async function AdminEditSchoolPage({ params }: PageProps<"/admin/
   if (!id.success) notFound();
   const school = await schoolEditStore.view({ accountId: actor.accountId }, id.data);
   if (!school) notFound();
-  const dependents = await dependentsEnabledOf({ accountId: actor.accountId }, school.id);
+  const viewer = { accountId: actor.accountId };
+  const [dependents, slotRequests] = await Promise.all([dependentsEnabledOf(viewer, school.id), slotRequestsEnabledOf(viewer, school.id)]);
   const doneHref = `/admin/escolas/${school.id}` as Route;
 
   return (
@@ -32,6 +33,16 @@ export default async function AdminEditSchoolPage({ params }: PageProps<"/admin/
           description={`Hoje estão ${dependents ? "liberados" : "desligados"}. Só a administração liga: cada vaga pode virar cobrança. A mudança fica no histórico, com o motivo.`}
         />
         <DependentsSwitch schoolId={school.id} enabled={dependents} action={setDependentsEnabledAction} />
+      </Card>
+      <Card aria-labelledby="pedidos-vaga">
+        <CardHeader
+          id="pedidos-vaga"
+          title="Pedidos para liberar vaga"
+          description="Com a opção ligada, o titular pode pedir uma vez por trava, 30 dias depois de uma remoção, que a vaga travada seja liberada antes do fim dos 6 meses. A coordenação ou o RH da instituição também pode ligar e desligar."
+        />
+        <div className="mt-4">
+          <SlotRequestsSwitch schoolId={school.id} enabled={slotRequests} action={setSlotRequestsEnabledAsPlatformAction} />
+        </div>
       </Card>
     </div>
   );

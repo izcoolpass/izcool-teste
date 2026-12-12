@@ -24,16 +24,16 @@ export const STORE_HOURLY_LIMIT = 600;
 
 
 /**
- * D139 — the device must be valid right now: not revoked, used in the last 30 days, on an ACTIVE link, with
- * a live enrolment for this attendant. Joined to the attendant query, so one statement answers all of it.
+ * D139/D159 — the device must be valid right now: not revoked, used in the last 30 days, on an ACTIVE link, and
+ * released for the STORE with its activation code (any active attendant of the store then works on it). Joined to
+ * the attendant query, so one statement answers all of it.
  */
 const onDevice = (deviceId: string | null) =>
   deviceId === null
     ? sql``
     : sql`
-      join app.counter_devices d on d.id = ${deviceId} and d.partner_id = ps.partner_id and d.revoked_at is null and d.last_used_at > now() - ${DEVICE_TTL}
-      join app.counter_links l on l.id = d.link_id and l.partner_id = d.partner_id and l.revoked_at is null
-      join app.counter_device_staff e on e.device_id = d.id and e.staff_id = ps.id and e.revoked_at is null`;
+      join app.counter_devices d on d.id = ${deviceId} and d.partner_id = ps.partner_id and d.revoked_at is null and d.store_enrolled_at is not null and d.last_used_at > now() - ${DEVICE_TTL}
+      join app.counter_links l on l.id = d.link_id and l.partner_id = d.partner_id and l.revoked_at is null`;
 
 /** The device's last use moves forward, at most once an hour: reads and actions never write on every request. */
 async function touchDevice(tx: SqlExecutor, deviceId: string | null, force: boolean): Promise<void> {

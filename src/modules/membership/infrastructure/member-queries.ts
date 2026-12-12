@@ -4,7 +4,7 @@ import { parseCpf } from "@/shared/domain/cpf";
 import { likePattern } from "@/shared/infrastructure/db/like";
 import { withUserTransaction, type SessionIdentity } from "@/shared/infrastructure/db/session";
 import type { DependentMemberDetail, MemberDetail, MemberPage, MemberRow, PhotoState } from "../application/read-models";
-import { PAGE_SIZE, type ListMembersQuery, type MemberStatus, type RegistrableKind } from "../domain/member";
+import { PAGE_SIZE, type ListMembersQuery, type MemberSortKey, type MemberStatus, type PhotoFilter, type RegistrableKind } from "../domain/member";
 import { cpfProtector, maskedCpfOf } from "./cpf-crypto";
 import { erasedAtInSchool } from "./privileged-erasure-lookup";
 
@@ -20,24 +20,65 @@ type RowRecord = {
   valid_until: string | null; activated: boolean; photo: PhotoState; detail: string | null;
 };
 
+const PHOTO_EXPR = sql`coalesce(p.status::text, 'missing')`;
+const DETAIL_EXPR = sql`nullif(case when m.kind = 'student' then concat_ws(' · ', sd.course, sd.class_group)
+              else concat_ws(' · ', ed.job_title, ed.department) end, '')`;
+
 const SELECT_ROW = sql`
   m.id, m.full_name, m.member_code, m.cpf_ciphertext, m.status, m.valid_until::text as valid_until,
-  m.account_id is not null as activated, coalesce(p.status::text, 'missing') as photo,
-  nullif(case when m.kind = 'student' then concat_ws(' · ', sd.course, sd.class_group)
-              else concat_ws(' · ', ed.job_title, ed.department) end, '') as detail`;
+  m.account_id is not null as activated, ${PHOTO_EXPR} as photo, ${DETAIL_EXPR} as detail`;
 
-const JOIN_DETAILS = sql`
+const PHOTO_JOIN = sql`
   -- The photo as staff see it: an approved one in force wins, then one pending, then the last rejection.
   left join lateral (
     select ph.status from app.member_photos ph
      where ph.member_id = m.id and ph.status <> 'draft' and (ph.is_current or ph.status = 'rejected')
      order by (ph.status = 'approved') desc, ph.is_current desc, ph.created_at desc
      limit 1
-  ) p on true
+  ) p on true`;
+
+const DETAIL_JOINS = sql`
   left join app.student_details sd on sd.member_id = m.id
   left join app.employee_details ed on ed.member_id = m.id`;
 
+const JOIN_DETAILS = sql`${PHOTO_JOIN} ${DETAIL_JOINS}`;
+
 const FROM_MEMBERS = sql`from app.members m ${JOIN_DETAILS}`;
+
+const PHOTO_FILTER_STATE: Record<PhotoFilter, PhotoState> = { ausente: "missing", pendente: "pending", aprovada: "approved", recusada: "rejected" };
+
+/** Whitelisted ORDER BY fragments: the URL picks a key, never SQL text. Photo ascends in PHOTO_FILTERS order. */
+const SORT_SQL: Record<MemberSortKey, SQL> = {
+  nome: sql`m.full_name`,
+  carteirinha: sql`m.member_code`,
+  detalhe: DETAIL_EXPR,
+  foto: sql`case ${PHOTO_EXPR} when 'missing' then 0 when 'pending' then 1 when 'approved' then 2 else 3 end`,
+  acesso: sql`(m.account_id is not null)`,
+  situacao: sql`m.status`,
+};
+
+/**
+ * Joins, extra WHERE terms (each starting with ` and`) and ORDER BY of a members list over `app.members m`.
+ * Photo and details are joined only when the search, a filter or the sort reads them.
+ */
+export function memberListSql(query: ListMembersQuery, cpfDigest: string): { joins: SQL; where: SQL; order: SQL } {
+  const pattern = likePattern(query.q);
+  const filters: SQL[] = [];
+  if (query.q !== "") {
+    filters.push(sql`(m.full_name ilike ${pattern} or m.member_code ilike ${pattern} or m.cpf_digest = ${cpfDigest}
+      or sd.course ilike ${pattern} or sd.class_group ilike ${pattern} or ed.job_title ilike ${pattern} or ed.department ilike ${pattern})`);
+  }
+  if (query.status !== "") filters.push(sql`m.status::text = ${query.status}`);
+  if (query.foto !== "") filters.push(sql`${PHOTO_EXPR} = ${PHOTO_FILTER_STATE[query.foto]}`);
+  if (query.acesso !== "") filters.push(query.acesso === "ativado" ? sql`m.account_id is not null` : sql`m.account_id is null`);
+  const needsPhoto = query.foto !== "" || query.ordem === "foto";
+  const needsDetail = query.q !== "" || query.ordem === "detalhe";
+  return {
+    joins: sql`${needsPhoto ? PHOTO_JOIN : sql.empty()} ${needsDetail ? DETAIL_JOINS : sql.empty()}`,
+    where: sql.join(filters.map((f) => sql` and ${f}`)),
+    order: sql`${SORT_SQL[query.ordem]} ${query.sentido === "desc" ? sql`desc` : sql`asc`} nulls last, m.full_name, m.id`,
+  };
+}
 
 const toRow = (r: RowRecord): MemberRow => ({
   id: r.id, fullName: r.full_name, memberCode: r.member_code, cpfMasked: maskedCpfOf(r.cpf_ciphertext), status: r.status,
@@ -47,29 +88,27 @@ const toRow = (r: RowRecord): MemberRow => ({
 /**
  * `searchCpf`: the caller already spent the CPF-probe budget (`authorizeCpfSearch`). Only then is a
  * full, valid CPF in the search box matched by its digest — the only way to search a sealed column.
- * The page's 20 ids are picked first (filter, sort, count on `members` alone); photo and details are
- * joined for those 20 only, so the cost does not grow with the size of the school.
+ * The page's 20 ids are picked first (filter, sort, count, joining photo/details only when the search,
+ * a filter or the sort needs them); the full row is then built for those 20 only.
  */
 export async function listMembers(viewer: SessionIdentity, schoolId: string, kind: RegistrableKind, query: ListMembersQuery, searchCpf: boolean): Promise<MemberPage> {
   const cpf = searchCpf ? parseCpf(query.q) : null;
   const cpfDigest = cpf ? cpfProtector.digest(cpf) : "";
-  const pattern = likePattern(query.q);
+  const list = memberListSql(query, cpfDigest);
   return withUserTransaction(viewer, async (tx) => {
     const [rows, [c]] = await Promise.all([
       tx.execute<RowRecord & { total: number }>(sql`
       with page as (
-        select m.id, m.full_name, count(*) over ()::int as total
-          from app.members m
-         where m.school_id = ${schoolId} and m.kind = ${kind}::app.member_kind
-           and (${query.q} = '' or m.full_name ilike ${pattern} or m.member_code ilike ${pattern} or m.cpf_digest = ${cpfDigest})
-           and (${query.status} = '' or m.status::text = ${query.status})
-         order by m.full_name, m.id
+        select m.id, count(*) over ()::int as total, row_number() over (order by ${list.order}) as pos
+          from app.members m ${list.joins}
+         where m.school_id = ${schoolId} and m.kind = ${kind}::app.member_kind ${list.where}
+         order by pos
          limit ${PAGE_SIZE} offset ${(query.page - 1) * PAGE_SIZE}
       )
       select ${SELECT_ROW}, page.total
         from page join app.members m on m.id = page.id
         ${JOIN_DETAILS}
-       order by page.full_name, page.id`),
+       order by page.pos`),
       tx.execute<Record<string, unknown>>(sql`
       select count(*) filter (where kind = ${kind}::app.member_kind) as all_kind,
              count(*) filter (where kind = ${kind}::app.member_kind and status = 'active') as active,

@@ -1,3 +1,4 @@
+import type { ClientKind } from "@/shared/domain/client-terms";
 import type { OpeningHours } from "../domain/location";
 import type { PartnershipStatusName } from "./ports";
 
@@ -46,8 +47,6 @@ export interface StaffView {
   locationLabel: string | null;
   status: "active" | "suspended";
   lastUsedAt: string | null;
-  /** D139 — when the personal code was last generated; null = no code yet. The code itself is never readable. */
-  accessCodeSetAt: string | null;
 }
 
 /** D139 — the store's active counter link. The code is not the secret, so the owner reads it any time. */
@@ -57,9 +56,8 @@ export interface CounterLinkView {
   createdAt: string;
 }
 
-/** D139 — one device released for one attendant. */
-export interface StaffDeviceView {
-  staffId: string;
+/** D159 — one device released for the store with the store code. */
+export interface CounterDeviceView {
   deviceId: string;
   label: string | null;
   enrolledAt: string;
@@ -70,8 +68,31 @@ export interface StaffDeviceView {
 export interface StorePartnershipView {
   id: string;
   schoolName: string;
+  /** Picks the words (escola · empresa) through clientTerms. */
+  clientKind: ClientKind;
   status: PartnershipStatusName;
   startedAt: string | null;
+  /** D142 — the reason of the last pause or end (null before reasons were asked) and when the status last changed (ISO). */
+  statusReason: string | null;
+  statusChangedAt: string;
+}
+
+/**
+ * D142 — a parceria of the store that is paused, or ended in the last days: the Painel shows it as a
+ * banner instead of the first steps (the steps stay done; the pause is a separate state).
+ */
+export interface StorePartnershipNotice {
+  id: string;
+  schoolName: string;
+  /** Picks the words (escola · empresa) through clientTerms. */
+  clientKind: ClientKind;
+  status: "paused" | "ended";
+  /** ISO instant of the change. */
+  since: string;
+  /** Null on parcerias paused or ended before reasons were asked. */
+  reason: string | null;
+  /** Who made the change: the store itself, the school, or the platform; null when unknown (older rows). */
+  by: "school" | "partner" | "platform" | null;
 }
 
 /** A parceria seen by the school. */
@@ -85,4 +106,7 @@ export interface SchoolPartnershipView {
   storeStatus: StoreStatusName;
   startedAt: string | null;
   activeBenefits: number;
+  /** D142 — as on StorePartnershipView. */
+  statusReason: string | null;
+  statusChangedAt: string;
 }

@@ -15,6 +15,7 @@ const office = { ...coordinator, isCoordinator: false };
 const owner = { accountId: ACCOUNT, requestIp: "203.0.113.9", partnerId: PARTNER };
 const nobody = { ...owner, partnerId: null };
 const invite = { tradeName: "Cantina Nova", ownerEmail: "dono@loja.com", categoryId: "alimentacao" };
+const REASON = "Reforma da loja até janeiro";
 
 function deps(options: { lookup?: Awaited<ReturnType<PartnersDeps["invites"]["ownerLookup"]>>; exhausted?: boolean; current?: PartnershipStatusName } = {}) {
   const d = {
@@ -25,7 +26,7 @@ function deps(options: { lookup?: Awaited<ReturnType<PartnersDeps["invites"]["ow
       setStatus: vi.fn(async (): Promise<"ok" | { conflict: Record<string, string[]> }> => "ok"),
     },
     partnerships: {
-      change: vi.fn(async (_actor: unknown, _id: string, _side: string, decide: (c: PartnershipStatusName) => PartnershipStatusName | null) => {
+      change: vi.fn(async (_actor: unknown, _id: string, _side: string, decide: (c: PartnershipStatusName) => PartnershipStatusName | null, _reason: string | null) => {
         const from = options.current ?? "pending";
         const to = decide(from);
         return to ? { from, to } : ("refused" as const);
@@ -115,12 +116,12 @@ describe("parceria changes (US6.2)", () => {
     expect(await changePartnershipAsPartner(asStore, owner, { partnershipId: SCHOOL, action: "resume" })).toMatchObject({ success: false, error: { code: "PRECONDITION_FAILED" } });
     const asSchool = deps({ current: "pending" });
     expect(await changePartnershipAsSchool(asSchool, coordinator, { partnershipId: SCHOOL, action: "accept" })).toMatchObject({ success: false, error: { code: "PRECONDITION_FAILED" } });
-    expect(asStore.partnerships.change).toHaveBeenCalledWith(expect.anything(), SCHOOL, "partner", expect.any(Function));
+    expect(asStore.partnerships.change).toHaveBeenCalledWith(expect.anything(), SCHOOL, "partner", expect.any(Function), null);
   });
 
   it("accepting and ending work for the right side; the office and a profile without a store are forbidden", async () => {
     expect(await changePartnershipAsPartner(deps({ current: "pending" }), owner, { partnershipId: SCHOOL, action: "accept" })).toEqual({ success: true, data: { status: "active" } });
-    expect(await changePartnershipAsSchool(deps({ current: "active" }), coordinator, { partnershipId: SCHOOL, action: "end" })).toEqual({ success: true, data: { status: "ended" } });
+    expect(await changePartnershipAsSchool(deps({ current: "active" }), coordinator, { partnershipId: SCHOOL, action: "end", reason: REASON })).toEqual({ success: true, data: { status: "ended" } });
     expect(await changePartnershipAsSchool(deps(), office, { partnershipId: SCHOOL, action: "end" })).toMatchObject({ success: false, error: { code: "FORBIDDEN" } });
     expect(await changePartnershipAsPartner(deps(), nobody, { partnershipId: SCHOOL, action: "accept" })).toMatchObject({ success: false, error: { code: "FORBIDDEN" } });
   });
@@ -130,6 +131,26 @@ describe("parceria changes (US6.2)", () => {
     expect(await changePartnershipAsSchool(d, coordinator, { partnershipId: "x", action: "end" })).toMatchObject({ success: false, error: { code: "VALIDATION_FAILED" } });
     expect(await changePartnershipAsSchool(d, coordinator, { partnershipId: SCHOOL, action: "delete" })).toMatchObject({ success: false, error: { code: "VALIDATION_FAILED" } });
     expect(d.partnerships.change).not.toHaveBeenCalled();
+  });
+
+  it("pausing and ending need a reason of 10 to 300 characters; nothing is written without one (D142)", async () => {
+    const d = deps({ current: "active" });
+    for (const reason of [undefined, "", "   curto  ", "x".repeat(301)]) {
+      const raw = { partnershipId: SCHOOL, action: "pause", ...(reason === undefined ? {} : { reason }) };
+      expect(await changePartnershipAsSchool(d, coordinator, raw)).toMatchObject({ success: false, error: { code: "VALIDATION_FAILED", fields: { reason: [expect.any(String)] } } });
+      expect(await changePartnershipAsPartner(d, owner, raw)).toMatchObject({ success: false, error: { code: "VALIDATION_FAILED" } });
+    }
+    expect(await changePartnershipAsSchool(d, coordinator, { partnershipId: SCHOOL, action: "end" })).toMatchObject({ success: false, error: { code: "VALIDATION_FAILED" } });
+    expect(d.partnerships.change).not.toHaveBeenCalled();
+  });
+
+  it("the reason reaches the store as one trimmed line; resuming and accepting carry none", async () => {
+    const d = deps({ current: "active" });
+    expect(await changePartnershipAsPartner(d, owner, { partnershipId: SCHOOL, action: "pause", reason: `  Reforma da loja\n  até janeiro  ` })).toEqual({ success: true, data: { status: "paused" } });
+    expect(d.partnerships.change).toHaveBeenLastCalledWith(expect.anything(), SCHOOL, "partner", expect.any(Function), "Reforma da loja até janeiro");
+    const paused = deps({ current: "paused" });
+    expect(await changePartnershipAsSchool(paused, coordinator, { partnershipId: SCHOOL, action: "resume", reason: "ignorado na retomada" })).toEqual({ success: true, data: { status: "active" } });
+    expect(paused.partnerships.change).toHaveBeenLastCalledWith(expect.anything(), SCHOOL, "school", expect.any(Function), null);
   });
 });
 

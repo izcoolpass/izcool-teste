@@ -56,3 +56,29 @@ export function pageOf(value: string | string[] | undefined): number {
 export function internalLink(link: string | null): string | null {
   return link !== null && /^\/([A-Za-z0-9_\-?=&.][A-Za-z0-9/_\-?=&.]{0,199})?$/.test(link) ? link : null;
 }
+
+/** Kinds written only for staff accounts (counter courtesy, D153 monthly report, store partnership, offline uses): never in the member inbox. */
+export const STAFF_ONLY_KINDS = ["courtesy_granted", "monthly_report", "partnership_changed", "offline_invalidated", "dependent_slot_requested"] as const;
+
+/**
+ * Which notices the active profile sees (D145, owner validation 2026-12-11). Notices about one card carry its
+ * `member_id` and show only in that card's profile; notices to the account show in its own profiles. A delegated
+ * profile (a guardian's ward, a holder's minor dependent) shows the card's notices plus the account's notices
+ * from the day the link began, so a new dependent never opens on the holder's old inbox.
+ */
+export interface InboxScope {
+  accountId: string;
+  /** The card the active profile opens; null for a staff profile (which sees only account notices). */
+  memberId: string | null;
+  /** A card opened from someone else's login (guardian or dependent profile). */
+  delegated: boolean;
+}
+
+/** Structural on purpose: the domain stays free of the identity module. */
+type ProfileLike = { kind: "role" | "card" | "guardian" | "dependent"; id: string; memberId?: string };
+
+export function inboxScope(accountId: string, profile: ProfileLike): InboxScope {
+  if (profile.kind === "role") return { accountId, memberId: null, delegated: false };
+  if (profile.kind === "card") return { accountId, memberId: profile.id, delegated: false };
+  return { accountId, memberId: profile.memberId ?? null, delegated: true };
+}

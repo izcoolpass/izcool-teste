@@ -12,7 +12,20 @@ export type InviteStoreInput = z.output<typeof inviteStoreInput>;
 /** What the school and the store may do to a parceria (the DB guard re-checks every transition). */
 export type PartnershipAction = "accept" | "pause" | "resume" | "end" | "reinvite";
 export const PARTNERSHIP_ACTIONS = ["accept", "pause", "resume", "end"] as const;
-export const partnershipActionInput = z.object({ partnershipId: z.uuid(), action: z.enum(PARTNERSHIP_ACTIONS) });
+export const PARTNERSHIP_REASON_MIN = 10;
+export const PARTNERSHIP_REASON_MAX = 300;
+
+/** Pausing and ending tell the other side why (D142): the notice and the Painel banner quote the reason. */
+export const needsReason = (action: (typeof PARTNERSHIP_ACTIONS)[number]) => action === "pause" || action === "end";
+
+export const partnershipActionInput = z
+  .object({ partnershipId: z.uuid(), action: z.enum(PARTNERSHIP_ACTIONS), reason: z.string().optional().transform((v) => singleLineText(v ?? "")) })
+  .superRefine((v, ctx) => {
+    if (!needsReason(v.action)) return;
+    if (v.reason.length < PARTNERSHIP_REASON_MIN) ctx.addIssue({ code: "custom", path: ["reason"], message: `Explique o motivo (mínimo ${PARTNERSHIP_REASON_MIN} caracteres).` });
+    else if (v.reason.length > PARTNERSHIP_REASON_MAX) ctx.addIssue({ code: "custom", path: ["reason"], message: `Use no máximo ${PARTNERSHIP_REASON_MAX} caracteres.` });
+  })
+  .transform((v) => ({ ...v, reason: needsReason(v.action) ? v.reason : null }));
 
 export type Side = "school" | "partner";
 type Status = "pending" | "active" | "paused" | "ended";

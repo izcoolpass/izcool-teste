@@ -91,6 +91,16 @@ export const counterDevices = app.table("counter_devices", {
   createdAt: createdAt(),
   lastUsedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   revokedAt: timestamp({ withTimezone: true }),
+  /** D159 — released FOR THE STORE with its activation code; null = an old per-attendant device (not enrolled). */
+  storeEnrolledAt: timestamp({ withTimezone: true }),
+});
+
+/** D159 — the store's one activation code, kept only as HMAC(store ‖ code). Privileged connection only. */
+export const counterStoreCodes = app.table("counter_store_codes", {
+  partnerId: uuid().primaryKey(),
+  codeDigest: text().notNull(),
+  setBy: uuid(),
+  setAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
 });
 
 /** D139 — which attendants released themselves on which device. */
@@ -113,6 +123,10 @@ export const partnerships = app.table("partnerships", {
   endedAt: timestamp({ withTimezone: true }),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
+  /** D142: why it was paused or ended (cleared when active again), since when, and by which side. */
+  statusReason: text(),
+  statusChangedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  statusChangedBy: text(),
 });
 
 /** D142: one row per status change; written by triggers, read only on the privileged connection. */
@@ -126,6 +140,8 @@ export const partnershipStatusHistory = app.table("partnership_status_history", 
   changedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   changedBy: uuid(),
   source: text().notNull().default("trigger"),
+  reason: text(),
+  side: text(),
 });
 
 export const benefits = app.table("benefits", {

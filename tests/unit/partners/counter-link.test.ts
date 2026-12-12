@@ -1,12 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 import type { RateCheck } from "@/modules/security";
-import { createCounterLink, generateAccessCode, revokeCounterDevice, rotateCounterLink } from "@/modules/partners/application/counter-link";
+import { createCounterLink, revokeCounterDevice, rotateCounterLink } from "@/modules/partners/application/counter-link";
 import type { PartnersDeps } from "@/modules/partners/application/ports";
 import { counterLinkUrl } from "@/modules/partners/domain/counter-link";
 
 const PARTNER = "33333333-3333-4333-8333-333333333333";
 const ACCOUNT = "11111111-1111-4111-8111-111111111111";
-const STAFF_ID = "44444444-4444-4444-8444-444444444444";
 const DEVICE_ID = "55555555-5555-4555-8555-555555555555";
 const owner = { accountId: ACCOUNT, requestIp: "203.0.113.9", partnerId: PARTNER };
 const nobody = { ...owner, partnerId: null };
@@ -17,13 +16,10 @@ function deps(links: Partial<{ [K in keyof Store]: ReturnType<typeof vi.fn> }> =
     counterLinks: {
       create: vi.fn(async () => ({ id: "l" })),
       rotate: vi.fn(async () => ({ id: "l2" })),
-      setAccessCode: vi.fn(async () => "ok" as const),
       revokeDevice: vi.fn(async () => "ok" as const),
       ...links,
     },
     newLinkCode: vi.fn(() => "k7m29qxa4b"),
-    newAccessCode: vi.fn(() => "k7m29qxa"),
-    accessCodeDigest: vi.fn((partnerId: string, code: string) => `${partnerId}:${code}`),
     limiter: { hit: vi.fn(async (_checks: readonly RateCheck[]) => ({ allowed: !exhausted, retryAfterSeconds: 90 })) },
     events: { record: vi.fn(async () => undefined) },
   };
@@ -36,8 +32,7 @@ describe("the owner's use cases for the counter link (D139)", () => {
     for (const run of [
       () => createCounterLink(d, nobody),
       () => rotateCounterLink(d, nobody),
-      () => generateAccessCode(d, nobody, { staffId: STAFF_ID }),
-      () => revokeCounterDevice(d, nobody, { staffId: STAFF_ID, deviceId: DEVICE_ID }),
+      () => revokeCounterDevice(d, nobody, { deviceId: DEVICE_ID }),
     ]) expect(await run()).toMatchObject({ success: false, error: { code: "FORBIDDEN" } });
     const limited = deps({}, true);
     expect(await createCounterLink(limited, owner)).toMatchObject({ success: false, error: { code: "RATE_LIMITED" } });
@@ -67,24 +62,15 @@ describe("the owner's use cases for the counter link (D139)", () => {
     expect(await rotateCounterLink(deps({ rotate: vi.fn(async () => "no_link" as const) }), owner)).toMatchObject({ success: false, error: { code: "NOT_FOUND" } });
   });
 
-  it("the personal code comes back once as XXXX-XXXX, and only its HMAC with the store goes to the database", async () => {
-    const d = deps();
-    expect(await generateAccessCode(d, owner, { staffId: STAFF_ID })).toEqual({ success: true, data: { code: "K7M2-9QXA" } });
-    expect(d.counterLinks.setAccessCode).toHaveBeenCalledWith(owner, STAFF_ID, `${PARTNER}:k7m29qxa`);
-    expect(JSON.stringify(d.counterLinks.setAccessCode.mock.calls)).not.toContain("K7M2-9QXA");
+  it("a malformed device id is a validation error", async () => {
+    expect(await revokeCounterDevice(deps(), owner, { deviceId: "x" })).toMatchObject({ success: false, error: { code: "VALIDATION_FAILED" } });
   });
 
-  it("an attendant of another store (or a missing one) is not found; a malformed id is a validation error", async () => {
-    expect(await generateAccessCode(deps({ setAccessCode: vi.fn(async () => "not_found" as const) }), owner, { staffId: STAFF_ID })).toMatchObject({ success: false, error: { code: "NOT_FOUND" } });
-    expect(await generateAccessCode(deps(), owner, { staffId: "x" })).toMatchObject({ success: false, error: { code: "VALIDATION_FAILED" } });
-    expect(await revokeCounterDevice(deps(), owner, { staffId: STAFF_ID, deviceId: "x" })).toMatchObject({ success: false, error: { code: "VALIDATION_FAILED" } });
-  });
-
-  it("switching a device off reports a device already off as not found", async () => {
+  it("disconnecting a device of the store (D159) reports a device already off as not found", async () => {
     const d = deps();
-    expect(await revokeCounterDevice(d, owner, { staffId: STAFF_ID, deviceId: DEVICE_ID })).toEqual({ success: true, data: { revoked: true } });
-    expect(d.counterLinks.revokeDevice).toHaveBeenCalledWith(owner, STAFF_ID, DEVICE_ID);
-    expect(await revokeCounterDevice(deps({ revokeDevice: vi.fn(async () => "not_found" as const) }), owner, { staffId: STAFF_ID, deviceId: DEVICE_ID })).toMatchObject({ success: false, error: { code: "NOT_FOUND" } });
+    expect(await revokeCounterDevice(d, owner, { deviceId: DEVICE_ID })).toEqual({ success: true, data: { revoked: true } });
+    expect(d.counterLinks.revokeDevice).toHaveBeenCalledWith(owner, DEVICE_ID);
+    expect(await revokeCounterDevice(deps({ revokeDevice: vi.fn(async () => "not_found" as const) }), owner, { deviceId: DEVICE_ID })).toMatchObject({ success: false, error: { code: "NOT_FOUND" } });
   });
 });
 
