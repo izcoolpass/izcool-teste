@@ -59,9 +59,10 @@ test("an account with two profiles picks one, and the choice is enforced", async
   await page.getByRole("button", { name: /Carteirinha de aluno/ }).click();
   await expect(page).toHaveURL(/\/carteirinha$/);
 
-  // The member shell keeps "Sair" inside the account menu.
+  // The member shell keeps "Sair" inside the account menu, and it asks before signing out.
   await page.getByRole("button", { name: "Abrir menu" }).click();
   await page.getByRole("button", { name: "Sair" }).first().click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Sair" }).click();
   await expect(page).toHaveURL(/\/login$/);
   await page.goto("/carteirinha");
   await expect(page).toHaveURL(/\/login\?next=/);

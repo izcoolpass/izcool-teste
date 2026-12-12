@@ -42,7 +42,7 @@ function columnsFor(kind: RegistrableKind, t: ClientTerms, sort: (key: string) =
       header: "Situação",
       sort: sort("situacao"),
       cell: (m) => (
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center justify-end gap-2 @[600px]:justify-start">
           <MemberStatusBadge status={m.status} />
           {/* Reactivation is always a manual, audited action — imports never do it. */}
           {m.status === "suspended" ? (
@@ -101,7 +101,7 @@ export async function MembersListPage({ kind, searchParams }: { kind: Registrabl
           Foram muitas buscas por CPF seguidas. Enquanto isso, busque pelo nome ou pelo código da carteirinha.
         </Alert>
       ) : null}
-      <FilterBar q={stashed ? formatCpf(stashed) : query.q} stashCpf={stashCpfSearchAction} status={query.status} selects={memberSelects(query)} searchLabel={copy.search} statuses={STATUSES_BY_KIND[kind].map((s) => ({ value: s, label: MEMBER_STATUS_LABEL[s] }))} />
+      <FilterBar q={stashed ? formatCpf(stashed) : query.q} stashCpf={stashCpfSearchAction} status={query.status} selects={memberSelects(query)} searchLabel={copy.search} searchPlaceholder={copy.searchHint} statuses={STATUSES_BY_KIND[kind].map((s) => ({ value: s, label: MEMBER_STATUS_LABEL[s] }))} />
       <DataTable
         caption={`${copy.title} da ${t.org}`}
         columns={columnsFor(kind, t, (key) => columnSort(copy.base, listParams, key))}

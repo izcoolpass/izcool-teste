@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { SoonTag } from "../badge";
 import { cn } from "../cn";
+import { RailTip, useRailCollapsed } from "./rail";
 
 export interface NavItem {
   href: Route;
@@ -29,31 +30,38 @@ export function isActive(pathname: string, item: Pick<NavItem, "href" | "exact">
   return pathname === item.href || pathname.startsWith(`${item.href}/`);
 }
 
-/** Sidebar entry: 36px, 16px icon, active = brand-soft + semibold + aria-current (manual § Navegação). */
+/**
+ * Sidebar entry: 36px, 16px icon, active = brand-soft + semibold + aria-current (manual § Navegação).
+ * In the collapsed rail: icon only (the label stays as the accessible name), a tooltip, the mark on the icon's corner.
+ */
 export function SidebarLink({ item, onNavigate }: { item: NavItem; onNavigate?: () => void }) {
   const pathname = usePathname();
-  const base = "flex min-h-9 items-center gap-2.5 rounded-control px-3 text-sm whitespace-nowrap no-underline [&_svg]:size-4 [&_svg]:shrink-0";
+  const rail = useRailCollapsed();
+  const base = cn("relative flex min-h-9 items-center gap-2.5 rounded-control px-3 text-sm whitespace-nowrap no-underline [&_svg]:size-4 [&_svg]:shrink-0", rail && "min-h-11 justify-center px-0");
+  const label = <span className={rail ? "sr-only" : "flex-1"}>{item.label}</span>;
   if (item.soon) {
     return (
       <span aria-disabled className={cn(base, "cursor-default text-muted-foreground")}>
         {item.icon}
-        <span className="flex-1">{item.label}</span>
-        <SoonTag />
+        {label}
+        {rail ? null : <SoonTag />}
       </span>
     );
   }
   const active = isActive(pathname, item);
   return (
-    <Link
-      href={item.href}
-      onClick={onNavigate}
-      aria-current={active ? "page" : undefined}
-      className={cn(base, active ? "bg-brand-soft font-semibold text-brand-soft-foreground" : "text-foreground hover:bg-muted")}
-    >
-      {item.icon}
-      <span className="flex-1">{item.label}</span>
-      {item.badge}
-    </Link>
+    <RailTip label={item.label}>
+      <Link
+        href={item.href}
+        onClick={onNavigate}
+        aria-current={active ? "page" : undefined}
+        className={cn(base, active ? "bg-brand-soft font-semibold text-brand-soft-foreground" : "text-foreground hover:bg-muted")}
+      >
+        {item.icon}
+        {label}
+        {item.badge && rail ? <span className="pointer-events-none absolute -top-0.5 -right-0.5 flex">{item.badge}</span> : item.badge}
+      </Link>
+    </RailTip>
   );
 }
 
