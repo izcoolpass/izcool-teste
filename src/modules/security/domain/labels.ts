@@ -31,6 +31,7 @@ export const EVENT_KIND_LABEL: Readonly<Record<string, string>> = {
   "counter.pin_lockout": "Balcão bloqueado por PIN",
   "counter.scan_blocked": "Leitura bloqueada no balcão",
   "rate_limit.account_profile": "Limite: perfil da conta",
+  "user.error_report": "Erro enviado por um usuário",
   "email.not_configured": "Envio de e-mails não configurado",
   "support.email_desync": "Suporte: e-mail fora de sincronia",
   "support.closure_conclude": "Suporte: encerramento de conta concluído",

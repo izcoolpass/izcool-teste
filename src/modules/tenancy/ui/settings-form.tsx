@@ -4,7 +4,7 @@ import { startTransition, useActionState, useState, type FormEvent, type ReactNo
 import { Form } from "react-aria-components";
 import type { ClientTerms } from "@/shared/domain/client-terms";
 import { formatBrPhone } from "@/shared/domain/phone";
-import { Alert } from "@/shared/ui/alert";
+import { withSuccessToast } from "@/shared/ui/action-toast";
 import { Button } from "@/shared/ui/button";
 import { Card, CardHeader } from "@/shared/ui/card";
 import { FormError, fieldErrors, type FormState } from "@/shared/ui/form-status";
@@ -39,7 +39,7 @@ export interface SettingsFormProps {
 
 /** Stitch 18 (layout only, D69) — the card settings with a live preview of the real card. */
 export function SettingsForm({ school, initial, action, readOnly, logo, terms: t, pushCap = { max: 7, locked: false } }: SettingsFormProps) {
-  const [state, submit, pending] = useActionState(action, null);
+  const [state, submit, pending] = useActionState(withSuccessToast(action, "Configurações salvas. A carteirinha já usa as novas."), null);
   const [color, setColor] = useState(initial.brandColor);
   const previewColor = (brandContrast(color) ?? 0) >= 3 ? color : initial.brandColor;
   // Sent by hand, not with `<form action>`: React resets the form after an action, and the react-aria color
@@ -103,7 +103,6 @@ export function SettingsForm({ school, initial, action, readOnly, logo, terms: t
               className="mt-4 max-w-xs"
             />
           </Card>
-          {state?.success ? <Alert tone="success" title="Configurações salvas">A carteirinha de todos os {t.students} já usa as novas configurações.</Alert> : null}
           {readOnly ? null : (
             <div className="flex justify-end">
               <Button type="submit" size="lg" loading={pending}>

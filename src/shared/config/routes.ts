@@ -31,6 +31,7 @@ export const ROUTE_ACCESS: readonly RouteRule[] = [
   { prefix: "/site", access: PUBLIC }, // D124: the marketing site; the marketing address rewrites its clean URLs here
   { prefix: "/api/cron", access: PUBLIC }, // Bearer CRON_SECRET, checked in the handler
   { prefix: "/api/push/signal", access: PUBLIC }, // D155: the service worker's displayed/clicked count; signed send id, no cookie, rate-limited per IP
+  { prefix: "/api/error-report", access: PUBLIC }, // D164: "Enviar ao suporte" on an error; JSON only, rate-limited per account or IP
   { prefix: "/api/health", access: PUBLIC }, // uptime monitors; answers only status, commit and environment
   { prefix: "/api/site-assets", access: PUBLIC }, // D130: images of the marketing site; only file names the server writes are served
   { prefix: "/api/brand-icon", access: PUBLIC }, // D131: the icon of an address slot, uploaded or the shipped default

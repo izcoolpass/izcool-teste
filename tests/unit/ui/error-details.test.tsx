@@ -16,6 +16,11 @@ describe("ErrorExplanation", () => {
     }
   });
 
+  it("offers the report to support only for errors the person cannot solve alone", () => {
+    const offers = ERROR_CODES.filter((code) => renderToStaticMarkup(<ErrorExplanation code={code} />).includes("Enviar ao suporte"));
+    expect(offers).toEqual(["FORBIDDEN", "NOT_FOUND", "CONFLICT", "PRECONDITION_FAILED", "UNAVAILABLE", "INTERNAL"]);
+  });
+
   it("lists each distinct field problem once and shows the support digest", () => {
     const html = renderToStaticMarkup(<ErrorExplanation code="VALIDATION_FAILED" fields={{ cpf: ["Informe um CPF válido."], email: ["Informe um CPF válido.", "E-mail inválido."] }} digest="abc123" />);
     expect(html.match(/Informe um CPF válido\./g)).toHaveLength(1);
@@ -25,11 +30,11 @@ describe("ErrorExplanation", () => {
 });
 
 describe("Alert details", () => {
-  it("hides long text behind a native Ver detalhes / Ocultar detalhes toggle, and shows no toggle without details", () => {
+  it("hides long text behind a native Mais informações / Menos informações toggle, and shows no toggle without details", () => {
     const withDetails = renderToStaticMarkup(<Alert title="Falhou" details={<p>Texto longo</p>}>Resumo</Alert>);
     expect(withDetails).toContain("<details");
-    expect(withDetails).toContain("Ver detalhes");
-    expect(withDetails).toContain("Ocultar detalhes");
+    expect(withDetails).toContain("Mais informações");
+    expect(withDetails).toContain("Menos informações");
     expect(withDetails).toContain("Texto longo");
     expect(renderToStaticMarkup(<Alert title="Falhou">Resumo</Alert>)).not.toContain("<details");
   });

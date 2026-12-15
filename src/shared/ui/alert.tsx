@@ -25,7 +25,7 @@ const ICON: Record<AlertTone, ReactNode> = {
  * Inline alert (manual § Alerta): the bold title states the fact, the body says what to do,
  * at most one action. Danger interrupts screen readers; the rest are polite.
  */
-export function Alert({ tone = "info", title, children, details, action, className }: { tone?: AlertTone; title: ReactNode; children?: ReactNode; /** Long explanation: hidden behind "Ver detalhes" / "Ocultar detalhes" (native <details>, keyboard and screen reader friendly). */ details?: ReactNode; action?: ReactNode; className?: string }) {
+export function Alert({ tone = "info", title, children, details, action, className }: { tone?: AlertTone; title: ReactNode; children?: ReactNode; /** Long explanation: hidden behind "Mais informações" / "Menos informações" (native <details>, keyboard and screen reader friendly). */ details?: ReactNode; action?: ReactNode; className?: string }) {
   return (
     <div role={tone === "danger" ? "alert" : "status"} className={cn("flex gap-3 rounded-card border p-4 text-body-md [&>svg]:mt-px [&>svg]:size-5 [&>svg]:shrink-0", TONE[tone], className)}>
       {ICON[tone]}

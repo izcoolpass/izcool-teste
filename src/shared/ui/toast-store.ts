@@ -17,11 +17,14 @@ export interface ToastItem {
   description?: string | undefined;
   action?: ToastAction | undefined;
   durationMs: number;
+  /** Shown but not announced: the page already speaks the same message. */
+  silent?: boolean | undefined;
 }
 
 export const TOAST_DURATION: Record<ToastTone, number> = { success: 4000, info: 4000, warning: 6000, error: 8000 };
 export const MAX_VISIBLE = 3;
 
+type Opts = { description?: string; action?: ToastAction; durationMs?: number; silent?: boolean };
 type Listener = (items: readonly ToastItem[]) => void;
 
 export function createToastStore() {
@@ -36,13 +39,14 @@ export function createToastStore() {
     if (items.length !== before) emit();
   }
 
-  function push(tone: ToastTone, title: string, options: { description?: string; action?: ToastAction; durationMs?: number } = {}): number {
+  function push(tone: ToastTone, title: string, options: Opts = {}): number {
     const toast: ToastItem = {
       id: nextId++,
       tone,
       title,
       description: options.description,
       action: options.action,
+      silent: options.silent,
       // Toasts with an action (undo) stay 6s so there is time to react.
       durationMs: options.durationMs ?? (options.action ? 6000 : TOAST_DURATION[tone]),
     };
@@ -70,8 +74,6 @@ export function createToastStore() {
 }
 
 export const toastStore = createToastStore();
-
-type Opts = { description?: string; action?: ToastAction; durationMs?: number };
 
 /** `toast.success("Aluno cadastrado.")` — past participle, no "!". */
 export const toast = {

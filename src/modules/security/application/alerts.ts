@@ -24,7 +24,8 @@ export function alertHour(now: Date): string {
 export function alertFor(event: SecurityEvent, occurrences: number, to: readonly string[] | undefined, now: Date): AlertNotice | null {
   if (!to || to.length === 0) return null;
   const isNewError = event.kind === "app.error" && occurrences === 1;
-  if (event.severity !== "critical" && !isNewError) return null;
+  const isReport = event.kind === "user.error_report"; // D164: a person sent the error to support
+  if (event.severity !== "critical" && !isNewError && !isReport) return null;
   return {
     payload: {
       kind: "alert",
