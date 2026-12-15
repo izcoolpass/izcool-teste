@@ -8,7 +8,7 @@ const audit = (tx: SqlExecutor, action: string, networkId: string, before: objec
     ${before ? JSON.stringify(before) : null}::text::jsonb, ${after ? JSON.stringify(after) : null}::text::jsonb, ${justification})`);
 
 /** The administrator's account when new, plus (when needed) an invite in the outbox; `dedupeKey` only for the first invite. */
-async function ensureAdminAccount(tx: SqlExecutor, admin: AdminAccount, who: { name: string; email: string }, dedupeKey: string | null): Promise<void> {
+export async function ensureAdminAccount(tx: SqlExecutor, admin: AdminAccount, who: { name: string; email: string }, dedupeKey: string | null): Promise<void> {
   if (admin.isNew) {
     await tx.execute(sql`insert into app.accounts (id, full_name, email, status)
       values (${admin.accountId}, ${who.name}, ${who.email}, 'invited') on conflict (id) do nothing`);

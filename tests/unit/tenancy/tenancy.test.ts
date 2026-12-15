@@ -201,7 +201,7 @@ describe("correctCoordinatorEmail (D113)", () => {
 describe("partner status (US1.2)", () => {
   const store = (current: PartnerStatus): PartnerStatusStore => ({
     currentStatus: vi.fn(async () => current),
-    setStatus: vi.fn(async () => undefined),
+    setStatus: vi.fn(async () => "ok" as const),
   });
 
   it("only allows the admin transitions and needs a reason", async () => {
@@ -212,5 +212,8 @@ describe("partner status (US1.2)", () => {
     expect((await changePartnerStatus(s, NOT_SUPER, { partnerId: id, status: "paused", reason: "Reclamação" })).success).toBe(false);
     expect(await changePartnerStatus(s, SUPER, { partnerId: id, status: "paused", reason: "Reclamação confirmada" })).toEqual({ success: true, data: { status: "paused" } });
     expect(s.setStatus).toHaveBeenCalledTimes(1);
+    const orphan: PartnerStatusStore = { currentStatus: async () => "blocked", setStatus: async () => "owner_required" };
+    const refused = await changePartnerStatus(orphan, SUPER, { partnerId: id, status: "active", reason: "Contrato novo" });
+    expect(!refused.success && refused.error.message).toContain("responsável com a conta ativa");
   });
 });

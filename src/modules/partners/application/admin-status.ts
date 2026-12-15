@@ -4,8 +4,8 @@ import { PARTNER_ADMIN_TARGETS, PARTNER_STATUSES, type PartnerStatus } from "../
 
 export interface PartnerStatusStore {
   currentStatus(partnerId: string): Promise<PartnerStatus | null>;
-  /** Calls `app.set_partner_status` as the admin's session: the DB re-checks super admin + reason and audits. */
-  setStatus(partnerId: string, status: PartnerStatus, reason: string): Promise<void>;
+  /** Calls `app.set_partner_status` as the admin's session: the DB re-checks super admin + reason and audits. A blocked store with nobody in charge stays blocked (D165). */
+  setStatus(partnerId: string, status: PartnerStatus, reason: string): Promise<"ok" | "owner_required">;
 }
 
 const input = z.object({
@@ -27,6 +27,9 @@ export async function changePartnerStatus(store: PartnerStatusStore, actor: { is
   if (!PARTNER_ADMIN_TARGETS[current].includes(parsed.data.status)) {
     return fail("PRECONDITION_FAILED", { message: "Essa mudança de situação não é permitida." });
   }
-  await store.setStatus(parsed.data.partnerId, parsed.data.status, parsed.data.reason);
+  const outcome = await store.setStatus(parsed.data.partnerId, parsed.data.status, parsed.data.reason);
+  if (outcome === "owner_required") {
+    return fail("PRECONDITION_FAILED", { message: "A loja não tem um responsável com a conta ativa. Adicione uma pessoa em Responsáveis pela loja e espere ela ativar a conta." });
+  }
   return ok({ status: parsed.data.status });
 }

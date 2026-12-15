@@ -137,6 +137,8 @@ export const AUDIT_ACTION_LABEL: Readonly<Record<string, string>> = {
   "partner.status": "Situação da loja alterada",
   "redemption.cancel": "Desconto cancelado",
   "redemption.courtesy": "Cortesia registrada",
+  "partner.owner_add": "Responsável da loja adicionado",
+  "school.admin_add": "Coordenação ou RH adicionado",
   "network.admin_add": "Administrador da rede adicionado",
   "network.admin_email": "E-mail do administrador da rede corrigido",
   "network.admin_remove": "Administrador da rede removido",

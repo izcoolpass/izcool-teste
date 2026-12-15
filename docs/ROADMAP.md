@@ -201,8 +201,11 @@ códigos para o suporte) em formulários e telas de erro; cadeia de auditoria ex
     "Mais informações" e envio ao suporte, e toasts (D164); (4) balcão: cartões de oferta com o tipo e a página Parcerias;
     (5) formulário de oferta: data e hora no design system e "Quem pode usar" com caixas de seleção; (6) admin: filtros,
     abas da instituição e botão de atualizar; (7) Mostrar PIN; (8) fotos pelo celular;
-    (9) endereços das páginas. Falta decidir: tela para cadastrar uma segunda pessoa na coordenação ou na loja (sem ela, só dá
-    para concluir o encerramento de quem é único com o contrato encerrado) e quando apagar o login depois de concluir (D43).
+    (9) endereços das páginas. Segundo responsável por instituição e loja: D165.
+    **Falta decidir (D43, com o advogado):** quando apagar o login depois de um encerramento concluído. A LGPD não fixa um número
+    de dias para apagar (art. 16 e 18); os 15 dias do art. 19 são para pedido de acesso. O Marco Civil (art. 15) manda guardar os
+    registros de acesso por 6 meses. Proposta: apagar o login 30 dias depois de concluir, se a conta não tiver outro uso, e manter
+    só o aceite do contrato, a auditoria e os registros de acesso.
 
 **O que falta para cumprir o PRD** está no [PRD.md](PRD.md) §0.4: cobrança (Asaas), revisão jurídica e os itens menores
 (impersonação, offline, vitrine). Push, os outros tipos de oferta, MRR, health score, NPS e PDF saíram com D149–D153.

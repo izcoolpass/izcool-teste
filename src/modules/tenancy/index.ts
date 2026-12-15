@@ -13,7 +13,7 @@ export { networkReport } from "./application/network-report";
 export type { FormOptions, InviteStatus, NetworkSchool, NetworkPartner, NetworkSchoolDetail, NetworkStaffContact, PlatformOverview, TopBenefit, UnitPartner, SchoolDetail, SchoolPage, SchoolRow } from "./application/read-models";
 
 // Reads (RLS-scoped to the viewer) and wiring
-export { listSchools, platformOverview, schoolDetail, schoolFormOptions } from "./infrastructure/admin-queries";
+export { listSchools, platformOverview, schoolDetail, schoolFormOptions, storeOwners } from "./infrastructure/admin-queries";
 export { networkSchoolDetail, networkSchools } from "./infrastructure/network-queries";
 export { inviteStatuses } from "./infrastructure/privileged-school-store";
 export { schoolSettings, type SchoolSettingsView } from "./infrastructure/settings-store";
@@ -43,11 +43,15 @@ export { schoolEditDeps } from "./infrastructure/wiring";
 export { SchoolEditForm } from "./ui/school-edit-form";
 
 // D146 · the super admin creates and manages networks and their administrators
-export { addNetworkAdmin, correctNetworkAdminEmail, createNetwork, removeNetworkAdmin, renameNetwork, resendNetworkAdminInvite } from "./application/networks";
+export { addManager, addNetworkAdmin, correctNetworkAdminEmail, createNetwork, removeNetworkAdmin, renameNetwork, resendNetworkAdminInvite } from "./application/networks";
 export type { NetworkAdminDetail, NetworkAdminRow, NetworkRow } from "./application/read-models";
 export { NETWORK_STATUS_LABEL } from "./domain/network";
 export { listNetworks, networkAdminDetail } from "./infrastructure/network-admin-queries";
 export { networkDeps } from "./infrastructure/wiring";
+
+// D165 · a second person in charge of an institution or a store
+export { AddManagerDialog } from "./ui/network-dialogs";
+export { StoreOwnersCard } from "./ui/store-owners-card";
 export { NetworkAdminsCard } from "./ui/network-admins-card";
 export { RenameNetworkDialog } from "./ui/network-dialogs";
 export { NetworkForm } from "./ui/network-form";

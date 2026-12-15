@@ -22,12 +22,11 @@ export interface SoleAdminScope {
   name: string | null;
 }
 
-/** States the rule, not a screen: the app has no page yet to add a second coordinator or store owner. */
 const WHAT_TO_DO: Record<SoleAdminScope["role"], (name: string) => string> = {
   super_admin: () => "É o único super admin ativo. A plataforma precisa ter outro antes.",
   network_admin: (name) => `É a única pessoa ativa que administra a rede ${name}. Para concluir, a rede precisa ter outra.`,
-  school_admin: (name) => `É a única pessoa ativa na coordenação ou no RH de ${name}. Para concluir, a instituição precisa ter outra pessoa ativa ou estar cancelada, com o contrato encerrado.`,
-  partner_owner: (name) => `É a única pessoa ativa responsável pela loja ${name}. Para concluir, a loja precisa ter outra pessoa ativa ou estar bloqueada, com o contrato encerrado.`,
+  school_admin: (name) => `É a única pessoa ativa na coordenação ou no RH de ${name}. Adicione outra na página da instituição e espere ela ativar a conta, ou cancele a instituição quando o contrato terminar.`,
+  partner_owner: (name) => `É a única pessoa ativa responsável pela loja ${name}. Adicione outra na página da loja e espere ela ativar a conta, ou bloqueie a loja quando o contrato terminar.`,
 };
 export const soleAdminMessage = (scope: SoleAdminScope): string => WHAT_TO_DO[scope.role](scope.name ?? "—");
 

@@ -9,6 +9,7 @@ import { Modal } from "@/shared/ui/modal";
 import { TextareaField } from "@/shared/ui/textarea-field";
 import { TextField } from "@/shared/ui/text-field";
 import { toast } from "@/shared/ui/toast-store";
+import type { ManagerScope } from "../domain/manager";
 
 type Action = (state: FormState, data: FormData) => Promise<FormState>;
 
@@ -88,6 +89,13 @@ export function RenameNetworkDialog({ networkId, name, action }: { networkId: st
   );
 }
 
+const personFields = (state: FormState) => (
+  <>
+    <TextField name="adminName" label="Nome completo" autoComplete="off" isRequired errors={fieldErrors(state, "adminName")} />
+    <TextField name="adminEmail" type="email" label="E-mail" autoComplete="off" spellCheck="false" isRequired errors={fieldErrors(state, "adminEmail")} />
+  </>
+);
+
 export function AddNetworkAdminDialog({ networkId, action }: { networkId: string; action: Action }) {
   return (
     <ActionDialog
@@ -101,12 +109,7 @@ export function AddNetworkAdminDialog({ networkId, action }: { networkId: string
       action={action}
       successMessage="Administrador adicionado."
     >
-      {(state) => (
-        <>
-          <TextField name="adminName" label="Nome completo" autoComplete="off" isRequired errors={fieldErrors(state, "adminName")} />
-          <TextField name="adminEmail" type="email" label="E-mail" autoComplete="off" spellCheck="false" isRequired errors={fieldErrors(state, "adminEmail")} />
-        </>
-      )}
+      {personFields}
     </ActionDialog>
   );
 }
@@ -126,6 +129,25 @@ export function RemoveNetworkAdminDialog({ networkId, accountId, fullName, actio
       successMessage="Acesso removido."
     >
       {reasonField}
+    </ActionDialog>
+  );
+}
+
+/** D165 — the same form for an institution's coordination and for a store's owner. */
+export function AddManagerDialog({ scope, scopeId, title, action }: { scope: ManagerScope; scopeId: string; title: string; action: Action }) {
+  return (
+    <ActionDialog
+      trigger={<><UserPlus aria-hidden />{title}</>}
+      title={title}
+      description="Quem já tem conta recebe o acesso sem novo convite. Os outros recebem um convite por e-mail."
+      icon={<UserPlus />}
+      tone="brand"
+      submitLabel="Adicionar"
+      ids={{ scope, scopeId }}
+      action={action}
+      successMessage="Pessoa adicionada."
+    >
+      {personFields}
     </ActionDialog>
   );
 }

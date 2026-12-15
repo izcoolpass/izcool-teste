@@ -1,5 +1,6 @@
 import { DEMO_EMAIL_ONLY, isDemoEmail } from "@/shared/domain/demo";
 import { fail, failFromZod, ok, type Result } from "@/shared/kernel/result";
+import { addManagerInput } from "../domain/manager";
 import { addNetworkAdminInput, correctNetworkAdminEmailInput, createNetworkInput, networkAdminTarget, removeNetworkAdminInput, renameNetworkInput } from "../domain/network";
 import { correctInvitedEmail } from "./email-correction";
 import type { AdminAccount, NetworkDeps } from "./network-ports";
@@ -48,6 +49,21 @@ export async function addNetworkAdmin(deps: NetworkDeps, actor: TenancyActor, ra
   const outcome = await deps.store.addAdmin(networkId, { adminName, adminEmail }, admin.data, actor);
   if (outcome === "not_found") return fail("NOT_FOUND");
   if (outcome === "already_admin") return fail("CONFLICT", { fields: { adminEmail: ["Esta pessoa já administra esta rede."] } });
+  if (admin.data.needsInvite) deps.outbox.deliverSoon();
+  return ok({ added: true });
+}
+
+/** D165 — another person in charge of an institution or a store (new, invited or already active account). */
+export async function addManager(deps: NetworkDeps, actor: TenancyActor, raw: Record<string, string>): Promise<Result<{ added: true }>> {
+  if (!actor.isSuperAdmin) return fail("FORBIDDEN");
+  const parsed = addManagerInput.safeParse(raw);
+  if (!parsed.success) return failFromZod(parsed.error);
+  const { scope, scopeId, adminName, adminEmail } = parsed.data;
+  const admin = await prepareAdmin(deps, adminName, adminEmail);
+  if (!admin.success) return admin;
+  const outcome = await deps.store.addManager(scope, scopeId, { name: adminName, email: adminEmail }, admin.data, actor);
+  if (outcome === "not_found") return fail("NOT_FOUND");
+  if (outcome === "already_admin") return fail("VALIDATION_FAILED", { fields: { adminEmail: ["Esta pessoa já tem este acesso."] } });
   if (admin.data.needsInvite) deps.outbox.deliverSoon();
   return ok({ added: true });
 }
