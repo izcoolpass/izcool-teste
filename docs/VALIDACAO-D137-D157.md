@@ -14,13 +14,13 @@ Quando tudo estiver marcado: troque a etiqueta para `validado` e siga o [OPERACA
 - `[ ]`: não feito, não conferi ou depende do dono testar pela primeira vez.
 - Linhas `> ↳ **Assistente:**` respondem a uma nota `>>` do dono; o texto do dono ficou intacto.
 - Os itens do dono que valem como solicitação ao assistente (bloco abaixo) foram agrupados por assunto, sem perder nenhuma linha.
-- O que não consegui conferir no código está dito na própria etiqueta. D163 (encerramentos) está no código da branch `feat/d163-encerramentos`, ainda sem commit.
+- O que não consegui conferir no código está dito na própria etiqueta. As decisões D162 a D167 já estão no `main` (PRs #67 a #72).
 
 ## Resumo
 
 | Seção | Validado pelo dono `[X]` | Feito, aguardando teste `[~]` | Pendente `[ ]` | Pedidos nas notas atendidos (↳) |
 |---|---|---|---|---|
-| SOLICITAÇÕES GERAIS PARA VOCÊ CLAUDE ARRUMAR NO SISTEMA | 0 | 12 | 5 | 0 |
+| SOLICITAÇÕES GERAIS PARA VOCÊ CLAUDE ARRUMAR NO SISTEMA | 11 | 5 | 1 | 0 |
 | D137 | 3 | 0 | 1 | 1 |
 | D138 | 3 | 0 | 0 | 2 |
 | D139 | 8 | 0 | 0 | 4 |
@@ -43,7 +43,7 @@ Quando tudo estiver marcado: troque a etiqueta para `validado` e siga o [OPERACA
 | D156 | 0 | 0 | 7 | 0 |
 | D157 | 6 | 0 | 0 | 0 |
 | Antes de enviar à produção (assistente prepara, dono executa) | 0 | 0 | 3 | 0 |
-| **Total** | **52** | **12** | **67** | **15** |
+| **Total** | **63** | **5** | **63** | **15** |
 
 ### Pendentes que dependem do dono
 
@@ -79,7 +79,7 @@ Só o dono consegue conferir, porque dependem do aparelho, da caixa de e-mail ou
 ### Contas e exclusão (zona perigosa)
 - [X] Remover 'Sou responsável por um aluno' de contas de Admin(RH/Coordenação) de Empresas/Escolas, já que eles não podem ser responsáveis por nenhum usuário até mesmo pois eles não tem carteirinha — _feito: D161, commit e688a8e (só o perfil de aluno vê o pedido de responsável); falta o dono testar_
 >> CHECKED OKAY
-- [X] Contas de Admin(RH/Coordenação) de Empresas/Escolas precisam ter um botão que envia um email no momento de solicitação de exclusão da conta para o administrador de todo o sistema, assim ele entra em contato com este usuário, os dados para entrar em contato devem ser enviados pelo usuário pedindo essa exclusão, assim como as informações principais do usuário para identificação, contrato primário de assinatura de contrato, etc (revisar muito bem sobre esta parte). Assim como também esta parte de exclusão deve ser tratato como 'zona perigosa', com cores vermelhas como principais, e confirmações de exclusão; — _feito: D161 (e-mail ao contato@ e ALERT_EMAIL_TO, commit 5fca357), D162 (e-mail em seções, 8e62a1d) e D163 (fila /admin/encerramentos, ainda sem commit); falta o dono testar, inclusive o e-mail_
+- [X] Contas de Admin(RH/Coordenação) de Empresas/Escolas precisam ter um botão que envia um email no momento de solicitação de exclusão da conta para o administrador de todo o sistema, assim ele entra em contato com este usuário, os dados para entrar em contato devem ser enviados pelo usuário pedindo essa exclusão, assim como as informações principais do usuário para identificação, contrato primário de assinatura de contrato, etc (revisar muito bem sobre esta parte). Assim como também esta parte de exclusão deve ser tratato como 'zona perigosa', com cores vermelhas como principais, e confirmações de exclusão; — _feito: D161 (e-mail ao contato@ e ALERT_EMAIL_TO, commit 5fca357), D162 (e-mail em seções, 8e62a1d) e D163 (fila /admin/encerramentos, PR #68); falta o dono testar, inclusive o e-mail_
 >> CHECKED OKAY
 - [X] Sessões de 'Sair' e 'Exclusão' de contas, devem ser danger zones, consequentemente cores vermelhas. — _feito: D161, commit e688a8e; falta o dono testar_
 >> CHECKED OKAY
@@ -104,14 +104,14 @@ flowchart TD
 ### Admin: links, filtros e instituição
 - [~] mudar os links, exemplo "*/admin/escolas" leva para página de instituições pelo login de Administrador do sistema; faça mapeamento de tudo isso, dos links e como funcionam, e traga uma tabela de como esta hoje, o que o link representa, e sua sugestão de mudança. — _parcial: o mapeamento está na seção 'Mapa de links' abaixo; nenhuma rota foi renomeada ainda_
 >> Yes, follow the new links mapping.
-- [ ] em "*/admin/escolas" (link atual), não temos como filtrar a tabela pela colunas: Tipo, Prefixo, Rede, Membros;
-- [] já dentro da página individual de cada instituição ("*/admin/escolas/b86c2a2c-ac2b-4cc8-84d9-4211f5be923b" (link atual)) separar cada sessão em abas, para ficar mais organizado; colocar a tabela de alunos e funcionários com melhor filtros e mais organizados, ela também ter paginação com 25 em 25 alunos, mas opção de escolher quantos mostrar por vez; na separação por abas, colocar Geral (onde mostra: membros, dados da instituição, Coordenação e secretaria), Contas (Alunos e funcionários), Ações (Dependentes), Notificações (Push por semana), Alterações (Alterações); — _falta: abas Geral, Contas, Ações, Notificações e Alterações, paginação de 25 com escolha do total; hoje só a edição da escola usa abas (school-edit-tabs, 6a89e2c)_
+- [~] em "*/admin/escolas" (link atual), não temos como filtrar a tabela pela colunas: Tipo, Prefixo, Rede, Membros; — _feito: D168: filtros de Tipo e Rede, busca pelo prefixo e ordem por Membros; falta o dono testar_
+- [~] já dentro da página individual de cada instituição ("*/admin/escolas/b86c2a2c-ac2b-4cc8-84d9-4211f5be923b" (link atual)) separar cada sessão em abas, para ficar mais organizado; colocar a tabela de alunos e funcionários com melhor filtros e mais organizados, ela também ter paginação com 25 em 25 alunos, mas opção de escolher quantos mostrar por vez; na separação por abas, colocar Geral (onde mostra: membros, dados da instituição, Coordenação e secretaria), Contas (Alunos e funcionários), Ações (Dependentes), Notificações (Push por semana), Alterações (Alterações); — _feito: D168: cinco abas e 25, 50 ou 100 por página; falta o dono testar_
 
-Proposta de abas da página da instituição (ainda não implementada):
+Abas da página da instituição (D168):
 
 ```mermaid
 flowchart TD
-  I["Instituição /admin/instituicao/[id]"] --> G["Geral<br/>membros, dados da instituição, coordenação e secretaria"]
+  I["Instituição /admin/escolas/[id]"] --> G["Geral<br/>membros, dados da instituição, coordenação e secretaria"]
   I --> C["Contas<br/>alunos e funcionários, filtros e paginação de 25 em 25"]
   I --> A["Ações<br/>dependentes"]
   I --> N["Notificações<br/>push por semana"]
@@ -123,14 +123,14 @@ flowchart TD
 >> CHECKED OKAY
 - [x] na página 'https://teste.izcool.com.br/parceiro/equipe' em 'Atendentes' mostrar já o botão de 'Editar' e 'Trocar PIN', e acrescentar o botão 'Mostrar PIN' (sei que isto vai de desencontro, mas agora que apenas o ADMIN da loja que pode acessar essa página de parceiro, ele pode ver os PIN gerados anteriormente, assim não precisa ficar gerando novos PINs toda hora quando não se lembrar; gera dados para auditoria e segurança); deixar o botão 'Suspender' para ser mostrado ao clicar nas 3 bolinhas '...'; — _parcial: 'Editar' e 'Trocar PIN' à vista e 'Suspender' no menu '...', D162, commit 8e62a1d; falta 'Mostrar PIN' (passo 7 do ROADMAP)_
 >> CHECKED OKAY
-- [ ] Criar uma nova página em BALCÃO do parceiro: Parcerias. Nesta página, o atendente consegue ver todos as parcerias e melhor descrição/mais detalhada de cada benefícios consedido pela empresa dele com as instituições que eles tem parcerias. É uma página de leitura mesmo, para novos funcionários e velhos também; quando tem mudanças/aterações/acréscimos/retirada de benefícios, fica com notificação e em destaque dentro da página para que ele saiba o que esta acontecendo. — _falta: não existe página Parcerias no balcão (passo 4 do ROADMAP)_
+- [~] Criar uma nova página em BALCÃO do parceiro: Parcerias. Nesta página, o atendente consegue ver todos as parcerias e melhor descrição/mais detalhada de cada benefícios consedido pela empresa dele com as instituições que eles tem parcerias. É uma página de leitura mesmo, para novos funcionários e velhos também; quando tem mudanças/aterações/acréscimos/retirada de benefícios, fica com notificação e em destaque dentro da página para que ele saiba o que esta acontecendo. — _feito: D166 (PR #71); falta o dono testar_
 
 ### Notificações e toasts
-- [x] O SISTEMA COMO UM TODO NÃO TEM 'toast messages' de erros, conclusão, alertas; FAÇA UMA PESQUISA EM TODO SISTEMA PARA QUE TENHAMOS ISSO ORGANIZADO E DE FORMA ORGANIZADA. — _parcial: já existe o componente de toast (shared/ui/toaster.tsx, usado em vários formulários), mas a pesquisa e a organização do sistema todo é o passo 3 do ROADMAP; falta fazer_
+- [x] O SISTEMA COMO UM TODO NÃO TEM 'toast messages' de erros, conclusão, alertas; FAÇA UMA PESQUISA EM TODO SISTEMA PARA QUE TENHAMOS ISSO ORGANIZADO E DE FORMA ORGANIZADA. — _feito: D164 (PR #69): erros curtos com "Mais informações", toda recusa de formulário também aparece em toast, no topo no celular e embaixo no computador_
 >> CHECKED OKAY
 
 ### Moderação e fotos
-- [ ] na página */moderacao para fotos, ter um botão de atualização sem precisar clicar em F5; faça uma lista de outros links que também precisem dessa atualização por botão. — _falta: não há botão de atualizar em /escola/moderacao nem lista de outras telas (só o RefreshOnFocus do layout); passo 6 do ROADMAP_
+- [~] na página */moderacao para fotos, ter um botão de atualização sem precisar clicar em F5; faça uma lista de outros links que também precisem dessa atualização por botão. — _feito: D168: botão Atualizar em Fotos e nas outras telas listadas em DECISIONS.md, D168; falta o dono testar_
 - [ ] Computadores Sansung ou Motorola que tenham acesso ao google fotos como principal, ai escolher a foto eles não aparecem fotos antigas. Nossos sistema tem como fazer com que o acesso as fotos sejam da galeria do celular e não outros sistemas? Assim o usuário acessa o que tem no celular dele. Também permitir que o usuário tire uma foto diretamente do Izcool.; Provavelmente teremos que pedir acesso as funções do celular, o usuário confirmação a permissão. — _falta: o envio de foto não pede galeria nem câmera do celular; passo 8 do ROADMAP_
 
 ---
@@ -159,7 +159,7 @@ Levantado em `src/app/(areas)/**/page.tsx`. A coluna 'Sugestão' é só proposta
 | `/escola/avisos, /escola/notificacoes, /escola/estatisticas, /escola/config, /escola/conta` | Avisos, caixa, estatísticas, configurações e conta da instituição | manter; /escola/config poderia ser /escola/configuracoes |
 | `/parceiro (painel), /parceiro/ofertas (+ /nova, /[id]), /parceiro/escolas` | Painel da loja, ofertas e instituições parceiras | /parceiro/escolas vira /parceiro/instituicoes |
 | `/parceiro/equipe, /parceiro/enderecos, /parceiro/perfil, /parceiro/historico, /parceiro/estatisticas, /parceiro/notificacoes, /parceiro/conta` | Atendentes, endereços, perfil, histórico de usos, estatísticas, caixa e conta da loja | manter |
-| `/parceiro/balcao (+ /registros)` | Balcão do atendente no painel | manter; a nova página Parcerias entraria como /parceiro/balcao/parcerias |
+| `/parceiro/balcao (+ /registros)` | Balcão do atendente no painel | manter; a página Parcerias fica em /parceiro/balcao/parcerias (D166) |
 | `/balcao/<código>` | Link da loja para ativar o aparelho e abrir o turno (D159) | manter |
 | `/rede, /rede/unidades/[id], /rede/notificacoes, /rede/conta` | Painel da rede e suas unidades | manter |
 | `/carteirinha (+ /beneficios, /dependentes, /historico, /notificacoes, /foto, /dados, /conta)` | Área do membro | manter |

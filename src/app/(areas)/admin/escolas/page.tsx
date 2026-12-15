@@ -2,9 +2,9 @@ import { Building2, Plus } from "lucide-react";
 import type { Metadata, Route } from "next";
 import Link from "next/link";
 import { requireActor } from "@/modules/identity";
-import { listSchools, listSchoolsQuery, PAGE_SIZE, SCHOOL_STATUS_LABEL, SchoolStatusBadge, type SchoolRow } from "@/modules/tenancy";
+import { listNetworks, listSchools, listSchoolsQuery, NO_NETWORK, PAGE_SIZE, SCHOOL_STATUS_LABEL, SchoolStatusBadge, type SchoolRow } from "@/modules/tenancy";
 import { ButtonLink } from "@/shared/ui/button-link";
-import { DataTable, type Column } from "@/shared/ui/data-table";
+import { columnSort, DataTable, type Column, type ColumnSort } from "@/shared/ui/data-table";
 import { EmptyState } from "@/shared/ui/feedback";
 import { FilterBar } from "@/shared/ui/filter-bar";
 import { CLIENT_KIND_LABEL } from "@/shared/domain/client-terms";
@@ -14,10 +14,13 @@ import { Meter, StatCard, StatGrid } from "@/shared/ui/stats";
 
 export const metadata: Metadata = { title: "Instituições" };
 
-const columns: readonly Column<SchoolRow>[] = [
+const SORT_LABEL = { nome: "Nome", prefixo: "Prefixo", membros: "Mais membros" };
+
+const columnsFor = (sort: (key: string) => ColumnSort): readonly Column<SchoolRow>[] => [
   {
     key: "name",
     header: "Instituição",
+    sort: sort("nome"),
     hideOnCard: true,
     cell: (s) => (
       <Link href={`/admin/escolas/${s.id}` as Route} className="font-semibold text-foreground no-underline hover:underline">
@@ -27,11 +30,12 @@ const columns: readonly Column<SchoolRow>[] = [
   },
   { key: "kind", header: "Tipo", cell: (s) => CLIENT_KIND_LABEL[s.kind] },
   { key: "city", header: "Cidade", cell: (s) => (s.city ? `${s.city}${s.state ? `, ${s.state}` : ""}` : "—") },
-  { key: "prefix", header: "Prefixo", cell: (s) => <span className="tabular font-semibold">{s.prefix}</span> },
+  { key: "prefix", header: "Prefixo", sort: sort("prefixo"), cell: (s) => <span className="tabular font-semibold">{s.prefix}</span> },
   { key: "network", header: "Rede", cell: (s) => s.networkName ?? "Independente" },
   {
     key: "members",
     header: "Membros",
+    sort: sort("membros"),
     cell: (s) => (
       <div className="flex min-w-32 flex-col gap-1">
         <span className="tabular text-xs">
@@ -49,9 +53,11 @@ export default async function SchoolsPage({ searchParams }: PageProps<"/admin/es
   const actor = await requireActor("admin");
   const parsed = listSchoolsQuery.safeParse(await searchParams);
   const query = parsed.success ? parsed.data : listSchoolsQuery.parse({});
-  const page = await listSchools({ accountId: actor.accountId }, query);
-  const filtered = query.q !== "" || query.status !== "";
-  const hrefFor = (p: number) => `/admin/escolas?${new URLSearchParams({ q: query.q, status: query.status, page: String(p) })}` as Route;
+  const viewer = { accountId: actor.accountId };
+  const [page, networks] = await Promise.all([listSchools(viewer, query), listNetworks(viewer)]);
+  const filtered = query.q !== "" || query.status !== "" || query.tipo !== "" || query.rede !== "";
+  const listParams = { q: query.q, status: query.status, tipo: query.tipo, rede: query.rede, ordem: query.ordem, sentido: query.sentido };
+  const hrefFor = (p: number) => `/admin/escolas?${new URLSearchParams({ ...listParams, page: String(p) })}` as Route;
 
   return (
     <div className="flex flex-col gap-6">
@@ -70,10 +76,21 @@ export default async function SchoolsPage({ searchParams }: PageProps<"/admin/es
         <StatCard label="Membros ativos" value={formatInteger(page.counts.members)} />
         <StatCard label="Capacidade contratada" value={formatInteger(page.counts.capacity)} hint="Soma dos limites das instituições ativas e em teste" />
       </StatGrid>
-      <FilterBar q={query.q} status={query.status} searchLabel="Buscar por nome, cidade ou identificador" statuses={Object.entries(SCHOOL_STATUS_LABEL).map(([value, label]) => ({ value, label }))} />
+      <FilterBar
+        q={query.q}
+        status={query.status}
+        searchLabel="Buscar"
+        searchPlaceholder="Nome, cidade, prefixo ou identificador"
+        selects={[
+          { name: "tipo", label: "Tipo", value: query.tipo, options: [{ value: "", label: "Todos" }, ...Object.entries(CLIENT_KIND_LABEL).map(([value, label]) => ({ value, label }))] },
+          { name: "rede", label: "Rede", value: query.rede, options: [{ value: "", label: "Todas" }, { value: NO_NETWORK, label: "Independente" }, ...networks.map((n) => ({ value: n.id, label: n.name }))] },
+          { name: "ordem", label: "Ordenar por", value: query.ordem, className: "sm:hidden", options: Object.entries(SORT_LABEL).map(([value, label]) => ({ value, label })) },
+        ]}
+        statuses={Object.entries(SCHOOL_STATUS_LABEL).map(([value, label]) => ({ value, label }))}
+      />
       <DataTable
         caption="Instituições cadastradas"
-        columns={columns}
+        columns={columnsFor((key) => columnSort("/admin/escolas", listParams, key))}
         rows={page.rows}
         rowKey={(s) => s.id}
         cardTitle={(s) => (
@@ -85,7 +102,7 @@ export default async function SchoolsPage({ searchParams }: PageProps<"/admin/es
           <EmptyState
             icon={<Building2 />}
             title={filtered ? "Nenhuma instituição com esses filtros" : "Nenhuma instituição cadastrada ainda"}
-            reason={filtered ? "Tente outro nome ou escolha “Todas” em Situação, nos filtros acima." : "Cadastre a primeira instituição: o responsável recebe o convite por e-mail."}
+            reason={filtered ? "Tente outro nome ou escolha “Todas” ou “Todos” nos filtros acima." : "Cadastre a primeira instituição: o responsável recebe o convite por e-mail."}
             action={filtered ? undefined : <ButtonLink href="/admin/escolas/nova">Cadastrar instituição</ButtonLink>}
           />
         }

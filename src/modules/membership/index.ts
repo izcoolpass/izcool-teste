@@ -1,6 +1,6 @@
 // Domain
 export { suggestedStudentValidity } from "./domain/member";
-export { listMembersQuery, MEMBER_STATUSES, PAGE_SIZE as MEMBERS_PAGE_SIZE, STATUSES_BY_KIND, type MemberStatus, type RegistrableKind } from "./domain/member";
+export { ADMIN_PAGE_SIZES, adminMembersQuery, listMembersQuery, MEMBER_STATUSES, PAGE_SIZE as MEMBERS_PAGE_SIZE, STATUSES_BY_KIND, type MemberStatus, type RegistrableKind } from "./domain/member";
 export { CHANGE_FIELD_LABEL, type ChangeField } from "./domain/change-request";
 export { photoQueueQuery, REJECTION_LABEL, REJECTION_TIP, type RejectionReason } from "./domain/photo";
 export { JUSTIFICATION_MAX, KIND_LABEL as ERASURE_KIND_LABEL, RETENTION_BATCH, RETENTION_MONTHS } from "./domain/erasure";
@@ -28,7 +28,7 @@ export { MemberUsageCard } from "./ui/member-usage-card";
 
 // Reads (RLS-scoped to the viewer and filtered by the viewer's school) and wiring
 export { dependentMemberDetail, listMembers, memberDetail, recentImports, type ImportJobRow } from "./infrastructure/member-queries";
-export { ADMIN_MEMBERS_PAGE_SIZE, adminSchoolMembers } from "./infrastructure/admin-member-queries";
+export { adminSchoolMembers } from "./infrastructure/admin-member-queries";
 export { codeCandidates, ownChangeRequests, pendingChangeRequests, type OwnChangeRequest, type PendingChangeRequest } from "./infrastructure/request-queries";
 export { activationUrl, editHistory, erasureActor, erasureDeps, memberEditDeps, memberSelf, membershipActor, membershipDeps, photoViewer, platformActor } from "./infrastructure/wiring";
 // D144: the dependents module seals and masks the CPF with the same protector

@@ -19,7 +19,7 @@ export default async function LinkRecordsPage({ params }: PageProps<"/balcao/[co
   const uses = await recentUses(deps, actor);
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 py-8">
-      <PageHeader title="Meus registros" description="Os usos que você registrou nas últimas 24 horas. Só quem registrou pode cancelar." />
+      <PageHeader refresh title="Meus registros" description="Os usos que você registrou nas últimas 24 horas. Só quem registrou pode cancelar." />
       {uses.success ? (
         <RecentList uses={uses.data} cancelAction={cancelAction.bind(null, codigo)} defaultTimeZone={serverEnv().DEFAULT_TIME_ZONE} />
       ) : (

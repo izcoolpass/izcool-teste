@@ -30,7 +30,7 @@ export default async function SecurityEventsPage({ searchParams }: { searchParam
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Segurança" description="Erros do servidor, acessos negados e alertas. O código que a pessoa viu na tela de erro encontra o evento aqui." />
+      <PageHeader refresh title="Segurança" description="Erros do servidor, acessos negados e alertas. O código que a pessoa viu na tela de erro encontra o evento aqui." />
       <SecurityFiltersForm filters={filters} options={options} />
       <EventsTable rows={rows} />
       {nextCursor ? (

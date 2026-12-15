@@ -29,6 +29,7 @@ export default async function RequestsPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
+        refresh
         title="Solicitações"
         actions={waiting > 0 ? <Badge tone="warning">{waiting === 1 ? "1 pedido aguardando" : `${waiting} pedidos aguardando`}</Badge> : undefined}
         description="Correções de nome, CPF ou data de nascimento pedidas pelos membros. Confira com um documento (use Mostrar completo no CPF): ao aprovar, a carteirinha muda na hora."

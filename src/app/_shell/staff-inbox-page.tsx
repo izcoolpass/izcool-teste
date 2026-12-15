@@ -31,6 +31,7 @@ export async function StaffInboxPage({ area, basePath, searchParams, actions }: 
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
+        refresh
         title="Notificações"
         description="Comunicados da plataforma e avisos desta conta. Abrir esta página não marca nada como lido."
         actions={inbox.unread > 0 ? <Badge tone="info">{inbox.unread === 1 ? "1 não lido" : `${inbox.unread} não lidos`}</Badge> : undefined}

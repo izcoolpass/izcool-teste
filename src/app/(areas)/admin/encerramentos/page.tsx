@@ -14,7 +14,7 @@ export default async function ClosuresPage({ searchParams }: PageProps<"/admin/e
   if (!result.success) notFound();
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Encerramentos" description="Pedidos de encerramento de contas com acesso de equipe. Responda em até 15 dias. Nada muda na conta até você concluir o pedido." />
+      <PageHeader refresh title="Encerramentos" description="Pedidos de encerramento de contas com acesso de equipe. Responda em até 15 dias. Nada muda na conta até você concluir o pedido." />
       <ClosureList data={result.data} now={new Date()} />
     </div>
   );

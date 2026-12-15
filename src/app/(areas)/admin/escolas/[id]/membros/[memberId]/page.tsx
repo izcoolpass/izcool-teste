@@ -42,7 +42,7 @@ export default async function AdminMemberPage({ params }: PageProps<"/admin/esco
 
   return (
     <div className="flex flex-col gap-6">
-      <BackLink href={school as Route}>Instituição</BackLink>
+      <BackLink href={`${school}?aba=contas` as Route}>Instituição</BackLink>
       <PageHeader
         title={member.fullName}
         description={
