@@ -5,6 +5,8 @@ import type { CounterTarget } from "../domain/identifier";
 import type { Shift } from "../domain/shift";
 import type { CourtesyReason, DenyDetail, DenyReason, OfferKind } from "../domain/verdict";
 import type { Saving } from "../domain/savings";
+import type { OfferTerms } from "@/modules/offers";
+import type { OfferChangeFacts } from "../domain/offer-change";
 import type { OfflineRefusal } from "../domain/offline";
 
 /** The store's own session behind the active profile (the counter inside the panel). `partnerId` comes from the profile, never from input. */
@@ -44,6 +46,8 @@ export interface OfferLine {
   benefitId: string;
   title: string;
   offerType: string;
+  /** "Relâmpago", "Aniversariante". */
+  typeLabel: string;
   /** "20% de desconto", "Brinde". */
   discountText: string;
   /** "1 uso por dia por pessoa · Seg a Sex, das 11h às 15h". */
@@ -113,6 +117,27 @@ export interface RecentUse {
   cancellable: boolean;
 }
 
+/** D166 — one offer of the store with its terms and the instants of its last changes. */
+export interface BoardOffer {
+  id: string;
+  schoolId: string;
+  schoolName: string;
+  timeZone: string;
+  title: string;
+  description: string | null;
+  /** The store's own conditions text. */
+  conditions: string | null;
+  terms: OfferTerms;
+  facts: OfferChangeFacts;
+}
+
+export interface OfferBoardData {
+  schools: { id: string; name: string; status: "active" | "paused" }[];
+  offers: BoardOffer[];
+  /** When this attendant last opened the page (their registration, before the first time). */
+  seenAt: string | null;
+}
+
 export type CancelOutcome = "ok" | "not_found" | "too_late";
 
 /** The two digests of one lookup. They use different HMAC domains on purpose (see `CounterDeps`). */
@@ -137,6 +162,9 @@ export interface CounterStore {
   confirm(device: CounterDevice, attendant: Attendant, request: ConfirmRequest): Promise<ConfirmOutcome>;
   cancel(device: CounterDevice, attendant: Attendant, redemptionId: string, reason: string): Promise<CancelOutcome>;
   recent(device: CounterDevice, attendant: Attendant): Promise<RecentUse[]>;
+  /** D166 — every offer of THIS store; no card and no member in it. */
+  offerBoard(device: CounterDevice, attendant: Attendant): Promise<OfferBoardData>;
+  markOffersSeen(device: CounterDevice, attendant: Attendant): Promise<void>;
 }
 
 export interface ShiftCookie {

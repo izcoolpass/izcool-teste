@@ -7,7 +7,7 @@ const tag = () => randomBytes(3).toString("hex");
 
 export async function createSchool(tx: Tx, options: { prefix?: string; limit?: number; networkId?: string | null; timeZone?: string } = {}) {
   const t = tag();
-  const prefix = options.prefix ?? `T${t.slice(0, 4).toUpperCase()}`;
+  const prefix = options.prefix ?? `T${t.slice(0, 5).toUpperCase()}`;
   const [school] = await tx<{ id: string }[]>`
     insert into app.schools (plan_id, name, slug, member_code_prefix, member_limit, network_id, status, time_zone)
     values ('essencial', ${`Escola ${t}`}, ${`escola-${t}`}, ${prefix.replace(/[^A-Z0-9]/g, "").slice(0, 6)}, ${options.limit ?? 200},

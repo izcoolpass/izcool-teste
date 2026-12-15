@@ -1,7 +1,8 @@
 import { notFound } from "next/navigation";
 import { cache } from "react";
-import { counterLinkDeps, currentAttendant, isLinkCode, openLink } from "@/modules/counter";
+import { counterLinkDeps, currentAttendant, isLinkCode, offerBoard, openLink } from "@/modules/counter";
 import { requestContext } from "@/shared/infrastructure/http/request-context";
+import { log } from "@/shared/infrastructure/logger";
 
 /**
  * D139 — the counter link of the URL and the device of the cookie, resolved once per request (layout,
@@ -26,4 +27,17 @@ export type LinkSession = Awaited<ReturnType<typeof linkSession>>;
 export const linkAttendant = cache(async (code: string) => {
   const { deps, actor } = await linkSession(code);
   return actor ? currentAttendant(deps, actor) : null;
+});
+
+/** D166 — the benefits board, once per request: the menu mark (layout) and the page share it. Null when it cannot be read: the counter itself must never break for it. */
+export const linkOfferBoard = cache(async (code: string) => {
+  const { deps, actor } = await linkSession(code);
+  if (!actor) return null;
+  try {
+    const board = await offerBoard(deps, actor);
+    return board.success ? board.data : null;
+  } catch (error) {
+    log.warn("offer board unavailable", {}, error);
+    return null;
+  }
 });

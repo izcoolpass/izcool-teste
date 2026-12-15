@@ -8,12 +8,13 @@ export {
   type BenefitStatus, type OfferType, type ReviewStatus,
 } from "./domain/types";
 export { filterStoreBenefits, OFFER_STATUS_FILTER_LABEL, OFFER_STATUS_FILTERS, parseStoreOfferFilters, type OfferStatusFilter, type StoreOfferFilters } from "./domain/store-filter";
-export { offerPartnerships, schoolBenefits, storeBenefits } from "./infrastructure/benefit-queries";
+export { offerPartnerships, schoolBenefits, storeBenefits, TERMS_COLUMNS, termsOf, type TermsRow } from "./infrastructure/benefit-queries";
 export { catalog, catalogDetail } from "./infrastructure/catalog-queries";
 export { offersAwaitingReviewSql, offersReturnedSql } from "./infrastructure/pending-sql";
 export { memberCards, offerModerator, offerOwner, offersDeps } from "./infrastructure/wiring";
 export { BenefitForm } from "./ui/benefit-form";
 export { CatalogDetailView } from "./ui/catalog-detail";
 export { CatalogList, type CategoryChip } from "./ui/catalog-list";
+export { OfferRules, OfferTypeBadge } from "./ui/offer-facts";
 export { ReviewList } from "./ui/review-list";
 export { StoreBenefitList } from "./ui/store-benefit-list";

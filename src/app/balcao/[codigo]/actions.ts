@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import type { FormState } from "@/modules/identity";
-import { cancelUse, closedRefusal, confirmUse, deviceRefusal, endShift, enrollWithCode, isLinkCode, linkPath, lookupMember, refuse, renewDeviceCookie, startShift } from "@/modules/counter";
+import { cancelUse, closedRefusal, confirmUse, deviceRefusal, endShift, enrollWithCode, isLinkCode, linkPath, lookupMember, markOffersSeen, refuse, renewDeviceCookie, startShift } from "@/modules/counter";
 import { formText } from "@/shared/kernel/form-data";
 import { fail, type Result } from "@/shared/kernel/result";
 import { linkSession, type LinkSession } from "./session";
@@ -80,5 +80,12 @@ export async function confirmAction(code: string, _: FormState, data: FormData):
 export async function cancelAction(code: string, _: FormState, data: FormData): Promise<FormState> {
   const result = refreshIfEnded(code, await withDevice(code, ({ deps, actor }) => cancelUse(deps, actor, { redemptionId: formText(data, "redemptionId"), reason: formText(data, "reason") })));
   if (result.success) revalidatePath(`${linkPath(code)}/registros`);
+  return result;
+}
+
+/** D166 — the attendant opened Parcerias: their mark in the menu goes away. */
+export async function markOffersSeenAction(code: string): Promise<FormState> {
+  const result = await withDevice(code, ({ deps, actor }) => markOffersSeen(deps, actor));
+  if (result.success) refresh(code);
   return result;
 }

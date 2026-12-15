@@ -24,6 +24,19 @@ ponto de chamada. Ligar significa escrever o adaptador e configurar a variável.
 | **Vitrine pública `/e/[slug]`** e mapa de calor | — | — |
 | **Configurações da escola: campos extras da tela Stitch 18** (decidido em 2026-10-18, fora do piloto) | `/escola/config` (D91) | **Nome de exibição e subtítulo** (decidir onde cada nome aparece) · **"Mostrar economia acumulada"** (com a Fase 9) · **economia somada da família** (com dependentes) · **valor estimado para benefício sem preço** (com a Fase 8, por loja, não por escola) · **e-mail e horário de atendimento**. Nunca: demonstrativo de economia de exemplo, QR/NFC (D01, D69), selo "ICP-Brasil" (não temos essa certificação) |
 
+## 📋 Pedidos do dono, para depois
+
+### Parcerias do balcão: mostrar o que mudou na oferta (2026-12-15)
+
+- **Por que existe:** na página Parcerias (D166), o selo "Mudou" diz que a oferta foi editada e quando, mas não o que era antes.
+  O atendente precisa saber, por exemplo, que o desconto passou de 20% para 15%.
+- **O que trava:** nada. Hoje a auditoria `benefit.update` (`updateBenefitSql` em `src/modules/offers/infrastructure/benefit-sql.ts`)
+  grava só o título e a aprovação. Falta gravar em `before` e `after` os termos que mudaram (desconto, limite, dias, horários,
+  datas, quem pode usar) e a página mostrar "antes → agora". Vale só para edições feitas depois da mudança: as antigas não têm
+  o valor anterior.
+- **Como validar:** o dono da loja muda o desconto de uma oferta aprovada; com a aprovação da instituição, o atendente vê o
+  valor antigo e o novo em Parcerias.
+
 ## ✅ Entregue (pedido do dono, 2026-11-28)
 
 Os cinco itens das "Próximas evoluções" saíram do backlog; os detalhes estão na decisão de cada um em

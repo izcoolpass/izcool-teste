@@ -7,6 +7,7 @@ import { CounterShell } from "@/shared/ui/shell/counter-shell";
 import { requireAcceptance } from "../../../_shell/acceptance-gate";
 import { ImpersonationBanner } from "../../../_shell/impersonation-banner";
 import { endShiftAction } from "./actions";
+import { ownerOfferBoard } from "./board";
 
 /**
  * The counter (manual § Balcão): no sidebar, a dark bar with the store, the two pages, the attendant
@@ -20,13 +21,14 @@ export default async function CounterLayout({
   await requireAcceptance("parceiro");
   const actor = await requireActor("parceiro");
   const attendant = await currentAttendant(counterDeps(), counterActor(actor));
+  const news = attendant ? ((await ownerOfferBoard())?.unseen ?? 0) : 0;
   return (
     <>
       {/* D157: the counter has its own shell, so the support-mode bar is added here. */}
       <ImpersonationBanner area="parceiro" />
       <CounterShell
         storeName={actor.profile.scopeName}
-        nav={<CounterNav />}
+        nav={<CounterNav news={news} />}
         attendant={
           attendant ? (
             <>
