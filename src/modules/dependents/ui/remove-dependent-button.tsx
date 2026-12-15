@@ -4,6 +4,7 @@ import { useActionState, useState, useTransition } from "react";
 import { Alert } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
 import { FormError, fieldErrors, type FormState } from "@/shared/ui/form-status";
+import { keepFormSubmit } from "@/shared/ui/keep-form";
 import { Modal } from "@/shared/ui/modal";
 import { TextareaField } from "@/shared/ui/textarea-field";
 import { toast } from "@/shared/ui/toast-store";
@@ -29,7 +30,7 @@ export function RemoveDependentButton({ memberId, name, action, schoolId }: { me
         Remover
       </Button>
       <Modal isOpen={open} onOpenChange={setOpen} title="Remover este dependente?" description={name} tone="danger" dismissable={!pending}>
-        <form action={submit} className="flex flex-col gap-4 pb-6">
+        <form action={submit} onSubmit={keepFormSubmit(submit)} className="flex flex-col gap-4 pb-6">
           <input type="hidden" name="memberId" value={memberId} />
           {schoolId ? <input type="hidden" name="schoolId" value={schoolId} /> : null}
           <FormError state={state} title="Não foi possível remover" />

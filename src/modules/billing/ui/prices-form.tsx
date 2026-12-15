@@ -7,6 +7,7 @@ import { Button } from "@/shared/ui/button";
 import { Card, CardHeader } from "@/shared/ui/card";
 import { Checkbox } from "@/shared/ui/checkbox";
 import { FormError, fieldErrors, type FormState } from "@/shared/ui/form-status";
+import { keepFormSubmit } from "@/shared/ui/keep-form";
 import { TextField } from "@/shared/ui/text-field";
 
 type Action = (state: FormState, data: FormData) => Promise<FormState>;
@@ -27,7 +28,7 @@ export function PricesForm({ action, defaults }: { action: Action; defaults: Pri
   return (
     <Card aria-labelledby="valores-plataforma">
       <CardHeader id="valores-plataforma" title="Valores da plataforma" description="Valem para todas as escolas. Hoje só ficam guardados e aparecem aqui e no site; nenhuma regra de dependentes muda." />
-      <Form action={submit} className="mt-5 flex flex-col gap-5">
+      <Form action={submit} onSubmit={keepFormSubmit(submit)} className="mt-5 flex flex-col gap-5">
         <FormError state={state} title="Não foi possível salvar os valores" />
         <Checkbox name="showPublicPrices" defaultSelected={defaults.showPublicPrices} description="Desligado, a página do site não mostra planos nem preços.">
           Mostrar preços na página do site

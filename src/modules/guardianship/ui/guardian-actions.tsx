@@ -4,6 +4,7 @@ import { Send, UserMinus } from "lucide-react";
 import { useActionState, useState, useTransition } from "react";
 import { Button } from "@/shared/ui/button";
 import { FormError, fieldErrors, type FormState } from "@/shared/ui/form-status";
+import { keepFormSubmit } from "@/shared/ui/keep-form";
 import { Modal } from "@/shared/ui/modal";
 import { TextareaField } from "@/shared/ui/textarea-field";
 import { toast } from "@/shared/ui/toast-store";
@@ -52,7 +53,7 @@ export function RemoveGuardianDialog({ guardianshipId, guardianName, action }: {
         Remover
       </Button>
       <Modal isOpen={open} onOpenChange={setOpen} title="Remover este responsável?" description={guardianName} icon={<UserMinus />} dismissable={!pending}>
-        <form action={submit} className="flex flex-col gap-4">
+        <form action={submit} onSubmit={keepFormSubmit(submit)} className="flex flex-col gap-4">
           <input type="hidden" name="guardianshipId" value={guardianshipId} />
           <FormError state={state} />
           <TextareaField name="reason" label="Motivo" rows={3} description="Mínimo 3 caracteres. Fica registrado no vínculo." maxLength={280} errors={fieldErrors(state, "reason")} />

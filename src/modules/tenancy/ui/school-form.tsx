@@ -7,6 +7,7 @@ import { Alert } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
 import { Card, CardHeader } from "@/shared/ui/card";
 import { FormError, fieldErrors, type FormState } from "@/shared/ui/form-status";
+import { keepFormSubmit } from "@/shared/ui/keep-form";
 import { CLIENT_KIND_LABEL, CLIENT_KINDS } from "@/shared/domain/client-terms";
 import { MaskedField } from "@/shared/ui/masked-field";
 import { SelectField } from "@/shared/ui/select-field";
@@ -36,7 +37,7 @@ export function SchoolForm({ action, options }: { action: Action; options: FormO
   const err = (field: string) => fieldErrors(state, field);
 
   return (
-    <Form action={submit} className="flex flex-col gap-6">
+    <Form action={submit} onSubmit={keepFormSubmit(submit)} className="flex flex-col gap-6">
       <FormError state={state} title="Não foi possível cadastrar a instituição" />
       <Card>
         <SectionTitle icon={<Building2 />} title="Dados da instituição" description="Identificação do tenant e do prefixo da carteirinha." />

@@ -8,6 +8,7 @@ import { Button } from "@/shared/ui/button";
 import { MaskedField } from "@/shared/ui/masked-field";
 import { TextField } from "@/shared/ui/text-field";
 import { FormError, fieldErrors, type FormState } from "@/shared/ui/form-status";
+import { keepFormSubmit } from "@/shared/ui/keep-form";
 
 type Action = (state: FormState, data: FormData) => Promise<FormState>;
 
@@ -38,7 +39,7 @@ function ActivationFields({ action, onRestart }: { action: Action; onRestart: ()
     );
   }
   return (
-    <Form action={submit} className="flex flex-col gap-4">
+    <Form action={submit} onSubmit={keepFormSubmit(submit)} className="flex flex-col gap-4">
       <FormError state={state} title="Não foi possível ativar" />
       <MaskedField mask="activationCode" name="code" label="Código de ativação" size="lg" autoFocus placeholder="XXXX-XXXX" description="Está no papel que a escola entregou." errors={fieldErrors(state, "code")} />
       <MaskedField mask="cpf" name="cpf" label="CPF" size="lg" autoComplete="off" placeholder="000.000.000-00" errors={fieldErrors(state, "cpf")} />

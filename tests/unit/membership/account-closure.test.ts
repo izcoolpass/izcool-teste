@@ -50,7 +50,7 @@ describe("D161 domain", () => {
   });
 
   it("the mail names the account, every role with its scope and contract, the contact, and never the IP", () => {
-    const contact = { name: "Ana", email: "ana@contato.test", phone: "+5562999999999", bestTime: null, message: "linha 1\n\nlinha 2" };
+    const contact = { name: "Ana", email: "ana@contato.test", phone: "+5562999999999", bestTime: null, message: "linha 1\n\n## linha 2" };
     const { subject, lines } = closureMailLines(account, contact, NOW, true);
     const text = lines.join("\n");
     expect(subject).toContain("Ana <Coordenação>");
@@ -66,7 +66,8 @@ describe("D161 domain", () => {
     expect(text).toContain("Telefone de contato: (62) 99999-9999");
     expect(text).toContain("Melhor horário ou forma de contato: não informado");
     expect(lines).toContain("linha 1");
-    expect(lines).toContain("linha 2");
+    expect(lines).toContain("linha 2"); // the person's text never opens a section
+    expect(lines.filter((l) => l.startsWith("## "))).toEqual(["## Quem procurar", "## Mensagem", "## Conta", "## Acesso e contrato", "## Acesso e contrato", "## Registro"]);
     expect(text).toContain("IP do pedido: registrado na auditoria");
     expect(text).not.toMatch(/\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}/);
     expect(closureAuditAfter(account, contact)).toEqual({
@@ -91,6 +92,8 @@ describe("requestAccountClosure (D161)", () => {
     const mail = buildNotice({ kind: "account_closure_request", to: sub.mail.to, replyTo: sub.mail.replyTo, data: { subject: sub.mail.subject, body: sub.mail.body } }, "https://x.test")!;
     expect(mail.html).toContain("Ana &lt;Coordenação&gt;");
     expect(mail.html).not.toContain("<Coordenação>");
+    expect(mail.html).toMatch(/<h2 [^>]*>Quem procurar<\/h2>/);
+    expect(mail.html).not.toContain("## ");
     expect(mail.text).toContain("Vamos encerrar o contrato");
   });
 

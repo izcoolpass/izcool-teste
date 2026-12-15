@@ -9,6 +9,7 @@ import { Button } from "@/shared/ui/button";
 import { ButtonLink } from "@/shared/ui/button-link";
 import { Card, CardHeader } from "@/shared/ui/card";
 import { FormError, fieldErrors, type FormState } from "@/shared/ui/form-status";
+import { keepFormSubmit } from "@/shared/ui/keep-form";
 import { MaskedField } from "@/shared/ui/masked-field";
 import { SelectField } from "@/shared/ui/select-field";
 import { TextareaField } from "@/shared/ui/textarea-field";
@@ -37,7 +38,7 @@ export function PartnerEditForm({ partner, categories, action, doneHref }: { par
   const err = (field: string) => fieldErrors(state, field);
 
   return (
-    <Form action={submit} className="flex flex-col gap-6">
+    <Form action={submit} onSubmit={keepFormSubmit(submit)} className="flex flex-col gap-6">
       <input type="hidden" name="partnerId" value={partner.id} />
       <FormError state={state} title="Não foi possível salvar" />
       <Card aria-labelledby="dados-loja">

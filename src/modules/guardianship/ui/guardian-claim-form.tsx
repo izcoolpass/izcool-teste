@@ -5,6 +5,7 @@ import { Form } from "react-aria-components";
 import { Alert } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
 import { FormError, fieldErrors, type FormState } from "@/shared/ui/form-status";
+import { keepFormSubmit } from "@/shared/ui/keep-form";
 import { MaskedField } from "@/shared/ui/masked-field";
 import { SelectField } from "@/shared/ui/select-field";
 import { toast } from "@/shared/ui/toast-store";
@@ -26,7 +27,7 @@ export function GuardianClaimForm({ action }: { action: (state: FormState, data:
   }, null);
 
   return (
-    <Form key={sent} action={submit} className="flex flex-col gap-4">
+    <Form key={sent} action={submit} onSubmit={keepFormSubmit(submit)} className="flex flex-col gap-4">
       {state?.success ? <Alert tone="success" title="Pedido enviado">{CLAIM_SENT_MESSAGE}</Alert> : null}
       <FormError state={state} title="Não foi possível enviar o pedido" />
       <MaskedField

@@ -39,10 +39,18 @@ const oneLine = (value: string | undefined, max = 200) => (value ?? "").replace(
 /** Brand kit v1.3: the colour logo, hosted from /brand/ (an e-mail needs an absolute URL). 300 px wide shows it sharp on retina. */
 const LOGO_PATH = "/brand/email-logo-600.png";
 
-function page(siteUrl: string, title: string, paragraphs: readonly string[], link?: { url: string; label: string }): { html: string; text: string } {
+/** With `sections`, a paragraph that starts with "## " is a section title and the lines under it sit closer together. */
+function page(siteUrl: string, title: string, paragraphs: readonly string[], link?: { url: string; label: string }, sections = false): { html: string; text: string } {
   // Same layout as supabase/templates/*.html (brand v1.3): logo, white card, blue button, support footer.
   const logo = `<tr><td style="padding:0 8px 16px"><img src="${escapeHtml(`${siteUrl.replace(/\/+$/, "")}${LOGO_PATH}`)}" alt="Izcool pass" width="150" style="display:block;border:0;height:auto;width:150px" /></td></tr>`;
-  const body = paragraphs.map((p) => `<p style="margin:0 0 16px;font-size:16px;line-height:24px">${escapeHtml(p)}</p>`).join("");
+  const isHeading = (p: string) => sections && p.startsWith("## ");
+  const body = paragraphs
+    .map((p) =>
+      isHeading(p)
+        ? `<h2 style="margin:24px 0 8px;padding:16px 0 0;border-top:1px solid #e6eaf8;font-size:17px;line-height:24px;font-weight:700">${escapeHtml(p.slice(3))}</h2>`
+        : `<p style="margin:0 0 ${sections ? 8 : 16}px;font-size:16px;line-height:24px">${escapeHtml(p)}</p>`,
+    )
+    .join("");
   const button = link
     ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 0"><tr><td style="border-radius:10px;background:#1a4bff"><a href="${escapeHtml(link.url)}" style="display:inline-block;padding:14px 28px;font-size:16px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:10px">${escapeHtml(link.label)}</a></td></tr></table>`
     : "";
@@ -50,7 +58,7 @@ function page(siteUrl: string, title: string, paragraphs: readonly string[], lin
   const footer = `<tr><td style="padding:16px 8px 0;font-size:12px;line-height:18px;color:#545678">Izcool pass · carteirinha digital e rede de benefícios. Dúvidas: ${SUPPORT_CONTACT}</td></tr>`;
   return {
     html: `<div style="margin:0;padding:24px 12px;background:#f6f8ff;font-family:Inter,'Segoe UI',Arial,sans-serif;color:#0d0b26"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;margin:0 auto">${logo}${card}${footer}</table></div>`,
-    text: [title, ...paragraphs, ...(link ? [`${link.label}: ${link.url}`] : [])].join("\n\n"),
+    text: [title, ...paragraphs.map((p) => (isHeading(p) ? `--- ${p.slice(3)} ---` : p)), ...(link ? [`${link.label}: ${link.url}`] : [])].join("\n\n"),
   };
 }
 
@@ -230,7 +238,7 @@ function accountClosureRequestMail(data: Record<string, string>, siteUrl: string
   const subject = oneLine(data.subject, 200);
   const lines = (data.body ?? "").split("\n").map((l) => oneLine(l, 1000)).filter(Boolean).slice(0, 80);
   if (!subject || lines.length === 0) return null;
-  const { html, text } = page(siteUrl, "Pedido de encerramento de conta", lines);
+  const { html, text } = page(siteUrl, "Pedido de encerramento de conta", lines, undefined, true);
   return { subject, html, text };
 }
 

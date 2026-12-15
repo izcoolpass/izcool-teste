@@ -62,6 +62,7 @@ test.describe("dependents", () => {
       await staff.getByRole("alertdialog", { name: "Aprovar este dependente?" }).getByRole("button", { name: "Aprovar dependente" }).click();
       await expect(staff.getByText("Dependente aprovado. O titular recebeu um aviso por e-mail.").locator("visible=true").first()).toBeVisible();
       await expect(request).toHaveCount(0);
+      await staff.getByRole("tab", { name: /^Aprovados/ }).click();
       await expect(staff.getByRole("link", { name }).locator("visible=true").first()).toBeVisible();
     } finally {
       await school.close();

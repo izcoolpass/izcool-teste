@@ -5,6 +5,7 @@ import { useActionState, useState } from "react";
 import { Alert } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
 import { FormError, fieldErrors, type FormState } from "@/shared/ui/form-status";
+import { keepFormSubmit } from "@/shared/ui/keep-form";
 import { Modal } from "@/shared/ui/modal";
 import { TextField } from "@/shared/ui/text-field";
 import { toast } from "@/shared/ui/toast-store";
@@ -37,7 +38,7 @@ export function CoordinatorEmailDialog({ schoolId, scopeField = "schoolId", acco
         Corrigir e-mail
       </Button>
       <Modal isOpen={open} onOpenChange={setOpen} title="Corrigir e-mail do convite" description={fullName} icon={<Mail />} tone="brand" dismissable={!pending}>
-        <form action={submit} className="flex flex-col gap-4">
+        <form action={submit} onSubmit={keepFormSubmit(submit)} className="flex flex-col gap-4">
           <input type="hidden" name={scopeField} value={schoolId} />
           <input type="hidden" name="accountId" value={accountId} />
           <Alert tone="info" title="O convite antigo deixa de valer">

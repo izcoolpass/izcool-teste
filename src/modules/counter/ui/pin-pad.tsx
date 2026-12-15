@@ -1,7 +1,8 @@
 "use client";
 
 import { Delete, LockKeyhole } from "lucide-react";
-import { useActionState, useState, useTransition } from "react";
+import { useActionState, useEffect, useState, useTransition } from "react";
+import { Alert } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
 import { fieldErrors, type FormState } from "@/shared/ui/form-status";
 import { linkRefusalOf } from "../domain/link-refusal";
@@ -12,15 +13,23 @@ import { RefusalAlert } from "./refusal-alert";
 type Action = (state: FormState, data: FormData) => Promise<FormState>;
 
 const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9"] as const;
+/** From this many wrong PINs in a row on, the pad sends the person to whoever manages the PINs. It never locks by itself (D162). */
+const ASK_OWNER_AFTER = 5;
 const KEY = "h-16 text-2xl lg:h-20 lg:text-3xl";
 
 /**
  * US8.1 — the attendant's 4-digit PIN, typed on big keys. It is sent as soon as the fourth digit
  * lands; the PIN lives only in this component's state and in that one request, never in the URL.
  * D159: every refusal says what happened and what to do (tries left, locked until when).
+ * D162: the number keys of a physical keyboard work right away, with nothing to focus first.
  */
 export function PinPad({ action, demo = false }: { action: Action; demo?: boolean }) {
-  const [state, submit, pending] = useActionState(action, null);
+  const [wrong, setWrong] = useState(0);
+  const [state, submit, pending] = useActionState(async (previous: FormState, data: FormData) => {
+    const result = await action(previous, data);
+    if (result && !result.success && result.error.code === "FORBIDDEN" && result.error.fields?.pin) setWrong((n) => n + 1);
+    return result;
+  }, null);
   const [, startTransition] = useTransition();
   const [pin, setPin] = useState("");
 
@@ -36,6 +45,16 @@ export function PinPad({ action, demo = false }: { action: Action; demo?: boolea
     if (next.length === 4) send(next);
     else setPin(next);
   };
+  // No dependency list on purpose: the handler must see the digits typed so far.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || (e.target instanceof Element && e.target.closest("input, textarea, [role=dialog]"))) return;
+      if (/^[0-9]$/.test(e.key)) press(e.key);
+      else if (e.key === "Backspace" && !pending) setPin((p) => p.slice(0, -1));
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
   // A typed refusal is explained by its alert; a plain field error (e.g. the owner's counter) shows under the dots.
   const error = linkRefusalOf(state) ? undefined : fieldErrors(state, "pin")?.[0];
 
@@ -63,6 +82,11 @@ export function PinPad({ action, demo = false }: { action: Action; demo?: boolea
           </div>
         ) : null}
         {error && state?.success === false && state.error.code !== "RATE_LIMITED" ? <p role="alert" className="text-body-md text-denied">{error}</p> : null}
+        {wrong >= ASK_OWNER_AFTER && state?.success === false ? (
+          <Alert tone="info" title="Confira o seu PIN com o responsável da loja" className="w-full">
+            Foram {wrong} PINs incorretos. O responsável da loja pode trocar o seu PIN em Atendentes.
+          </Alert>
+        ) : null}
         <div className="grid w-full grid-cols-3 gap-3">
           {KEYS.map((k) => (
             <Button key={k} variant="secondary" className={KEY} isDisabled={pending} onPress={() => press(k)} aria-label={k}>{k}</Button>

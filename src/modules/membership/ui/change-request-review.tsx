@@ -5,6 +5,7 @@ import { Alert } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { FormError, fieldErrors, type FormState } from "@/shared/ui/form-status";
+import { keepFormSubmit } from "@/shared/ui/keep-form";
 import { Modal } from "@/shared/ui/modal";
 import { TextareaField } from "@/shared/ui/textarea-field";
 import { toast } from "@/shared/ui/toast-store";
@@ -69,7 +70,7 @@ export function ChangeRequestReview({ requestId, summary, action }: { requestId:
       </ConfirmDialog>
 
       <Modal isOpen={rejecting} onOpenChange={setRejecting} title="Recusar o pedido" description={summary} dismissable={!rejectPending}>
-        <form action={reject} className="flex flex-col gap-4 pb-6">
+        <form action={reject} onSubmit={keepFormSubmit(reject)} className="flex flex-col gap-4 pb-6">
           <input type="hidden" name="requestId" value={requestId} />
           <input type="hidden" name="decision" value="reject" />
           <FormError state={rejectState} title="Não foi possível recusar" />

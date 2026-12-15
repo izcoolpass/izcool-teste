@@ -105,24 +105,28 @@ function roleLines(r: ClosureRole): string[] {
 
 /**
  * The lines of the e-mail to the support team. Every value is plain text; the mail template escapes
- * each line. The request IP itself stays out (it is personal data): the audit row keeps it.
+ * each line, and a line that starts with "## " is a section title. The request IP itself stays out (it is personal data): the audit row keeps it.
  */
 export function closureMailLines(account: ClosureAccount, contact: ClosureContact, at: Date, ipRecorded: boolean): { subject: string; lines: string[] } {
   return {
     subject: `[Izcool pass] Pedido de encerramento de conta: ${account.fullName}`,
     lines: [
       `Pedido enviado em ${closureDateTime(at)} (horário de Brasília).`,
-      `Conta: ${account.id}`,
-      `Nome: ${account.fullName}`,
-      `E-mail de login: ${account.email}`,
-      ...account.roles.flatMap(roleLines),
-      `IP do pedido: ${ipRecorded ? "registrado na auditoria (account.closure_requested)" : "não informado pela conexão"}`,
+      "## Quem procurar",
       `Contato: ${contact.name}`,
       `E-mail de contato: ${contact.email}`,
       `Telefone de contato: ${contact.phone ? formatBrPhone(contact.phone) : "não informado"}`,
       `Melhor horário ou forma de contato: ${contact.bestTime ?? "não informado"}`,
-      "Mensagem:",
-      ...contact.message.split(/\r?\n/).map((l) => l.trim()).filter(Boolean),
+      "## Mensagem",
+      // "## " opens a section in the template: the person's text must never open one.
+      ...contact.message.split(/\r?\n/).map((l) => l.trim().replace(/^#+\s*/, "")).filter(Boolean),
+      "## Conta",
+      `Nome: ${account.fullName}`,
+      `E-mail de login: ${account.email}`,
+      `Conta: ${account.id}`,
+      ...account.roles.flatMap((r) => ["## Acesso e contrato", ...roleLines(r)]),
+      "## Registro",
+      `IP do pedido: ${ipRecorded ? "registrado na auditoria (account.closure_requested)" : "não informado pela conexão"}`,
       "Responder a este e-mail leva a resposta para o e-mail de contato informado.",
     ],
   };

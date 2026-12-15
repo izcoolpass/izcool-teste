@@ -5,6 +5,7 @@ import { Button } from "@/shared/ui/button";
 import { Card, CardHeader } from "@/shared/ui/card";
 import { Checkbox } from "@/shared/ui/checkbox";
 import { FormError, fieldErrors, type FormState } from "@/shared/ui/form-status";
+import { keepFormSubmit } from "@/shared/ui/keep-form";
 import { SelectField } from "@/shared/ui/select-field";
 import { toast } from "@/shared/ui/toast-store";
 import { PAUSABLE_SOURCE_LABEL, PAUSABLE_SOURCES } from "../domain/platform";
@@ -24,7 +25,7 @@ export function PushControls({ settings, action }: { settings: PlatformPushSetti
   return (
     <Card aria-labelledby="controle-push">
       <CardHeader id="controle-push" title="Controle do push" description="Pausar vale na hora: nada novo entra na fila de envio. Os avisos continuam chegando na caixa de avisos." />
-      <form action={submit} className="mt-4 flex flex-col gap-5">
+      <form action={submit} onSubmit={keepFormSubmit(submit)} className="mt-4 flex flex-col gap-5">
         <FormError state={state} title="Não foi possível salvar" />
         <Checkbox name="pausedAll" value="on" defaultSelected={settings.pausedAll} description="Pausa todos os tipos abaixo de uma vez.">
           Pausar todo o push

@@ -10,6 +10,7 @@ import { Button } from "@/shared/ui/button";
 import { Card } from "@/shared/ui/card";
 import { Checkbox } from "@/shared/ui/checkbox";
 import { FormError, fieldErrors } from "@/shared/ui/form-status";
+import { keepFormSubmit } from "@/shared/ui/keep-form";
 import { formatInteger } from "@/shared/ui/format";
 import { SelectField } from "@/shared/ui/select-field";
 import { TextField } from "@/shared/ui/text-field";
@@ -30,7 +31,13 @@ export function ActivationCodeForm({ action, withoutAccount, classGroups, school
   activateUrl: string;
   terms: ClientTerms;
 }) {
-  const [state, submit, pending] = useActionState(action, null);
+  const [round, setRound] = useState(0);
+  const [state, submit, pending] = useActionState(async (previous: CodeBatchState, data: FormData) => {
+    const result = await action(previous, data);
+    // A new round clears the form, so "Trocar também códigos ainda válidos" never stays ticked.
+    if (result?.success) setRound((n) => n + 1);
+    return result;
+  }, null);
   const [kind, setKind] = useState<RegistrableKind>("student");
   const err = (field: string) => fieldErrors(state, field);
   const batch = state?.success ? state.data : null;
@@ -47,7 +54,7 @@ export function ActivationCodeForm({ action, withoutAccount, classGroups, school
   return (
     <div className="flex flex-col gap-6">
       <Card className="print:hidden">
-        <Form action={submit} className="grid gap-4 sm:grid-cols-2">
+        <Form key={round} action={submit} onSubmit={keepFormSubmit(submit)} className="grid gap-4 sm:grid-cols-2">
           <div className="sm:col-span-2">
             <FormError state={state} title="Não foi possível gerar os códigos" />
           </div>

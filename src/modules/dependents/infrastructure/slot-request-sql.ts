@@ -61,7 +61,7 @@ export async function requestSlotReleaseSql(tx: SqlExecutor, holder: ScopedHolde
   await tx.execute(sql`insert into app.notifications (account_id, school_id, kind, title, body, deep_link)
     select distinct ra.account_id, ${holder.schoolId}::uuid, 'dependent_slot_requested'::app.notification_kind, 'Pedido para liberar vaga de dependente',
            ${`Um titular pediu para liberar a vaga ${row.slot_index} de dependente. Veja o motivo e decida em Dependentes, na aba Pedidos de vaga.`},
-           '/escola/dependentes?tab=pedidos'
+           '/escola/dependentes?tab=vagas'
       from app.role_assignments ra join app.accounts a on a.id = ra.account_id and a.status = 'active'
      where ra.role = 'school_admin' and ra.status = 'active' and ra.school_id = ${holder.schoolId}`);
   return { kind: "created", requestId };

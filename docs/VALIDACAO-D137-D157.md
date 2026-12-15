@@ -18,6 +18,18 @@ Quando tudo estiver marcado: troque a etiqueta para `validado` e siga o [OPERACA
 - [] No menu lateral, deixar a barra de scroll não visível. Criar recolher e expandir para o menu, para que as tabelas possam ocupar mais espaço da tela quando assim feito; ao recolher trocar o logo para apenas 'iz'; Melhorar a visualização do nome da empresa junto a logo no topo do menu, pois hoje o izcool é muito maior que o nome da loja, e precisamo ficar olhando na parte inferior do menu para saber quando esta logado e sobre o que; no bottom do menu, em que mostra 'minha conta' e 'sair', fica fixado, e o restante do menu, se precisar fazer scrool, "passa por baixo"; lembrando que recolher recolher também 'minha conta' e 'sair';
 - [] Sessões de 'Sair' e 'Exclusão' de contas, devem ser danger zones, consequentemente cores vermelhas.
 
+15/12/2026
+- [] mudar os links, exemplo "*/admin/escolas" leva para página de instituições pelo login de Administrador do sistema; faça mapeamento de tudo isso, dos links e como funcionam, e traga uma tabela de como esta hoje, o que o link representa, e sua sugestão de mudança.
+- [] em "*/admin/escolas" (link atual), não temos como filtrar a tabela pela colunas: Tipo, Prefixo, Rede, Membros;
+- [] já dentro da página individual de cada instituição ("*/admin/escolas/b86c2a2c-ac2b-4cc8-84d9-4211f5be923b" (link atual)) separar cada sessão em abas, para ficar mais organizado; colocar a tabela de alunos e funcionários com melhor filtros e mais organizados, ela também ter paginação com 25 em 25 alunos, mas opção de escolher quantos mostrar por vez; na separação por abas, colocar Geral (onde mostra: membros, dados da instituição, Coordenação e secretaria), Contas (Alunos e funcionários), Ações (Dependentes), Notificações (Push por semana), Alterações (Alterações);
+- [] Na página de balcão das lojas, o site aceitar o pin ser escrito também com o teclado numérico não apenas clicando nos botões da tela; os botões da tela devem aceitar toque de tablet, celular, etc;
+- [] na página 'https://teste.izcool.com.br/parceiro/equipe' em 'Atendentes' mostrar já o botão de 'Editar' e 'Trocar PIN', e acrescentar o botão 'Mostrar PIN' (sei que isto vai de desencontro, mas agora que apenas o ADMIN da loja que pode acessar essa página de parceiro, ele pode ver os PIN gerados anteriormente, assim não precisa ficar gerando novos PINs toda hora quando não se lembrar; gera dados para auditoria e segurança); deixar o botão 'Suspender' para ser mostrado ao clicar nas 3 bolinhas '...';
+- [] O SISTEMA COMO UM TODO NÃO TEM 'toast messages' de erros, conclusão, alertas; FAÇA UMA PESQUISA EM TODO SISTEMA PARA QUE TENHAMOS ISSO ORGANIZADO E DE FORMA ORGANIZADA.
+- [] Criar uma nova página em BALCÃO do parceiro: Parcerias. Nesta página, o atendente consegue ver todos as parcerias e melhor descrição/mais detalhada de cada benefícios consedido pela empresa dele com as instituições que eles tem parcerias. É uma página de leitura mesmo, para novos funcionários e velhos também; quando tem mudanças/aterações/acréscimos/retirada de benefícios, fica com notificação e em destaque dentro da página para que ele saiba o que esta acontecendo.
+- [] na página */moderacao para fotos, ter um botão de atualização sem precisar clicar em F5; faça uma lista de outros links que também precisem dessa atualização por botão.
+- [] Computadores Sansung ou Motorola que tenham acesso ao google fotos como principal, ai escolher a foto eles não aparecem fotos antigas. Nossos sistema tem como fazer com que o acesso as fotos sejam da galeria do celular e não outros sistemas? Assim o usuário acessa o que tem no celular dele. Também permitir que o usuário tire uma foto diretamente do Izcool.; Provavelmente teremos que pedir acesso as funções do celular, o usuário confirmação a permissão.
+
+
 ## D137 — Alertas verificados, primeiros passos, Termos do cadastro
 
 - [ ] `/admin/seguranca` → um evento → "Marcar como verificado" com motivo (10 a 300) → sai dos contadores de `/admin`
@@ -44,17 +56,14 @@ Quando tudo estiver marcado: troque a etiqueta para `validado` e siga o [OPERACA
 ## D139 — Balcão por link da loja + código pessoal
 
 - [X] Dono da loja → Atendentes → o link `/balcao/<código>` aparece e pode ser copiado
-- [X] "Gerar código" de um atendente → mostra `XXXX-XXXX` uma vez só
->> Aviso de gerar novo código, já existe um também aparece. E o novo código gerado funciona, e o antigo é descartado (voce, confirma em código e banco de dados)
 - [X] Abrir o link num aparelho novo (aba anônima) → pede o código pessoal → código certo abre o turno
->> Precisa só explicar melhor como conseguir esse código; as informações do que deve ser informado na página ainda esta um pouco vago.
 - [X] No mesmo aparelho, outro dia: o turno abre só com o PIN de 4 números
 >> Só de clicar em F5 para atualizar a pagina, já voltou apenas no PIN; mesmo sendo janela anônima.
 >> Mensagem de erro de PIN tem textos errônios, pois fala de escola e coordenação, sendo que é para falar com o responsável da loja que tem acesso para informar PIN ou gerar novo PIN para o usuário; mensagem também deve ser ajustar para quando em telas de computador, ele esta mostrando, mesmo no computador, como se fosse em um celular;
 - [X] "Outro atendente? Use o seu código" funciona no mesmo aparelho
 >> A tela abre para informar o código de ativação novamente.
 >> Testei PIN errado no computador que tava registrado com código de ativação; o usuário recebeu mensagem genérica de não poder acessar, CONSERTAR ISSO, ele precisa saber com clareza o que aconteceu;
->> Quando coloca novo código de ativação, todos os PIN funcionaram para acesso, isso esta certo! Os códigos de ativação devem ativar o computador, e os PIN são usados no dia a dia; com isso, acho que podemos ter apenas 01 Código de Ativação, que é do Admin da loja, e ele que ativa os computadores para poderem acessar, e o Atendente fica apenas com o seu PIN para decorar como código.
+>> Quando coloca novo código de ativação, todos os PIN funcionaram para acesso, isso esta certo! Os códigos de ativação devem ativar o computador, e os PIN são usados no dia a dia; com isso, acho que podemos ter apenas 01 Código de Ativação, que é do Admin da loja, e ele que ativa os computadores para poderem acessar, e o Atendente fica apenas com o seu PIN para decorar como código. 
 - [X] "Trocar link" → o link antigo deixa de abrir e o aparelho sai
 - [X] Gerar o código de novo → o aparelho daquele atendente sai
 - [X] Loja pausada → o link não abre o balcão
@@ -87,22 +96,12 @@ Use um CPF com carteirinha em duas escolas.
 >> Revisar no códigos se todos os registros estão sendo capturados. Se os tipos de estatísticas que queremos estão sendo enviados para os ADMIN, e se os textos dos cards explicam com clareza realmente o que esta sendo mostrado.
 
 ## D143 — Escola ou Empresa
+>> OKAY
 
 - [X] Super admin → editar um cliente → tipo "Empresa" (pede motivo)
->> Essa sequênicia de passos também esta errada. É "
->> Página de edição muito confusa, sessões se confundem, não tem linearidade de ações, o que precisa ou não ser realizado, e se tiver algum erro, o sistema apaga as informações escritas em campos; Talvez criar abas;
->> Pede motivo, e aceita clicar no botão só se tiver o motivo;
->> Testei com 'Colégio Demo A' e coloquei motivo, mas deu erro de alteração, achei ele vago: O que aconteceu
-Uma regra do sistema impede a ação no estado atual do registro, por exemplo o limite do plano, a situação do cadastro ou uma etapa anterior pendente.
-O que fazer
-Leia a mensagem acima e resolva o que ela pede antes de tentar de novo.
-Código do erro: PRECONDITION_FAILED
-- [ ] Entrar como coordenação dessa empresa → as telas dizem "colaborador", "RH", "gestor de RH", e o menu mostra "Colaboradores"
->> Erro descrito acima no item 1 do D143
-- [ ] Voltar para "Escola" → as palavras voltam
->> Erro descrito acima
-- [ ] Admin e loja falam "instituição"
->> Erro descrito acima
+- [X] Entrar como coordenação dessa empresa → as telas dizem "colaborador", "RH", "gestor de RH", e o menu mostra "Colaboradores"
+- [X] Voltar para "Escola" → as palavras voltam
+- [X] Admin e loja falam "instituição"
 
 ## D144 — Dependentes
 

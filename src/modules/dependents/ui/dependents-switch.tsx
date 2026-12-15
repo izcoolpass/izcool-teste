@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { Form } from "react-aria-components";
 import { Button } from "@/shared/ui/button";
 import { FormError, fieldErrors, type FormState } from "@/shared/ui/form-status";
+import { keepFormSubmit } from "@/shared/ui/keep-form";
 import { TextareaField } from "@/shared/ui/textarea-field";
 import { toast } from "@/shared/ui/toast-store";
 import { SWITCH_REASON_MAX, SWITCH_REASON_MIN } from "../domain/dependent";
@@ -18,7 +19,7 @@ export function DependentsSwitch({ schoolId, enabled, action }: { schoolId: stri
     return result;
   }, null);
   return (
-    <Form key={String(enabled)} action={submit} className="flex flex-col gap-4">
+    <Form key={String(enabled)} action={submit} onSubmit={keepFormSubmit(submit)} className="flex flex-col gap-4">
       <input type="hidden" name="schoolId" value={schoolId} />
       <input type="hidden" name="enabled" value={String(!enabled)} />
       <FormError state={state} title="Não foi possível salvar" />

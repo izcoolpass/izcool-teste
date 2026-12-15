@@ -29,7 +29,7 @@ export { DependentReview } from "./ui/dependent-review";
 export { DependentsSwitch } from "./ui/dependents-switch";
 export { OwnDependents } from "./ui/own-dependents";
 export { RemoveDependentButton } from "./ui/remove-dependent-button";
-export { SchoolDependents } from "./ui/school-dependents";
+export { ApprovedDependents, PendingDependents } from "./ui/school-dependents";
 export { SlotReleaseQueue } from "./ui/slot-release-queue";
 export { SlotRequestsSwitch } from "./ui/slot-requests-switch";
 export { dependentDeps, enableDeps, holderActor, platformActor as dependentsPlatformActor, slotDeciderActor, slotRequestDeps, staffActor as dependentsStaffActor } from "./infrastructure/wiring";

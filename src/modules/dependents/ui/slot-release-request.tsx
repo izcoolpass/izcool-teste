@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { Button } from "@/shared/ui/button";
 import { FormError, fieldErrors, type FormState } from "@/shared/ui/form-status";
+import { keepFormSubmit } from "@/shared/ui/keep-form";
 import { Modal } from "@/shared/ui/modal";
 import { TextareaField } from "@/shared/ui/textarea-field";
 import { toast } from "@/shared/ui/toast-store";
@@ -27,7 +28,7 @@ export function SlotReleaseRequest({ slotIndex, org, action }: { slotIndex: numb
         Pedir para liberar a vaga
       </Button>
       <Modal isOpen={open} onOpenChange={setOpen} title={`Pedir para liberar a vaga ${slotIndex}`} description={`A ${org} lê o motivo e decide. Cada trava aceita um pedido só.`} dismissable={!pending}>
-        <form action={submit} className="flex flex-col gap-4 pb-6">
+        <form action={submit} onSubmit={keepFormSubmit(submit)} className="flex flex-col gap-4 pb-6">
           <input type="hidden" name="slotIndex" value={slotIndex} />
           <FormError state={state} title="Não foi possível enviar o pedido" />
           <TextareaField

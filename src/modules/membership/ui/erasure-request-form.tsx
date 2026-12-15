@@ -5,6 +5,7 @@ import { useActionState, useRef, useState } from "react";
 import { Button } from "@/shared/ui/button";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { FormError, fieldErrors, type FormState } from "@/shared/ui/form-status";
+import { keepFormSubmit } from "@/shared/ui/keep-form";
 import { TextField } from "@/shared/ui/text-field";
 import { TextareaField } from "@/shared/ui/textarea-field";
 import { toast } from "@/shared/ui/toast-store";
@@ -31,7 +32,7 @@ export function ErasureRequestForm({ action }: { action: Action }) {
   }, null);
 
   return (
-    <form key={formKey} ref={form} action={submit} className="flex flex-col gap-4">
+    <form key={formKey} ref={form} action={submit} onSubmit={keepFormSubmit(submit)} className="flex flex-col gap-4">
       <input type="hidden" name="reason" value="data_subject_request" />
       <FormError state={state} title="Não foi possível apagar" />
       <TextField

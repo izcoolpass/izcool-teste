@@ -1,6 +1,6 @@
 import type { Metadata, Route } from "next";
 import {
-  DependentHistory, dependentsStaffActor, historyPageInput, listApprovedDependents, listDependentHistory, listPendingDependents, listPendingSlotReleases, SchoolDependents,
+  ApprovedDependents, DependentHistory, dependentsStaffActor, historyPageInput, listApprovedDependents, listDependentHistory, listPendingDependents, listPendingSlotReleases, PendingDependents,
   slotDeciderActor, SlotReleaseQueue, slotRequestsEnabledOf, SlotRequestsSwitch,
 } from "@/modules/dependents";
 import { requireActor } from "@/modules/identity";
@@ -13,7 +13,7 @@ import { decideDependentAction, decideSlotReleaseAction, removeDependentAsStaffA
 
 export const metadata: Metadata = { title: "Dependentes" };
 
-const TABS = ["pedidos", "vagas", "historico"] as const;
+const TABS = ["pedidos", "aprovados", "vagas", "historico"] as const;
 const count = (n: number) => (n > 0 ? ` (${n})` : "");
 
 /** D144 + D160 — dependent requests, slot release requests and the institution's history. Coordination (RH) and secretaria; only the coordination (RH) decides slots. */
@@ -63,7 +63,8 @@ export default async function SchoolDependentsPage({ searchParams }: PageProps<"
         label="Seções de dependentes"
         defaultTab={tab}
         tabs={[
-          { id: "pedidos", label: `Dependentes${count(pending.length)}`, content: <SchoolDependents pending={pending} approved={approved} kind={kind} decide={decideDependentAction} remove={removeDependentAsStaffAction} /> },
+          { id: "pedidos", label: `Pedidos${count(pending.length)}`, content: <PendingDependents pending={pending} kind={kind} decide={decideDependentAction} /> },
+          { id: "aprovados", label: `Aprovados${count(approved.length)}`, content: <ApprovedDependents approved={approved} kind={kind} remove={removeDependentAsStaffAction} /> },
           { id: "vagas", label: `Pedidos de vaga${count(slots.length)}`, content: slotTab },
           { id: "historico", label: "Histórico", content: <DependentHistory history={history} hrefFor={(p) => `/escola/dependentes?tab=historico&page=${p}` as Route} /> },
         ]}
