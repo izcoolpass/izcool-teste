@@ -2,6 +2,7 @@
 
 import { useActionState, useState, useTransition, type FormEvent } from "react";
 import { Form } from "react-aria-components";
+import { AUDIENCE_GROUPS, type AudienceGroup } from "@/shared/domain/audience";
 import { Button } from "@/shared/ui/button";
 import { Card, CardHeader } from "@/shared/ui/card";
 import { FormError, fieldErrors, type FormState } from "@/shared/ui/form-status";
@@ -10,7 +11,7 @@ import { SelectField } from "@/shared/ui/select-field";
 import { TextareaField } from "@/shared/ui/textarea-field";
 import { TextField } from "@/shared/ui/text-field";
 import type { OfferPartnership, StoreBenefit } from "../application/read-models";
-import { WINBACK_DEFAULT_DAYS, type Audience, type DiscountType, type LimitRule, type LimitScope, type OfferType } from "../domain/types";
+import { WINBACK_DEFAULT_DAYS, type DiscountType, type LimitRule, type LimitScope, type OfferType } from "../domain/types";
 import { BenefitPreview } from "./benefit-preview";
 import { AudienceField, DiscountSection, LimitSection, ScheduleSection, TypeSection } from "./benefit-fields";
 import { TypeFields } from "./benefit-type-fields";
@@ -30,7 +31,11 @@ export function BenefitForm({ benefit, partnerships, action }: { benefit: StoreB
   const [rule, setRule] = useState<LimitRule>(benefit?.limitRule ?? "per_day");
   const [days, setDays] = useState<number[]>(benefit?.validWeekdays ?? ALL_DAYS);
   const [scope, setScope] = useState<LimitScope>(benefit?.limitScope ?? "member");
-  const [audience, setAudience] = useState<Audience>(benefit?.audience ?? "todos");
+  const [audience, setAudience] = useState<readonly AudienceGroup[]>(benefit?.audience ?? AUDIENCE_GROUPS);
+  const [partnershipId, setPartnershipId] = useState("");
+  // The institution decides the words and the boxes of "Quem pode usar".
+  const institution = benefit ?? partnerships.find((p) => p.id === partnershipId) ?? null;
+  const clientKind = institution?.clientKind ?? "school";
   const err = (field: string) => fieldErrors(state, field);
   // A progressive offer needs a number to raise: a gift or a combo gives way to a percentage.
   const chooseType = (next: OfferType) => {
@@ -73,11 +78,15 @@ export function BenefitForm({ benefit, partnerships, action }: { benefit: StoreB
                 <input type="hidden" name="partnershipId" value="" />
               </p>
             ) : (
-              <SelectField name="partnershipId" label="Instituição" placeholder="Escolha a instituição" options={partnerships.map((p) => ({ value: p.id, label: p.schoolName }))} errors={err("partnershipId")} />
+              <SelectField name="partnershipId" value={partnershipId} onChange={setPartnershipId} label="Instituição" placeholder="Escolha a instituição" options={partnerships.map((p) => ({ value: p.id, label: p.schoolName }))} errors={err("partnershipId")} />
             )}
             <TextField name="title" label="Título" placeholder="20% em todo o cardápio" defaultValue={benefit?.title ?? ""} errors={err("title")} />
             <DiscountSection offerType={type} type={discount} onType={setDiscount} value={discountValue} errors={err} />
-            <AudienceField defaultValue={benefit?.audience ?? "todos"} onChange={setAudience} errors={err} />
+            {institution ? (
+              <AudienceField value={audience} onChange={setAudience} clientKind={clientKind} dependents={institution.dependents} errors={err} />
+            ) : (
+              <p className="text-body-md text-muted-foreground">Escolha a instituição para dizer quem pode usar a oferta.</p>
+            )}
             <TextareaField name="description" label="Descrição" optional rows={3} maxLength={600} defaultValue={benefit?.description ?? ""} errors={err("description")} />
             <TextareaField name="terms" label="Condições" optional rows={3} maxLength={1000} defaultValue={benefit?.terms ?? ""} errors={err("terms")} description="Exclusões, como “não vale para delivery”." />
           </div>
@@ -91,7 +100,7 @@ export function BenefitForm({ benefit, partnerships, action }: { benefit: StoreB
               defaults={{ qty: String(benefit?.limitQty ?? 1), scope: benefit?.limitScope ?? "member", cooldown: String(benefit?.cooldownHours ?? ""), max: String(benefit?.maxRedemptions ?? "") }}
             />
             <ScheduleSection
-              days={days} onDays={setDays} type={type} errors={err}
+              days={days} onDays={setDays} type={type} errors={err} onText={(name, value) => setText((t) => ({ ...t, [name]: value }))}
               defaults={{ from: benefit?.validFromTime ?? "", to: benefit?.validToTime ?? "", startsAt: benefit?.startsAtLocal ?? "", endsAt: benefit?.endsAtLocal ?? "" }}
             />
           </div>
@@ -102,7 +111,7 @@ export function BenefitForm({ benefit, partnerships, action }: { benefit: StoreB
           </Button>
         </div>
       </Form>
-      <BenefitPreview input={{ type, discount, rule, scope, audience, days, text }} />
+      <BenefitPreview input={{ type, discount, rule, scope, audience, clientKind, days, text }} />
     </div>
   );
 }

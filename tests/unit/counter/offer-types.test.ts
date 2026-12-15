@@ -1,3 +1,4 @@
+import { AUDIENCE_GROUPS } from "@/shared/domain/audience";
 import { describe, expect, it } from "vitest";
 import { denyText } from "@/modules/counter/domain/messages";
 import { appliedDiscount, progressiveNote } from "@/modules/counter/domain/progressive";
@@ -11,7 +12,7 @@ const NOW = new Date("2030-06-10T15:00:00Z");
 const DAY = 86_400_000;
 
 const offer = (extra: Partial<OfferFacts> = {}): OfferFacts => ({
-  offerType: "permanente", audience: "todos", limitRule: "unlimited", limitQty: 1, cooldownHours: null, maxRedemptions: null, redemptionsCount: 0,
+  offerType: "permanente", audience: AUDIENCE_GROUPS, limitRule: "unlimited", limitQty: 1, cooldownHours: null, maxRedemptions: null, redemptionsCount: 0,
   validWeekdays: [0, 1, 2, 3, 4, 5, 6], fromMinutes: null, toMinutes: null, startsAt: null, endsAt: null,
   local: { weekday: 1, minutes: 12 * 60, birthMonth: false }, usage: { used: 0, lastAt: null, windowEndsAt: null }, firstVisit: false, winbackDays: null, lastVisitAt: null, ...extra,
 });

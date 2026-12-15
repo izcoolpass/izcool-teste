@@ -36,7 +36,7 @@ type World = Awaited<ReturnType<typeof world>>;
 
 const settings = (tx: Tx, set: string) => tx.unsafe(`update app.platform_push_settings set ${set}`);
 const queue = async (tx: Tx, w: World, type = "relampago") =>
-  Number((await tx<{ n: number }[]>`select app_private.queue_offer_push(${w.school}::uuid, ${w.partner}::uuid, ${w.benefit}::uuid, ${type}::app.offer_type, 'todos'::app.benefit_audience, 'Combo', null) as n`)[0]!.n);
+  Number((await tx<{ n: number }[]>`select app_private.queue_offer_push(${w.school}::uuid, ${w.partner}::uuid, ${w.benefit}::uuid, ${type}::app.offer_type, array['alunos','funcionarios','dependentes_alunos','dependentes_funcionarios'], 'Combo', null) as n`)[0]!.n);
 const offerRows = (tx: Tx, accountId: string) =>
   tx<{ send_id: string | null }[]>`select send_id from app.notifications where account_id = ${accountId} and kind = 'offer_published'`;
 const priorPushes = async (tx: Tx, w: World, accountId: string, n: number, kind: string) => {

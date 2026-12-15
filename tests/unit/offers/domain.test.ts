@@ -4,7 +4,7 @@ import { dateTimeLabel, discountLabel, limitLabel, offerTiming, scheduleLabel } 
 import { refusalOf } from "@/modules/offers/infrastructure/pg-errors";
 
 const form = (extra: Record<string, string> = {}) => ({
-  partnershipId: "", title: "  20%   no cardápio ", description: "", terms: "", offerType: "permanente", discountType: "percent", discountValue: "20", audience: "todos",
+  partnershipId: "", title: "  20%   no cardápio ", description: "", terms: "", offerType: "permanente", discountType: "percent", discountValue: "20", audience: "alunos,funcionarios,dependentes_alunos,dependentes_funcionarios",
   limitRule: "per_day", limitQty: "1", limitScope: "member", cooldownHours: "", weekdays: "0,1,2,3,4,5,6", validFromTime: "", validToTime: "", startsAt: "", endsAt: "", maxRedemptions: "",
   ...extra,
 });

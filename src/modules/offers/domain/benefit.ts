@@ -1,8 +1,9 @@
 import { z } from "zod";
+import { AUDIENCE_GROUPS, type AudienceGroup } from "@/shared/domain/audience";
 import { parseBrl } from "@/shared/domain/money";
 import { singleLineText, stripInvisible } from "@/shared/domain/text";
 import {
-  AUDIENCES, DISCOUNT_TYPES, EVENT_MAX_DAYS, FLASH_MAX_DAYS, LIMIT_RULES, LIMIT_SCOPES, OFFER_TYPES, PROGRESSIVE_MAX_EVERY, PROGRESSIVE_MIN_EVERY, STOCK_MAX, WEEKDAYS,
+  DISCOUNT_TYPES, EVENT_MAX_DAYS, FLASH_MAX_DAYS, LIMIT_RULES, LIMIT_SCOPES, OFFER_TYPES, PROGRESSIVE_MAX_EVERY, PROGRESSIVE_MIN_EVERY, STOCK_MAX, WEEKDAYS,
   WINBACK_MAX_DAYS, WINBACK_MIN_DAYS, type DiscountType, type LimitRule, type LimitScope, type OfferType,
 } from "./types";
 
@@ -69,7 +70,7 @@ const raw = z.object({
   offerType: z.enum(OFFER_TYPES, { error: "Escolha o tipo da oferta." }),
   discountType: z.enum(DISCOUNT_TYPES, { error: "Escolha o tipo de desconto." }),
   discountValue: z.string(),
-  audience: z.enum(AUDIENCES, { error: "Escolha para quem vale." }),
+  audience: z.string(),
   // Not on the form for the types with a fixed limit: "" then, and the type decides.
   limitRule: z.union([z.literal(""), z.enum(LIMIT_RULES, { error: "Escolha o limite de uso." })]),
   limitQty: z.string(),
@@ -97,7 +98,8 @@ export interface BenefitInput {
   discountType: DiscountType;
   /** Numeric text for the DB ("20.00"), null for a gift or combo. */
   discountValue: string | null;
-  audience: (typeof AUDIENCES)[number];
+  /** D167 — at least one group, in the canonical order. */
+  audience: AudienceGroup[];
   limitRule: LimitRule;
   limitQty: number;
   limitScope: LimitScope;
@@ -185,6 +187,10 @@ export const benefitInput = raw.transform((v, ctx): BenefitInput => {
     }
   }
 
+  const asked = v.audience.split(",").filter((g) => g !== "");
+  const audience = AUDIENCE_GROUPS.filter((g) => asked.includes(g));
+  if (audience.length === 0 || asked.some((g) => !(AUDIENCE_GROUPS as readonly string[]).includes(g))) issue("audience", "Escolha ao menos um grupo.");
+
   const weekdays = [...new Set(v.weekdays.split(",").filter((d) => d !== "").map(Number))].sort();
   if (weekdays.length === 0 || weekdays.some((d) => !(WEEKDAYS as readonly number[]).includes(d))) issue("weekdays", "Escolha ao menos um dia da semana.");
 
@@ -212,7 +218,7 @@ export const benefitInput = raw.transform((v, ctx): BenefitInput => {
   return {
     partnershipId: v.partnershipId === "" ? null : v.partnershipId,
     title: v.title, description: v.description, terms: v.terms, offerType: v.offerType, discountType: v.discountType, discountValue,
-    audience: v.audience, limitRule, limitQty, limitScope, cooldownHours, validWeekdays: weekdays,
+    audience, limitRule, limitQty, limitScope, cooldownHours, validWeekdays: weekdays,
     validFromTime: from === "" ? null : from, validToTime: to === "" ? null : to,
     startsAtLocal: v.startsAt === "" ? null : v.startsAt, endsAtLocal: v.endsAt === "" ? null : v.endsAt, maxRedemptions,
     winbackDays, progressiveEvery, progressiveDiscountValue, notifyMembers: v.offerType === "horario_morto" && (v.notifyMembers === "on" || v.notifyMembers === "true"),

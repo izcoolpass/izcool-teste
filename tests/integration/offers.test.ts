@@ -30,7 +30,7 @@ const as = <T>(tx: Tx, accountId: string, work: (exec: SqlExecutor) => Promise<T
 /** A valid form for `offerType`, with the overrides the test needs; parsed like the use case does. */
 function offer(extra: Record<string, string> = {}): BenefitInput {
   return benefitInput.parse({
-    partnershipId: "", title: "20% no cardápio", description: "", terms: "", offerType: "permanente", discountType: "percent", discountValue: "20", audience: "todos",
+    partnershipId: "", title: "20% no cardápio", description: "", terms: "", offerType: "permanente", discountType: "percent", discountValue: "20", audience: "alunos,funcionarios,dependentes_alunos,dependentes_funcionarios",
     limitRule: "per_day", limitQty: "1", limitScope: "member", cooldownHours: "", weekdays: "0,1,2,3,4,5,6", validFromTime: "", validToTime: "", startsAt: "", endsAt: "", maxRedemptions: "",
     ...extra,
   });
@@ -313,7 +313,7 @@ describe("one account, cards at two schools (D140)", () => {
       await createMember(tx, a, { kind: "student", accountId: account });
       await createMember(tx, b, { kind: "employee", accountId: account });
       await createMember(tx, c, { kind: "student", accountId: account, status: "cancelled" });
-      const cards = [{ schoolId: a, employee: false }, { schoolId: b, employee: true }];
+      const cards = [{ schoolId: a, group: "alunos" as const }, { schoolId: b, group: "funcionarios" as const }];
       const seen = await as(tx, account, (e) => catalogSql(e, cards, { q: "", category: "" }));
       expect(seen.map((o) => o.title).sort()).toEqual(["alunos-A", "funcionarios-B"]);
       expect(new Set(seen.map((o) => o.schoolName)).size).toBe(2);

@@ -1,3 +1,4 @@
+import { AUDIENCE_GROUPS } from "@/shared/domain/audience";
 import { describe, expect, it } from "vitest";
 import { parseCounterInput } from "@/modules/counter/domain/identifier";
 import { denyText } from "@/modules/counter/domain/messages";
@@ -12,7 +13,7 @@ const card = (extra: Partial<CardFacts> = {}): CardFacts => ({
 });
 
 const offer = (extra: Partial<OfferFacts> = {}): OfferFacts => ({
-  offerType: "permanente", audience: "todos", limitRule: "per_day", limitQty: 1, cooldownHours: null, maxRedemptions: null, redemptionsCount: 0,
+  offerType: "permanente", audience: AUDIENCE_GROUPS, limitRule: "per_day", limitQty: 1, cooldownHours: null, maxRedemptions: null, redemptionsCount: 0,
   validWeekdays: [0, 1, 2, 3, 4, 5, 6], fromMinutes: null, toMinutes: null, startsAt: null, endsAt: null,
   local: { weekday: 1, minutes: 12 * 60, birthMonth: false }, usage: { used: 0, lastAt: null, windowEndsAt: null }, firstVisit: false, winbackDays: null, lastVisitAt: null, ...extra,
 });
@@ -69,26 +70,33 @@ describe("card-level problems (US8.2, D08, D18)", () => {
   });
 
   it("audiences: students and dependents share one, employees the other", () => {
-    expect(audienceFits("todos", "employee")).toBe(true);
-    expect(audienceFits("alunos", "student")).toBe(true);
-    expect(audienceFits("alunos", "dependent")).toBe(true);
-    expect(audienceFits("alunos", "employee")).toBe(false);
-    expect(audienceFits("funcionarios", "employee")).toBe(true);
-    expect(audienceFits("funcionarios", "student")).toBe(false);
+    expect(audienceFits(AUDIENCE_GROUPS, "employee")).toBe(true);
+    expect(audienceFits(["alunos", "dependentes_alunos"], "student")).toBe(true);
+    expect(audienceFits(["alunos", "dependentes_alunos"], "dependent")).toBe(true);
+    expect(audienceFits(["alunos", "dependentes_alunos"], "employee")).toBe(false);
+    expect(audienceFits(["funcionarios", "dependentes_funcionarios"], "employee")).toBe(true);
+    expect(audienceFits(["funcionarios", "dependentes_funcionarios"], "student")).toBe(false);
+  });
+
+  it("D167: each group stands alone, so an offer may leave the dependents out or be only for them", () => {
+    expect(audienceFits(["alunos"], "dependent", "student")).toBe(false);
+    expect(audienceFits(["alunos"], "student")).toBe(true);
+    expect(audienceFits(["dependentes_funcionarios"], "dependent", "employee")).toBe(true);
+    expect(audienceFits(["dependentes_funcionarios"], "employee")).toBe(false);
   });
 
   it("D144: a dependent follows the audience of its holder", () => {
-    expect(audienceFits("alunos", "dependent", "student")).toBe(true);
-    expect(audienceFits("funcionarios", "dependent", "student")).toBe(false);
-    expect(audienceFits("alunos", "dependent", "employee")).toBe(false);
-    expect(audienceFits("funcionarios", "dependent", "employee")).toBe(true);
-    expect(audienceFits("todos", "dependent", "employee")).toBe(true);
-    expect(audienceFits("todos", "dependent", "student")).toBe(true);
+    expect(audienceFits(["alunos", "dependentes_alunos"], "dependent", "student")).toBe(true);
+    expect(audienceFits(["funcionarios", "dependentes_funcionarios"], "dependent", "student")).toBe(false);
+    expect(audienceFits(["alunos", "dependentes_alunos"], "dependent", "employee")).toBe(false);
+    expect(audienceFits(["funcionarios", "dependentes_funcionarios"], "dependent", "employee")).toBe(true);
+    expect(audienceFits(AUDIENCE_GROUPS, "dependent", "employee")).toBe(true);
+    expect(audienceFits(AUDIENCE_GROUPS, "dependent", "student")).toBe(true);
     // Unknown holder: the safe side is the student audience, as before.
-    expect(audienceFits("funcionarios", "dependent", null)).toBe(false);
+    expect(audienceFits(["funcionarios", "dependentes_funcionarios"], "dependent", null)).toBe(false);
     // The holder kind never changes a student or an employee card.
-    expect(audienceFits("funcionarios", "student", "employee")).toBe(false);
-    expect(audienceFits("alunos", "employee", "student")).toBe(false);
+    expect(audienceFits(["funcionarios", "dependentes_funcionarios"], "student", "employee")).toBe(false);
+    expect(audienceFits(["alunos", "dependentes_alunos"], "employee", "student")).toBe(false);
   });
 });
 

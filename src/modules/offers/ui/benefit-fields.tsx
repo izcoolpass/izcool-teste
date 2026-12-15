@@ -1,7 +1,10 @@
 "use client";
 
+import { audienceChoices, toggleAudience, type AudienceGroup } from "@/shared/domain/audience";
+import type { ClientKind } from "@/shared/domain/client-terms";
 import { Card, CardHeader } from "@/shared/ui/card";
 import { Checkbox } from "@/shared/ui/checkbox";
+import { DateTimeField, TimeField } from "@/shared/ui/date-time-field";
 import { MaskedField } from "@/shared/ui/masked-field";
 import { OFFER_TYPE_ICON } from "@/shared/ui/offer-type-badge";
 import { RadioCard, RadioGroup } from "@/shared/ui/radio";
@@ -9,9 +12,9 @@ import { SelectField } from "@/shared/ui/select-field";
 import { TextField } from "@/shared/ui/text-field";
 import { forcedLimit } from "../domain/benefit";
 import {
-  AUDIENCE_LABEL, AUDIENCES, DISCOUNT_TYPE_LABEL, DISCOUNT_TYPES, EVENT_MAX_DAYS, FLASH_MAX_DAYS, LIMIT_RULE_LABEL, LIMIT_RULES, LIMIT_SCOPE_LABEL, LIMIT_SCOPES,
+  DISCOUNT_TYPE_LABEL, DISCOUNT_TYPES, EVENT_MAX_DAYS, FLASH_MAX_DAYS, LIMIT_RULE_LABEL, LIMIT_RULES, LIMIT_SCOPE_LABEL, LIMIT_SCOPES,
   OFFER_TYPE_HELP, OFFER_TYPE_LABEL, OFFER_TYPES, WEEKDAY_LONG, WEEKDAYS,
-  type Audience, type DiscountType, type LimitRule, type LimitScope, type OfferType,
+  type DiscountType, type LimitRule, type LimitScope, type OfferType,
 } from "../domain/types";
 
 type Errors = (field: string) => string[] | undefined;
@@ -68,8 +71,10 @@ export function LimitSection({ type, rule, onRule, onScope, defaults, errors }: 
   );
 }
 
-export function ScheduleSection({ days, onDays, type, defaults, errors }: {
+export function ScheduleSection({ days, onDays, type, defaults, errors, onText }: {
   days: readonly number[]; onDays: (d: number[]) => void; type: OfferType;
+  /** The date and time fields are not native inputs: they tell the preview by name. */
+  onText: (name: string, value: string) => void;
   defaults: { from: string; to: string; startsAt: string; endsAt: string }; errors: Errors;
 }) {
   const windowed = type === "relampago" || type === "evento";
@@ -90,17 +95,29 @@ export function ScheduleSection({ days, onDays, type, defaults, errors }: {
       </fieldset>
       <div className="grid gap-4 sm:grid-cols-2">
         {type === "horario_morto" ? <p className="text-body-md text-muted-foreground sm:col-span-2">Escolha dias específicos da semana, um horário, ou os dois: é o que faz esta oferta valer só nos momentos de pouco movimento.</p> : null}
-        <TextField type="time" name="validFromTime" label="Horário: das" optional defaultValue={defaults.from} errors={errors("validFromTime")} />
-        <TextField type="time" name="validToTime" label="Horário: até" optional defaultValue={defaults.to} errors={errors("validToTime")} />
-        <TextField type="datetime-local" name="startsAt" label="Começa em" optional={!windowed} defaultValue={defaults.startsAt} errors={errors("startsAt")} />
-        <TextField type="datetime-local" name="endsAt" label="Termina em" optional={!windowed} defaultValue={defaults.endsAt} errors={errors("endsAt")}
+        <TimeField name="validFromTime" onValueChange={(v) => onText("validFromTime", v)} label="Horário: das" optional defaultValue={defaults.from} errors={errors("validFromTime")} />
+        <TimeField name="validToTime" onValueChange={(v) => onText("validToTime", v)} label="Horário: até" optional defaultValue={defaults.to} errors={errors("validToTime")} />
+        <DateTimeField name="startsAt" onValueChange={(v) => onText("startsAt", v)} label="Começa em" optional={!windowed} defaultValue={defaults.startsAt} errors={errors("startsAt")} />
+        <DateTimeField name="endsAt" defaultTime="23:59" onValueChange={(v) => onText("endsAt", v)} label="Termina em" optional={!windowed} defaultValue={defaults.endsAt} errors={errors("endsAt")}
           description={windowed ? `No máximo ${maxDays} dias. Vale no horário da instituição.` : "Vale no horário da instituição."} />
       </div>
     </div>
   );
 }
 
-export function AudienceField({ defaultValue, onChange, errors }: { defaultValue: string; onChange?: (v: Audience) => void; errors: Errors }) {
-  return <SelectField name="audience" label="Quem pode usar" defaultValue={defaultValue} onChange={(v) => onChange?.(v as Audience)} options={AUDIENCES.map((a) => ({ value: a, label: AUDIENCE_LABEL[a] }))} errors={errors("audience")} />;
+/** D167 — who the offer is for, as the boxes this institution has. The server re-validates the groups. */
+export function AudienceField({ value, onChange, clientKind, dependents, errors }: { value: readonly AudienceGroup[]; onChange: (v: AudienceGroup[]) => void; clientKind: ClientKind; dependents: boolean; errors: Errors }) {
+  const messages = errors("audience");
+  return (
+    <fieldset className="flex flex-col gap-2" aria-describedby={messages ? "audience-error" : undefined}>
+      <legend className="mb-1 text-label-md">Quem pode usar</legend>
+      <div className="flex flex-wrap gap-x-5 gap-y-2">
+        {audienceChoices(clientKind, dependents).map((c) => (
+          <Checkbox key={c.id} isSelected={c.groups.some((g) => value.includes(g))} onChange={(on) => onChange(toggleAudience(value, c, on))}>{c.label}</Checkbox>
+        ))}
+      </div>
+      <input type="hidden" name="audience" value={value.join(",")} />
+      {messages?.map((e) => <p key={e} id="audience-error" role="alert" className="text-[13px] text-denied">{e}</p>)}
+    </fieldset>
+  );
 }
-

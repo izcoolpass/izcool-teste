@@ -46,10 +46,10 @@ export async function snapshotDataSql(tx: SqlExecutor, device: DeviceActor): Pro
       schoolActive: c.school_status === "active" || c.school_status === "trial", partnershipActive: true, storeActive: true,
     };
     if (!kind || cardProblems(facts).length > 0) continue;
-    cards.push({ code: c.member_code, firstName: c.first_name, kind, validUntil: c.valid_until, schoolId: c.school_id });
+    cards.push({ code: c.member_code, firstName: c.first_name, kind, dependent: c.kind === "dependent", validUntil: c.valid_until, schoolId: c.school_id });
   }
   const rows = await tx.execute<OfferListRow & Record<string, unknown>>(sql`
-    select b.id, b.title, b.offer_type::text as offer_type, b.discount_type::text as discount_type, b.discount_value::text as discount_value, b.audience::text as audience,
+    select b.id, b.title, b.offer_type::text as offer_type, b.discount_type::text as discount_type, b.discount_value::text as discount_value, b.audiences as audience,
            b.limit_rule::text as limit_rule, b.limit_qty, b.limit_scope::text as limit_scope, b.cooldown_hours, b.max_redemptions, b.valid_weekdays,
            to_char(b.valid_from_time, 'HH24:MI') as valid_from_time, to_char(b.valid_to_time, 'HH24:MI') as valid_to_time,
            to_json(b.starts_at) #>> '{}' as starts_at, to_json(b.ends_at) #>> '{}' as ends_at, b.winback_days, b.progressive_every,

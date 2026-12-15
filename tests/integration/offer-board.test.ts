@@ -21,7 +21,7 @@ afterAll(async () => {
 });
 
 const input = (title: string) => benefitInput.parse({
-  partnershipId: "", title, description: "", terms: "", offerType: "permanente", discountType: "percent", discountValue: "20", audience: "todos",
+  partnershipId: "", title, description: "", terms: "", offerType: "permanente", discountType: "percent", discountValue: "20", audience: "alunos,funcionarios,dependentes_alunos,dependentes_funcionarios",
   limitRule: "per_day", limitQty: "1", limitScope: "member", cooldownHours: "", weekdays: "0,1,2,3,4,5,6", validFromTime: "", validToTime: "", startsAt: "", endsAt: "", maxRedemptions: "",
 });
 const as = <T>(tx: Tx, id: string, work: (e: SqlExecutor) => Promise<T>) => asUser(tx, id, (sp) => work(executorFor(sp)));

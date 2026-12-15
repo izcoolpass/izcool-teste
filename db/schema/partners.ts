@@ -157,7 +157,10 @@ export const benefits = app.table("benefits", {
   offerType: offerType().notNull().default("permanente"),
   discountType: discountType().notNull(),
   discountValue: numeric({ precision: 10, scale: 2 }),
+  /** Kept in step with `audiences` by a trigger; leaves in a later migration (D167). */
   audience: benefitAudience().notNull().default("todos"),
+  /** D167 — the groups the offer is for (CHECK in the database). */
+  audiences: text().array().notNull(),
   limitRule: limitRule().notNull().default("per_day"),
   limitQty: smallint().notNull().default(1),
   limitScope: limitScope().notNull().default("member"),

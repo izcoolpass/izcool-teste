@@ -1,7 +1,8 @@
+import { audienceGroupOf } from "@/shared/domain/audience";
 import { describe, expect, it } from "vitest";
 import { newPasswordSchema, parseLoginIdentifier, passwordSchema } from "@/modules/identity/domain/credentials";
 import { LINK_LOGIN_WINDOW_SECONDS, recentLinkLogin } from "@/modules/identity/domain/link-login";
-import { areaOf, catalogCardsOf, homeOf, isEmployeeAudience, openCardOf, profileKey, profileLabel, resolveActiveProfile, type Profile } from "@/modules/identity/domain/profiles";
+import { areaOf, catalogCardsOf, homeOf, openCardOf, profileKey, profileLabel, resolveActiveProfile, type Profile } from "@/modules/identity/domain/profiles";
 
 const admin: Profile = { kind: "role", id: "11111111-1111-4111-8111-111111111111", role: "school_admin", schoolId: "s1", partnerId: null, networkId: null, scopeName: "Escola A", clientKind: "school" };
 const card: Profile = { kind: "card", id: "22222222-2222-4222-8222-222222222222", memberKind: "student", status: "active", schoolId: "s2", scopeName: "Escola B", clientKind: "school" };
@@ -74,14 +75,14 @@ describe("catalog cards (D140)", () => {
   const gone = mk("c", "s3", "cancelled");
 
   it("a card profile brings the open card plus the other active cards, one audience per school", () => {
-    expect(catalogCardsOf(a, [a, b, gone, admin])).toEqual([{ schoolId: "s1", employee: false }, { schoolId: "s2", employee: true }]);
-    expect(catalogCardsOf(b, [a, b])[0]).toEqual({ schoolId: "s2", employee: true });
+    expect(catalogCardsOf(a, [a, b, gone, admin])).toEqual([{ schoolId: "s1", group: "alunos" }, { schoolId: "s2", group: "funcionarios" }]);
+    expect(catalogCardsOf(b, [a, b])[0]).toEqual({ schoolId: "s2", group: "funcionarios" });
   });
 
   it("the open card stays even when it is not active; a guardian sees only the ward's card", () => {
-    expect(catalogCardsOf(gone, [a, gone])).toEqual([{ schoolId: "s3", employee: false }, { schoolId: "s1", employee: false }]);
+    expect(catalogCardsOf(gone, [a, gone])).toEqual([{ schoolId: "s3", group: "alunos" }, { schoolId: "s1", group: "alunos" }]);
     const guardian: Profile = { kind: "guardian", id: "g", memberId: "m", schoolId: "s9", scopeName: "x" } as unknown as Profile;
-    expect(catalogCardsOf(guardian, [guardian, a])).toEqual([{ schoolId: "s9", employee: false }]);
+    expect(catalogCardsOf(guardian, [guardian, a])).toEqual([{ schoolId: "s9", group: "alunos" }]);
     expect(catalogCardsOf(admin, [admin, a])).toEqual([]);
   });
 });
@@ -98,18 +99,18 @@ describe("dependent profile (D144)", () => {
   });
 
   it("keeps only the dependent's card in the catalog, like a guardian ward", () => {
-    expect(catalogCardsOf(dependent, [dependent, card])).toEqual([{ schoolId: "s9", employee: false }]);
+    expect(catalogCardsOf(dependent, [dependent, card])).toEqual([{ schoolId: "s9", group: "dependentes_alunos" }]);
   });
 
   it("the offer audience follows the holder: a student's dependent sees alunos, an employee's sees funcionarios", () => {
-    expect(isEmployeeAudience("dependent", "employee")).toBe(true);
-    expect(isEmployeeAudience("dependent", "student")).toBe(false);
-    expect(isEmployeeAudience("dependent", null)).toBe(false);
-    expect(isEmployeeAudience("employee", null)).toBe(true);
-    expect(isEmployeeAudience("student", "employee")).toBe(false);
+    expect(audienceGroupOf("dependent", "employee")).toBe("dependentes_funcionarios");
+    expect(audienceGroupOf("dependent", "student")).toBe("dependentes_alunos");
+    expect(audienceGroupOf("dependent", null)).toBe("dependentes_alunos");
+    expect(audienceGroupOf("employee", null)).toBe("funcionarios");
+    expect(audienceGroupOf("student", "employee")).toBe("alunos");
     const ofEmployee: Profile = { ...dependent, holderKind: "employee" } as Profile;
-    expect(catalogCardsOf(ofEmployee, [ofEmployee])).toEqual([{ schoolId: "s9", employee: true }]);
+    expect(catalogCardsOf(ofEmployee, [ofEmployee])).toEqual([{ schoolId: "s9", group: "dependentes_funcionarios" }]);
     const adult: Profile = { kind: "card", id: "ad", memberKind: "dependent", holderKind: "employee", status: "active", schoolId: "s8", scopeName: "x", clientKind: "school" };
-    expect(catalogCardsOf(adult, [adult])).toEqual([{ schoolId: "s8", employee: true }]);
+    expect(catalogCardsOf(adult, [adult])).toEqual([{ schoolId: "s8", group: "dependentes_funcionarios" }]);
   });
 });

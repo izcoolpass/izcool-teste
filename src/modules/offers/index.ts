@@ -3,7 +3,7 @@ export type { CatalogBenefit, CatalogDetail, CatalogFilters, CatalogLocation, Of
 export { benefitInput, forcedLimit } from "./domain/benefit";
 export { dateTimeLabel, discountLabel, limitLabel, offerRuleLabel, offerTiming, scheduleLabel, type OfferTiming } from "./domain/describe";
 export {
-  AUDIENCE_LABEL, AUDIENCES, DISCOUNT_TYPE_LABEL, DISCOUNT_TYPES, FLASH_MAX_DAYS, LIMIT_RULE_LABEL, LIMIT_RULES, LIMIT_SCOPE_LABEL, LIMIT_SCOPES,
+  DISCOUNT_TYPE_LABEL, DISCOUNT_TYPES, FLASH_MAX_DAYS, LIMIT_RULE_LABEL, LIMIT_RULES, LIMIT_SCOPE_LABEL, LIMIT_SCOPES,
   OFFER_TYPE_HELP, OFFER_TYPE_LABEL, OFFER_TYPES, WEEKDAY_LONG, WEEKDAY_SHORT, WEEKDAYS,
   type BenefitStatus, type OfferType, type ReviewStatus,
 } from "./domain/types";

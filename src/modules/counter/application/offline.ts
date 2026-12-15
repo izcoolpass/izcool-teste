@@ -1,3 +1,4 @@
+import type { AudienceGroup } from "@/shared/domain/audience";
 import { formatWait, RATE_LIMITS } from "@/modules/security";
 import { fail, failFromZod, ok, type Result } from "@/shared/kernel/result";
 import { z } from "zod";
@@ -14,6 +15,8 @@ export interface OfflineMember {
   n: string;
   /** Audience kind; a dependent takes its holder's. */
   k: "student" | "employee";
+  /** Set only for a dependent (D167). */
+  d?: true;
   /** ISO date or null. */
   v: string | null;
   /** Index into `schools`: which school's offers apply (the offers of the store differ per school). */
@@ -26,7 +29,7 @@ export interface OfflineOffer {
   offerType: string;
   discountText: string;
   rulesText: string;
-  audience: "todos" | "alunos" | "funcionarios";
+  audience: AudienceGroup[];
   /** Same index as `OfflineMember.s`. */
   schoolRef: number;
 }
@@ -51,7 +54,7 @@ export function shapeSnapshot(deps: Pick<OfflineDeps, "hashCode">, data: Offline
   const refs = new Map<string, number>();
   const ref = (schoolId: string) => refs.get(schoolId) ?? (refs.set(schoolId, refs.size), refs.size - 1);
   return {
-    members: data.cards.map((c) => ({ h: deps.hashCode(key, c.code), n: c.firstName, k: c.kind, v: c.validUntil, s: ref(c.schoolId) })),
+    members: data.cards.map((c) => ({ h: deps.hashCode(key, c.code), n: c.firstName, k: c.kind, ...(c.dependent ? { d: true as const } : {}), v: c.validUntil, s: ref(c.schoolId) })),
     offers: data.offers.map((o) => ({
       benefitId: o.benefitId, title: o.title, offerType: o.offerType, discountText: o.discountText, rulesText: o.rulesText, audience: o.audience, schoolRef: ref(o.schoolId),
     })),
