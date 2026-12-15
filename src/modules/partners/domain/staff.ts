@@ -30,6 +30,7 @@ const locationId = z.union([z.literal(""), z.uuid()]).transform((v) => (v === ""
 export const createStaffInput = z.object({ displayName, locationId, pin });
 export const updateStaffInput = z.object({ staffId: z.uuid(), displayName, locationId });
 export const resetPinInput = z.object({ staffId: z.uuid(), pin });
+export const showPinInput = z.object({ staffId: z.uuid() });
 export const staffStatusInput = z.object({ staffId: z.uuid(), status: z.enum(["active", "suspended"]) });
 
 export type CreateStaffInput = z.output<typeof createStaffInput>;

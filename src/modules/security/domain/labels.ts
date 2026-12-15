@@ -134,6 +134,8 @@ export const AUDIT_ACTION_LABEL: Readonly<Record<string, string>> = {
   "member.photo_review": "Foto avaliada",
   "member.status": "Situação da carteirinha alterada",
   "partner.invite": "Loja convidada",
+  "partner.staff_pin": "PIN de atendente trocado",
+  "partner.staff_pin_reveal": "PIN de atendente consultado",
   "partner.status": "Situação da loja alterada",
   "redemption.cancel": "Desconto cancelado",
   "redemption.courtesy": "Cortesia registrada",

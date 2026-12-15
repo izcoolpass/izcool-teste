@@ -113,26 +113,26 @@ describe("attendants and PINs (US6.5, V11)", () => {
     withRollback(async (tx) => {
       const w = await world(tx);
       const pin = digest();
-      await as(tx, w.ownerA, (e) => createStaffSql(e, w.partnerA, { displayName: "Ana", locationId: null, pinDigest: pin }));
-      const sameName = await attempt(tx, (sp) => as(sp, w.ownerA, (e) => createStaffSql(e, w.partnerA, { displayName: "ana", locationId: null, pinDigest: digest() })).catch((e: unknown) => e));
+      await as(tx, w.ownerA, (e) => createStaffSql(e, w.partnerA, { displayName: "Ana", locationId: null, pinDigest: pin, pinSealed: "sealed" }));
+      const sameName = await attempt(tx, (sp) => as(sp, w.ownerA, (e) => createStaffSql(e, w.partnerA, { displayName: "ana", locationId: null, pinDigest: digest(), pinSealed: "sealed" })).catch((e: unknown) => e));
       expect(conflictOf(sameName)).toEqual({ conflict: { displayName: ["Já existe um atendente com este nome na loja."] } });
-      const samePin = await attempt(tx, (sp) => as(sp, w.ownerA, (e) => createStaffSql(e, w.partnerA, { displayName: "Bia", locationId: null, pinDigest: pin })).catch((e: unknown) => e));
+      const samePin = await attempt(tx, (sp) => as(sp, w.ownerA, (e) => createStaffSql(e, w.partnerA, { displayName: "Bia", locationId: null, pinDigest: pin, pinSealed: "sealed" })).catch((e: unknown) => e));
       expect(conflictOf(samePin)).toEqual({ conflict: { pin: ["Outro atendente ativo já usa este PIN. Escolha outro."] } });
       // The digest is bound to the store by the app; at the DB level the same digest in another store is fine.
-      await as(tx, w.ownerB, (e) => createStaffSql(e, w.partnerB, { displayName: "Ana", locationId: null, pinDigest: pin }));
+      await as(tx, w.ownerB, (e) => createStaffSql(e, w.partnerB, { displayName: "Ana", locationId: null, pinDigest: pin, pinSealed: "sealed" }));
     }));
 
   it("suspending keeps the row; reactivating collides with another active PIN; a new PIN fixes it", () =>
     withRollback(async (tx) => {
       const w = await world(tx);
       const pin = digest();
-      const ana = await as(tx, w.ownerA, (e) => createStaffSql(e, w.partnerA, { displayName: "Ana", locationId: null, pinDigest: pin }));
+      const ana = await as(tx, w.ownerA, (e) => createStaffSql(e, w.partnerA, { displayName: "Ana", locationId: null, pinDigest: pin, pinSealed: "sealed" }));
       if (ana === "location_not_found") throw new Error("unexpected");
       expect(await as(tx, w.ownerA, (e) => setStaffStatusSql(e, w.partnerA, ana.id, "suspended"))).toBe("ok");
-      await as(tx, w.ownerA, (e) => createStaffSql(e, w.partnerA, { displayName: "Bia", locationId: null, pinDigest: pin })); // frees the PIN
+      await as(tx, w.ownerA, (e) => createStaffSql(e, w.partnerA, { displayName: "Bia", locationId: null, pinDigest: pin, pinSealed: "sealed" })); // frees the PIN
       const clash = await attempt(tx, (sp) => as(sp, w.ownerA, (e) => setStaffStatusSql(e, w.partnerA, ana.id, "active")).catch((e: unknown) => e));
       expect(conflictOf(clash)).not.toBeNull();
-      expect(await as(tx, w.ownerA, (e) => setStaffPinSql(e, w.partnerA, ana.id, digest()))).toBe("ok");
+      expect(await as(tx, w.ownerA, (e) => setStaffPinSql(e, w.partnerA, ana.id, { pinDigest: digest(), pinSealed: "sealed" }))).toBe("ok");
       expect(await as(tx, w.ownerA, (e) => setStaffStatusSql(e, w.partnerA, ana.id, "active"))).toBe("ok");
       const audits = await tx`select after from app.audit_logs where action = 'partner.staff_pin' and partner_id = ${w.partnerA}`;
       expect(JSON.stringify(audits)).not.toMatch(/[0-9a-f]{64}/); // the digest never reaches the audit
@@ -142,11 +142,11 @@ describe("attendants and PINs (US6.5, V11)", () => {
     withRollback(async (tx) => {
       const w = await world(tx);
       const foreign = await as(tx, w.ownerB, (e) => createLocationSql(e, w.partnerB, location()));
-      expect(await as(tx, w.ownerA, (e) => createStaffSql(e, w.partnerA, { displayName: "Ana", locationId: foreign.id, pinDigest: digest() }))).toBe("location_not_found");
-      const ana = await as(tx, w.ownerA, (e) => createStaffSql(e, w.partnerA, { displayName: "Ana", locationId: null, pinDigest: digest() }));
+      expect(await as(tx, w.ownerA, (e) => createStaffSql(e, w.partnerA, { displayName: "Ana", locationId: foreign.id, pinDigest: digest(), pinSealed: "sealed" }))).toBe("location_not_found");
+      const ana = await as(tx, w.ownerA, (e) => createStaffSql(e, w.partnerA, { displayName: "Ana", locationId: null, pinDigest: digest(), pinSealed: "sealed" }));
       if (ana === "location_not_found") throw new Error("unexpected");
       expect(await as(tx, w.ownerB, (e) => updateStaffSql(e, w.partnerB, ana.id, { displayName: "Roubada", locationId: null }))).toBe("not_found");
-      expect(await as(tx, w.ownerB, (e) => setStaffPinSql(e, w.partnerB, ana.id, digest()))).toBe("not_found");
+      expect(await as(tx, w.ownerB, (e) => setStaffPinSql(e, w.partnerB, ana.id, { pinDigest: digest(), pinSealed: "sealed" }))).toBe("not_found");
     }));
 });
 

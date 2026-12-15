@@ -41,10 +41,18 @@ export interface LocationStore {
   remove(actor: PartnerOwner, locationId: string): Promise<WriteOutcome | "primary">;
 }
 
+/** What the database keeps of a PIN: the digest the counter compares and a sealed copy for the owner (D169). */
+export interface StoredPin {
+  pinDigest: string;
+  pinSealed: string;
+}
+
 export interface StaffStore {
-  create(actor: PartnerOwner, input: CreateStaffInput & { pinDigest: string }): Promise<{ id: string } | Conflict | "location_not_found">;
+  create(actor: PartnerOwner, input: CreateStaffInput & StoredPin): Promise<{ id: string } | Conflict | "location_not_found">;
   update(actor: PartnerOwner, staffId: string, input: { displayName: string; locationId: string | null }): Promise<WriteOutcome | Conflict | "location_not_found">;
-  setPin(actor: PartnerOwner, staffId: string, pinDigest: string): Promise<WriteOutcome | Conflict>;
+  setPin(actor: PartnerOwner, staffId: string, pin: StoredPin): Promise<WriteOutcome | Conflict>;
+  /** D169 — the sealed PIN, recorded in the audit as seen; null when it was set before PINs were kept sealed. */
+  revealPin(actor: PartnerOwner, staffId: string): Promise<{ sealed: string | null } | "not_found">;
   /** Suspending never deletes: the history keeps the name (US6.5). Reactivating can collide with another active PIN. */
   setStatus(actor: PartnerOwner, staffId: string, status: "active" | "suspended"): Promise<WriteOutcome | Conflict>;
 }
@@ -108,6 +116,9 @@ export interface PartnersDeps {
   images: { logo(bytes: Uint8Array): Promise<{ webp: Uint8Array } | "unreadable" | "too_small"> };
   outbox: { deliverSoon(): void };
   pinDigest(partnerId: string, pin: string): string;
+  sealPin(partnerId: string, pin: string): string;
+  /** null when the value does not open (unknown key, tampered, another store's). */
+  openPin(partnerId: string, sealed: string): string | null;
   /** D139 - a random link code. */
   newLinkCode(): string;
   newId(): string;

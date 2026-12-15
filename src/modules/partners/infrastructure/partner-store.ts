@@ -7,7 +7,7 @@ import { createLinkSql, revokeDeviceSql, rotateLinkSql } from "./counter-link-sq
 import { conflictOf, pgErrorOf } from "./pg-errors";
 import { PARTNER_LOGO_MIN_SOURCE, PARTNER_LOGO_OUTPUT } from "../domain/profile";
 import {
-  changePartnershipSql, createLocationSql, createStaffSql, isCurrentLogoSql, removeLocationSql, setLogoSql, setStaffPinSql, setStaffStatusSql,
+  changePartnershipSql, createLocationSql, createStaffSql, isCurrentLogoSql, removeLocationSql, revealStaffPinSql, setLogoSql, setStaffPinSql, setStaffStatusSql,
   updateLocationSql, updateProfileSql, updateStaffSql,
 } from "./partner-sql";
 
@@ -46,7 +46,8 @@ export const locationStore: LocationStore = {
 export const staffStore: StaffStore = {
   create: (actor, input) => withConflict(() => withUserTransaction(identity(actor), (tx) => createStaffSql(executorOf(tx), actor.partnerId, input))),
   update: (actor, id, input) => withConflict(() => withUserTransaction(identity(actor), (tx) => updateStaffSql(executorOf(tx), actor.partnerId, id, input))),
-  setPin: (actor, id, pinDigest) => withConflict(() => withUserTransaction(identity(actor), (tx) => setStaffPinSql(executorOf(tx), actor.partnerId, id, pinDigest))),
+  setPin: (actor, id, pin) => withConflict(() => withUserTransaction(identity(actor), (tx) => setStaffPinSql(executorOf(tx), actor.partnerId, id, pin))),
+  revealPin: (actor, id) => withUserTransaction(identity(actor), (tx) => revealStaffPinSql(executorOf(tx), actor.partnerId, id)),
   setStatus: (actor, id, status) => withConflict(() => withUserTransaction(identity(actor), (tx) => setStaffStatusSql(executorOf(tx), actor.partnerId, id, status))),
 };
 

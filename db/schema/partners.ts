@@ -60,6 +60,8 @@ export const partnerStaff = app.table("partner_staff", {
   displayName: citext().notNull(),
   /** Never readable by a session (column grant); only the counter engine compares it. */
   pinDigest: text().notNull(),
+  /** D169 — the same PIN sealed by the app; leaves the database only through `app.reveal_staff_pin` (owner, audited). */
+  pinCiphertext: text(),
   status: staffStatus().notNull().default("active"),
   failedAttempts: smallint().notNull().default(0),
   lockedUntil: timestamp({ withTimezone: true }),
