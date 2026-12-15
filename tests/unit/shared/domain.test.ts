@@ -91,6 +91,7 @@ describe("free text (INPUT-6)", () => {
   it("strips control and format characters: bidi overrides, zero-width, soft hyphen, BOM, NUL", () => {
     expect(stripInvisible("a\u202eb\u2066c\u200bd\u200de\u00adf\ufeffg\u0000h\u0085i")).toBe("abcdefghi");
     expect(stripInvisible("José da Silva — Ñandú")).toBe("José da Silva — Ñandú");
+    expect(stripInvisible("linha 1\r\nlinha 2\t")).toBe("linha 1\nlinha 2");
   });
 
   it("keeps one clean line: breaks and tabs become spaces, spaces collapse", () => {

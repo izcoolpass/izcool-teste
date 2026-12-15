@@ -12,7 +12,7 @@ import { ButtonLink } from "@/shared/ui/button-link";
 import { Card } from "@/shared/ui/card";
 import { InstallAppPrompt } from "@/shared/ui/install/install-app-prompt";
 import { PageHeader } from "@/shared/ui/navigation";
-import { changePasswordAction, confirmAccountDeletionAction, requestAccountClosureAction, requestAccountDeletionCodeAction, requestEmailChangeAction, updateAccountProfileAction } from "../(auth)/actions";
+import { changePasswordAction, confirmAccountDeletionAction, requestAccountClosureAction, requestAccountDeletionCodeAction, requestEmailChangeAction, updateAccountProfileAction, withdrawAccountClosureAction } from "../(auth)/actions";
 import { cancelGuardianRequestAction, claimGuardianAction } from "./guardian-request-actions";
 
 /**
@@ -95,7 +95,7 @@ export async function AccountPage({ area, emailOutcome, after }: { area: Area; e
               title="Encerrar a conta"
               description="Contas com acesso de equipe são encerradas pela equipe da izcool, porque envolvem o contrato e os dados da instituição ou da loja. Envie o pedido e a equipe entra em contato."
             >
-              <AccountClosure status={closure} name={account.fullName} email={account.email} action={requestAccountClosureAction} />
+              <AccountClosure status={closure} name={account.fullName} email={account.email} action={requestAccountClosureAction} withdraw={withdrawAccountClosureAction} />
             </Section>
           ) : (
             <Section id="excluir" title="Excluir conta" description="Apaga a sua conta e todos os seus dados de uma vez. Pedimos um código enviado ao seu e-mail para confirmar.">

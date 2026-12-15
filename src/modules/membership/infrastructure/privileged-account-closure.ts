@@ -8,7 +8,7 @@ import { serverEnv } from "@/shared/infrastructure/env";
 import { log } from "@/shared/infrastructure/logger";
 import { runOutbox } from "@/shared/infrastructure/privileged-outbox-worker";
 import type { AccountClosureDeps, AccountClosureStore } from "../application/account-closure";
-import { closureAccountSql, lastClosureRequestSql, submitClosureSql } from "./account-closure-sql";
+import { closureAccountSql, lastClosureRequestSql, openClosureRequestSql, submitClosureSql, withdrawClosureSql } from "./account-closure-sql";
 
 const read = <T>(purpose: string, work: (tx: SqlExecutor) => Promise<T>) =>
   withSystemTransaction({ actorAccountId: null, purpose: `account closure: ${purpose}` }, (tx) => work(executorOf(tx)));
@@ -16,6 +16,11 @@ const read = <T>(purpose: string, work: (tx: SqlExecutor) => Promise<T>) =>
 export const accountClosureStore: AccountClosureStore = {
   account: (accountId) => read("account and roles", (tx) => closureAccountSql(tx, accountId)),
   lastRequestAt: (accountId) => read("last request", (tx) => lastClosureRequestSql(tx, accountId)),
+  openRequestAt: (accountId) => read("open request", (tx) => openClosureRequestSql(tx, accountId)),
+  withdraw: (actor) =>
+    withSystemTransaction({ actorAccountId: actor.accountId, requestIp: actor.requestIp ?? undefined, purpose: "account closure: withdraw" }, (tx) =>
+      withdrawClosureSql(executorOf(tx), actor.accountId),
+    ),
   // The actor is the account itself, so the audit row names it and keeps the request IP (write_audit reads app.request_ip).
   submit: (actor, compose) =>
     withSystemTransaction({ actorAccountId: actor.accountId, requestIp: actor.requestIp ?? undefined, purpose: "account closure: request" }, (tx) =>

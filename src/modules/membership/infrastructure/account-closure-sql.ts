@@ -83,17 +83,37 @@ export async function lastClosureRequestSql(tx: SqlExecutor, accountId: string):
   return row ? new Date(row.at) : null;
 }
 
-/** Locks the account so two clicks cannot both pass the 24 h check; then audit + outbox in this transaction. */
+/** D163 — when the account's open request was sent. */
+export async function openClosureRequestSql(tx: SqlExecutor, accountId: string): Promise<Date | null> {
+  const [row] = await tx.execute<{ at: string | Date }>(sql`
+    select created_at as at from app.account_closure_requests where account_id = ${accountId}::uuid and closed_at is null`);
+  return row ? new Date(row.at) : null;
+}
+
+/** D163 — the person cancels their own open request; the audit keeps who and when. */
+export async function withdrawClosureSql(tx: SqlExecutor, accountId: string): Promise<boolean> {
+  const rows = await tx.execute(sql`
+    update app.account_closure_requests set status = 'cancelled', closed_by = ${accountId}::uuid, closed_at = now()
+     where account_id = ${accountId}::uuid and closed_at is null returning id`);
+  if (rows.length === 0) return false;
+  await tx.execute(sql`select app.write_audit('account.closure_withdrawn', 'account', ${accountId}::uuid, null, null, null, null, null)`);
+  return true;
+}
+
+/** Locks the account so two clicks cannot both pass the 24 h check; then request + audit + outbox in this transaction. */
 export async function submitClosureSql(tx: SqlExecutor, accountId: string, compose: (account: ClosureAccount, now: Date) => ClosureSubmission): Promise<ClosureOutcome> {
   const [clock] = await tx.execute<{ now: string | Date }>(sql`select now() as now from app.accounts where id = ${accountId}::uuid for update`);
   if (!clock) return "no_role";
   const account = await closureAccountSql(tx, accountId);
   if (!account || account.roles.length === 0) return "no_role";
+  if (await openClosureRequestSql(tx, accountId)) return "already_open";
   const now = new Date(clock.now);
   const next = nextClosureRequestAt(await lastClosureRequestSql(tx, accountId), now);
   if (next) return { tooSoon: next };
 
-  const { mail, auditAfter } = compose(account, now);
+  const { contact, mail, auditAfter } = compose(account, now);
+  await tx.execute(sql`insert into app.account_closure_requests (account_id, contact_name, contact_email, contact_phone, best_time, message)
+    values (${accountId}::uuid, ${contact.name}, ${contact.email}, ${contact.phone}, ${contact.bestTime}, ${contact.message})`);
   await tx.execute(sql`select app.write_audit(${ACTION}, 'account', ${accountId}::uuid, null, null, null, ${JSON.stringify(auditAfter)}::text::jsonb, null)`);
   const payload = { kind: "account_closure_request", to: mail.to, replyTo: mail.replyTo, data: { subject: mail.subject, body: mail.body } };
   await tx.execute(sql`insert into app.outbox (topic, payload, dedupe_key)

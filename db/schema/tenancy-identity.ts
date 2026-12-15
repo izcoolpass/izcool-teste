@@ -109,6 +109,24 @@ export const roleAssignments = app.table("role_assignments", {
   updatedAt: updatedAt(),
 });
 
+/** D163 — a staff account asks to be closed (D161). Privileged connection only; one open request per account. */
+export const accountClosureRequests = app.table("account_closure_requests", {
+  id: uuid().primaryKey().defaultRandom(),
+  accountId: uuid().notNull(),
+  /** new · in_contact · concluded · cancelled (CHECK in the database). */
+  status: text().notNull().default("new"),
+  contactName: text().notNull(),
+  contactEmail: text().notNull(),
+  contactPhone: text(),
+  bestTime: text(),
+  message: text().notNull(),
+  internalNote: text(),
+  closeReason: text(),
+  closedBy: uuid(),
+  closedAt: timestamp({ withTimezone: true }),
+  createdAt: createdAt(),
+});
+
 export const legalDocuments = app.table(
   "legal_documents",
   {

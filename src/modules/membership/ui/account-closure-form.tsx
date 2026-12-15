@@ -17,7 +17,7 @@ type Action = (state: FormState, data: FormData) => Promise<FormState>;
  * D161 — "Encerrar a conta" for an account with a role: who to contact and why, sent only after a
  * confirmation. The action revalidates the page, which then shows when the request went out.
  */
-export function AccountClosureForm({ name, email, again, action }: { name: string; email: string; again: boolean; action: Action }) {
+export function AccountClosureForm({ name, email, action }: { name: string; email: string; action: Action }) {
   const form = useRef<HTMLFormElement>(null);
   const [confirming, setConfirming] = useState(false);
   const [state, submit, pending] = useActionState(async (previous: FormState, data: FormData) => {
@@ -39,7 +39,7 @@ export function AccountClosureForm({ name, email, again, action }: { name: strin
       <TextareaField name="message" label="Por que você quer encerrar a conta" description="De 10 a 1000 caracteres." rows={4} maxLength={1000} errors={err("message")} />
       <Button variant="danger" onPress={() => setConfirming(true)} isDisabled={pending} className="self-start">
         <Send aria-hidden />
-        {again ? "Enviar de novo" : "Enviar pedido de encerramento"}
+        Enviar pedido de encerramento
       </Button>
       <ConfirmDialog
         isOpen={confirming}

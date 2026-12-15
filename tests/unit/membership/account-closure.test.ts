@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { accountClosureStatus, requestAccountClosure, type AccountClosureDeps, type ClosureSubmission } from "@/modules/membership/application/account-closure";
+import { accountClosureStatus, requestAccountClosure, withdrawAccountClosure, type AccountClosureDeps, type ClosureSubmission } from "@/modules/membership/application/account-closure";
 import { closureAuditAfter, closureMailLines, nextClosureRequestAt, type ClosureAccount } from "@/modules/membership/domain/account-closure";
 import { buildNotice } from "@/shared/infrastructure/email/notice-email";
 
@@ -27,6 +27,8 @@ function deps(over: Partial<AccountClosureDeps> = {}, allowed = true) {
     store: {
       account: vi.fn(async () => account),
       lastRequestAt: vi.fn(async () => null),
+      openRequestAt: vi.fn(async () => null),
+      withdraw: vi.fn(async () => true),
       submit: vi.fn(async (_actor, compose) => {
         built = compose(account, NOW);
         return "sent" as const;
@@ -77,6 +79,14 @@ describe("D161 domain", () => {
   });
 });
 
+it("a message of many short lines never pushes the account data out of the mail", () => {
+  const contact = { name: "Ana", email: "ana@contato.test", phone: null, bestTime: null, message: Array(300).fill("a").join("\n") };
+  const { lines } = closureMailLines(account, contact, NOW, true);
+  expect(lines.length).toBeLessThan(80);
+  expect(lines).toContain("(a mensagem continua no painel)");
+  expect(lines).toContain("Conta: acc-1");
+});
+
 describe("requestAccountClosure (D161)", () => {
   it("queues one mail to support and the alert list, reply-to the contact, and kicks delivery", async () => {
     const { d, built } = deps();
@@ -85,6 +95,7 @@ describe("requestAccountClosure (D161)", () => {
     expect(sub.mail.to).toEqual(["contato@izcool.com.br", "alerta@izcool.test"]);
     expect(sub.mail.replyTo).toBe("ana@contato.test");
     expect(sub.mail.body).toContain("Contato: Ana Souza");
+    expect(sub.contact).toMatchObject({ name: "Ana Souza", email: "ana@contato.test", phone: "+5562999999999", message: raw.message });
     expect(JSON.stringify(sub.auditAfter)).not.toContain("encerrar");
     expect(d.deliverSoon).toHaveBeenCalled();
 
@@ -94,6 +105,7 @@ describe("requestAccountClosure (D161)", () => {
     expect(mail.html).not.toContain("<Coordenação>");
     expect(mail.html).toMatch(/<h2 [^>]*>Quem procurar<\/h2>/);
     expect(mail.html).not.toContain("## ");
+    expect(mail.html).toContain('href="https://x.test/admin/encerramentos"');
     expect(mail.text).toContain("Vamos encerrar o contrato");
   });
 
@@ -118,6 +130,10 @@ describe("requestAccountClosure (D161)", () => {
     const r2 = await requestAccountClosure(soon.d, actor, raw);
     expect(!r2.success && r2.error.retryAfterSeconds).toBe(3600);
 
+    const open = deps({ store: { ...deps().d.store, submit: vi.fn(async () => "already_open" as const) } });
+    const r4 = await requestAccountClosure(open.d, actor, raw);
+    expect(!r4.success && r4.error.message).toContain("já tem um pedido em andamento");
+
     const busy = deps({}, false);
     const r3 = await requestAccountClosure(busy.d, actor, raw);
     expect(!r3.success && r3.error.code).toBe("RATE_LIMITED");
@@ -127,11 +143,23 @@ describe("requestAccountClosure (D161)", () => {
 });
 
 describe("accountClosureStatus (D161)", () => {
-  it("says whether the form applies and when the last request went out", async () => {
+  it("says whether the form applies, the open request, or when the next one may go out", async () => {
     const last = new Date(NOW.getTime() - 2 * 3600e3);
     const { d } = deps({ store: { ...deps().d.store, lastRequestAt: vi.fn(async () => last) } });
-    expect(await accountClosureStatus(d, actor)).toEqual({ eligible: true, lastRequestedAt: last.toISOString(), nextAllowedAt: new Date(last.getTime() + 24 * 3600e3).toISOString() });
+    expect(await accountClosureStatus(d, actor)).toEqual({ eligible: true, openSince: null, nextAllowedAt: new Date(last.getTime() + 24 * 3600e3).toISOString() });
+    const open = deps({ store: { ...deps().d.store, lastRequestAt: vi.fn(async () => last), openRequestAt: vi.fn(async () => last) } });
+    expect(await accountClosureStatus(open.d, actor)).toEqual({ eligible: true, openSince: last.toISOString(), nextAllowedAt: null });
     const member = deps({ store: { ...deps().d.store, account: vi.fn(async () => ({ ...account, roles: [] })) } });
-    expect(await accountClosureStatus(member.d, actor)).toEqual({ eligible: false, lastRequestedAt: null, nextAllowedAt: null });
+    expect(await accountClosureStatus(member.d, actor)).toEqual({ eligible: false, openSince: null, nextAllowedAt: null });
+  });
+});
+
+describe("withdrawAccountClosure (D163)", () => {
+  it("takes back the open request of the caller, and says so when there is none", async () => {
+    const { d } = deps();
+    expect(await withdrawAccountClosure(d, actor)).toEqual({ success: true, data: { withdrawn: true } });
+    expect(d.store.withdraw).toHaveBeenCalledWith(actor);
+    const none = deps({ store: { ...deps().d.store, withdraw: vi.fn(async () => false) } });
+    expect(await withdrawAccountClosure(none.d, actor)).toMatchObject({ success: false, error: { code: "PRECONDITION_FAILED" } });
   });
 });

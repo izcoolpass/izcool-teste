@@ -8,7 +8,7 @@ import type { AccountDetail } from "../application/ports";
 import { AUDIT_ACTION_LABEL, ROLE_LABEL } from "../domain/support";
 import { AccountStatusBadge, formatWhen } from "./account-views";
 
-function Fact({ label, children }: { label: string; children: ReactNode }) {
+export function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-0.5">
       <dt className="text-label-sm text-muted-foreground">{label}</dt>

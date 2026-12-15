@@ -196,11 +196,13 @@ códigos para o suporte) em formulários e telas de erro; cadeia de auditoria ex
     reescrevem `lock_down_functions()` e a de D157 mantém a função do D156. Próximos PRs: liberar ações uma a uma, marcadas na
     auditoria com a impersonação. Falta conferir no `admin-teste` com a verificação em duas etapas.
 22. **Rodada de validação de 2026-12-15 (ordem aprovada pelo dono), um PR por assunto:** (1) correções: dependentes,
-    formulários que apagavam o que foi digitado, PIN (D162), e-mail de encerramento, Atendentes; (2) erros curtos com
-    "Mais informações" e envio ao suporte, e toasts; (3) balcão: cartões de oferta com o tipo e a página Parcerias;
-    (4) formulário de oferta: data e hora no design system e "Quem pode usar" com caixas de seleção; (5) admin: filtros,
-    abas da instituição, botão de atualizar e pedidos de encerramento; (6) Mostrar PIN; (7) fotos pelo celular;
-    (8) endereços das páginas.
+    formulários que apagavam o que foi digitado, PIN (D162), e-mail de encerramento, Atendentes; (2) Encerramentos (D163,
+    `/admin/encerramentos`); (3) erros curtos com
+    "Mais informações" e envio ao suporte, e toasts; (4) balcão: cartões de oferta com o tipo e a página Parcerias;
+    (5) formulário de oferta: data e hora no design system e "Quem pode usar" com caixas de seleção; (6) admin: filtros,
+    abas da instituição e botão de atualizar; (7) Mostrar PIN; (8) fotos pelo celular;
+    (9) endereços das páginas. Falta decidir: tela para cadastrar uma segunda pessoa na coordenação ou na loja (sem ela, só dá
+    para concluir o encerramento de quem é único com o contrato encerrado) e quando apagar o login depois de concluir (D43).
 
 **O que falta para cumprir o PRD** está no [PRD.md](PRD.md) §0.4: cobrança (Asaas), revisão jurídica e os itens menores
 (impersonação, offline, vitrine). Push, os outros tipos de oferta, MRR, health score, NPS e PDF saíram com D149–D153.

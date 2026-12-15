@@ -39,20 +39,25 @@ export interface RawClosureRequest {
 
 /** What one request writes, built from the account as the transaction reads it. */
 export interface ClosureSubmission {
+  contact: ClosureContact;
   mail: { to: string[]; replyTo: string; subject: string; body: string };
   auditAfter: ReturnType<typeof closureAuditAfter>;
 }
 
-export type ClosureOutcome = "sent" | "no_role" | { tooSoon: Date };
+export type ClosureOutcome = "sent" | "no_role" | "already_open" | { tooSoon: Date };
 
 export interface AccountClosureStore {
   /** The account with its active roles, or null when the account row is gone. */
   account(accountId: string): Promise<ClosureAccount | null>;
   /** When the last request of the account was recorded (audit `account.closure_requested`). */
   lastRequestAt(accountId: string): Promise<Date | null>;
+  /** When the open request of the account was sent (D163), or null when none is open. */
+  openRequestAt(accountId: string): Promise<Date | null>;
+  /** ONE transaction: cancels the account's own open request + audit. False when none is open. */
+  withdraw(actor: ClosureActor): Promise<boolean>;
   /**
    * ONE transaction: locks the account, re-reads it and its last request, and when allowed writes the
-   * audit row and queues the mail (outbox) built by `compose`.
+   * request (D163), the audit row and queues the mail (outbox) built by `compose`.
    */
   submit(actor: ClosureActor, compose: (account: ClosureAccount, now: Date) => ClosureSubmission): Promise<ClosureOutcome>;
 }
@@ -76,19 +81,21 @@ export interface ClosureActor {
 export interface ClosureStatus {
   /** True only for an account that D148 refuses because of an active role. */
   eligible: boolean;
-  lastRequestedAt: string | null;
-  /** When "Enviar de novo" opens; null = it may send now. */
+  /** When the open request was sent (the person may withdraw it); null = none is open. */
+  openSince: string | null;
+  /** With no open request: when the next one may go out; null = now. */
   nextAllowedAt: string | null;
 }
 
 const TOO_SOON = (next: Date, now: Date) => fail("PRECONDITION_FAILED", { message: "Você já enviou um pedido nas últimas 24 horas. A nossa equipe vai entrar em contato.", retryAfterSeconds: Math.max(1, Math.ceil((next.getTime() - now.getTime()) / 1000)) });
+const ALREADY_OPEN = () => fail("PRECONDITION_FAILED", { message: "Você já tem um pedido em andamento. A nossa equipe vai entrar em contato." });
 const NO_ROLE = () => fail("PRECONDITION_FAILED", { message: "Sua conta não tem acesso de equipe. Use Excluir conta nesta página." });
 
-/** D161 — what the account page shows: whether the form applies and when the last request went out. */
+/** D161/D163 — what the account page shows: whether the form applies, the open request, or when the next one may go out. */
 export async function accountClosureStatus(deps: Pick<AccountClosureDeps, "store" | "now">, actor: ClosureActor): Promise<ClosureStatus> {
-  const [account, last] = await Promise.all([deps.store.account(actor.accountId), deps.store.lastRequestAt(actor.accountId)]);
-  const next = nextClosureRequestAt(last, deps.now());
-  return { eligible: (account?.roles.length ?? 0) > 0, lastRequestedAt: last?.toISOString() ?? null, nextAllowedAt: next?.toISOString() ?? null };
+  const [account, last, open] = await Promise.all([deps.store.account(actor.accountId), deps.store.lastRequestAt(actor.accountId), deps.store.openRequestAt(actor.accountId)]);
+  const next = open ? null : nextClosureRequestAt(last, deps.now());
+  return { eligible: (account?.roles.length ?? 0) > 0, openSince: open?.toISOString() ?? null, nextAllowedAt: next?.toISOString() ?? null };
 }
 
 /** D161 — "Pedir o encerramento da conta": one e-mail to the support team and the alert list, audited. */
@@ -109,10 +116,17 @@ export async function requestAccountClosure(deps: AccountClosureDeps, actor: Clo
   const to = deps.recipients();
   const outcome = await deps.store.submit(actor, (account, now) => {
     const mail = closureMailLines(account, contact, now, actor.requestIp !== null);
-    return { mail: { to, replyTo: contact.email, subject: mail.subject, body: mail.lines.join("\n") }, auditAfter: closureAuditAfter(account, contact) };
+    return { contact, mail: { to, replyTo: contact.email, subject: mail.subject, body: mail.lines.join("\n") }, auditAfter: closureAuditAfter(account, contact) };
   });
   if (outcome === "no_role") return NO_ROLE();
+  if (outcome === "already_open") return ALREADY_OPEN();
   if (outcome !== "sent") return TOO_SOON(outcome.tooSoon, deps.now());
   deps.deliverSoon();
   return ok({ sent: true });
+}
+
+/** D163 — the person takes back a request made by mistake. The account was never changed, so nothing else is undone. */
+export async function withdrawAccountClosure(deps: Pick<AccountClosureDeps, "store">, actor: ClosureActor): Promise<Result<{ withdrawn: true }>> {
+  if (!(await deps.store.withdraw(actor))) return fail("PRECONDITION_FAILED", { message: "Você não tem um pedido em andamento. Atualize a página." });
+  return ok({ withdrawn: true });
 }

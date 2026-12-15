@@ -1,4 +1,4 @@
-import { BadgeDollarSign, BarChart3, Bell, Briefcase, Building2, Camera, CreditCard, FileText, Globe, GraduationCap, History, Image as ImageIcon, Inbox, KeyRound, LayoutDashboard, MapPin, Megaphone, Network, ScanLine, School, ScrollText, Settings, ShieldAlert, ShieldCheck, Store, Ticket, UserRound, UserSearch, Users, UsersRound, Wallet } from "lucide-react";
+import { BadgeDollarSign, BarChart3, Bell, Briefcase, Building2, Camera, CreditCard, FileText, Globe, GraduationCap, History, Image as ImageIcon, Inbox, KeyRound, LayoutDashboard, MapPin, Megaphone, Network, ScanLine, School, ScrollText, Settings, ShieldAlert, ShieldCheck, Store, Ticket, UserRound, UserRoundX, UserSearch, Users, UsersRound, Wallet } from "lucide-react";
 import type { ReactNode } from "react";
 import type { Area } from "@/shared/domain/access";
 import type { ClientKind } from "@/shared/domain/client-terms";
@@ -16,6 +16,7 @@ export const PENDING_ROUTE = {
   partnershipInvites: "/parceiro/escolas",
   offersReturned: "/parceiro/ofertas",
   storesAwaiting: "/admin/parceiros",
+  closureRequests: "/admin/encerramentos", // D163
   ownPhoto: "/carteirinha/foto",
   unreadNotifications: "/carteirinha/notificacoes", // D145
   unreadSchool: "/escola/notificacoes", // D155: the staff inboxes
@@ -69,6 +70,7 @@ export const NAV_BY_AREA: Record<Area, readonly NavGroup[]> = {
         { href: "/admin/redes", label: "Redes", icon: <Network /> },
         { href: "/admin/parceiros", label: "Parceiros", icon: <Store /> },
         { href: "/admin/contas", label: "Contas", icon: <UserSearch /> },
+        { href: "/admin/encerramentos", label: "Encerramentos", icon: <UserRoundX /> },
         { href: "/admin/avisos", label: "Avisos", icon: <Megaphone /> },
       ],
     },
