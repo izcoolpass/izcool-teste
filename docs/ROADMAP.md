@@ -198,7 +198,7 @@ códigos para o suporte) em formulários e telas de erro; cadeia de auditoria ex
 22. **Rodada de validação de 2026-12-15 (ordem aprovada pelo dono), um PR por assunto:** (1) correções: dependentes,
     formulários que apagavam o que foi digitado, PIN (D162), e-mail de encerramento, Atendentes; (2) Encerramentos (D163,
     `/admin/encerramentos`); (3) erros curtos com
-    "Mais informações" e envio ao suporte, e toasts; (4) balcão: cartões de oferta com o tipo e a página Parcerias;
+    "Mais informações" e envio ao suporte, e toasts (D164); (4) balcão: cartões de oferta com o tipo e a página Parcerias;
     (5) formulário de oferta: data e hora no design system e "Quem pode usar" com caixas de seleção; (6) admin: filtros,
     abas da instituição e botão de atualizar; (7) Mostrar PIN; (8) fotos pelo celular;
     (9) endereços das páginas. Falta decidir: tela para cadastrar uma segunda pessoa na coordenação ou na loja (sem ela, só dá

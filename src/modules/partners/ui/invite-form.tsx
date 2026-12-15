@@ -3,6 +3,7 @@
 import { Send } from "lucide-react";
 import { useActionState, useTransition } from "react";
 import { Form } from "react-aria-components";
+import { withSuccessToast } from "@/shared/ui/action-toast";
 import { Alert } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
 import { Card, CardHeader } from "@/shared/ui/card";
@@ -16,7 +17,7 @@ type Action = (state: FormState, data: FormData) => Promise<FormState>;
 
 /** US6.1 — three fields; the store completes its own profile after the invite. */
 export function InviteStoreForm({ categories, action }: { categories: readonly CategoryOption[]; action: Action }) {
-  const [state, submit, pending] = useActionState(action, null);
+  const [state, submit, pending] = useActionState(withSuccessToast(action, "Convite enviado."), null);
   const [, startTransition] = useTransition();
   const err = (field: string) => fieldErrors(state, field);
   return (

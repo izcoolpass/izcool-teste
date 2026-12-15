@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useActionState, type ReactNode } from "react";
 import { Form } from "react-aria-components";
-import { Alert } from "@/shared/ui/alert";
+import { withSuccessToast } from "@/shared/ui/action-toast";
 import { Button } from "@/shared/ui/button";
 import { Checkbox } from "@/shared/ui/checkbox";
 import { PasswordField } from "@/shared/ui/password-field";
@@ -25,11 +25,10 @@ export function NewPasswordForm({ action, submitLabel, withTerms = false, withCu
   /** Shown when the action succeeds without redirecting (in-profile change). */
   successMessage?: string;
 }) {
-  const [state, submit, pending] = useActionState(action, null);
+  const [state, submit, pending] = useActionState(successMessage ? withSuccessToast(action, successMessage) : action, null);
   const help = `Pelo menos ${PASSWORD_MIN} caracteres, misturando letras e números.`;
   return (
     <Form action={submit} className="flex flex-col gap-4">
-      {state?.success && successMessage ? <Alert tone="success" title={successMessage} /> : null}
       <FormError state={state}>{errorExtra}</FormError>
       {withCurrent ? <PasswordField name="currentPassword" label="Senha atual" errors={fieldErrors(state, "currentPassword")} /> : null}
       <PasswordField name="password" label="Nova senha" autoComplete="new-password" description={help} errors={fieldErrors(state, "password")} />

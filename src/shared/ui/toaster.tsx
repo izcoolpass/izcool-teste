@@ -97,12 +97,14 @@ export function Toaster() {
   return (
     <>
       <div role="status" aria-live="polite" aria-atomic="false" className="sr-only">
-        {items.filter((t) => t.tone !== "error").map(spoken)}
+        {items.filter((t) => t.tone !== "error" && !t.silent).map(spoken)}
       </div>
       <div role="alert" aria-live="assertive" aria-atomic="false" className="sr-only">
-        {items.filter((t) => t.tone === "error").map(spoken)}
+        {items.filter((t) => t.tone === "error" && !t.silent).map(spoken)}
       </div>
+      {/* The attribute keeps a toast clickable over an open dialog, and a click on it never closes the dialog. */}
       <ol
+        data-react-aria-top-layer="true"
         aria-label="Notificações"
         className="pointer-events-none fixed top-[calc(16px+env(safe-area-inset-top,0px))] left-1/2 z-(--z-toast) flex w-[min(356px,calc(100vw-32px))] -translate-x-1/2 flex-col gap-2"
       >

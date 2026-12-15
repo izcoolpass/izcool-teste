@@ -58,6 +58,8 @@ export const RATE_LIMITS = {
   platformPushSettingsAdmin: { bucket: "platform_push_settings.admin", limit: 60, windowSeconds: HOUR },
   // The service worker's "displayed"/"clicked" signal (D155): public, per client IP; two per notice and a few notices a day fit.
   pushSignalIp: { bucket: "push_signal.ip", limit: 120, windowSeconds: HOUR },
+  // "Enviar ao suporte" on an error (D164): per account, or per IP before the login.
+  errorReport: { bucket: "error_report.actor", limit: 10, windowSeconds: HOUR },
   // "Sou responsável por um aluno" (D136): every well-formed attempt counts, matched or not, so the form cannot
   // be used to guess card codes and birth dates. Both buckets are spent on each attempt; both fail closed.
   guardianClaimHour: { bucket: "guardian_claim.account_hour", limit: 5, windowSeconds: HOUR },

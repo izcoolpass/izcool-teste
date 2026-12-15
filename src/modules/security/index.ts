@@ -15,6 +15,7 @@ export { RATE_LIMITS, formatWait } from "./application/limits";
 export { dbRateLimiter as rateLimiter } from "./infrastructure/privileged-rate-limiter";
 export { dbSecurityEvents as securityEvents, deliverNoticeRow } from "./infrastructure/privileged-security-events";
 export { noopBotChallenge as botChallenge, pilotMfaPolicy as mfaPolicy } from "./infrastructure/seams";
+export { reportError } from "./application/error-report";
 export { runDailyMaintenance } from "./infrastructure/privileged-maintenance";
 export { PAGE_SIZE, parseAuditFilters, parseSecurityFilters, periodWindow, securityQuery, auditQuery, toQuery, PERIODS, SEVERITIES } from "./domain/filters";
 export type { AuditFilters, Period, SecurityFilters, Severity } from "./domain/filters";

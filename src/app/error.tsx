@@ -28,7 +28,7 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
         </Button>
       }
     >
-      <p>Tente de novo em instantes. Se continuar, fale com o suporte e informe o código dos detalhes.</p>
+      <p>Tente de novo em instantes. Se continuar, abra Mais informações e envie o erro ao suporte.</p>
       <DetailsToggle className="text-left font-normal">
         <ErrorExplanation digest={error.digest} />
       </DetailsToggle>
