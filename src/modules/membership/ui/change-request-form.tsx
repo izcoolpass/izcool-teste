@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { Form } from "react-aria-components";
 import { Button } from "@/shared/ui/button";
 import { FormError, fieldErrors, type FormState } from "@/shared/ui/form-status";
+import { keepFormSubmit } from "@/shared/ui/keep-form";
 import { MaskedField } from "@/shared/ui/masked-field";
 import { SelectField } from "@/shared/ui/select-field";
 import { TextField } from "@/shared/ui/text-field";
@@ -24,7 +25,7 @@ export function ChangeRequestForm({ action, org = "escola" }: { action: (state: 
   }, null);
 
   return (
-    <Form key={sent} action={submit} className="flex flex-col gap-4">
+    <Form key={sent} action={submit} onSubmit={keepFormSubmit(submit)} className="flex flex-col gap-4">
       <FormError state={state} title="Não foi possível enviar o pedido" />
       <SelectField
         name="field"

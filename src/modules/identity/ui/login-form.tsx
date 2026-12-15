@@ -10,6 +10,7 @@ import { Checkbox } from "@/shared/ui/checkbox";
 import { PasswordField } from "@/shared/ui/password-field";
 import { TextField } from "@/shared/ui/text-field";
 import { FormError, fieldErrors, type FormState } from "@/shared/ui/form-status";
+import { keepFormSubmit } from "@/shared/ui/keep-form";
 
 type Action = (state: FormState, data: FormData) => Promise<FormState>;
 
@@ -17,7 +18,7 @@ type Action = (state: FormState, data: FormData) => Promise<FormState>;
 export function LoginForm({ action, next }: { action: Action; next: string | null }) {
   const [state, submit, pending] = useActionState(action, null);
   return (
-    <Form action={submit} className="flex flex-col gap-4">
+    <Form action={submit} onSubmit={keepFormSubmit(submit)} className="flex flex-col gap-4">
       {next ? <input type="hidden" name="next" value={next} /> : null}
       <FormError
         state={state}

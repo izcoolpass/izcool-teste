@@ -7,6 +7,7 @@ import { Alert } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
 import { TextField } from "@/shared/ui/text-field";
 import { FormError, fieldErrors, type FormState } from "@/shared/ui/form-status";
+import { keepFormSubmit } from "@/shared/ui/keep-form";
 
 type Action = (state: FormState, data: FormData) => Promise<FormState>;
 
@@ -21,7 +22,7 @@ export function RecoveryForm({ action }: { action: Action }) {
     );
   }
   return (
-    <Form action={submit} className="flex flex-col gap-4">
+    <Form action={submit} onSubmit={keepFormSubmit(submit)} className="flex flex-col gap-4">
       <FormError state={state} />
       <TextField name="identifier" label="E-mail ou CPF" size="lg" autoComplete="username" autoFocus spellCheck="false" leadingIcon={<Mail />} errors={fieldErrors(state, "identifier")} />
       <Button type="submit" size="lg" block loading={pending}>

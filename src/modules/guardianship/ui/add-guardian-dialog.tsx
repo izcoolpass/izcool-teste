@@ -4,6 +4,7 @@ import { UserPlus } from "lucide-react";
 import { useActionState, useState } from "react";
 import { Button } from "@/shared/ui/button";
 import { FormError, fieldErrors, type FormState } from "@/shared/ui/form-status";
+import { keepFormSubmit } from "@/shared/ui/keep-form";
 import { Modal } from "@/shared/ui/modal";
 import { SelectField } from "@/shared/ui/select-field";
 import { TextField } from "@/shared/ui/text-field";
@@ -31,7 +32,7 @@ export function AddGuardianDialog({ memberId, memberName, action }: { memberId: 
         Adicionar responsável
       </Button>
       <Modal isOpen={open} onOpenChange={setOpen} title="Adicionar responsável" description={memberName} icon={<UserPlus />} tone="brand" dismissable={!pending}>
-        <form action={submit} className="flex flex-col gap-4">
+        <form action={submit} onSubmit={keepFormSubmit(submit)} className="flex flex-col gap-4">
           <input type="hidden" name="memberId" value={memberId} />
           <FormError state={state} />
           <TextField name="fullName" label="Nome completo" autoComplete="off" isRequired errors={fieldErrors(state, "fullName")} />

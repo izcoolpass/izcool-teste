@@ -10,6 +10,7 @@ import { Button } from "@/shared/ui/button";
 import { buttonVariants } from "@/shared/ui/button-variants";
 import { cn } from "@/shared/ui/cn";
 import { FormError, fieldErrors, type FormState } from "@/shared/ui/form-status";
+import { keepFormSubmit } from "@/shared/ui/keep-form";
 import { MaskedField } from "@/shared/ui/masked-field";
 import { SelectField } from "@/shared/ui/select-field";
 import { TextField } from "@/shared/ui/text-field";
@@ -27,14 +28,6 @@ function looksAdult(birthDate: string): boolean {
   return iso !== null && isAdultOn(iso, today);
 }
 
-/** A CPF or e-mail already in use: the message says what clashed; this says what to do (not the generic CONFLICT text). */
-function conflictDetails(state: FormState, org: string, staff: string) {
-  if (!state || state.success || state.error.code !== "CONFLICT") return undefined;
-  const field = state.error.fields?.cpf ? "o CPF" : state.error.fields?.email ? "o e-mail" : null;
-  if (!field) return undefined;
-  return `Confira ${field} digitado no formulário. Se estiver certo, essa pessoa já está cadastrada nesta ${org}: fale com a ${staff} antes de pedir de novo. Nada foi enviado.`;
-}
-
 /** D144 — the holder asks for a dependent. The lock warning comes before the button; the school's WhatsApp comes after sending (D38). */
 export function DependentRequestForm({ action, org, staff, whatsapp, canAsk }: { action: Action; org: string; staff: string; whatsapp: string | null; canAsk: boolean }) {
   const [sent, setSent] = useState<{ name: string; adult: boolean; round: number } | null>(null);
@@ -50,11 +43,13 @@ export function DependentRequestForm({ action, org, staff, whatsapp, canAsk }: {
     }
     return result;
   }, null);
+  // The last answer wins: a refusal never shows under the "Pedido enviado" of an earlier request.
+  const failed = state?.success === false;
   const text = sent ? `Olá, pedi a inclusão de ${sent.name} como dependente no izcool pass e preciso da aprovação.` : "";
 
   return (
     <div className="flex flex-col gap-4">
-      {sent ? (
+      {sent && !failed ? (
         <Alert tone="success" title="Pedido enviado">
           A {staff} recebeu um e-mail e decide o pedido. {sent.adult ? "Quando for aprovado, a pessoa recebe um convite por e-mail para criar o acesso." : "Quando for aprovado, a carteirinha aparece na troca de perfil."}
           {whatsapp ? (
@@ -65,8 +60,7 @@ export function DependentRequestForm({ action, org, staff, whatsapp, canAsk }: {
         </Alert>
       ) : null}
       {canAsk ? (
-        <Form key={sent?.round ?? 0} action={submit} className="flex flex-col gap-4">
-          <FormError state={state} title="Não foi possível enviar o pedido" details={conflictDetails(state, org, staff)} />
+        <Form key={sent?.round ?? 0} action={submit} onSubmit={keepFormSubmit(submit)} className="flex flex-col gap-4">
           <TextField name="fullName" label="Nome completo" autoComplete="off" isRequired errors={fieldErrors(state, "fullName")} />
           <MaskedField mask="cpf" name="cpf" label="CPF" autoComplete="off" isRequired errors={fieldErrors(state, "cpf")} />
           <MaskedField mask="date" name="birthDate" label="Data de nascimento" placeholder="dd/mm/aaaa" autoComplete="off" isRequired onValueChange={(v) => setAdult(looksAdult(v))} errors={fieldErrors(state, "birthDate")} />
@@ -78,6 +72,8 @@ export function DependentRequestForm({ action, org, staff, whatsapp, canAsk }: {
           <Alert tone="warning" title="A vaga fica travada por 6 meses">
             Depois que a {org} aprovar, a vaga fica presa por 6 meses, mesmo se você remover a pessoa. Confira os dados antes de enviar.
           </Alert>
+          {/* Next to the button: at the top of the form it is off screen on a phone. A taken CPF or e-mail explains itself. */}
+          <FormError state={state} title="Não foi possível enviar o pedido" details={failed && state.error.code === "CONFLICT" ? false : undefined} />
           <Button type="submit" loading={pending} className="self-start">
             Enviar pedido
           </Button>

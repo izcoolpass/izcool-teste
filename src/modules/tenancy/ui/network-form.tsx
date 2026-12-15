@@ -7,6 +7,7 @@ import { Alert } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
 import { Card, CardHeader } from "@/shared/ui/card";
 import { FormError, fieldErrors, type FormState } from "@/shared/ui/form-status";
+import { keepFormSubmit } from "@/shared/ui/keep-form";
 import { TextField } from "@/shared/ui/text-field";
 import { slugify } from "../domain/network";
 
@@ -20,7 +21,7 @@ export function NetworkForm({ action }: { action: Action }) {
   const err = (field: string) => fieldErrors(state, field);
 
   return (
-    <Form action={submit} className="flex flex-col gap-6">
+    <Form action={submit} onSubmit={keepFormSubmit(submit)} className="flex flex-col gap-6">
       <FormError state={state} title="Não foi possível cadastrar a rede" />
       <Card>
         <CardHeader title="Dados da rede" description="O nome aparece para as administradoras e nas telas da rede." />

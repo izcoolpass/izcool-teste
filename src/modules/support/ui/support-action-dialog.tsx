@@ -5,6 +5,7 @@ import { Alert } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
 import type { ButtonVariantProps } from "@/shared/ui/button-variants";
 import { FormError, fieldErrors, type FormState } from "@/shared/ui/form-status";
+import { keepFormSubmit } from "@/shared/ui/keep-form";
 import { Modal } from "@/shared/ui/modal";
 import { PasswordField } from "@/shared/ui/password-field";
 import { TextareaField } from "@/shared/ui/textarea-field";
@@ -56,7 +57,7 @@ export function SupportActionDialog({ triggerLabel, triggerIcon, title, descript
         {triggerLabel}
       </Button>
       <Modal isOpen={open} onOpenChange={setOpen} title={title} description={description} icon={icon} tone={destructive ? "danger" : "brand"} dismissable={!pending && !destructive}>
-        <form action={submit} className="flex flex-col gap-4">
+        <form action={submit} onSubmit={keepFormSubmit(submit)} className="flex flex-col gap-4">
           <input type="hidden" name="accountId" value={accountId} />
           <Alert tone={destructive ? "warning" : "info"} title={destructive ? "Confira antes de confirmar" : "O que acontece"}>
             {consequence}

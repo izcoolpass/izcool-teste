@@ -4,6 +4,7 @@ import { Pencil, UserMinus, UserPlus } from "lucide-react";
 import { useActionState, useState, type ReactNode } from "react";
 import { Button } from "@/shared/ui/button";
 import { FormError, fieldErrors, type FormState } from "@/shared/ui/form-status";
+import { keepFormSubmit } from "@/shared/ui/keep-form";
 import { Modal } from "@/shared/ui/modal";
 import { TextareaField } from "@/shared/ui/textarea-field";
 import { TextField } from "@/shared/ui/text-field";
@@ -40,7 +41,7 @@ function ActionDialog({ trigger, title, description, icon, tone, submitLabel, va
         {trigger}
       </Button>
       <Modal isOpen={open} onOpenChange={setOpen} title={title} description={description} icon={icon} tone={tone} dismissable={!pending && tone !== "danger"}>
-        <form action={submit} className="flex flex-col gap-4">
+        <form action={submit} onSubmit={keepFormSubmit(submit)} className="flex flex-col gap-4">
           {Object.entries(ids).map(([name, value]) => (
             <input key={name} type="hidden" name={name} value={value} />
           ))}

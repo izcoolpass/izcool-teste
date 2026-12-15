@@ -88,8 +88,8 @@ export async function requestDependent(deps: DependentDeps, actor: HolderActor, 
       const probe = await throttle(deps, holder, PROBE_RULES, "cpf_probe", { failClosed: true });
       if (probe) return probe;
       const message = outcome.kind === "cpf_holder"
-        ? `Este CPF já tem carteirinha própria nesta ${t.org}. Confira o número digitado; se estiver certo, essa pessoa já tem carteirinha aqui e ${t.theAdmin} pode explicar.`
-        : `Este CPF já é dependente nesta ${t.org}. Confira o número digitado; se estiver certo, essa pessoa já é dependente de alguém aqui e ${t.theAdmin} pode explicar.`;
+        ? `Este CPF já tem carteirinha própria nesta ${t.org}. Confira o número. Se estiver certo, fale com ${t.theAdmin}.`
+        : `Este CPF já é dependente nesta ${t.org}. Confira o número. Se estiver certo, fale com ${t.theAdmin}.`;
       return fail("CONFLICT", { message, fields: { cpf: [message] } });
     }
   }

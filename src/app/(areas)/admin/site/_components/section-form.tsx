@@ -6,6 +6,7 @@ import { Form } from "react-aria-components";
 import { Button } from "@/shared/ui/button";
 import { withSuccessToast } from "@/shared/ui/action-toast";
 import { fieldErrors, FormError } from "@/shared/ui/form-status";
+import { keepFormSubmit } from "@/shared/ui/keep-form";
 import { TextareaField } from "@/shared/ui/textarea-field";
 import { TextField } from "@/shared/ui/text-field";
 import { saveSectionAction } from "../actions";
@@ -26,7 +27,7 @@ const save = withSuccessToast(saveSectionAction, "Texto salvo. O site já mostra
 export function SectionForm({ fields, revision }: { fields: readonly SectionField[]; revision: number }) {
   const [state, send, pending] = useActionState(save, null);
   return (
-    <Form action={send} className="flex flex-col gap-4">
+    <Form action={send} onSubmit={keepFormSubmit(send)} className="flex flex-col gap-4">
       <input type="hidden" name="revision" value={revision} />
       <FormError state={state} title="Não foi possível salvar" />
       {fields.map((f) => {

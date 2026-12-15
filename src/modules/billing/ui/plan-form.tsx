@@ -8,6 +8,7 @@ import { Button } from "@/shared/ui/button";
 import { Card } from "@/shared/ui/card";
 import { Checkbox } from "@/shared/ui/checkbox";
 import { FormError, fieldErrors, type FormState } from "@/shared/ui/form-status";
+import { keepFormSubmit } from "@/shared/ui/keep-form";
 import { TextareaField } from "@/shared/ui/textarea-field";
 import { TextField } from "@/shared/ui/text-field";
 import { BULLET_LENGTH, BULLET_MAX, DESCRIPTION_MAX } from "../domain/pricing";
@@ -34,7 +35,7 @@ export function PlanForm({ action, defaults, mode, successMessage }: { action: A
   const err = (field: string) => fieldErrors(state, field);
 
   return (
-    <Form action={submit} className="flex flex-col gap-6">
+    <Form action={submit} onSubmit={keepFormSubmit(submit)} className="flex flex-col gap-6">
       <FormError state={state} title="Não foi possível salvar o plano" />
       <Card>
         <div className="grid gap-4 sm:grid-cols-2">

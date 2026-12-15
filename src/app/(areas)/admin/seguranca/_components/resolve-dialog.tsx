@@ -5,6 +5,7 @@ import { useActionState, useState } from "react";
 import { Button } from "@/shared/ui/button";
 import type { ButtonVariantProps } from "@/shared/ui/button-variants";
 import { fieldErrors, FormError, type FormState } from "@/shared/ui/form-status";
+import { keepFormSubmit } from "@/shared/ui/keep-form";
 import { Modal } from "@/shared/ui/modal";
 import { TextareaField } from "@/shared/ui/textarea-field";
 import { toast } from "@/shared/ui/toast-store";
@@ -42,7 +43,7 @@ export function ResolveDialog({ scope, eventId, triggerLabel, title, description
         {triggerLabel}
       </Button>
       <Modal isOpen={open} onOpenChange={setOpen} title={title} description={description} icon={<ShieldCheck />} dismissable={!pending}>
-        <form action={submit} className="flex flex-col gap-4">
+        <form action={submit} onSubmit={keepFormSubmit(submit)} className="flex flex-col gap-4">
           <input type="hidden" name="scope" value={scope} />
           {eventId ? <input type="hidden" name="eventId" value={eventId} /> : null}
           <FormError state={state === staleState ? null : state} />

@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { Alert } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
 import { FormError, fieldErrors, type FormState } from "@/shared/ui/form-status";
+import { keepFormSubmit } from "@/shared/ui/keep-form";
 import { Modal } from "@/shared/ui/modal";
 import { TextField } from "@/shared/ui/text-field";
 import { toast } from "@/shared/ui/toast-store";
@@ -18,7 +19,7 @@ export function ReactivateDependentButton({ memberId, action }: { memberId: stri
     return result;
   }, null);
   return (
-    <form action={submit} className="flex flex-col gap-2">
+    <form action={submit} onSubmit={keepFormSubmit(submit)} className="flex flex-col gap-2">
       <input type="hidden" name="memberId" value={memberId} />
       <FormError state={state} title="Não foi possível reativar" />
       <div>
@@ -47,7 +48,7 @@ export function InviteDependentAccessButton({ memberId, name, action }: { member
         Enviar convite de acesso
       </Button>
       <Modal isOpen={open} onOpenChange={setOpen} title="Enviar convite de acesso" description={name} dismissable={!pending}>
-        <form action={submit} className="flex flex-col gap-4 pb-6">
+        <form action={submit} onSubmit={keepFormSubmit(submit)} className="flex flex-col gap-4 pb-6">
           <input type="hidden" name="memberId" value={memberId} />
           <FormError state={state} title="Não foi possível enviar o convite" />
           <Alert tone="info" title="O convite vai por e-mail">

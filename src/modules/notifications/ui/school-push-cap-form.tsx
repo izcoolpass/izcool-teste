@@ -5,6 +5,7 @@ import { Button } from "@/shared/ui/button";
 import { Card, CardHeader } from "@/shared/ui/card";
 import { Checkbox } from "@/shared/ui/checkbox";
 import { FormError, fieldErrors, type FormState } from "@/shared/ui/form-status";
+import { keepFormSubmit } from "@/shared/ui/keep-form";
 import { SelectField } from "@/shared/ui/select-field";
 import { toast } from "@/shared/ui/toast-store";
 import type { SchoolPushControl } from "../infrastructure/privileged-platform-reads";
@@ -24,7 +25,7 @@ export function SchoolPushCapForm({ schoolId, control, action }: { schoolId: str
   return (
     <Card aria-labelledby="push-semana">
       <CardHeader id="push-semana" title="Push por semana" description={`Quantos pushes de ofertas cada pessoa recebe por semana. O teto da plataforma é ${control.maxWeeklyCap}.`} />
-      <form action={submit} className="mt-4 flex flex-col gap-4">
+      <form action={submit} onSubmit={keepFormSubmit(submit)} className="mt-4 flex flex-col gap-4">
         <FormError state={state} title="Não foi possível salvar" />
         <input type="hidden" name="schoolId" value={schoolId} />
         <SelectField name="cap" label="Pushes por semana, por pessoa" defaultValue={String(control.weeklyCap)} options={options} errors={fieldErrors(state, "cap")} className="max-w-xs" />

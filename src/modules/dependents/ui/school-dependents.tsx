@@ -1,4 +1,4 @@
-import { CircleCheck, Inbox, UserPlus } from "lucide-react";
+import { CircleCheck, Inbox, UserPlus, Users } from "lucide-react";
 import Link from "next/link";
 import type { Route } from "next";
 import { clientTerms, memberKindWord, type ClientKind } from "@/shared/domain/client-terms";
@@ -61,48 +61,33 @@ function ApprovedRow({ d, kind, remove }: { d: ApprovedDependent; kind: ClientKi
   );
 }
 
-/** D144 — the school's queue of dependent requests, then the approved ones with the way to remove them. */
-export function SchoolDependents({ pending, approved, kind, decide, remove }: {
-  pending: readonly PendingDependent[];
-  approved: readonly ApprovedDependent[];
-  kind: ClientKind;
-  decide: Action;
-  remove: Action;
-}) {
-  const t = clientTerms(kind);
+/** D144 — the school's queue of dependent requests. */
+export function PendingDependents({ pending, kind, decide }: { pending: readonly PendingDependent[]; kind: ClientKind; decide: Action }) {
+  if (pending.length === 0) return <EmptyState icon={<Inbox />} title="Nenhum pedido aguardando" reason={`Quando um ${clientTerms(kind).student} pedir um dependente, o pedido aparece aqui.`} />;
   return (
-    <div className="flex flex-col gap-8">
-      <section aria-labelledby="pedidos-dependentes" className="flex flex-col gap-4">
-        <h2 id="pedidos-dependentes" className="text-title-md">Pedidos aguardando</h2>
-        {pending.length === 0 ? (
-          <EmptyState icon={<Inbox />} title="Nenhum pedido aguardando" reason={`Quando um ${t.student} pedir um dependente, o pedido aparece aqui.`} />
-        ) : (
-          <ul aria-label="Pedidos de dependentes aguardando decisão" className="flex flex-col gap-4">
-            {pending.map((r) => (
-              <li key={r.memberId}>
-                <PendingCard r={r} kind={kind} decide={decide} />
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-      <section aria-labelledby="dependentes-aprovados" className="flex flex-col gap-4">
-        <div className="flex flex-col gap-1">
-          <h2 id="dependentes-aprovados" className="text-title-md">Dependentes aprovados</h2>
-          <p className="text-body-md text-muted-foreground">Remover exige um motivo. A vaga continua travada até o fim dos 6 meses da aprovação.</p>
-        </div>
-        {approved.length === 0 ? (
-          <p className="text-body-md text-muted-foreground">Nenhum dependente aprovado ainda.</p>
-        ) : (
-          <Card>
-            <ul aria-label="Dependentes aprovados" className="flex flex-col divide-y divide-border">
-              {approved.map((d) => (
-                <ApprovedRow key={d.memberId} d={d} kind={kind} remove={remove} />
-              ))}
-            </ul>
-          </Card>
-        )}
-      </section>
+    <ul aria-label="Pedidos de dependentes aguardando decisão" className="flex flex-col gap-4">
+      {pending.map((r) => (
+        <li key={r.memberId}>
+          <PendingCard r={r} kind={kind} decide={decide} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** D144 — the approved dependents, with the way to remove them. */
+export function ApprovedDependents({ approved, kind, remove }: { approved: readonly ApprovedDependent[]; kind: ClientKind; remove: Action }) {
+  if (approved.length === 0) return <EmptyState icon={<Users />} title="Nenhum dependente aprovado ainda" reason="Os dependentes aparecem aqui depois que você aprova um pedido." />;
+  return (
+    <div className="flex flex-col gap-4">
+      <p className="text-body-md text-muted-foreground">Remover exige um motivo. A vaga continua travada até o fim dos 6 meses da aprovação.</p>
+      <Card>
+        <ul aria-label="Dependentes aprovados" className="flex flex-col divide-y divide-border">
+          {approved.map((d) => (
+            <ApprovedRow key={d.memberId} d={d} kind={kind} remove={remove} />
+          ))}
+        </ul>
+      </Card>
     </div>
   );
 }

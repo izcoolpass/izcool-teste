@@ -89,9 +89,9 @@ describe("requestDependent", () => {
     expect(r).toMatchObject({ success: false, error: { code: "CONFLICT", fields: { cpf: expect.any(Array) } } });
     const probe = taken.hit.mock.calls.find(([checks]) => checks[0]!.rule.bucket.startsWith("cpf_probe"));
     expect(probe?.[1]?.failClosed).toBe(true);
-    expect(r).toMatchObject({ error: { message: expect.stringMatching(/^Este CPF já tem carteirinha própria nesta escola\. Confira o número digitado;.*a coordenação pode explicar\.$/) } });
+    expect(r).toMatchObject({ error: { message: expect.stringMatching(/^Este CPF já tem carteirinha própria nesta escola\. Confira o número\. Se estiver certo, fale com a coordenação\.$/) } });
     const company = await requestDependent(setup({ request: { kind: "cpf_dependent" } }).deps, { ...HOLDER_ACTOR, clientKind: "company" }, FORM);
-    expect(company).toMatchObject({ error: { message: expect.stringMatching(/já é dependente de alguém aqui e o RH pode explicar\.$/) } });
+    expect(company).toMatchObject({ error: { message: expect.stringMatching(/já é dependente nesta empresa\. Confira o número\. Se estiver certo, fale com o RH\.$/) } });
     const spent = await requestDependent(setup({ request: { kind: "cpf_dependent" }, probeLimited: true }).deps, HOLDER_ACTOR, FORM);
     expect(spent).toMatchObject({ success: false, error: { code: "RATE_LIMITED" } });
   });

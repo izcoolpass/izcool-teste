@@ -6,6 +6,7 @@ import { Form } from "react-aria-components";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
 import { FormError, fieldErrors, type FormState } from "@/shared/ui/form-status";
+import { keepFormSubmit } from "@/shared/ui/keep-form";
 import { TextareaField } from "@/shared/ui/textarea-field";
 import { toast } from "@/shared/ui/toast-store";
 import { SWITCH_REASON_MAX, SWITCH_REASON_MIN } from "../domain/dependent";
@@ -23,7 +24,7 @@ export function SlotRequestsSwitch({ enabled, action, schoolId }: { enabled: boo
     return result;
   }, null);
   return (
-    <Form key={String(enabled)} action={submit} className="flex flex-col gap-4">
+    <Form key={String(enabled)} action={submit} onSubmit={keepFormSubmit(submit)} className="flex flex-col gap-4">
       {schoolId ? <input type="hidden" name="schoolId" value={schoolId} /> : null}
       <input type="hidden" name="enabled" value={String(!enabled)} />
       <p className="flex flex-wrap items-center gap-2 text-body-md">

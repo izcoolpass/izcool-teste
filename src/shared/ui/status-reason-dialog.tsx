@@ -4,6 +4,7 @@ import { useActionState, useState, type ReactNode } from "react";
 import { Button } from "./button";
 import type { ButtonVariantProps } from "./button-variants";
 import { FormError, fieldErrors, type FormState } from "./form-status";
+import { keepFormSubmit } from "./keep-form";
 import { Modal } from "./modal";
 import { SelectField, type SelectOption } from "./select-field";
 import { TextareaField } from "./textarea-field";
@@ -55,7 +56,7 @@ export function StatusReasonDialog({ triggerLabel, triggerVariant = "secondary",
         {triggerLabel}
       </Button>
       <Modal isOpen={open} onOpenChange={setOpen} title={title} description={description} icon={icon} tone={choice.destructive ? "danger" : "brand"} dismissable={!pending && !choice.destructive}>
-        <form id="status-reason-form" action={submit} className="flex flex-col gap-4">
+        <form id="status-reason-form" action={submit} onSubmit={keepFormSubmit(submit)} className="flex flex-col gap-4">
           {Object.entries(fields).map(([name, value]) => (
             <input key={name} type="hidden" name={name} value={value} />
           ))}

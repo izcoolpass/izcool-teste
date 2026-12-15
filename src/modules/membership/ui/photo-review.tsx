@@ -4,6 +4,7 @@ import { Check, X, ZoomIn } from "lucide-react";
 import { useActionState, useState, useTransition, type ReactNode } from "react";
 import { Button } from "@/shared/ui/button";
 import { FormError, fieldErrors, type FormState } from "@/shared/ui/form-status";
+import { keepFormSubmit } from "@/shared/ui/keep-form";
 import { Modal } from "@/shared/ui/modal";
 import { SelectField } from "@/shared/ui/select-field";
 import { TextareaField } from "@/shared/ui/textarea-field";
@@ -59,7 +60,7 @@ function ReviewActions({ photoId, memberName, action, onDone }: { photoId: strin
       </div>
 
       <Modal isOpen={rejecting} onOpenChange={setRejecting} title="Recusar esta foto?" description={memberName} dismissable={!rejectPending}>
-        <form action={reject} className="flex flex-col gap-4 pb-6">
+        <form action={reject} onSubmit={keepFormSubmit(reject)} className="flex flex-col gap-4 pb-6">
           <input type="hidden" name="photoId" value={photoId} />
           <input type="hidden" name="decision" value="reject" />
           <FormError state={rejectState} title="Não foi possível recusar" />

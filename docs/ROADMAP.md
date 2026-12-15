@@ -195,6 +195,12 @@ códigos para o suporte) em formulários e telas de erro; cadeia de auditoria ex
     ainda não**. Vem depois do modo offline (#51): as duas migrações
     reescrevem `lock_down_functions()` e a de D157 mantém a função do D156. Próximos PRs: liberar ações uma a uma, marcadas na
     auditoria com a impersonação. Falta conferir no `admin-teste` com a verificação em duas etapas.
+22. **Rodada de validação de 2026-12-15 (ordem aprovada pelo dono), um PR por assunto:** (1) correções: dependentes,
+    formulários que apagavam o que foi digitado, PIN (D162), e-mail de encerramento, Atendentes; (2) erros curtos com
+    "Mais informações" e envio ao suporte, e toasts; (3) balcão: cartões de oferta com o tipo e a página Parcerias;
+    (4) formulário de oferta: data e hora no design system e "Quem pode usar" com caixas de seleção; (5) admin: filtros,
+    abas da instituição, botão de atualizar e pedidos de encerramento; (6) Mostrar PIN; (7) fotos pelo celular;
+    (8) endereços das páginas.
 
 **O que falta para cumprir o PRD** está no [PRD.md](PRD.md) §0.4: cobrança (Asaas), revisão jurídica e os itens menores
 (impersonação, offline, vitrine). Push, os outros tipos de oferta, MRR, health score, NPS e PDF saíram com D149–D153.

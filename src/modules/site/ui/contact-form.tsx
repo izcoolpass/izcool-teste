@@ -6,6 +6,7 @@ import { Form } from "react-aria-components";
 import { Button } from "@/shared/ui/button";
 import { Checkbox } from "@/shared/ui/checkbox";
 import { FormError, fieldErrors, type FormState } from "@/shared/ui/form-status";
+import { keepFormSubmit } from "@/shared/ui/keep-form";
 import { TextField } from "@/shared/ui/text-field";
 import { TextareaField } from "@/shared/ui/textarea-field";
 import { Balloon, ZecaAvatar } from "./mocks-card";
@@ -33,7 +34,7 @@ export function ContactForm({ action, home, demo }: { action: Action; home: stri
   const [state, submit, pending] = useActionState(action, null);
   if (state?.success) return <Sent home={home} demo={demo} />;
   return (
-    <Form action={submit} aria-labelledby="form-title" className="flex w-full flex-col gap-5 rounded-[1.75rem] bg-card p-5 shadow-md ring-1 ring-card-ring md:max-w-180 md:p-10">
+    <Form action={submit} onSubmit={keepFormSubmit(submit)} aria-labelledby="form-title" className="flex w-full flex-col gap-5 rounded-[1.75rem] bg-card p-5 shadow-md ring-1 ring-card-ring md:max-w-180 md:p-10">
       <h2 id="form-title" className="font-display text-[22px] leading-7 font-bold md:text-[26px] md:leading-8">Fale com a gente</h2>
       <FormError state={state} title="Não foi possível enviar" />
       <div className="grid gap-4 md:grid-cols-2 md:gap-5">
