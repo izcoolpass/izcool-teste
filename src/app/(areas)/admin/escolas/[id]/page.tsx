@@ -5,7 +5,7 @@ import { BarChart3, Pencil } from "lucide-react";
 import { dependentsEnabledOf } from "@/modules/dependents";
 import { SchoolPushCapForm, schoolPushControl, viewerOf } from "@/modules/notifications";
 import { requireActor, SubmitForm } from "@/modules/identity";
-import { CoordinatorEmailDialog, INVITE_LABEL, inviteStatuses, schoolDetail, schoolEditStore, SchoolStatusBadge, SchoolStatusDialog, type SchoolDetail } from "@/modules/tenancy";
+import { AddManagerDialog, CoordinatorEmailDialog, INVITE_LABEL, inviteStatuses, schoolDetail, schoolEditStore, SchoolStatusBadge, SchoolStatusDialog, type SchoolDetail } from "@/modules/tenancy";
 import { CLIENT_KIND_LABEL, clientTerms } from "@/shared/domain/client-terms";
 import { formatBrPhone } from "@/shared/domain/phone";
 import { Alert } from "@/shared/ui/alert";
@@ -17,7 +17,7 @@ import { formatDate, formatInteger } from "@/shared/ui/format";
 import { BackLink, PageHeader } from "@/shared/ui/navigation";
 import { Meter } from "@/shared/ui/stats";
 import { saveSchoolPushCapAction } from "./push-actions";
-import { changeSchoolStatusAction, correctCoordinatorEmailAction, resendInviteAction } from "../../actions";
+import { addManagerAction, changeSchoolStatusAction, correctCoordinatorEmailAction, resendInviteAction } from "../../actions";
 import { AdminSchoolDependents } from "./_dependents";
 import { AdminMemberList } from "./_member-list";
 
@@ -113,7 +113,7 @@ export default async function SchoolDetailPage({ params, searchParams }: PagePro
       {pushControl ? <SchoolPushCapForm schoolId={school.id} control={pushControl} action={saveSchoolPushCapAction} /> : null}
       <ChangeHistoryCard entries={history} empty="Nenhuma alteração de dados ou de situação depois do cadastro." />
       <Card aria-labelledby="equipe">
-        <CardHeader id="equipe" title={t.kind === "company" ? t.Staff : `${t.Admin} e ${t.staff}`} description="O convite vai sempre para o e-mail da pessoa; o link nunca aparece aqui." />
+        <CardHeader id="equipe" title={t.kind === "company" ? t.Staff : `${t.Admin} e ${t.staff}`} description="O convite vai sempre para o e-mail da pessoa; o link nunca aparece aqui." action={<AddManagerDialog scope="school" scopeId={school.id} title={t.kind === "company" ? "Adicionar gestor de RH" : "Adicionar coordenação"} action={addManagerAction} />} />
         <ul className="mt-3 flex flex-col divide-y divide-border">
           {school.staff.map((m) => {
             const invite = m.accountStatus === "invited" ? invites.get(m.accountId) : undefined;

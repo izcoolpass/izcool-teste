@@ -5,6 +5,7 @@ import { z } from "zod";
 import { offlineCounterEnabled } from "@/modules/counter";
 import { requireActor } from "@/modules/identity";
 import { PARTNER_ADMIN_TARGETS, PARTNER_STATUS_LABEL, partnerAdminDetail, partnerEditStore, type PartnerAdminDetail, type PartnerStatus } from "@/modules/partners";
+import { StoreOwnersCard, storeOwners } from "@/modules/tenancy";
 import { formatBrl } from "@/shared/domain/money";
 import { formatCnpj } from "@/shared/domain/cnpj";
 import { formatBrPhone } from "@/shared/domain/phone";
@@ -15,7 +16,7 @@ import { Card, CardHeader } from "@/shared/ui/card";
 import { formatDate, formatInteger } from "@/shared/ui/format";
 import { BackLink, PageHeader } from "@/shared/ui/navigation";
 import { StatusReasonDialog } from "@/shared/ui/status-reason-dialog";
-import { changePartnerStatusAction } from "../../actions";
+import { addManagerAction, changePartnerStatusAction } from "../../actions";
 import { OfflineCounterToggle } from "./offline-toggle";
 
 export const metadata: Metadata = { title: "Loja" };
@@ -64,7 +65,7 @@ export default async function AdminPartnerPage({ params }: PageProps<"/admin/par
   const partner = await partnerAdminDetail(viewer, id.data);
   if (!partner) notFound();
   const offlineEnabled = (await offlineCounterEnabled(viewer, partner.id)) ?? false;
-  const history = await partnerEditStore.history(viewer, partner.id);
+  const [history, owners] = await Promise.all([partnerEditStore.history(viewer, partner.id), storeOwners(viewer, partner.id)]);
 
   return (
     <div className="flex flex-col gap-6">
@@ -104,6 +105,7 @@ export default async function AdminPartnerPage({ params }: PageProps<"/admin/par
         />
         <Facts partner={partner} />
       </Card>
+      <StoreOwnersCard partnerId={partner.id} owners={owners} action={addManagerAction} />
       <OfflineCounterToggle partnerId={partner.id} enabled={offlineEnabled} />
       <ChangeHistoryCard entries={history} empty="Nenhuma alteração de dados ou de situação depois do cadastro." />
     </div>

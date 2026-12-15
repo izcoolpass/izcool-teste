@@ -3,6 +3,7 @@ import { executorOf } from "@/shared/infrastructure/db/executor";
 import { withSystemTransaction } from "@/shared/infrastructure/db/privileged";
 import type { NetworkStore } from "../application/network-ports";
 import type { TenancyActor } from "../application/ports";
+import { addManagerSql } from "./manager-sql";
 import { findInvitedAdmin, networkScope, replaceInvitedEmailSql, requeueInvitedSql } from "./invite-scope-sql";
 import { addNetworkAdminSql, insertNetworkWithAdmin, removeNetworkAdminSql, renameNetworkSql } from "./network-admin-sql";
 import { privilegedSchoolStore } from "./privileged-school-store";
@@ -31,6 +32,9 @@ export const privilegedNetworkStore: NetworkStore = {
 
   addAdmin: (networkId, input, admin, actor) =>
     withSystemTransaction(write(actor, "network: add administrator"), (tx) => addNetworkAdminSql(executorOf(tx), networkId, input, admin, actor.accountId)),
+
+  addManager: (scope, scopeId, who, admin, actor) =>
+    withSystemTransaction(write(actor, `${scope}: add person in charge`), (tx) => addManagerSql(executorOf(tx), scope, scopeId, who, admin, actor.accountId)),
 
   removeAdmin: (networkId, accountId, reason, actor) =>
     withSystemTransaction(write(actor, "network: remove administrator"), (tx) => removeNetworkAdminSql(executorOf(tx), networkId, accountId, reason)),

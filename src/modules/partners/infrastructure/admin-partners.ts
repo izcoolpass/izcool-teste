@@ -66,7 +66,15 @@ export function partnerStatusStore(viewer: SessionIdentity): PartnerStatusStore 
       return row?.status ?? null;
     },
     async setStatus(partnerId, status, reason) {
-      await withUserTransaction(viewer, (tx) => tx.execute(sql`select app.set_partner_status(${partnerId}::uuid, ${status}::app.partner_status, ${reason})`));
+      try {
+        await withUserTransaction(viewer, (tx) => tx.execute(sql`select app.set_partner_status(${partnerId}::uuid, ${status}::app.partner_status, ${reason})`));
+        return "ok";
+      } catch (error) {
+        // Drizzle wraps the driver error; the Postgres one is the cause.
+        const e = ((error as { cause?: unknown })?.cause ?? error) as { hint?: string };
+        if (e.hint === "owner_required") return "owner_required";
+        throw error;
+      }
     },
   };
 }

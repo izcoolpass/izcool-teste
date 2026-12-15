@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import { requireActor, type FormState } from "@/modules/identity";
 import { eraseMember, erasureActor, erasureDeps, runRetention, type RetentionReport } from "@/modules/membership";
 import { changePartnerStatus, partnerStatusStore } from "@/modules/partners";
-import { changeSchoolStatus, correctCoordinatorEmail, createSchool, resendCoordinatorInvite, tenancyActor, tenancyDeps } from "@/modules/tenancy";
+import { addManager, changeSchoolStatus, correctCoordinatorEmail, createSchool, networkDeps, resendCoordinatorInvite, tenancyActor, tenancyDeps } from "@/modules/tenancy";
 import { formText } from "@/shared/kernel/form-data";
 import type { Result } from "@/shared/kernel/result";
 
@@ -43,6 +43,15 @@ export async function correctCoordinatorEmailAction(_: FormState, data: FormData
   const schoolId = formText(data, "schoolId");
   const result = await correctCoordinatorEmail(tenancyDeps(), actor, { schoolId, accountId: formText(data, "accountId"), email: formText(data, "email") });
   if (result.success) revalidatePath(`/admin/escolas/${schoolId}`);
+  return result;
+}
+
+/** D165 — another person in charge of an institution or a store. */
+export async function addManagerAction(_: FormState, data: FormData): Promise<FormState> {
+  const actor = tenancyActor(await requireActor("admin"));
+  const raw = { scope: formText(data, "scope"), scopeId: formText(data, "scopeId"), adminName: formText(data, "adminName"), adminEmail: formText(data, "adminEmail") };
+  const result = await addManager(networkDeps(), actor, raw);
+  if (result.success) revalidatePath(raw.scope === "partner" ? `/admin/parceiros/${raw.scopeId}` : `/admin/escolas/${raw.scopeId}`);
   return result;
 }
 

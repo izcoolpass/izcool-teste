@@ -1,9 +1,11 @@
 import "server-only";
 import { sql } from "drizzle-orm";
 import { likePattern } from "@/shared/infrastructure/db/like";
+import { executorOf } from "@/shared/infrastructure/db/executor";
 import { withUserTransaction, type SessionIdentity } from "@/shared/infrastructure/db/session";
 import type { FormOptions, PlatformOverview, SchoolDetail, SchoolPage, SchoolRow } from "../application/read-models";
 import { PAGE_SIZE, type ListSchoolsQuery } from "../domain/school";
+import { storeOwnersSql } from "./manager-sql";
 
 /**
  * Read side of tenancy. Every query runs as the viewer's own session, so RLS decides WHAT is
@@ -118,6 +120,9 @@ export async function schoolDetail(viewer: SessionIdentity, schoolId: string): P
     };
   });
 }
+
+/** D165 — the people in charge of one store (RLS: the super admin reads every role). */
+export const storeOwners = (viewer: SessionIdentity, partnerId: string) => withUserTransaction(viewer, (tx) => storeOwnersSql(executorOf(tx), partnerId));
 
 export async function schoolFormOptions(viewer: SessionIdentity): Promise<FormOptions> {
   return withUserTransaction(viewer, async (tx) => {

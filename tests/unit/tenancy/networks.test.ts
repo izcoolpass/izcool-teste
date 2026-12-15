@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { NetworkDeps } from "@/modules/tenancy/application/network-ports";
-import { addNetworkAdmin, correctNetworkAdminEmail, createNetwork, removeNetworkAdmin, renameNetwork, resendNetworkAdminInvite } from "@/modules/tenancy/application/networks";
+import { addManager, addNetworkAdmin, correctNetworkAdminEmail, createNetwork, removeNetworkAdmin, renameNetwork, resendNetworkAdminInvite } from "@/modules/tenancy/application/networks";
 import { createNetworkInput, removeNetworkAdminInput } from "@/modules/tenancy/domain/network";
 
 const SUPER = { accountId: "11111111-1111-4111-8111-111111111111", requestIp: null, isSuperAdmin: true };
@@ -16,6 +16,7 @@ function deps(overrides: Partial<NetworkDeps["store"]> = {}, ensureUser: string 
       accountByEmail: vi.fn(async () => null),
       createNetwork: vi.fn(async () => ({ networkId: NETWORK })),
       addAdmin: vi.fn(async () => "ok" as const),
+      addManager: vi.fn(async () => "ok" as const),
       removeAdmin: vi.fn(async () => "ok" as const),
       renameNetwork: vi.fn(async () => "ok" as const),
       requeueInvite: vi.fn(async () => "queued" as const),
@@ -100,6 +101,26 @@ describe("addNetworkAdmin", () => {
   it("refuses someone who already administers the network and an unknown network", async () => {
     expect(await addNetworkAdmin(deps({ addAdmin: vi.fn(async () => "already_admin" as const) }), SUPER, raw)).toMatchObject({ success: false, error: { fields: { adminEmail: expect.any(Array) } } });
     expect(await addNetworkAdmin(deps({ addAdmin: vi.fn(async () => "not_found" as const) }), SUPER, raw)).toMatchObject({ success: false, error: { code: "NOT_FOUND" } });
+  });
+});
+
+describe("addManager (D165)", () => {
+  const raw = { scope: "partner", scopeId: NETWORK, adminName: "Paulo Dias", adminEmail: " Paulo@Loja.com.br " };
+
+  it("is super-admin only, and only for an institution or a store", async () => {
+    expect(await addManager(deps(), NOT_SUPER, raw)).toMatchObject({ success: false, error: { code: "FORBIDDEN" } });
+    expect(await addManager(deps(), SUPER, { ...raw, scope: "network" })).toMatchObject({ success: false, error: { code: "VALIDATION_FAILED" } });
+  });
+
+  it("invites a new person, refuses a suspended account and somebody who already has the access", async () => {
+    const d = deps();
+    expect(await addManager(d, SUPER, raw)).toEqual({ success: true, data: { added: true } });
+    expect(d.store.addManager).toHaveBeenCalledWith("partner", NETWORK, { name: "Paulo Dias", email: "paulo@loja.com.br" }, { accountId: ACCOUNT, isNew: true, needsInvite: true }, SUPER);
+    expect(d.outbox.deliverSoon).toHaveBeenCalled();
+    const suspended = deps({ accountByEmail: vi.fn(async () => ({ id: ACCOUNT, status: "suspended" as const })) });
+    expect((await addManager(suspended, SUPER, raw)).success).toBe(false);
+    expect(suspended.store.addManager).not.toHaveBeenCalled();
+    expect(await addManager(deps({ addManager: vi.fn(async () => "already_admin" as const) }), SUPER, raw)).toMatchObject({ success: false, error: { fields: { adminEmail: expect.any(Array) } } });
   });
 });
 
