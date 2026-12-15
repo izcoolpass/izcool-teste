@@ -82,7 +82,7 @@ function ToastCard({ item }: { item: ToastItem }) {
 }
 
 /**
- * Mounted once in the root layout. Top-center, 356px, max 3, pauses on hover/focus (manual § Toast).
+ * Mounted once in the root layout. Top-center on phones and tablets, bottom-center from lg up (above the member tab bar, newest nearest the edge), 356px, max 3, pauses on hover/focus (manual § Toast).
  * Screen readers hear the toasts through two persistent live regions (polite, and assertive for
  * errors): a region that already exists announces reliably, a node that appears with its own role does not.
  */
@@ -106,7 +106,7 @@ export function Toaster() {
       <ol
         data-react-aria-top-layer="true"
         aria-label="Notificações"
-        className="pointer-events-none fixed top-[calc(16px+env(safe-area-inset-top,0px))] left-1/2 z-(--z-toast) flex w-[min(356px,calc(100vw-32px))] -translate-x-1/2 flex-col gap-2"
+        className="pointer-events-none fixed top-[calc(16px+env(safe-area-inset-top,0px))] left-1/2 z-(--z-toast) flex w-[min(356px,calc(100vw-32px))] -translate-x-1/2 flex-col gap-2 lg:top-auto lg:bottom-24 lg:flex-col-reverse"
       >
         {items.map((item) => (
           <ToastCard key={item.id} item={item} />

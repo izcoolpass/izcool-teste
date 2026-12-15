@@ -200,7 +200,7 @@ Condição da conta ou do sistema, em largura total, acima do conteúdo, em toda
 
 ### Toast (`sonner`, já montado em `src/app/layout.tsx`)
 
-- `position="top-center"` (embaixo a barra do aluno cobre), `richColors`, `theme="system"`.
+- Celular e tablet: no topo, ao centro. Computador (`lg` em diante): embaixo, ao centro, acima da barra do aluno (D164).
 - Confirma o resultado de uma ação que a pessoa acabou de fazer. Mensagem no particípio, sem "!".
 - Largura 356px, raio 12, `shadow-md`, no máximo 3 visíveis, pausa no hover e no foco.
 
