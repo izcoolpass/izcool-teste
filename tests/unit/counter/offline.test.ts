@@ -18,10 +18,10 @@ const shift: Shift = { origin: { kind: "device", id: DEVICE }, partnerId: PARTNE
 const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const data: OfflineData = {
   cards: [
-    { code: "KNN-7F4K2", firstName: "Maria", kind: "student", validUntil: "2027-01-31", schoolId: "s1" },
-    { code: "KNN-AAAA2", firstName: "João", kind: "employee", validUntil: null, schoolId: "s2" },
+    { code: "KNN-7F4K2", firstName: "Maria", kind: "student", dependent: false, validUntil: "2027-01-31", schoolId: "s1" },
+    { code: "KNN-AAAA2", firstName: "João", kind: "employee", dependent: false, validUntil: null, schoolId: "s2" },
   ],
-  offers: [{ benefitId: uuid(1), schoolId: "s2", title: "Almoço", offerType: "permanente", discountText: "20% de desconto", rulesText: "1 uso por dia", audience: "todos" }],
+  offers: [{ benefitId: uuid(1), schoolId: "s2", title: "Almoço", offerType: "permanente", discountText: "20% de desconto", rulesText: "1 uso por dia", audience: ["alunos", "funcionarios"] }],
 };
 
 const ISSUED = new Date(NOW - 3_600_000).toISOString();

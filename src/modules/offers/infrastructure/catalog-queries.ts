@@ -1,5 +1,6 @@
 import "server-only";
 import { sql } from "drizzle-orm";
+import type { AudienceGroup } from "@/shared/domain/audience";
 import { likePattern } from "@/shared/infrastructure/db/like";
 import { executorOf, type SqlExecutor } from "@/shared/infrastructure/db/executor";
 import { withUserTransaction, type SessionIdentity } from "@/shared/infrastructure/db/session";
@@ -9,8 +10,7 @@ import { TERMS_COLUMNS, termsOf, type TermsRow } from "./benefit-queries";
 /**
  * The member's catalog (US7.2), as the member's own session: RLS shows only active, approved offers
  * of ACTIVE parcerias with ACTIVE stores at a school where the viewer holds a card. The audience
- * follows the card the viewer is using: employees see "todos" and "funcionarios", students and
- * dependents see "todos" and "alunos".
+ * follows the card the viewer is using: each card belongs to one group (D167).
  */
 
 const partnerUrl = (path: string) => `/api/lojas/${path}`;
@@ -19,13 +19,11 @@ type CatalogRow = TermsRow & {
   id: string; title: string; time_zone: string; school_name: string; partner_id: string; trade_name: string; category_id: string; category: string; logo_path: string | null;
 };
 
-const audiences = (employee: boolean) => (employee ? ["todos", "funcionarios"] : ["todos", "alunos"]);
-
-export type CatalogCard = { schoolId: string; employee: boolean };
+export type CatalogCard = { schoolId: string; group: AudienceGroup };
 
 /** D140 — each card brings its school and the audience that card sees. */
 const ofCards = (cards: readonly CatalogCard[]) =>
-  sql`(${sql.join(cards.map((c) => sql`(b.school_id = ${c.schoolId} and b.audience::text in (${sql.join(audiences(c.employee).map((a) => sql`${a}`), sql`, `)}))`), sql` or `)})`;
+  sql`(${sql.join(cards.map((c) => sql`(b.school_id = ${c.schoolId} and ${c.group}::text = any (b.audiences))`), sql` or `)})`;
 
 function toBenefit(r: CatalogRow): CatalogBenefit {
   return {

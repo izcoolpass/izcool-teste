@@ -14,7 +14,7 @@ const office = { ...coordinator, isCoordinator: false };
 
 const form = (extra: Record<string, string> = {}) => ({
   benefitId: BENEFIT, partnershipId: PARTNERSHIP, title: "20% no cardápio", description: "", terms: "", offerType: "permanente", discountType: "percent", discountValue: "20",
-  audience: "todos", limitRule: "per_day", limitQty: "1", limitScope: "member", cooldownHours: "", weekdays: "0,1,2,3,4,5,6", validFromTime: "", validToTime: "",
+  audience: "alunos,funcionarios,dependentes_alunos,dependentes_funcionarios", limitRule: "per_day", limitQty: "1", limitScope: "member", cooldownHours: "", weekdays: "0,1,2,3,4,5,6", validFromTime: "", validToTime: "",
   startsAt: "", endsAt: "", maxRedemptions: "", ...extra,
 });
 

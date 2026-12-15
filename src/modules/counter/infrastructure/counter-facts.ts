@@ -1,5 +1,6 @@
 import { sql, type SQL } from "drizzle-orm";
 import { discountLabel, limitLabel, offerRuleLabel, OFFER_TYPE_LABEL, scheduleLabel } from "@/modules/offers";
+import type { AudienceGroup } from "@/shared/domain/audience";
 import type { ClientKind } from "@/shared/domain/client-terms";
 import type { SqlExecutor } from "@/shared/infrastructure/db/executor";
 import type { LookupCard, OfferLine, OfferVerdictView } from "../application/ports";
@@ -90,7 +91,7 @@ export function cardFactsOf(c: CardRow): CardFacts {
 
 export interface OfferRow {
   id: string; title: string; offer_type: OfferKind; discount_type: "percent" | "fixed" | "gift" | "combo"; discount_value: string | null;
-  audience: "todos" | "alunos" | "funcionarios"; limit_rule: LimitRuleName; limit_qty: number; limit_scope: "member" | "family"; cooldown_hours: number | null;
+  audience: AudienceGroup[]; limit_rule: LimitRuleName; limit_qty: number; limit_scope: "member" | "family"; cooldown_hours: number | null;
   max_redemptions: number | null; redemptions_count: number; valid_weekdays: number[]; valid_from_time: string | null; valid_to_time: string | null;
   starts_at: string | null; ends_at: string | null; used: number; last_at: string | null; window_ends_at: string | null;
   winback_days: number | null; progressive_every: number | null; progressive_discount_value: string | null;
@@ -100,7 +101,7 @@ export interface OfferRow {
 
 const OFFER_COLUMNS = sql`
   b.id, b.title, b.offer_type::text as offer_type, b.discount_type::text as discount_type, b.discount_value::text as discount_value,
-  b.audience::text as audience, b.limit_rule::text as limit_rule, b.limit_qty, b.limit_scope::text as limit_scope, b.cooldown_hours,
+  b.audiences as audience, b.limit_rule::text as limit_rule, b.limit_qty, b.limit_scope::text as limit_scope, b.cooldown_hours,
   b.max_redemptions, b.redemptions_count, b.valid_weekdays, to_char(b.valid_from_time, 'HH24:MI') as valid_from_time,
   to_char(b.valid_to_time, 'HH24:MI') as valid_to_time, to_json(b.starts_at) #>> '{}' as starts_at, to_json(b.ends_at) #>> '{}' as ends_at,
   b.winback_days, b.progressive_every, b.progressive_discount_value::text as progressive_discount_value,

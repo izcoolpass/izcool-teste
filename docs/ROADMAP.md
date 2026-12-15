@@ -199,7 +199,7 @@ códigos para o suporte) em formulários e telas de erro; cadeia de auditoria ex
     formulários que apagavam o que foi digitado, PIN (D162), e-mail de encerramento, Atendentes; (2) Encerramentos (D163,
     `/admin/encerramentos`); (3) erros curtos com
     "Mais informações" e envio ao suporte, e toasts (D164); (4) balcão: cartões de oferta com o tipo e a página Parcerias (D166);
-    (5) formulário de oferta: data e hora no design system e "Quem pode usar" com caixas de seleção; (6) admin: filtros,
+    (5) formulário de oferta: data e hora no design system e "Quem pode usar" com caixas de seleção (D167); (6) admin: filtros,
     abas da instituição e botão de atualizar; (7) Mostrar PIN; (8) fotos pelo celular;
     (9) endereços das páginas. Segundo responsável por instituição e loja: D165.
     **Falta decidir (D43, com o advogado):** quando apagar o login depois de um encerramento concluído. A LGPD não fixa um número

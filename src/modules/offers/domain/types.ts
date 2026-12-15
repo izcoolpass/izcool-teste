@@ -38,14 +38,6 @@ export const DISCOUNT_TYPE_LABEL: Record<DiscountType, string> = {
   combo: "Combo",
 };
 
-export const AUDIENCES = ["todos", "alunos", "funcionarios"] as const;
-export type Audience = (typeof AUDIENCES)[number];
-export const AUDIENCE_LABEL: Record<Audience, string> = {
-  todos: "Alunos, dependentes e funcionários",
-  alunos: "Alunos e dependentes",
-  funcionarios: "Funcionários",
-};
-
 export const LIMIT_RULES = ["unlimited", "per_day", "per_week", "per_month", "per_semester", "per_year", "once_ever", "cooldown", "total_pool"] as const;
 export type LimitRule = (typeof LIMIT_RULES)[number];
 export const LIMIT_RULE_LABEL: Record<LimitRule, string> = {

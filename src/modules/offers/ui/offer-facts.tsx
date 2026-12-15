@@ -1,10 +1,11 @@
 import { CalendarClock, Clock, Repeat2, Sparkles, Tag, Users } from "lucide-react";
 import type { ReactNode } from "react";
+import { audienceLabel } from "@/shared/domain/audience";
 import { Badge, type BadgeTone } from "@/shared/ui/badge";
 import { OfferTypeTag } from "@/shared/ui/offer-type-badge";
 import type { OfferTerms } from "../application/read-models";
 import { dateTimeLabel, discountLabel, limitLabel, offerRuleLabel, scheduleLabel } from "../domain/describe";
-import { AUDIENCE_LABEL, OFFER_TYPE_LABEL, type BenefitStatus, type ReviewStatus } from "../domain/types";
+import { OFFER_TYPE_LABEL, type BenefitStatus, type ReviewStatus } from "../domain/types";
 
 const APPROVAL: Record<ReviewStatus, { text: string; tone: BadgeTone }> = {
   pending: { text: "Aguardando aprovação", tone: "warning" },
@@ -62,7 +63,7 @@ export function OfferRules({ offer, timeZone }: { offer: OfferTerms; timeZone: s
       <TypeRule offer={offer} timeZone={timeZone} />
       <Fact icon={<Clock aria-hidden />}>{scheduleLabel(offer.validWeekdays, offer.validFromTime, offer.validToTime)}</Fact>
       {window ? <Fact icon={<CalendarClock aria-hidden />}>{window}</Fact> : null}
-      <Fact icon={<Users aria-hidden />}>{AUDIENCE_LABEL[offer.audience]}</Fact>
+      <Fact icon={<Users aria-hidden />}>{audienceLabel(offer.audience, offer.clientKind)}</Fact>
     </ul>
   );
 }
@@ -79,7 +80,7 @@ export function OfferFacts({ offer, timeZone }: { offer: OfferTerms; timeZone: s
       <TypeRule offer={offer} timeZone={timeZone} />
       <Fact icon={<Clock aria-hidden />}>{scheduleLabel(offer.validWeekdays, offer.validFromTime, offer.validToTime)}</Fact>
       {window ? <Fact icon={<CalendarClock aria-hidden />}>{window}</Fact> : null}
-      <Fact icon={<Users aria-hidden />}>{AUDIENCE_LABEL[offer.audience]}</Fact>
+      <Fact icon={<Users aria-hidden />}>{audienceLabel(offer.audience, offer.clientKind)}</Fact>
     </ul>
   );
 }

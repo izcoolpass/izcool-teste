@@ -14,10 +14,10 @@ const snapshot: OfflineSnapshot = {
   attendant: { id: "staff-1", name: "Sérgio" },
   members: [{ h: hash("KNN-7F4K2"), n: "Ana", k: "student", v: "2027-01-31", s: 0 }, { h: hash("KNN-8H3M4"), n: "Bruno", k: "employee", v: null, s: 1 }],
   offers: [
-    { benefitId: "b1", title: "Almoço", offerType: "discount", discountText: "20%", rulesText: "", audience: "todos", schoolRef: 0 },
-    { benefitId: "b2", title: "Só alunos", offerType: "discount", discountText: "10%", rulesText: "", audience: "alunos", schoolRef: 0 },
-    { benefitId: "b3", title: "Só funcionários", offerType: "discount", discountText: "10%", rulesText: "", audience: "funcionarios", schoolRef: 0 },
-    { benefitId: "b4", title: "Outra escola", offerType: "discount", discountText: "5%", rulesText: "", audience: "todos", schoolRef: 1 },
+    { benefitId: "b1", title: "Almoço", offerType: "discount", discountText: "20%", rulesText: "", audience: ["alunos", "funcionarios", "dependentes_alunos", "dependentes_funcionarios"], schoolRef: 0 },
+    { benefitId: "b2", title: "Só alunos", offerType: "discount", discountText: "10%", rulesText: "", audience: ["alunos"], schoolRef: 0 },
+    { benefitId: "b3", title: "Só funcionários", offerType: "discount", discountText: "10%", rulesText: "", audience: ["funcionarios", "dependentes_funcionarios"], schoolRef: 0 },
+    { benefitId: "b4", title: "Outra escola", offerType: "discount", discountText: "5%", rulesText: "", audience: ["alunos", "funcionarios", "dependentes_alunos", "dependentes_funcionarios"], schoolRef: 1 },
   ],
 };
 

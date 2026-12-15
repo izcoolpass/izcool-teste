@@ -1,4 +1,6 @@
-import type { Audience, BenefitStatus, DiscountType, LimitRule, LimitScope, OfferType, ReviewStatus } from "../domain/types";
+import type { AudienceGroup } from "@/shared/domain/audience";
+import type { ClientKind } from "@/shared/domain/client-terms";
+import type { BenefitStatus, DiscountType, LimitRule, LimitScope, OfferType, ReviewStatus } from "../domain/types";
 
 /** The terms of an offer, as the screens read them. */
 export interface OfferTerms {
@@ -6,7 +8,10 @@ export interface OfferTerms {
   discountType: DiscountType;
   /** Numeric text ("20.00"), null for a gift or combo. */
   discountValue: string | null;
-  audience: Audience;
+  /** D167 — the groups it is for. */
+  audience: AudienceGroup[];
+  /** The institution's kind, for the words ("colaboradores"). */
+  clientKind: ClientKind;
   limitRule: LimitRule;
   limitQty: number;
   limitScope: LimitScope;
@@ -43,12 +48,16 @@ export interface StoreBenefit extends OfferTerms {
   /** "YYYY-MM-DDTHH:mm" in the school's zone, for the date fields. */
   startsAtLocal: string | null;
   endsAtLocal: string | null;
+  /** The institution has dependents on: the form offers their boxes (D167). */
+  dependents: boolean;
 }
 
 /** A parceria the store can create offers for. */
 export interface OfferPartnership {
   id: string;
   schoolName: string;
+  clientKind: ClientKind;
+  dependents: boolean;
 }
 
 /** One offer in the school's moderation list. */

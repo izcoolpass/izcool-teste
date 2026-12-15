@@ -1,5 +1,6 @@
 import type { RateLimiter, RatePeeker, SecurityEventSink } from "@/modules/security";
 import type { Analytics } from "@/shared/domain/analytics";
+import type { AudienceGroup } from "@/shared/domain/audience";
 import type { ClientKind } from "@/shared/domain/client-terms";
 import type { CounterTarget } from "../domain/identifier";
 import type { Shift } from "../domain/shift";
@@ -269,8 +270,9 @@ export interface LinkDeps extends CounterDeps {
 export interface OfflineCardRow {
   code: string;
   firstName: string;
-  /** A dependent takes its holder's kind, like the offer audience. */
+  /** A dependent takes its holder's kind; `dependent` tells them apart for the audience (D167). */
   kind: "student" | "employee";
+  dependent: boolean;
   validUntil: string | null;
   schoolId: string;
 }
@@ -283,7 +285,7 @@ export interface OfflineOfferRow {
   offerType: string;
   discountText: string;
   rulesText: string;
-  audience: "todos" | "alunos" | "funcionarios";
+  audience: AudienceGroup[];
 }
 
 export interface OfflineData {

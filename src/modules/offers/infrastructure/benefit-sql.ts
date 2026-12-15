@@ -22,7 +22,7 @@ function values(input: BenefitInput) {
   return {
     title: input.title, description: input.description, terms: input.terms,
     type: sql`${input.offerType}::app.offer_type`, discountType: sql`${input.discountType}::app.discount_type`,
-    discountValue: sql`${input.discountValue}::numeric`, audience: sql`${input.audience}::app.benefit_audience`,
+    discountValue: sql`${input.discountValue}::numeric`, audience: sql`(select array_agg(g) from jsonb_array_elements_text(${JSON.stringify(input.audience)}::text::jsonb) g)`,
     limitRule: sql`${input.limitRule}::app.limit_rule`, limitQty: input.limitQty, limitScope: sql`${input.limitScope}::app.limit_scope`,
     cooldown: input.cooldownHours, weekdays: weekdays(input.validWeekdays),
     from: sql`${input.validFromTime}::time`, to: sql`${input.validToTime}::time`, max: input.maxRedemptions,
@@ -34,7 +34,7 @@ function values(input: BenefitInput) {
 export async function createBenefitSql(tx: SqlExecutor, partnerId: string, input: BenefitInput & { partnershipId: string }): Promise<{ id: string; approval: ReviewStatus } | "partnership_not_found"> {
   const v = values(input);
   const [row] = await tx.execute<{ id: string; school_id: string; approval: ReviewStatus }>(sql`
-    insert into app.benefits (partnership_id, school_id, partner_id, title, description, terms, offer_type, discount_type, discount_value, audience,
+    insert into app.benefits (partnership_id, school_id, partner_id, title, description, terms, offer_type, discount_type, discount_value, audiences,
                               limit_rule, limit_qty, limit_scope, cooldown_hours, valid_weekdays, valid_from_time, valid_to_time, starts_at, ends_at, max_redemptions,
                               winback_days, progressive_every, progressive_discount_value, notify_members)
     select ps.id, ps.school_id, ps.partner_id, ${v.title}, ${v.description}, ${v.terms}, ${v.type}, ${v.discountType}, ${v.discountValue}, ${v.audience},
@@ -57,7 +57,7 @@ export async function updateBenefitSql(tx: SqlExecutor, partnerId: string, benef
   const [row] = await tx.execute<{ school_id: string; approval: ReviewStatus }>(sql`
     update app.benefits b
        set title = ${v.title}, description = ${v.description}, terms = ${v.terms}, offer_type = ${v.type}, discount_type = ${v.discountType},
-           discount_value = ${v.discountValue}, audience = ${v.audience}, limit_rule = ${v.limitRule}, limit_qty = ${v.limitQty}, limit_scope = ${v.limitScope},
+           discount_value = ${v.discountValue}, audiences = ${v.audience}, limit_rule = ${v.limitRule}, limit_qty = ${v.limitQty}, limit_scope = ${v.limitScope},
            cooldown_hours = ${v.cooldown}, valid_weekdays = ${v.weekdays}, valid_from_time = ${v.from}, valid_to_time = ${v.to},
            starts_at = (${input.startsAtLocal}::text::timestamp at time zone s.time_zone), ends_at = (${input.endsAtLocal}::text::timestamp at time zone s.time_zone),
            max_redemptions = ${v.max}, winback_days = ${v.winback}, progressive_every = ${v.every}, progressive_discount_value = ${v.bigger},

@@ -1,3 +1,4 @@
+import { audienceGroupOf } from "@/shared/domain/audience";
 import type { OfflineMember, OfflineOffer, OfflineSnapshot, OfflineSyncSummary } from "../application/offline";
 import { parseCounterInput } from "../domain/identifier";
 import { normaliseOfflineCode, OFFLINE_MAX_PENDING, syncTokenFresh } from "../domain/offline";
@@ -73,10 +74,12 @@ export async function hashCode(snapshotKey: string, code: string): Promise<strin
   return bytesToBase64Url(new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(code))));
 }
 
-/** Offers of the member's school that fit its kind (an offer for "todos" fits everyone). */
-export function offersFor(snapshot: Pick<OfflineSnapshot, "offers">, member: Pick<OfflineMember, "k" | "s">): OfflineOffer[] {
-  const audience = member.k === "student" ? "alunos" : "funcionarios";
-  return snapshot.offers.filter((o) => o.schoolRef === member.s && (o.audience === "todos" || o.audience === audience));
+/** Offers of the member's school that fit its group (D167). */
+export function offersFor(snapshot: Pick<OfflineSnapshot, "offers">, member: Pick<OfflineMember, "k" | "d" | "s">): OfflineOffer[] {
+  const group = audienceGroupOf(member.d ? "dependent" : member.k, member.k);
+  // A list downloaded before D167 holds the old word; it expires in 24 h and the server decides every use anyway.
+  const fits = (audience: unknown) => (Array.isArray(audience) ? audience.includes(group) : audience === "todos" || group.endsWith(String(audience)));
+  return snapshot.offers.filter((o) => o.schoolRef === member.s && fits(o.audience));
 }
 
 export type OfflineLookup =

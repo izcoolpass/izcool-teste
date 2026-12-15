@@ -1,4 +1,5 @@
 import { AREA_HOME, type Area } from "@/shared/domain/access";
+import { audienceGroupOf, type AudienceGroup } from "@/shared/domain/audience";
 import { clientTerms, memberKindWord, type ClientKind } from "@/shared/domain/client-terms";
 
 /**
@@ -25,10 +26,6 @@ export interface RoleProfile {
 }
 
 export type HolderKind = "student" | "employee";
-
-/** D144: a dependent sees the offers of its holder's audience; any other card sees its own. */
-export const isEmployeeAudience = (memberKind: MemberKind, holderKind: HolderKind | null | undefined): boolean =>
-  memberKind === "employee" || (memberKind === "dependent" && holderKind === "employee");
 
 export interface CardProfile {
   kind: "card";
@@ -97,14 +94,14 @@ export function openCardOf(profile: Profile): OpenCard | null {
  * D140 — the cards whose offers the member sees together: the open card plus the account's other ACTIVE card
  * profiles (other schools, D49). A guardian profile keeps only the ward's card (D134).
  */
-export function catalogCardsOf(open: Profile, all: readonly Profile[]): { schoolId: string; employee: boolean }[] {
+export function catalogCardsOf(open: Profile, all: readonly Profile[]): { schoolId: string; group: AudienceGroup }[] {
   const card = openCardOf(open);
   if (!card) return [];
-  const cards = [{ id: card.memberId, schoolId: card.schoolId, employee: isEmployeeAudience(card.memberKind, card.holderKind) }];
+  const cards = [{ id: card.memberId, schoolId: card.schoolId, group: audienceGroupOf(card.memberKind, card.holderKind) }];
   if (open.kind === "card") {
-    for (const p of all) if (p.kind === "card" && p.status === "active" && !cards.some((c) => c.id === p.id)) cards.push({ id: p.id, schoolId: p.schoolId, employee: isEmployeeAudience(p.memberKind, p.holderKind) });
+    for (const p of all) if (p.kind === "card" && p.status === "active" && !cards.some((c) => c.id === p.id)) cards.push({ id: p.id, schoolId: p.schoolId, group: audienceGroupOf(p.memberKind, p.holderKind) });
   }
-  return cards.map(({ schoolId, employee }) => ({ schoolId, employee }));
+  return cards.map(({ schoolId, group }) => ({ schoolId, group }));
 }
 
 /** Scope shown under a guardian or dependent profile: "Ana · Escola Modelo". */

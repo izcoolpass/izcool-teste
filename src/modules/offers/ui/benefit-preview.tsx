@@ -1,7 +1,9 @@
+import type { AudienceGroup } from "@/shared/domain/audience";
+import type { ClientKind } from "@/shared/domain/client-terms";
 import { Card, CardHeader } from "@/shared/ui/card";
 import type { OfferTerms } from "../application/read-models";
 import { forcedLimit } from "../domain/benefit";
-import type { Audience, DiscountType, LimitRule, LimitScope, OfferType } from "../domain/types";
+import type { DiscountType, LimitRule, LimitScope, OfferType } from "../domain/types";
 import { OFFER_TYPE_HELP } from "../domain/types";
 import { OfferFacts, OfferTypeBadge } from "./offer-facts";
 
@@ -11,7 +13,8 @@ export interface PreviewInput {
   discount: DiscountType;
   rule: LimitRule;
   scope: LimitScope;
-  audience: Audience;
+  audience: readonly AudienceGroup[];
+  clientKind: ClientKind;
   days: readonly number[];
   text: Readonly<Record<string, string>>;
 }
@@ -40,7 +43,8 @@ export function previewTerms(input: PreviewInput): OfferTerms {
     offerType: input.type,
     discountType: input.discount,
     discountValue: amount(text.discountValue, input.discount),
-    audience: input.audience,
+    audience: [...input.audience],
+    clientKind: input.clientKind,
     limitRule: forced?.limitRule ?? input.rule,
     limitQty: forced?.limitQty ?? whole(text.limitQty) ?? 1,
     limitScope: forced?.limitScope ?? input.scope,

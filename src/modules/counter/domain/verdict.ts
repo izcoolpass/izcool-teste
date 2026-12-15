@@ -1,3 +1,5 @@
+import { audienceGroupOf, type AudienceGroup } from "@/shared/domain/audience";
+
 /**
  * The counter's verdict (D31, D104): a pure function of facts the server read. The attendant's
  * screen never decides anything. The same function runs at lookup (what to show) and at confirm
@@ -61,7 +63,7 @@ export type LimitRuleName = "unlimited" | "per_day" | "per_week" | "per_month" |
 /** What the offer asks and what the member already used (counted by the database in the school's calendar). */
 export interface OfferFacts {
   offerType: OfferKind;
-  audience: "todos" | "alunos" | "funcionarios";
+  audience: readonly AudienceGroup[];
   limitRule: LimitRuleName;
   limitQty: number;
   cooldownHours: number | null;
@@ -90,10 +92,9 @@ export type DenyDetail = "birthday" | "first_visit" | { kind: "winback"; days: n
 
 export type BenefitVerdict = { ok: true } | { ok: false; reason: DenyReason; nextAt: Date | null; detail?: DenyDetail };
 
-/** D144: a dependent sees the audience of its HOLDER (student: `alunos`, employee: `funcionarios`); `todos` is for everybody. */
+/** D167: the card's own group must be one of the offer's. A dependent follows the holder (D144). */
 export function audienceFits(audience: OfferFacts["audience"], kind: MemberKind, holderKind: "student" | "employee" | null = null): boolean {
-  const employee = kind === "employee" || (kind === "dependent" && holderKind === "employee");
-  return audience === "todos" || (audience === "funcionarios" ? employee : !employee);
+  return audience.includes(audienceGroupOf(kind, holderKind));
 }
 
 const refused = (reason: DenyReason, nextAt: Date | null = null, detail?: DenyDetail): BenefitVerdict => ({ ok: false, reason, nextAt, ...(detail ? { detail } : {}) });
