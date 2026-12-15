@@ -1,6 +1,7 @@
 import { CalendarClock, Clock, Repeat2, Sparkles, Tag, Users } from "lucide-react";
 import type { ReactNode } from "react";
 import { Badge, type BadgeTone } from "@/shared/ui/badge";
+import { OfferTypeTag } from "@/shared/ui/offer-type-badge";
 import type { OfferTerms } from "../application/read-models";
 import { dateTimeLabel, discountLabel, limitLabel, offerRuleLabel, scheduleLabel } from "../domain/describe";
 import { AUDIENCE_LABEL, OFFER_TYPE_LABEL, type BenefitStatus, type ReviewStatus } from "../domain/types";
@@ -19,7 +20,7 @@ const STATUS: Record<BenefitStatus, { text: string; tone: BadgeTone }> = {
 };
 
 export function OfferTypeBadge({ type }: { type: OfferTerms["offerType"] }) {
-  return <Badge tone={type === "permanente" ? "neutral" : "info"}>{OFFER_TYPE_LABEL[type]}</Badge>;
+  return <OfferTypeTag type={type} label={OFFER_TYPE_LABEL[type]} />;
 }
 
 export function ApprovalBadge({ approval }: { approval: ReviewStatus }) {

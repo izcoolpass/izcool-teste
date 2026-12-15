@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { requireActor, type FormState } from "@/modules/identity";
-import { cancelUse, confirmUse, counterActor, counterDeps, endShift, lookupMember, startShift } from "@/modules/counter";
+import { cancelUse, confirmUse, counterActor, counterDeps, endShift, lookupMember, markOffersSeen, startShift } from "@/modules/counter";
 import { formText } from "@/shared/kernel/form-data";
 import type { Result } from "@/shared/kernel/result";
 
@@ -43,5 +43,12 @@ export async function confirmAction(_: FormState, data: FormData): Promise<FormS
 export async function cancelAction(_: FormState, data: FormData): Promise<FormState> {
   const result = refreshIfEnded(await cancelUse(counterDeps(), await actor(), { redemptionId: formText(data, "redemptionId"), reason: formText(data, "reason") }));
   if (result.success) revalidatePath("/parceiro/balcao/registros");
+  return result;
+}
+
+/** D166 — the attendant opened Parcerias: their mark in the menu goes away. */
+export async function markOffersSeenAction(): Promise<FormState> {
+  const result = await markOffersSeen(counterDeps(), await actor());
+  if (result.success) revalidatePath("/parceiro/balcao", "layout");
   return result;
 }

@@ -29,6 +29,8 @@ function deps(options: { shift?: Partial<Shift> | null; attendant?: Attendant | 
       confirm: vi.fn(async () => options.confirm ?? approved),
       cancel: vi.fn(async () => options.cancel ?? "ok"),
       recent: vi.fn(async () => []),
+      offerBoard: vi.fn(async () => ({ schools: [], offers: [], seenAt: null })),
+      markOffersSeen: vi.fn(async () => undefined),
     },
     shifts: { read: vi.fn(async () => shift), write: vi.fn(async () => undefined), clear: vi.fn(async () => undefined) },
     pinDigest: vi.fn((partnerId: string, pin: string) => `${partnerId}:${pin}`),

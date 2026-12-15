@@ -1,10 +1,9 @@
 "use client";
 
-import { CalendarDays, Cake, Footprints, HeartHandshake, Hourglass, Infinity as InfinityIcon, Package, TrendingUp, Zap } from "lucide-react";
-import type { ReactNode } from "react";
 import { Card, CardHeader } from "@/shared/ui/card";
 import { Checkbox } from "@/shared/ui/checkbox";
 import { MaskedField } from "@/shared/ui/masked-field";
+import { OFFER_TYPE_ICON } from "@/shared/ui/offer-type-badge";
 import { RadioCard, RadioGroup } from "@/shared/ui/radio";
 import { SelectField } from "@/shared/ui/select-field";
 import { TextField } from "@/shared/ui/text-field";
@@ -17,11 +16,6 @@ import {
 
 type Errors = (field: string) => string[] | undefined;
 
-const TYPE_ICON: Record<OfferType, ReactNode> = {
-  permanente: <InfinityIcon />, relampago: <Zap />, aniversario: <Cake />, primeira_visita: <Footprints />,
-  evento: <CalendarDays />, estoque_limitado: <Package />, reconquista: <HeartHandshake />, horario_morto: <Hourglass />, progressiva: <TrendingUp />,
-};
-
 /** The nine types as cards, each with its one-line explanation. A type is chosen once: editing shows it, locked (the monthly cap counts it at creation). */
 export function TypeSection({ value, onChange, locked, errors }: { value: OfferType; onChange: (v: OfferType) => void; locked: boolean; errors: Errors }) {
   return (
@@ -29,7 +23,7 @@ export function TypeSection({ value, onChange, locked, errors }: { value: OfferT
       <CardHeader id="tipo-oferta" title="Tipo de oferta" description={locked ? "O tipo não muda depois de criada. Para outro tipo, crie uma nova oferta." : "Promoções (qualquer tipo menos permanente) contam no limite mensal que a instituição definiu."} />
       <RadioGroup className="mt-4" label={<span className="sr-only">Tipo de oferta</span>} value={value} onChange={(v) => onChange(v as OfferType)} isDisabled={locked} errors={errors("offerType")} layout="grid">
         {OFFER_TYPES.map((t) => (
-          <RadioCard key={t} value={t} title={OFFER_TYPE_LABEL[t]} description={OFFER_TYPE_HELP[t]} icon={TYPE_ICON[t]} />
+          <RadioCard key={t} value={t} title={OFFER_TYPE_LABEL[t]} description={OFFER_TYPE_HELP[t]} icon={OFFER_TYPE_ICON[t]} />
         ))}
       </RadioGroup>
       <input type="hidden" name="offerType" value={value} />

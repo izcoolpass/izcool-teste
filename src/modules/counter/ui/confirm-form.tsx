@@ -9,6 +9,7 @@ import { FormError, fieldErrors, type FormState } from "@/shared/ui/form-status"
 import { keepFormSubmit } from "@/shared/ui/keep-form";
 import { MaskedField } from "@/shared/ui/masked-field";
 import { withNetworkGuard } from "@/shared/ui/network-guard";
+import { OfferTypeTag } from "@/shared/ui/offer-type-badge";
 import type { LookupCardView } from "../application/counter";
 import type { Method, UseResult } from "../application/ports";
 import { signalNetworkDown } from "./network-down";
@@ -21,11 +22,12 @@ export type ConfirmAction = (state: FormState, data: FormData) => Promise<FormSt
 function OfferChoice({ card, value, onChange }: { card: LookupCardView; value: string; onChange: (id: string) => void }) {
   return (
     <fieldset className="flex flex-col gap-2 rounded-card bg-subtle p-3 ring-1 ring-border">
-      <legend className="px-1 text-label-md text-subtle-foreground">Benefício</legend>
+      <legend className="px-1 text-label-md text-subtle-foreground">{card.offers.length > 1 ? "Escolha o benefício" : "Benefício"}</legend>
       {card.offers.map((o) => (
-        <label key={o.benefitId} className={`flex min-h-11 items-start gap-3 rounded-card p-2 ${o.verdict.ok ? "cursor-pointer" : "text-subtle-foreground"}`}>
+        <label key={o.benefitId} className={`flex min-h-11 items-start gap-3 rounded-card p-3 ring-1 ring-border has-checked:ring-2 has-checked:ring-approved ${o.verdict.ok ? "cursor-pointer bg-card" : "text-subtle-foreground"}`}>
           <input type="radio" name="benefitId" value={o.benefitId} checked={value === o.benefitId} disabled={!o.verdict.ok} onChange={() => onChange(o.benefitId)} className="mt-1 size-5 accent-approved" />
-          <span className="flex flex-col">
+          <span className="flex min-w-0 flex-col items-start gap-1">
+            <OfferTypeTag type={o.offerType} label={o.typeLabel} />
             <span className="text-title-md">{o.discountText} · {o.title}</span>
             <span className="text-body-md text-subtle-foreground">{o.rulesText}</span>
             {o.note ? <span className="flex items-center gap-1.5 text-label-md text-approved"><TrendingUp aria-hidden className="size-4 shrink-0" />{o.note}</span> : null}

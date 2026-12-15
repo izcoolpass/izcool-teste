@@ -67,6 +67,8 @@ export const partnerStaff = app.table("partner_staff", {
   /** D139 — HMAC(store ‖ personal code). Never readable by a session (column grant). */
   accessCodeDigest: text(),
   accessCodeSetAt: timestamp({ withTimezone: true }),
+  /** D166 — when the attendant last opened Parcerias; counter engine only. */
+  offersSeenAt: timestamp({ withTimezone: true }),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 });

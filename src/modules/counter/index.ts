@@ -1,4 +1,4 @@
-export { cancelUse, confirmUse, currentAttendant, endShift, lookupMember, recentUses, startShift, type LookupCardView, type LookupView } from "./application/counter";
+export { cancelUse, confirmUse, currentAttendant, endShift, lookupMember, markOffersSeen, offerBoard, recentUses, startShift, type LookupCardView, type LookupView } from "./application/counter";
 export { counterPhotoFile } from "./application/photo";
 export { closedRefusal, deviceRefusal, enrollWithCode, openLink, renewDeviceCookie, type LinkDeviceStatus, type LinkOpening, type LinkState } from "./application/link";
 export { generateStoreCode, storeCodeStatus, type StoreCodeDeps } from "./application/store-code";
@@ -23,5 +23,6 @@ export { AccessCodeForm } from "./ui/access-code-form";
 export { LinkClosedScreen } from "./ui/link-closed";
 export { CounterScreen } from "./ui/counter-screen";
 export { OfflineCounter } from "./ui/offline-counter";
+export { OfferBoardPage } from "./ui/offer-board-page";
 export { PinPad } from "./ui/pin-pad";
 export { CancelUseButton, RecentList } from "./ui/recent-list";

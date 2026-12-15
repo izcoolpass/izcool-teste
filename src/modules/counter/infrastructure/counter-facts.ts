@@ -1,5 +1,5 @@
 import { sql, type SQL } from "drizzle-orm";
-import { discountLabel, limitLabel, offerRuleLabel, scheduleLabel } from "@/modules/offers";
+import { discountLabel, limitLabel, offerRuleLabel, OFFER_TYPE_LABEL, scheduleLabel } from "@/modules/offers";
 import type { ClientKind } from "@/shared/domain/client-terms";
 import type { SqlExecutor } from "@/shared/infrastructure/db/executor";
 import type { LookupCard, OfferLine, OfferVerdictView } from "../application/ports";
@@ -180,7 +180,7 @@ export function lookupCardOf(card: CardRow, offers: readonly OfferRow[]): Lookup
       const rule = offerRuleLabel({ offerType: o.offer_type, discountType: o.discount_type, maxRedemptions: o.max_redemptions, winbackDays: o.winback_days, progressiveEvery: o.progressive_every, progressiveDiscountValue: o.progressive_discount_value, startsAt: o.starts_at, endsAt: o.ends_at }, card.time_zone);
       const schedule = `${limitLabel(o.limit_rule, o.limit_qty, o.limit_scope, o.cooldown_hours, o.max_redemptions)} · ${scheduleLabel(o.valid_weekdays.map(Number), o.valid_from_time, o.valid_to_time)}`;
       return {
-        benefitId: o.id, title: o.title, offerType: o.offer_type, discountText: discountLabel(o.discount_type, applied.value), rulesText: rule ? `${schedule} · ${rule}` : schedule,
+        benefitId: o.id, title: o.title, offerType: o.offer_type, typeLabel: OFFER_TYPE_LABEL[o.offer_type], discountText: discountLabel(o.discount_type, applied.value), rulesText: rule ? `${schedule} · ${rule}` : schedule,
         note: applied.bigger && applied.value ? progressiveNote(applied.nth, o.discount_type, applied.value) : null,
         verdict: viewOf(benefitVerdict(offerFactsOf(o, card), now)),
       };

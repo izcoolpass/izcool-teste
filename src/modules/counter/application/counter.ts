@@ -9,6 +9,7 @@ import { deviceIdOf, eventWho, originOf } from "./origin";
 import { DEFAULT_TIME_ZONE } from "@/shared/domain/time-zone";
 import { triesLeft } from "./tries-left";
 import type { Attendant, CancelOutcome, CounterActor, CounterDeps, CounterDevice, DeviceActor, LookupCard, Method, RecentUse, UseResult } from "./ports";
+import { buildOfferBoard, type OfferBoard } from "./offer-board";
 
 const DEVICE_ONLY = "O balcão só abre no aparelho da loja.";
 const NO_SHIFT = "O turno acabou. Digite o PIN para continuar.";
@@ -220,4 +221,23 @@ export async function recentUses(deps: CounterDeps, actor: CounterActor): Promis
   const live = await liveShift(deps, d);
   if (!live) return fail("UNAUTHENTICATED", { message: NO_SHIFT });
   return ok(await deps.store.recent(d, live.attendant));
+}
+
+/** D166 — the store's benefits per institution and what changed, for the attendant of the live shift. */
+export async function offerBoard(deps: CounterDeps, actor: CounterActor): Promise<Result<OfferBoard>> {
+  const d = device(actor);
+  if (!d) return fail("FORBIDDEN", { message: DEVICE_ONLY });
+  const live = await liveShift(deps, d);
+  if (!live) return fail("UNAUTHENTICATED", { message: NO_SHIFT });
+  return ok(buildOfferBoard(await deps.store.offerBoard(d, live.attendant), new Date(deps.now())));
+}
+
+/** D166 — clears the attendant's own mark in the menu. */
+export async function markOffersSeen(deps: CounterDeps, actor: CounterActor): Promise<Result<null>> {
+  const d = device(actor);
+  if (!d) return fail("FORBIDDEN", { message: DEVICE_ONLY });
+  const live = await liveShift(deps, d);
+  if (!live) return fail("UNAUTHENTICATED", { message: NO_SHIFT });
+  await deps.store.markOffersSeen(d, live.attendant);
+  return ok(null);
 }
