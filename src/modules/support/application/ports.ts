@@ -2,6 +2,7 @@ import type { DigestDomain, Profile } from "@/modules/identity";
 import type { RateLimiter, SecurityEventSink } from "@/modules/security";
 import type { MemberCode } from "@/shared/domain/member-code";
 import type { AccountStatus } from "../domain/support";
+import type { ClosureDesk } from "./closure-ports";
 
 export interface SupportActor {
   accountId: string;
@@ -158,6 +159,8 @@ export interface ImpersonationPort {
 
 export interface SupportDeps {
   store: SupportStore;
+  /** D163: the account closure requests. */
+  closures: ClosureDesk;
   impersonation: ImpersonationPort;
   auth: SupportAuth;
   limiter: RateLimiter;

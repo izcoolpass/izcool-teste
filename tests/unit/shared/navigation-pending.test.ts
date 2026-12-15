@@ -48,7 +48,7 @@ describe("withBadges", () => {
     ]);
     expect(marked("rede").map(([href]) => href)).toEqual(["/rede/notificacoes"]);
     expect(marked("parceiro").map(([href]) => href)).toEqual(["/parceiro/ofertas", "/parceiro/escolas", "/parceiro/notificacoes"]);
-    expect(marked("admin").map(([href]) => href)).toEqual(["/admin/parceiros"]);
+    expect(marked("admin").map(([href]) => href)).toEqual(["/admin/parceiros", "/admin/encerramentos"]);
     expect(marked("membro").map(([href]) => href)).toEqual(["/carteirinha/notificacoes", "/carteirinha/foto"]);
   });
 

@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { ClosureSubmission } from "@/modules/membership/application/account-closure";
-import { closureAccountSql, lastClosureRequestSql, submitClosureSql } from "@/modules/membership/infrastructure/account-closure-sql";
+import { closureAccountSql, lastClosureRequestSql, submitClosureSql, withdrawClosureSql } from "@/modules/membership/infrastructure/account-closure-sql";
 import { closeDatabase } from "@/shared/infrastructure/db/connection";
 import { testUserIds } from "./support/auth-users";
 import { executorFor } from "./support/counter";
@@ -19,6 +19,7 @@ afterAll(async () => {
 });
 
 const compose = (): ClosureSubmission => ({
+  contact: { name: "Ana", email: "contato@pessoa.test", phone: null, bestTime: null, message: "Quero encerrar a conta." },
   mail: { to: ["contato@izcool.com.br"], replyTo: "contato@pessoa.test", subject: "Pedido", body: "linha" },
   auditAfter: { roles: [], contact_phone: false },
 });
@@ -79,6 +80,8 @@ describe("account closure request (D161)", () => {
       expect(mails[0]!.payload).toMatchObject({ kind: "account_closure_request", replyTo: "contato@pessoa.test" });
 
       expect(await lastClosureRequestSql(exec, me)).toBeInstanceOf(Date);
+      expect(await submitClosureSql(exec, me, compose)).toBe("already_open");
+      await withdrawClosureSql(exec, me);
       const again = await submitClosureSql(exec, me, compose);
       expect(typeof again === "object" && again.tooSoon > new Date()).toBe(true);
       expect(await tx`select 1 from app.outbox where dedupe_key like ${`account_closure:${me}:%`}`).toHaveLength(1);

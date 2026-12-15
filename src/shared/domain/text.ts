@@ -4,9 +4,9 @@
  * the soft hyphen and the BOM. They are invisible on screen but survive into the card, CSV files
  * and logs, where they can disguise or reorder text (INPUT-6).
  */
-const INVISIBLE = /[\p{Cc}\p{Cf}]/gu;
+const INVISIBLE = /(?!\n)[\p{Cc}\p{Cf}]/gu;
 
-/** Removes control and format characters, keeping everything else as typed. */
+/** Removes control and format characters, keeping everything else as typed. Line feeds stay: a multi-line text would glue its words together. */
 export function stripInvisible(value: string): string {
   return value.replace(INVISIBLE, "");
 }

@@ -33,6 +33,7 @@ export const EVENT_KIND_LABEL: Readonly<Record<string, string>> = {
   "rate_limit.account_profile": "Limite: perfil da conta",
   "email.not_configured": "Envio de e-mails não configurado",
   "support.email_desync": "Suporte: e-mail fora de sincronia",
+  "support.closure_conclude": "Suporte: encerramento de conta concluído",
   "support.reauth_failed": "Suporte: senha do admin errada",
   "support.impersonation_write_blocked": "Modo suporte: tentativa de gravar recusada",
   "rate_limit.account_closure": "Limite: pedido de encerramento de conta",
@@ -82,6 +83,8 @@ export const SEVERITY_LABEL: Readonly<Record<Severity, { label: string; tone: "i
 /** pt-BR names of the audit actions; `support.*` falls back to a readable prefix, the rest to the raw action. */
 export const AUDIT_ACTION_LABEL: Readonly<Record<string, string>> = {
   "account.activate": "Conta ativada",
+  "account.closure_requested": "Pedido de encerramento enviado",
+  "account.closure_withdrawn": "Pedido de encerramento retirado",
   "account.email_change": "E-mail de login alterado",
   "account.erase": "Conta apagada",
   "account.mfa_codes_regenerated": "Códigos de recuperação renovados",
@@ -114,6 +117,9 @@ export const AUDIT_ACTION_LABEL: Readonly<Record<string, string>> = {
   "counter_store_code.set": "Código da loja do balcão gerado",
   "counter_device.revoked": "Aparelho do balcão desconectado",
   "member.update": "Cadastro alterado pela instituição",
+  "support.closure_update": "Encerramento: andamento salvo",
+  "support.closure_cancel": "Encerramento: pedido cancelado",
+  "support.closure_conclude": "Encerramento concluído",
   "support.member_update": "Suporte: cadastro de membro alterado",
   "support.school_update": "Suporte: dados da instituição alterados",
   "support.partner_update": "Suporte: dados do parceiro alterados",

@@ -23,7 +23,7 @@ import {
   type FormState,
 } from "@/modules/identity";
 import { counterDeps, endShift } from "@/modules/counter";
-import { accountClosureDeps, accountDeletionDeps, confirmAccountDeletion, requestAccountClosure, requestAccountDeletionCode } from "@/modules/membership";
+import { accountClosureDeps, accountDeletionDeps, confirmAccountDeletion, requestAccountClosure, requestAccountDeletionCode, withdrawAccountClosure } from "@/modules/membership";
 import { AREAS } from "@/shared/domain/access";
 import { serverEnv } from "@/shared/infrastructure/env";
 import { currentHostKind } from "@/shared/infrastructure/http/current-host";
@@ -180,4 +180,12 @@ export async function requestAccountClosureAction(_: FormState, data: FormData):
   if (!result.success) return result;
   revalidatePath("/", "layout"); // every area has its own account page (the request date shows there)
   return ok(result.data);
+}
+
+/** D163 — takes back the person's own open request; the actor comes from the session, never from input. */
+export async function withdrawAccountClosureAction(): Promise<FormState> {
+  const actor = await requireActor(AREAS);
+  const result = await withdrawAccountClosure(accountClosureDeps(), { accountId: actor.accountId, requestIp: actor.requestIp });
+  if (result.success) revalidatePath("/", "layout");
+  return result;
 }

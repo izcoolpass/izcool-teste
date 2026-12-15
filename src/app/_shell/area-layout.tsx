@@ -4,6 +4,7 @@ import { profileLabel, requireActor, type Actor } from "@/modules/identity";
 import { inboxScopeOf, unreadNotificationCount } from "@/modules/notifications";
 import { memberPendingWork, schoolPendingWork } from "@/modules/membership";
 import { platformPendingWork, storePendingWork } from "@/modules/partners";
+import { closurePendingWork } from "@/modules/support";
 import { navFor, PENDING_ROUTE, pendingByHref, pendingTotal, withBadges, type PendingByHref, type PendingWork } from "@/shared/config/navigation";
 import type { Area } from "@/shared/domain/access";
 import type { ClientKind } from "@/shared/domain/client-terms";
@@ -42,7 +43,10 @@ const withUnread = (load: ((actor: Actor) => Promise<PendingWork>) | null, kind:
 };
 
 const PENDING_WORK: Partial<Record<Area, (actor: Actor) => Promise<PendingWork>>> = {
-  admin: platformPendingWork,
+  admin: async (actor) => {
+    const [stores, closures] = await Promise.all([platformPendingWork(actor), closurePendingWork(actor)]);
+    return { ...stores, ...closures };
+  },
   escola: withUnread(schoolPendingWork, "unreadSchool"),
   rede: withUnread(null, "unreadNetwork"),
   parceiro: withUnread(storePendingWork, "unreadStore"),

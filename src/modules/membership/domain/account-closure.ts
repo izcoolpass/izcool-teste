@@ -80,7 +80,8 @@ const status = (value: string) => STATUS_LABEL[value] ?? value;
 const contractLine = (label: string, c: ClosureContract | null) =>
   c ? `${label}: versão ${c.version}, aceito em ${closureDateTime(c.acceptedAt)}` : `${label}: nenhum aceite registrado`;
 
-function roleLines(r: ClosureRole): string[] {
+/** One role with its scope, plan and contract, for the e-mail (D161) and the admin page (D163). */
+export function closureRoleLines(r: ClosureRole): string[] {
   if (r.role === "super_admin") return ["Papel: super admin da plataforma"];
   if (r.role === "network_admin") return [`Papel: administração da rede ${r.network?.name ?? "—"} (rede ${r.network?.id ?? "—"})`];
   if (r.role === "partner_owner") {
@@ -103,11 +104,15 @@ function roleLines(r: ClosureRole): string[] {
   ];
 }
 
+const MAIL_MESSAGE_LINES = 30;
+
 /**
  * The lines of the e-mail to the support team. Every value is plain text; the mail template escapes
  * each line, and a line that starts with "## " is a section title. The request IP itself stays out (it is personal data): the audit row keeps it.
  */
 export function closureMailLines(account: ClosureAccount, contact: ClosureContact, at: Date, ipRecorded: boolean): { subject: string; lines: string[] } {
+  // "## " opens a section in the template: the person's text must never open one.
+  const message = contact.message.split(/\r?\n/).map((l) => l.trim().replace(/^#+\s*/, "")).filter(Boolean);
   return {
     subject: `[Izcool pass] Pedido de encerramento de conta: ${account.fullName}`,
     lines: [
@@ -118,13 +123,14 @@ export function closureMailLines(account: ClosureAccount, contact: ClosureContac
       `Telefone de contato: ${contact.phone ? formatBrPhone(contact.phone) : "não informado"}`,
       `Melhor horário ou forma de contato: ${contact.bestTime ?? "não informado"}`,
       "## Mensagem",
-      // "## " opens a section in the template: the person's text must never open one.
-      ...contact.message.split(/\r?\n/).map((l) => l.trim().replace(/^#+\s*/, "")).filter(Boolean),
+      // The template cuts long mails: a message of many short lines must not push the account data out.
+      ...message.slice(0, MAIL_MESSAGE_LINES),
+      ...(message.length > MAIL_MESSAGE_LINES ? ["(a mensagem continua no painel)"] : []),
       "## Conta",
       `Nome: ${account.fullName}`,
       `E-mail de login: ${account.email}`,
       `Conta: ${account.id}`,
-      ...account.roles.flatMap((r) => ["## Acesso e contrato", ...roleLines(r)]),
+      ...account.roles.flatMap((r) => ["## Acesso e contrato", ...closureRoleLines(r)]),
       "## Registro",
       `IP do pedido: ${ipRecorded ? "registrado na auditoria (account.closure_requested)" : "não informado pela conexão"}`,
       "Responder a este e-mail leva a resposta para o e-mail de contato informado.",

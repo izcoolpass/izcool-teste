@@ -12,7 +12,7 @@ const axePath = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
 
 const SCREENS: ReadonlyArray<{ role: Role | null; routes: string[] }> = [
   { role: null, routes: ["/login", "/site"] },
-  { role: "ADMIN", routes: ["/admin", "/admin/escolas", "/admin/redes"] },
+  { role: "ADMIN", routes: ["/admin", "/admin/escolas", "/admin/redes", "/admin/encerramentos"] },
   { role: "NETWORK", routes: ["/rede"] },
   { role: "COORDINATOR", routes: ["/escola", "/escola/dependentes", "/escola/avisos"] },
   { role: "STUDENT", routes: ["/carteirinha", "/carteirinha/notificacoes", "/carteirinha/dependentes"] },

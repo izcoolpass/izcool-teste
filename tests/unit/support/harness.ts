@@ -17,7 +17,7 @@ export const WINDOW_ID = "55555555-5555-4555-8555-555555555555";
 export const REASON = "Pessoa perdeu o acesso ao e-mail, confirmado por WhatsApp.";
 
 /** Fakes for every port; `overrides` replaces single methods. All calls are vi.fn, so tests assert on them. */
-export function makeDeps(overrides: { store?: Partial<SupportDeps["store"]>; auth?: Partial<SupportDeps["auth"]>; limiterAllowed?: boolean; blockedBuckets?: string[] } = {}) {
+export function makeDeps(overrides: { store?: Partial<SupportDeps["store"]>; closures?: Partial<SupportDeps["closures"]>; auth?: Partial<SupportDeps["auth"]>; limiterAllowed?: boolean; blockedBuckets?: string[] } = {}) {
   const deps = {
     store: {
       search: vi.fn(async () => []),
@@ -34,6 +34,17 @@ export function makeDeps(overrides: { store?: Partial<SupportDeps["store"]>; aut
       resendInvite: vi.fn(async () => "queued" as const),
       unlockAttempts: vi.fn(async () => ({ limitRows: 3, attendantsReset: 0 })),
       ...overrides.store,
+    },
+    closures: {
+      openCount: vi.fn(async () => 0),
+      list: vi.fn(async () => ({ rows: [], total: 0, page: 1, pageCount: 1 })),
+      find: vi.fn(async () => null),
+      rolesOf: vi.fn(async () => []),
+      soleAdminOf: vi.fn(async () => []),
+      progress: vi.fn(async () => true),
+      cancel: vi.fn(async () => true),
+      conclude: vi.fn(async () => ({ kind: "ok" as const, rolesRemoved: 1 })),
+      ...overrides.closures,
     },
     impersonation: {
       profilesOf: vi.fn(async (): Promise<readonly Profile[]> => [CARD_PROFILE]),
