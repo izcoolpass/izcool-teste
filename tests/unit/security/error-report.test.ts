@@ -19,6 +19,13 @@ describe("reportError (D164)", () => {
     expect(alertFor(event, 2, ["alerta@izcool.test"], new Date())?.payload.data.label).toBe("Erro enviado por um usuário");
   });
 
+  it("says which version the person had open (D172)", async () => {
+    const deps = setup();
+    await reportError(deps, actor, { ...body, version: "2026.12.1" });
+    expect(deps.events.record.mock.calls[0]![0].message).toBe("Não foi possível salvar (INTERNAL, versão 2026.12.1)");
+    expect((await reportError(deps, actor, { ...body, version: "<b>" })).success).toBe(false);
+  });
+
   it("refuses a query string, an unknown code and a busy sender", async () => {
     const deps = setup();
     expect((await reportError(deps, actor, { ...body, path: "/instituicao/membros?q=Maria" })).success).toBe(false);

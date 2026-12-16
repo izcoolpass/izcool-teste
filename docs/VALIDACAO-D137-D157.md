@@ -1,6 +1,6 @@
-# Validação de D137 a D171 no site de testes
+# Validação de D137 a D172 no site de testes
 
-Atualizado em 16/12/2026. Lista do dono para liberar D137 a D171 para a produção (D158). Nenhuma delas está na produção ainda. Tudo no site de testes,
+Atualizado em 16/12/2026. Lista do dono para liberar D137 a D172 para a produção (D158). Nenhuma delas está na produção ainda. Tudo no site de testes,
 https://izcool-teste-alpha.vercel.app, com os logins do seed (`login.txt`). Abra cada tela no celular e
 no computador. Marque `[x]` no que passou; anote ao lado o que falhou e mande para o assistente.
 
@@ -20,7 +20,7 @@ Quando tudo estiver marcado: troque a etiqueta para `validado` e siga o [OPERACA
 ## Situação em 16/12/2026
 
 - **Validado por você:** 65 itens. Seções completas: D138, D139, D141, D143, D151, D157. Dos seus pedidos gerais, também estão validados os toasts (D164), "Mostrar PIN" (D169), o PIN pelo teclado (D162) e a zona perigosa (D161).
-- **Falta você testar:** 91 itens, todos com o código pronto.
+- **Falta você testar:** 97 itens, todos com o código pronto.
 - **Falta programar:** nada desta rodada.
 - **Nada disso está na produção.**
 
@@ -69,10 +69,11 @@ Quando tudo estiver marcado: troque a etiqueta para `validado` e siga o [OPERACA
 | D156 | 0 | 0 | 7 |
 | D157 | 6 | 0 | 0 |
 | D171 | 0 | 0 | 10 |
+| D172 | 0 | 0 | 3 |
 | Reteste das correções que você pediu | 0 | 0 | 12 |
 | Novidades de 15 e 16/12 sem item próprio | 0 | 0 | 6 |
 | Antes de enviar à produção (assistente prepara, dono executa) | 0 | 0 | 3 |
-| **Total** | **65** | **4** | **90** |
+| **Total** | **65** | **4** | **93** |
 
 ### O que só dá para testar com celular, e-mail ou produção
 
@@ -594,7 +595,7 @@ sequenceDiagram
 
 ## D171 — Links novos, Membros e Moderação
 
-Nos passos abaixo, use o preview do PR. Se um link antigo não abrir a página certa, anote o link.
+Use o site de testes. Se um link antigo não abrir a página certa, anote o link.
 
 - [ ] **Links antigos:** como coordenação, abra `/escola`, `/escola/alunos`, `/escola/moderacao` e `/escola/config`. Cada um abre a página nova, e o endereço na barra muda para `/instituicao/…`. Em `/escola`, o item Painel fica destacado no menu.
 - [ ] **Links antigos do admin:** abra `/admin/escolas`, `/admin/avisos`, `/admin/planos`, `/admin/retencao` e `/admin/marca`. Abrem em `/admin/instituicoes`, `/admin/notificacoes`, `/admin/financeiro/planos`, `/admin/seguranca/retencao` e a aba Ícones de `/admin/site`.
@@ -606,6 +607,14 @@ Nos passos abaixo, use o preview do PR. Se um link antigo não abrir a página c
 - [ ] **Colaboradores, empresa:** entre como RH de uma empresa. A página se chama "Colaboradores", e o filtro Tipo tem Colaboradores e Dependentes.
 - [ ] **Moderação:** com uma foto e um pedido de dependente esperando, o menu mostra a soma em Moderação. A página mostra cada fila, e as abas levam a Fotos, Solicitações e Dependentes.
 - [ ] **Modo suporte:** como super admin, use "Ver como esta pessoa" numa coordenação. As páginas `/instituicao/…` abrem, e nada pode ser salvo.
+
+## D172 — Número de versão e novidades
+
+Até o merge, teste no preview do PR da D172.
+
+- [ ] **Minha conta:** como coordenação, loja e aluno, o fim da página mostra "Versão 2026.12.1".
+- [ ] **Super admin:** em Minha conta aparecem também "Teste" e o código do commit.
+- [ ] **Novidades:** leia o [CHANGELOG.md](../CHANGELOG.md) e anote com `>>` aqui o que quiser mudar no texto.
 
 ## Reteste das correções que você pediu
 

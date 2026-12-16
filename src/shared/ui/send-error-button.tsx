@@ -2,6 +2,7 @@
 
 import { Send } from "lucide-react";
 import { useState } from "react";
+import { APP_VERSION } from "@/shared/config/version";
 import type { ErrorCode } from "@/shared/kernel/errors";
 import type { Result } from "@/shared/kernel/result";
 import { Button } from "./button";
@@ -16,7 +17,7 @@ export function SendErrorButton({ code, title, digest }: { code: ErrorCode; titl
       const response = await fetch("/api/error-report", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code, title: title.slice(0, 150), digest: digest ?? null, path: window.location.pathname }),
+        body: JSON.stringify({ code, title: title.slice(0, 150), digest: digest ?? null, path: window.location.pathname, version: APP_VERSION }),
       });
       const result = (await response.json()) as Result<unknown>;
       if (!result.success) throw new Error(result.error.code);
@@ -33,7 +34,7 @@ export function SendErrorButton({ code, title, digest }: { code: ErrorCode; titl
         <Send aria-hidden />
         {status === "sent" ? "Enviado ao suporte" : "Enviar ao suporte"}
       </Button>
-      <p className="text-label-sm">Vão a página, o erro, o código e a sua conta. O que você digitou não é enviado.</p>
+      <p className="text-label-sm">Vão a página, o erro, o código, a versão e a sua conta. O que você digitou não é enviado.</p>
     </div>
   );
 }

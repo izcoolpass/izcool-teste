@@ -1,7 +1,9 @@
+import { APP_VERSION } from "@/shared/config/version";
 import { fail, ok, type Result } from "@/shared/kernel/result";
 
 export interface HealthData {
   status: "ok";
+  version: string;
   commit: string;
   env: string;
 }
@@ -31,7 +33,7 @@ export async function checkHealth(deps: HealthDeps): Promise<Result<HealthData>>
       timer = setTimeout(() => reject(new Error(`database ping exceeded ${deps.timeoutMs} ms`)), deps.timeoutMs);
     });
     await Promise.race([deps.ping(), expired]);
-    return ok({ status: "ok", commit: shortCommit(deps.commit), env: deps.env });
+    return ok({ status: "ok", version: APP_VERSION, commit: shortCommit(deps.commit), env: deps.env });
   } catch (error) {
     deps.onFailure?.(error);
     return fail("UNAVAILABLE");

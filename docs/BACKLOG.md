@@ -37,6 +37,18 @@ ponto de chamada. Ligar significa escrever o adaptador e configurar a variável.
   `tests/unit/shared/legacy-redirects.test.ts`, que hoje exige o temporário.
 - **Como validar:** no site de testes, cada endereço antigo responde 308 e abre a página certa, sem barra no fim.
 
+### Liberar novidades por instituição (2026-12-16)
+
+- **Por que existe:** hoje uma novidade chega a todos ao mesmo tempo. A ideia é liberar em grupos: o dono no site de testes; a
+  escola do piloto e 1 ou 2 lojas; mais algumas instituições, cerca de uma semana depois; todos.
+- **O que trava:** só vale a pena com a segunda ou terceira instituição em produção. Até lá basta a variável `FEATURE_<NOME>`
+  da D158, que liga ou desliga para todos.
+- **Como fazer:** uma chave "recebe novidades antes" em cada instituição, no admin, e um grupo por novidade grande. É por
+  instituição, e não por uma parte dos acessos, para a coordenação e os alunos da mesma escola verem o mesmo sistema.
+  Mudança de endereço, migration e correção de segurança continuam chegando a todos juntos.
+- **Como validar:** com a novidade no grupo da escola A, uma pessoa da escola A vê e uma da escola B não vê; desligar some com
+  ela sem publicar de novo.
+
 ### Parcerias do balcão: mostrar o que mudou na oferta (2026-12-15)
 
 - **Por que existe:** na página Parcerias (D166), o selo "Mudou" diz que a oferta foi editada e quando, mas não o que era antes.

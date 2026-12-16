@@ -118,7 +118,7 @@ códigos para o suporte) em formulários e telas de erro; cadeia de auditoria ex
 ## Próximos passos (lista do dono, atualizada em 2026-12-16)
 
 **Agora**
-1. Produção espera a ordem do dono: D137 a D171 ainda não foram publicadas, e **a validação do dono está em
+1. Produção espera a ordem do dono: D137 a D172 ainda não foram publicadas, e **a validação do dono está em
    andamento** (2026-12-16). Pelo D158, primeiro o dono valida no site de testes
    ([VALIDACAO-D137-D157.md](VALIDACAO-D137-D157.md)); só depois o envio. Produção tem as migrações até
    `20261124000200`; antes do código ela precisa das 37 seguintes, de `20261128000100` (D139) a
@@ -202,7 +202,7 @@ códigos para o suporte) em formulários e telas de erro; cadeia de auditoria ex
     "Mais informações" e envio ao suporte, e toasts (D164); (4) balcão: cartões de oferta com o tipo e a página Parcerias (D166);
     (5) formulário de oferta: data e hora no design system e "Quem pode usar" com caixas de seleção (D167); (6) admin: filtros,
     abas da instituição e botão de atualizar (D168); (7) Mostrar PIN (D169); (8) fotos pelo celular (D170);
-    (9) endereços das páginas, Membros e Moderação (D171). Segundo responsável por instituição e loja: D165.
+    (9) endereços das páginas, Membros e Moderação (D171); (10) número de versão e novidades (D172). Segundo responsável por instituição e loja: D165.
     **Falta decidir (D43, com o advogado):** quando apagar o login depois de um encerramento concluído. A LGPD não fixa um número
     de dias para apagar (art. 16 e 18); os 15 dias do art. 19 são para pedido de acesso. O Marco Civil (art. 15) manda guardar os
     registros de acesso por 6 meses. Proposta: apagar o login 30 dias depois de concluir, se a conta não tiver outro uso, e manter

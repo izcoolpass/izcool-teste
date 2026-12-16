@@ -4,8 +4,11 @@ import { notFound } from "next/navigation";
 import { GuardianClaim } from "@/modules/guardianship";
 import { AccountClosure, accountClosureDeps, accountClosureStatus, accountDeletionBlocker, accountDeletionDeps, DeleteAccount } from "@/modules/membership";
 import { AccountEmail, accountProfileDeps, AccountProfileForm, formatEmailChangeDate, nextEmailChangeAt, NewPasswordForm, profileKey, profileLabel, readAccountProfile, requireActor } from "@/modules/identity";
+import { APP_VERSION } from "@/shared/config/version";
 import type { Area } from "@/shared/domain/access";
 import { formatBrPhone } from "@/shared/domain/phone";
+import { serverEnv } from "@/shared/infrastructure/env";
+import { shortCommit } from "@/shared/infrastructure/health/health-check";
 import { Alert } from "@/shared/ui/alert";
 import { Badge } from "@/shared/ui/badge";
 import { ButtonLink } from "@/shared/ui/button-link";
@@ -103,9 +106,18 @@ export async function AccountPage({ area, emailOutcome, after }: { area: Area; e
             </Section>
           )}
         </section>
+        <p className="tabular text-label-sm text-muted-foreground">Versão {APP_VERSION}{area === "admin" ? deploymentLabel() : ""}</p>
       </div>
     </div>
   );
+}
+
+const ENVIRONMENT = { local: "Ambiente local", test: "Teste", production: "Produção" } as const;
+
+/** D172 — only the super admin sees which environment and commit this is. */
+function deploymentLabel(): string {
+  const env = serverEnv();
+  return ` · ${ENVIRONMENT[env.APP_ENV]} · ${shortCommit(env.VERCEL_GIT_COMMIT_SHA)}`;
 }
 
 /** D115 — the e-mail change link lands here with its outcome in `?email=`. */

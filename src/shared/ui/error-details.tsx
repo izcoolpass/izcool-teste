@@ -1,3 +1,4 @@
+import { APP_VERSION } from "@/shared/config/version";
 import type { ErrorCode, FieldErrors } from "@/shared/kernel/errors";
 import { SendErrorButton } from "./send-error-button";
 
@@ -44,6 +45,7 @@ export function ErrorExplanation({ code = "INTERNAL", fields, digest, title = "E
       <p className="tabular text-label-sm">
         Código do erro: {code}
         {digest ? ` · Código para o suporte: ${digest}` : ""}
+        {` · Versão ${APP_VERSION}`}
       </p>
       {SELF_SERVICE.has(code) ? null : <SendErrorButton code={code} title={title} digest={digest} />}
     </>

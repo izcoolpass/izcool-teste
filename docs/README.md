@@ -9,6 +9,7 @@ pouco; **histórico** = registro congelado, só para consulta.
 |---|---|---|
 | [ROADMAP.md](ROADMAP.md) | O que está feito, o que falta e em que ordem; lembretes do dono | Vivo |
 | [DECISIONS.md](DECISIONS.md) | Cada regra de produto, numerada (D01–D154); a próxima regra nova ganha o número seguinte | Vivo |
+| [../CHANGELOG.md](../CHANGELOG.md) | O que mudou em cada versão enviada à produção (D172) | Vivo |
 | [BACKLOG.md](BACKLOG.md) | O que ficou para depois, com por que existe, o que trava e como validar | Vivo |
 | [../CLAUDE.md](../CLAUDE.md) e [../AGENTS.md](../AGENTS.md) | Regras para quem programa (humano ou IA), produção e identidade dos commits | Base |
 | [../CONTEXT.md](../CONTEXT.md) | Glossário: as palavras do produto e o sentido combinado | Base |
