@@ -53,7 +53,7 @@ Só o dono consegue conferir, porque dependem do aparelho, da caixa de e-mail ou
 - Push no celular: permissão, oferta relâmpago, teto semanal (D150, D155).
 - Cron na Vercel: `push` diário, `monthly-report` em 01/01 (D150, D153).
 - Chaves de produção: `VAPID_*` e `RESEND_API_KEY` (veja o fim deste arquivo) e as migrations de produção.
-- Balcão offline no celular em modo avião (D156) e câmera ou galeria no celular (ainda não implementado).
+- Balcão offline no celular em modo avião (D156) e câmera e galeria no celular (D170).
 - Verificação em duas etapas com app autenticador (D154) e o modo suporte com MFA no `admin-teste` (D157).
 
 ---
@@ -131,7 +131,7 @@ flowchart TD
 
 ### Moderação e fotos
 - [~] na página */moderacao para fotos, ter um botão de atualização sem precisar clicar em F5; faça uma lista de outros links que também precisem dessa atualização por botão. — _feito: D168: botão Atualizar em Fotos e nas outras telas listadas em DECISIONS.md, D168; falta o dono testar_
-- [ ] Computadores Sansung ou Motorola que tenham acesso ao google fotos como principal, ai escolher a foto eles não aparecem fotos antigas. Nossos sistema tem como fazer com que o acesso as fotos sejam da galeria do celular e não outros sistemas? Assim o usuário acessa o que tem no celular dele. Também permitir que o usuário tire uma foto diretamente do Izcool.; Provavelmente teremos que pedir acesso as funções do celular, o usuário confirmação a permissão. — _falta: o envio de foto não pede galeria nem câmera do celular; passo 8 do ROADMAP_
+- [~] Computadores Sansung ou Motorola que tenham acesso ao google fotos como principal, ai escolher a foto eles não aparecem fotos antigas. Nossos sistema tem como fazer com que o acesso as fotos sejam da galeria do celular e não outros sistemas? Assim o usuário acessa o que tem no celular dele. Também permitir que o usuário tire uma foto diretamente do Izcool.; Provavelmente teremos que pedir acesso as funções do celular, o usuário confirmação a permissão. — _feito: D170, botões "Tirar foto" e "Escolher da galeria" na página Foto; falta o dono testar num Samsung e num Motorola_
 
 ---
 

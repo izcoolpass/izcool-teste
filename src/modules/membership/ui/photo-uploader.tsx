@@ -1,14 +1,13 @@
 "use client";
 
-import { Camera, Send } from "lucide-react";
+import { Send } from "lucide-react";
 import { useState, useTransition } from "react";
-import { FileTrigger } from "react-aria-components";
 import { Button } from "@/shared/ui/button";
 import { FormError, type FormState } from "@/shared/ui/form-status";
 import { formatDateTimeShort } from "@/shared/ui/format";
 import { toast } from "@/shared/ui/toast-store";
-import { PHOTO_ACCEPT } from "../domain/photo";
 import { PhotoFrame } from "./photo-frame";
+import { PhotoPickers } from "./photo-pickers";
 import { shrinkPhoto } from "./photo-shrink";
 
 type Action = (state: FormState, data: FormData) => Promise<FormState>;
@@ -16,6 +15,11 @@ type Action = (state: FormState, data: FormData) => Promise<FormState>;
 const SEND_FAILED: FormState = {
   success: false,
   error: { code: "UNAVAILABLE", message: "Não foi possível enviar a foto. Confira a conexão e tente de novo." },
+};
+
+const NOT_AN_IMAGE: FormState = {
+  success: false,
+  error: { code: "VALIDATION_FAILED", message: "Este arquivo não é uma foto. Escolha uma foto JPG, PNG ou WebP." },
 };
 
 /**
@@ -37,6 +41,8 @@ export function PhotoUploader({ upload, submit, draft, hasPhoto, org = "escola" 
   const pick = (files: FileList | null) => {
     const file = files?.[0];
     if (!file) return;
+    // The Android chooser has no filter (D170): stop a video or a PDF before uploading it.
+    if (file.type && !file.type.startsWith("image/")) return setState(NOT_AN_IMAGE);
     startUpload(async () => {
       const data = new FormData();
       data.set("photo", await shrinkPhoto(file), "foto.jpg");
@@ -54,14 +60,7 @@ export function PhotoUploader({ upload, submit, draft, hasPhoto, org = "escola" 
     });
   };
 
-  const picker = (label: string, primary: boolean) => (
-    <FileTrigger acceptedFileTypes={[...PHOTO_ACCEPT]} onSelect={pick}>
-      <Button variant={primary ? "primary" : "secondary"} loading={uploading} isDisabled={sending}>
-        <Camera aria-hidden />
-        {label}
-      </Button>
-    </FileTrigger>
-  );
+  const pickers = <PhotoPickers again={draft !== null} hasPhoto={hasPhoto} loading={uploading} disabled={sending} onPick={pick} />;
 
   return (
     <div className="flex flex-col gap-4">
@@ -79,12 +78,12 @@ export function PhotoUploader({ upload, submit, draft, hasPhoto, org = "escola" 
                 <Send aria-hidden />
                 Enviar para aprovação
               </Button>
-              {picker("Escolher outra", false)}
+              {pickers}
             </div>
           </div>
         </div>
       ) : (
-        <div>{picker(hasPhoto ? "Enviar nova foto" : "Escolher foto", true)}</div>
+        pickers
       )}
       {uploading ? (
         <p role="status" className="text-label-sm text-muted-foreground">
