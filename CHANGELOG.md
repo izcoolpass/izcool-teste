@@ -5,7 +5,7 @@ O que mudou em cada envio à produção, para quem usa o sistema. A versão mais
 
 ## 2026.12.1 (ainda não enviada)
 
-Primeira versão numerada. Reúne as decisões D137 a D172.
+Primeira versão numerada. Reúne as decisões D137 a D173.
 
 ### Para escolas e empresas
 - Empresas usam o sistema com as próprias palavras: colaboradores e RH.

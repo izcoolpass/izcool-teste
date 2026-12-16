@@ -7,6 +7,7 @@ import { sha256Hex } from "@/shared/infrastructure/crypto/timing-safe";
 import { withSystemTransaction } from "@/shared/infrastructure/db/privileged";
 import { log } from "@/shared/infrastructure/logger";
 import { scrub, scrubDeep } from "@/shared/infrastructure/logger/scrub";
+import { currentTraceId } from "@/shared/infrastructure/observability/capture";
 import { runOutbox, type OutboxHandler } from "@/shared/infrastructure/privileged-outbox-worker";
 import { alertFor } from "../application/alerts";
 import type { SecurityEvent, SecurityEventSink } from "../application/ports";
@@ -75,7 +76,8 @@ export const dbSecurityEvents: SecurityEventSink = {
     const path = event.path ? scrub(event.path).slice(0, 300) : null;
     const userAgent = event.userAgent ? scrub(event.userAgent).slice(0, 500) : null;
     const fingerprint = sha256Hex([event.kind, event.ip ?? "", path ?? "", message ?? ""].join("|"));
-    const metadata = JSON.stringify(scrubDeep(event.metadata ?? {}));
+    const trace = currentTraceId();
+    const metadata = JSON.stringify(scrubDeep({ ...event.metadata, ...(trace ? { trace } : {}) }));
     const method = event.method && /^[A-Z]{3,7}$/.test(event.method) ? event.method : null;
     const status = event.statusCode && event.statusCode >= 100 && event.statusCode <= 599 ? event.statusCode : null;
     try {

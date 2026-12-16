@@ -37,6 +37,14 @@ ponto de chamada. Ligar significa escrever o adaptador e configurar a variável.
   `tests/unit/shared/legacy-redirects.test.ts`, que hoje exige o temporário.
 - **Como validar:** no site de testes, cada endereço antigo responde 308 e abre a página certa, sem barra no fim.
 
+### Atividade da instituição para a coordenação (2026-12-16)
+
+- **Por que existe:** hoje só o super admin vê a auditoria. A coordenação ou o RH não consegue ver quem, na própria instituição,
+  mudou um cadastro ou aprovou uma foto.
+- **O que trava:** decidir o que aparece (só ações da própria equipe, sem IP e sem as ações do suporte) e quem vê (coordenação,
+  ou também a secretaria).
+- **Como validar:** a coordenação da escola A vê as mudanças da escola A e nenhuma da escola B.
+
 ### Liberar novidades por instituição (2026-12-16)
 
 - **Por que existe:** hoje uma novidade chega a todos ao mesmo tempo. A ideia é liberar em grupos: o dono no site de testes; a

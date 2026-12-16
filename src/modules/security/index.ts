@@ -22,6 +22,9 @@ export type { AuditFilters, Period, SecurityFilters, Severity } from "./domain/f
 export { actionLabel, kindLabel, KIND_FILTER_OPTIONS, SEVERITY_LABEL } from "./domain/labels";
 export type { ActorRef, AuditList, AuditRow, FilterOptions, NamedOption, SecurityEventDetail, SecurityEventList, SecurityEventRow, SecuritySummary } from "./application/read-models";
 export { listAuditLogs, listSecurityEvents, securityEventDetail, securitySummary, type SecurityReads, type SecurityViewer } from "./application/views";
+export { systemStatus, type SystemStatus } from "./application/system-status";
+export { anyJobLate, DAILY_JOBS, jobState, type JobName, type JobRow, type JobState } from "./domain/jobs";
+export { jobRows, systemReads, trackJob } from "./infrastructure/privileged-system";
 export { securityReads } from "./infrastructure/privileged-security-reads";
 export { auditChainStatus, type AuditChainReader, type AuditChainStatus } from "./application/audit-chain";
 export { auditChainReader } from "./infrastructure/privileged-audit-chain";

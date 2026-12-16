@@ -17,5 +17,6 @@ export function sentryOptions(dsn: string | undefined, environment: string | und
     beforeSend: scrubSentryPayload,
     beforeSendTransaction: scrubSentryPayload,
     beforeBreadcrumb: scrubSentryPayload,
+    beforeSendLog: scrubSentryPayload,
   };
 }

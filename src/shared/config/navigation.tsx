@@ -1,4 +1,4 @@
-import { BadgeDollarSign, BarChart3, Bell, Briefcase, Building2, Camera, CreditCard, FileText, Globe, History, Inbox, KeyRound, LayoutDashboard, MapPin, Megaphone, Network, ScanLine, School, ScrollText, Settings, ShieldAlert, ShieldCheck, Store, Ticket, UserRound, UserRoundX, UserSearch, Users, UsersRound, Wallet } from "lucide-react";
+import { Activity, BadgeDollarSign, BarChart3, Bell, Briefcase, Building2, Camera, CreditCard, FileText, Globe, History, Inbox, KeyRound, LayoutDashboard, MapPin, Megaphone, Network, ScanLine, School, ScrollText, Settings, ShieldAlert, ShieldCheck, Store, Ticket, UserRound, UserRoundX, UserSearch, Users, UsersRound, Wallet } from "lucide-react";
 import type { ReactNode } from "react";
 import type { Area } from "@/shared/domain/access";
 import type { ClientKind } from "@/shared/domain/client-terms";
@@ -93,6 +93,7 @@ export const NAV_BY_AREA: Record<Area, readonly NavGroup[]> = {
         { href: "/admin/seguranca", label: "Segurança", icon: <ShieldAlert />, except: ["/admin/seguranca/auditoria", "/admin/seguranca/documentos", "/admin/seguranca/retencao"] },
         { href: "/admin/seguranca/auditoria", label: "Auditoria", icon: <ScrollText /> },
         { href: "/admin/seguranca/documentos", label: "Documentos", icon: <FileText /> },
+        { href: "/admin/sistema", label: "Sistema", icon: <Activity /> },
         { href: "/admin/seguranca/retencao", label: "Retenção de dados", icon: <ShieldCheck /> },
       ],
     },

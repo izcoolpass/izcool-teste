@@ -1,6 +1,6 @@
-# Validação de D137 a D172 no site de testes
+# Validação de D137 a D173 no site de testes
 
-Atualizado em 16/12/2026. Lista do dono para liberar D137 a D172 para a produção (D158). Nenhuma delas está na produção ainda. Tudo no site de testes,
+Atualizado em 16/12/2026. Lista do dono para liberar D137 a D173 para a produção (D158). Nenhuma delas está na produção ainda. Tudo no site de testes,
 https://izcool-teste-alpha.vercel.app, com os logins do seed (`login.txt`). Abra cada tela no celular e
 no computador. Marque `[x]` no que passou; anote ao lado o que falhou e mande para o assistente.
 
@@ -20,7 +20,7 @@ Quando tudo estiver marcado: troque a etiqueta para `validado` e siga o [OPERACA
 ## Situação em 16/12/2026
 
 - **Validado por você:** 65 itens. Seções completas: D138, D139, D141, D143, D151, D157. Dos seus pedidos gerais, também estão validados os toasts (D164), "Mostrar PIN" (D169), o PIN pelo teclado (D162) e a zona perigosa (D161).
-- **Falta você testar:** 97 itens, todos com o código pronto.
+- **Falta você testar:** 101 itens, todos com o código pronto.
 - **Falta programar:** nada desta rodada.
 - **Nada disso está na produção.**
 
@@ -70,10 +70,11 @@ Quando tudo estiver marcado: troque a etiqueta para `validado` e siga o [OPERACA
 | D157 | 6 | 0 | 0 |
 | D171 | 0 | 0 | 10 |
 | D172 | 0 | 0 | 3 |
+| D173 | 0 | 0 | 4 |
 | Reteste das correções que você pediu | 0 | 0 | 12 |
 | Novidades de 15 e 16/12 sem item próprio | 0 | 0 | 6 |
 | Antes de enviar à produção (assistente prepara, dono executa) | 0 | 0 | 3 |
-| **Total** | **65** | **4** | **93** |
+| **Total** | **65** | **4** | **97** |
 
 ### O que só dá para testar com celular, e-mail ou produção
 
@@ -616,6 +617,15 @@ Até o merge, teste no preview do PR da D172.
 - [ ] **Super admin:** em Minha conta aparecem também "Teste" e o código do commit.
 - [ ] **Novidades:** leia o [CHANGELOG.md](../CHANGELOG.md) e anote com `>>` aqui o que quiser mudar no texto.
 
+## D173 — Página Sistema e registros
+
+Até o merge, teste no preview do PR da D173. As tarefas diárias só rodam no site de testes, depois do merge.
+
+- [ ] **Sistema:** super admin → Sistema mostra a versão, os e-mails, os erros da semana e as 6 tarefas diárias.
+- [ ] **Um dia depois do merge:** as tarefas aparecem "Em dia", e Retenção de dados aparece "Desligada". Antes disso é normal ver "Ainda não rodou" ou "Atrasada".
+- [ ] **Código do erro:** em Segurança, abra um erro novo, copie o `trace` de "Detalhes técnicos" e busque por ele em "Código do erro": o mesmo evento aparece. Sem o Sentry ligado no site de testes não há `trace`.
+- [ ] **Configurar uma vez:** os passos do UptimeRobot e do Sentry em [LOGS.md](LOGS.md).
+
 ## Reteste das correções que você pediu
 
 Estes pontos saíram das suas notas `>>`. O item original já está marcado, mas a correção veio depois: confira só a correção.
@@ -646,6 +656,6 @@ Estes pontos saíram das suas notas `>>`. O item original já está marcado, mas
 
 ## Antes de enviar à produção (assistente prepara, dono executa)
 
-- [ ] As 37 migrations de `20261128000100` (D139) a `20261216000100` (D171), na ordem dos nomes, aplicadas na produção **antes** do código (PILOTO §7)
+- [ ] As 38 migrations de `20261128000100` (D139) a `20261216000200` (D173), na ordem dos nomes, aplicadas na produção **antes** do código (PILOTO §7)
 - [ ] Chaves novas na Vercel de produção: `VAPID_*` (D150) e `RESEND_API_KEY` (D148)
 - [ ] Dados criados só para estes testes apagados no banco de teste (skill `test-data`)
