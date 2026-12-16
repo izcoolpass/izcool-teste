@@ -128,6 +128,8 @@ códigos para o suporte) em formulários e telas de erro; cadeia de auditoria ex
    **Lembrete para o resumo do envio (o assistente repete ao dono junto do `git push producao main`):** criar o
    monitor do UptimeRobot para `/api/health/jobs` só **depois** do envio; antes, ele dá alarme falso
    ([OPERACAO.md](OPERACAO.md) §4, passo 8).
+   **Próximo PR de código, depois do envio:** métricas, gráficos e histórico, começando pela coleta ([BACKLOG.md](BACKLOG.md),
+   "Métricas, gráficos e histórico"). O dono responde antes às 4 perguntas do fim do item.
 2. **Feito pelo dono:** SMTP próprio no Supabase, projeto Vercel `izcool-teste` e domínio do site.
 3. **Lembrar o dono depois:** D122, a demonstração com fotos e logos e o balcão de ponta a ponta.
 4. Dependabot: o dono fechou os PRs #29, #30 e #31 no `izcool-teste`. O Dependabot abre de novo quando sair
