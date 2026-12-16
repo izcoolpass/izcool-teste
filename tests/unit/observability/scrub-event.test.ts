@@ -19,13 +19,13 @@ describe("scrubSentryPayload", () => {
   it("drops the query string of request URLs, breadcrumbs and transaction names", () => {
     const event = {
       request: { url: `https://app.izcool.app/ativar?cpf=${CPF}&email=${EMAIL}`, query_string: `cpf=${CPF}`, method: "GET" },
-      transaction: `/escola/alunos?busca=${EMAIL}`,
+      transaction: `/instituicao/membros?busca=${EMAIL}`,
       breadcrumbs: [{ category: "navigation", data: { from: "/a?cpf=12345678909", to: `/b?x=${EMAIL}#frag` } }],
     };
     const out = scrubSentryPayload(event);
     expect(out.request.url).toBe("https://app.izcool.app/ativar");
     expect("query_string" in out.request).toBe(false);
-    expect(out.transaction).toBe("/escola/alunos");
+    expect(out.transaction).toBe("/instituicao/membros");
     expect(out.breadcrumbs[0]!.data).toEqual({ from: "/a", to: "/b" });
     expect(JSON.stringify(out)).not.toMatch(/12345678909|maria\.souza|\?/);
   });

@@ -1,5 +1,6 @@
 import { withSentryConfig } from "@sentry/nextjs/config";
 import type { NextConfig } from "next";
+import { LEGACY_REDIRECTS } from "./src/shared/config/legacy-redirects";
 
 const isProduction = process.env.APP_ENV === "production";
 
@@ -29,6 +30,9 @@ const nextConfig: NextConfig = {
     // Member photos are ≤5 MB; the multipart envelope needs a little headroom.
     serverActions: { bodySizeLimit: "6mb" },
     proxyClientMaxBodySize: "6mb",
+  },
+  async redirects() {
+    return LEGACY_REDIRECTS;
   },
   async rewrites() {
     // PostHog EU behind our own origin (CSP connect-src stays 'self'). The static rule must come first.

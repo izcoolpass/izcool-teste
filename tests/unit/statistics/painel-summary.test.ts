@@ -13,7 +13,7 @@ describe("store Painel summary", () => {
     const s = storePainelSummary(store, null);
     expect(s.uses).toEqual({ thisMonth: 15, lastMonth: 40, variation: 0.25, savedThisMonthCents: 4550, href: "/parceiro/historico" });
     expect(s.offers).toEqual({ active: 3, awaitingApproval: 1, href: "/parceiro/ofertas" });
-    expect(s.partnerships).toEqual({ active: 2, pendingInvites: 1, href: "/parceiro/escolas" });
+    expect(s.partnerships).toEqual({ active: 2, pendingInvites: 1, href: "/parceiro/instituicoes" });
     expect(s.attendants).toEqual({ active: 4, href: "/parceiro/equipe" });
     expect(s.lastUses).toEqual({ rows: store.lastUses, href: "/parceiro/historico" });
     expect(s.statisticsHref).toBe("/parceiro/estatisticas");
@@ -41,24 +41,24 @@ describe("school Painel summary", () => {
     const s = schoolPainelSummary(school, queues, clientTerms("school"), true);
     expect(s.members).toEqual({
       byKind: [
-        { kind: "student", label: "Alunos", count: 120, href: "/escola/alunos" },
-        { kind: "employee", label: "Funcionários", count: 10, href: "/escola/funcionarios" },
+        { kind: "student", label: "Alunos", count: 120, href: "/instituicao/membros?tipo=student" },
+        { kind: "employee", label: "Funcionários", count: 10, href: "/instituicao/membros?tipo=employee" },
       ],
       counted: 130,
       limit: 200,
     });
-    expect(s.activation).toEqual({ activated: 65, active: 130, rate: 0.5, href: "/escola/estatisticas" });
-    expect(s.queues.offersToReview).toEqual({ count: 4, href: "/escola/ofertas" });
-    expect(s.queues.photos).toEqual({ count: 2, href: "/escola/moderacao" });
-    expect(s.partners).toEqual({ active: 5, href: "/escola/parceiros" });
-    expect(s.uses).toEqual({ thisMonth: 33, savedThisMonthCents: 12000, href: "/escola/estatisticas" });
+    expect(s.activation).toEqual({ activated: 65, active: 130, rate: 0.5, href: "/instituicao/estatisticas" });
+    expect(s.queues.offersToReview).toEqual({ count: 4, href: "/instituicao/ofertas" });
+    expect(s.queues.photos).toEqual({ count: 2, href: "/instituicao/fotos" });
+    expect(s.partners).toEqual({ active: 5, href: "/instituicao/parceiros" });
+    expect(s.uses).toEqual({ thisMonth: 33, savedThisMonthCents: 12000, href: "/instituicao/estatisticas" });
   });
 
   it("a company has one 'colaboradores' row; dependents show once there are any", () => {
     const s = schoolPainelSummary({ ...school, dependents: 3 }, queues, clientTerms("company"), true);
     expect(s.members.byKind).toEqual([
-      { kind: "employee", label: "Colaboradores", count: 130, href: "/escola/funcionarios" },
-      { kind: "dependent", label: "Dependentes", count: 3, href: "/escola/dependentes" },
+      { kind: "employee", label: "Colaboradores", count: 130, href: "/instituicao/membros" },
+      { kind: "dependent", label: "Dependentes", count: 3, href: "/instituicao/dependentes" },
     ]);
   });
 

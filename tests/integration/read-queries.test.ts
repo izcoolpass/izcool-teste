@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { adminMembersQuery, listMembersQuery } from "@/modules/membership/domain/member";
+import { adminMembersQuery, institutionMembersQuery, listMembersQuery, MEMBER_KINDS } from "@/modules/membership/domain/member";
 import { adminSchoolMembers } from "@/modules/membership/infrastructure/admin-member-queries";
 import { cpfProtector } from "@/modules/membership/infrastructure/cpf-crypto";
 import { listMembers } from "@/modules/membership/infrastructure/member-queries";
@@ -62,7 +62,7 @@ afterAll(async () => {
 });
 
 describe("listMembers picks the page first, then joins details for that page only", () => {
-  const list = (q: Record<string, string>) => listMembers({ accountId: w.staff }, w.schoolA, "student", listMembersQuery.parse(q), false);
+  const list = (q: Record<string, string>) => listMembers({ accountId: w.staff }, w.schoolA, ["student"], listMembersQuery.parse(q), false);
 
   it("pages in name order with the full total and the school's counters", async () => {
     const sorted = [...w.names].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
@@ -73,7 +73,7 @@ describe("listMembers picks the page first, then joins details for that page onl
     expect(new Set([...first.rows, ...second.rows].map((r) => r.id)).size).toBe(25);
     expect(first.rows[0]?.detail).toMatch(/^Médio · \dº A$/);
     expect(first.rows.every((r) => r.photo === "missing" && /\*/.test(r.cpfMasked))).toBe(true);
-    expect(first.counts).toMatchObject({ all: 25, active: 22, suspended: 3, schoolActive: 23 });
+    expect(first.counts).toMatchObject({ student: { all: 25, active: 22 }, employee: { all: 1, active: 1 }, dependent: { all: 0 }, schoolActive: 23 });
     // Same order as the database's collation would give for these ASCII names.
     expect([...first.rows, ...second.rows].map((r) => r.fullName)).toEqual(sorted);
   });
@@ -109,10 +109,10 @@ describe("listMembers picks the page first, then joins details for that page onl
     const [m] = await sql<{ id: string; cpf_digest: string }[]>`select id, cpf_digest from app.members where school_id = ${w.schoolA} and full_name = ${w.names[0]!}`;
     await sql`update app.members set cpf_digest = ${cpfProtector.digest(parseCpf("52998224725")!)} where id = ${m!.id}`;
     try {
-      const byCpf = await listMembers({ accountId: w.staff }, w.schoolA, "student", listMembersQuery.parse({ q: "529.982.247-25" }), true);
+      const byCpf = await listMembers({ accountId: w.staff }, w.schoolA, ["student"], listMembersQuery.parse({ q: "529.982.247-25" }), true);
       expect(byCpf.rows.map((r) => r.id)).toEqual([m!.id]);
       // Without the CPF-probe budget the digest is not searched.
-      expect((await listMembers({ accountId: w.staff }, w.schoolA, "student", listMembersQuery.parse({ q: "529.982.247-25" }), false)).total).toBe(0);
+      expect((await listMembers({ accountId: w.staff }, w.schoolA, ["student"], listMembersQuery.parse({ q: "529.982.247-25" }), false)).total).toBe(0);
     } finally {
       await sql`update app.members set cpf_digest = ${m!.cpf_digest} where id = ${m!.id}`;
     }
@@ -143,10 +143,39 @@ describe("listMembers picks the page first, then joins details for that page onl
       expect(notActivated.rows).toHaveLength(4);
       expect((await list({ ordem: "acesso", sentido: "desc" })).rows[0]?.id).toBe(other!.id);
       // The counters ignore the list filters.
-      expect(activated.counts).toMatchObject({ all: 25, active: 22, activated: 1 });
+      expect(activated.counts.student).toEqual({ all: 25, active: 22, activated: 1 });
     } finally {
       await sql`delete from app.member_photos where id = ${photo!.id}`;
       await sql`update app.members set account_id = null where id = ${other!.id}`;
+    }
+  });
+
+  it("D171: lists every kind together; a dependent only once approved, under the holder's name, outside the plan limit", async () => {
+    const all = (q: Record<string, string> = {}) => listMembers({ accountId: w.staff }, w.schoolA, MEMBER_KINDS, institutionMembersQuery.parse(q), false);
+    const [holder] = await sql<{ id: string; full_name: string }[]>`select id, full_name from app.members where school_id = ${w.schoolA} and kind = 'student' and status = 'active' order by full_name limit 1`;
+    const dep = await sql.begin((tx) => createMember(tx, w.schoolA, { kind: "dependent" }));
+    const setLink = (status: string) => sql.begin(async (tx) => {
+      // Fixture only: the link's guards are covered by the dependents tests.
+      await tx`set local session_replication_role = replica`;
+      await tx`update app.dependent_links set status = ${status}::app.dependent_status, decided_at = now() where member_id = ${dep.id}`;
+    });
+    const [slot] = await sql<{ id: string }[]>`select id from app.dependent_slots where holder_member_id = ${holder!.id} order by slot_index limit 1`;
+    await sql`insert into app.dependent_links (member_id, school_id, slot_id, holder_member_id, relationship) values (${dep.id}, ${w.schoolA}, ${slot!.id}, ${holder!.id}, 'filho')`;
+    try {
+      const waiting = await all();
+      expect(waiting.total).toBe(26);
+      expect(waiting.counts.dependent.all).toBe(0);
+      await setLink("approved");
+      const listed = await all();
+      expect(listed.total).toBe(27);
+      expect(listed.counts.dependent.all).toBe(1);
+      expect(listed.counts.schoolActive).toBe(23);
+      const byHolder = await all({ q: holder!.full_name });
+      expect(byHolder.rows.find((r) => r.kind === "dependent")).toMatchObject({ id: dep.id, detail: `Dependente de ${holder!.full_name}` });
+      await setLink("removed");
+      expect((await all()).total).toBe(26);
+    } finally {
+      await sql`delete from app.members where id = ${dep.id}`;
     }
   });
 
@@ -167,7 +196,7 @@ describe("listMembers picks the page first, then joins details for that page onl
   });
 
   it("staff of another school sees nothing of it, even asking for it by id", async () => {
-    const outsider = await listMembers({ accountId: w.staff }, w.schoolB, "student", listMembersQuery.parse({}), false);
+    const outsider = await listMembers({ accountId: w.staff }, w.schoolB, ["student"], listMembersQuery.parse({}), false);
     expect(outsider).toMatchObject({ rows: [], total: 0 });
   });
 });

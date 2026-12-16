@@ -22,13 +22,13 @@ describe("columnSort", () => {
   const params = { q: "", status: "active", foto: "", acesso: "", ordem: "nome", sentido: "asc" };
 
   it("flips the direction of the current column and marks it", () => {
-    const sort = columnSort("/escola/alunos", params, "nome");
+    const sort = columnSort("/instituicao/membros", params, "nome");
     expect(sort.direction).toBe("ascending");
-    expect(sort.href).toBe("/escola/alunos?status=active&ordem=nome&sentido=desc");
+    expect(sort.href).toBe("/instituicao/membros?status=active&ordem=nome&sentido=desc");
   });
 
   it("starts another column ascending, unmarked", () => {
-    const sort = columnSort("/escola/alunos", { ...params, sentido: "desc" }, "foto");
+    const sort = columnSort("/instituicao/membros", { ...params, sentido: "desc" }, "foto");
     expect(sort.direction).toBeUndefined();
     expect(new URLSearchParams(sort.href.split("?")[1]).get("sentido")).toBe("asc");
   });

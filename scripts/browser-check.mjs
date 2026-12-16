@@ -1,7 +1,7 @@
 // Visual/behavioural check of a running local app (http://localhost:3000). Builds and starts nothing.
 //
 // Usage:
-//   node scripts/browser-check.mjs --as coordenacao --routes /escola,/escola/membros --widths 390,1280 \
+//   node scripts/browser-check.mjs --as coordenacao --routes /instituicao,/instituicao/membros --widths 390,1280 \
 //     --out <dir> [--above-fold "Confirmar"] [--base http://localhost:3000]
 //
 // --as       aluno | coordenacao | loja | admin | rede | secretaria | multi | public (no login). Default: public.

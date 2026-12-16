@@ -10,7 +10,7 @@ import { fail, ok, type Result } from "@/shared/kernel/result";
 /**
  * A full CPF typed in the registry search never goes into the URL (INPUT-2, D98): the URL would
  * keep it in history, logs, `x-pathname` and `/login?next=`. The search box hands it to a server
- * action that parks it here — signed, HttpOnly, bound to the account, scoped to /escola and alive
+ * action that parks it here — signed, HttpOnly, bound to the account, scoped to /instituicao and alive
  * for 10 minutes — and the list is opened with `?busca=cpf`. Server Components cannot delete
  * cookies, so "consumed" means: read only when the URL asks for it, overwritten by the next CPF
  * search, and gone after the TTL.
@@ -37,7 +37,7 @@ export async function stashCpfSearch(accountId: string, raw: string): Promise<Re
   if (!cpf) return fail("VALIDATION_FAILED", { fields: { q: ["Informe um CPF válido."] } });
   const env = serverEnv();
   (await cookies()).set(CPF_SEARCH_COOKIE, sealCpfSearch(accountId, cpf, Math.floor(Date.now() / 1000), env.COOKIE_KEYS, env.COOKIE_ACTIVE_KID), {
-    path: "/escola",
+    path: "/instituicao",
     httpOnly: true,
     sameSite: "strict",
     secure: secureCookies(env.NEXT_PUBLIC_SITE_URL),

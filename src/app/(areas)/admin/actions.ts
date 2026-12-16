@@ -19,14 +19,14 @@ export async function createSchoolAction(_: FormState, data: FormData): Promise<
   const result = await createSchool(tenancyDeps(), actor, raw);
   if (!result.success) return result;
   revalidatePath("/admin");
-  redirect(`/admin/escolas/${result.data.schoolId}?criada=1` as Route);
+  redirect(`/admin/instituicoes/${result.data.schoolId}?criada=1` as Route);
 }
 
 export async function changeSchoolStatusAction(_: FormState, data: FormData): Promise<FormState> {
   const actor = tenancyActor(await requireActor("admin"));
   const schoolId = formText(data, "schoolId");
   const result = await changeSchoolStatus(tenancyDeps(), actor, { schoolId, status: formText(data, "status"), reason: formText(data, "reason") });
-  if (result.success) revalidatePath(`/admin/escolas/${schoolId}`);
+  if (result.success) revalidatePath(`/admin/instituicoes/${schoolId}`);
   return result;
 }
 
@@ -34,7 +34,7 @@ export async function resendInviteAction(_: FormState, data: FormData): Promise<
   const actor = tenancyActor(await requireActor("admin"));
   const schoolId = formText(data, "schoolId");
   const result = await resendCoordinatorInvite(tenancyDeps(), actor, { schoolId, accountId: formText(data, "accountId") });
-  if (result.success) revalidatePath(`/admin/escolas/${schoolId}`);
+  if (result.success) revalidatePath(`/admin/instituicoes/${schoolId}`);
   return result;
 }
 
@@ -42,7 +42,7 @@ export async function correctCoordinatorEmailAction(_: FormState, data: FormData
   const actor = tenancyActor(await requireActor("admin"));
   const schoolId = formText(data, "schoolId");
   const result = await correctCoordinatorEmail(tenancyDeps(), actor, { schoolId, accountId: formText(data, "accountId"), email: formText(data, "email") });
-  if (result.success) revalidatePath(`/admin/escolas/${schoolId}`);
+  if (result.success) revalidatePath(`/admin/instituicoes/${schoolId}`);
   return result;
 }
 
@@ -51,7 +51,7 @@ export async function addManagerAction(_: FormState, data: FormData): Promise<Fo
   const actor = tenancyActor(await requireActor("admin"));
   const raw = { scope: formText(data, "scope"), scopeId: formText(data, "scopeId"), adminName: formText(data, "adminName"), adminEmail: formText(data, "adminEmail") };
   const result = await addManager(networkDeps(), actor, raw);
-  if (result.success) revalidatePath(raw.scope === "partner" ? `/admin/parceiros/${raw.scopeId}` : `/admin/escolas/${raw.scopeId}`);
+  if (result.success) revalidatePath(raw.scope === "partner" ? `/admin/parceiros/${raw.scopeId}` : `/admin/instituicoes/${raw.scopeId}`);
   return result;
 }
 
@@ -70,7 +70,7 @@ export async function changePartnerStatusAction(_: FormState, data: FormData): P
 export async function runRetentionAction(): Promise<Result<RetentionReport>> {
   const actor = erasureActor(await requireActor("admin"));
   const result = await runRetention(erasureDeps(), actor);
-  if (result.success) revalidatePath("/admin/retencao");
+  if (result.success) revalidatePath("/admin/seguranca/retencao");
   return result;
 }
 
@@ -80,6 +80,6 @@ export async function eraseMemberAction(_: FormState, data: FormData): Promise<F
   const result = await eraseMember(erasureDeps(), actor, {
     memberCode: formText(data, "memberCode"), reason: formText(data, "reason"), justification: formText(data, "justification"),
   });
-  if (result.success) revalidatePath("/admin/retencao");
+  if (result.success) revalidatePath("/admin/seguranca/retencao");
   return result;
 }

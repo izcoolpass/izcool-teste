@@ -2,7 +2,7 @@ import { z } from "zod";
 import { contrastRatio, isUsableSchoolAccent } from "@/shared/domain/color";
 import { parseBrPhone } from "@/shared/domain/phone";
 
-/** School configuration (plan Phase 6, PRD `/escola/config`, D91). Commercial settings stay with the platform. */
+/** School configuration (plan Phase 6, PRD `/instituicao/configuracoes`, D91). Commercial settings stay with the platform. */
 
 /** How a redemption records what the member saved (D15). */
 export const VALUE_CAPTURE_MODES = ["estimated", "real"] as const;

@@ -143,7 +143,7 @@ describe("slot release requests (D160)", () => {
       await lockedSlot(tx, w);
       const id = createdId(await ask(tx, w));
       // The coordination of this school only (not the secretaria, not another school) is told of the request.
-      expect(await tx`select account_id, deep_link from app.notifications where kind = 'dependent_slot_requested'`).toEqual([{ account_id: w.adminA, deep_link: "/escola/dependentes?tab=vagas" }]);
+      expect(await tx`select account_id, deep_link from app.notifications where kind = 'dependent_slot_requested'`).toEqual([{ account_id: w.adminA, deep_link: "/instituicao/dependentes?tab=vagas" }]);
       expect(await decide(tx, w.decider(w.adminA, w.schoolB), id, "approve")).toBe("not_found");
       expect(await decide(tx, w.decider(w.adminA, w.schoolA), id, "approve")).toBe("ok");
       expect(await tx`select s.cpf_locked_until from app.dependent_slots s join app.dependent_slot_requests r on r.slot_id = s.id where r.id = ${id}`).toEqual([{ cpf_locked_until: null }]);

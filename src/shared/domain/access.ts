@@ -5,7 +5,7 @@ export type Area = (typeof AREAS)[number];
 export const AREA_HOME = {
   admin: "/admin",
   rede: "/rede",
-  escola: "/escola",
+  escola: "/instituicao",
   parceiro: "/parceiro",
   membro: "/carteirinha",
 } as const satisfies Record<Area, string>;
@@ -19,7 +19,7 @@ export type RouteAccess =
   | { kind: "area"; areas: readonly Area[] };
 
 export interface RouteRule {
-  /** Path prefix, matched on segment boundaries ("/escola" matches "/escola/alunos", not "/escolas"). */
+  /** Path prefix, matched on segment boundaries ("/instituicao" matches "/instituicao/membros", not "/escolas"). */
   prefix: string;
   access: RouteAccess;
 }

@@ -287,7 +287,7 @@ Siga o [ACEITE.md](ACEITE.md) inteiro, em produção, e anote o resultado de cad
 ## 14. Rotina com o piloto no ar
 
 - Todo dia: `/admin` (visão geral) e, na escola, **Fotos** e **Solicitações**.
-- Dado pessoal vencido: `/admin/retencao` (12 meses depois do fim do vínculo, D56).
+- Dado pessoal vencido: `/admin/seguranca/retencao` (12 meses depois do fim do vínculo, D56).
 - Manutenção programada: [SEGURANCA.md](SEGURANCA.md) §5.
 - Os textos legais são um rascunho interno: peça revisão de um advogado antes de vender (D43).
 

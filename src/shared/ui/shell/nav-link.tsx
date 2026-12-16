@@ -16,8 +16,12 @@ export interface NavItem {
   badge?: ReactNode;
   /** Shown but not navigable: "EM BREVE". */
   soon?: boolean;
-  /** Match only the exact path (for section roots like /escola). */
+  /** Match only the exact path (for section roots like /instituicao). */
   exact?: boolean;
+  /** Other sections this entry stands for (Moderação: its queues). */
+  also?: readonly string[];
+  /** Nested sections that have their own entry (Segurança: auditoria). */
+  except?: readonly string[];
 }
 
 export interface NavGroup {
@@ -25,9 +29,12 @@ export interface NavGroup {
   items: readonly NavItem[];
 }
 
-export function isActive(pathname: string, item: Pick<NavItem, "href" | "exact">): boolean {
+const within = (pathname: string, section: string) => pathname === section || pathname.startsWith(`${section}/`);
+
+export function isActive(pathname: string, item: Pick<NavItem, "href" | "exact" | "also" | "except">): boolean {
   if (item.exact) return pathname === item.href;
-  return pathname === item.href || pathname.startsWith(`${item.href}/`);
+  if (item.except?.some((s) => within(pathname, s))) return false;
+  return within(pathname, item.href) || Boolean(item.also?.some((s) => within(pathname, s)));
 }
 
 /**

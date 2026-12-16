@@ -44,9 +44,9 @@ describe("route-access map (fail closed)", () => {
     expect(findRouteRule(ROUTE_ACCESS, "/convite/pendente")?.access.kind).toBe("public");
     expect(findRouteRule(ROUTE_ACCESS, "/convite")?.access.kind).toBe("session");
     expect(findRouteRule(ROUTE_ACCESS, "/ativar/concluir")?.access.kind).toBe("session");
-    expect(findRouteRule(ROUTE_ACCESS, "/escola/alunos")?.access).toEqual({ kind: "area", areas: ["escola"] });
+    expect(findRouteRule(ROUTE_ACCESS, "/instituicao/membros")?.access).toEqual({ kind: "area", areas: ["escola"] });
     // D100: erasure is the platform's (super admin area); the retention job is Bearer-checked in the handler.
-    expect(findRouteRule(ROUTE_ACCESS, "/admin/retencao")?.access).toEqual({ kind: "area", areas: ["admin"] });
+    expect(findRouteRule(ROUTE_ACCESS, "/admin/seguranca/retencao")?.access).toEqual({ kind: "area", areas: ["admin"] });
     expect(findRouteRule(ROUTE_ACCESS, "/api/cron/retention")?.access.kind).toBe("public");
   });
 

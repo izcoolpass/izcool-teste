@@ -146,8 +146,8 @@ describe("monthly_report e-mail (D153)", () => {
   it("is a link to the statistics page of the area, with the month and nothing personal", () => {
     const mail = buildNotice(payload({ month: "outubro de 2026", area: "escola" }), "https://app.izcool.test/");
     expect(mail?.subject).toBe("O relatório de outubro de 2026 do Izcool pass está pronto");
-    expect(mail?.html).toContain('href="https://app.izcool.test/escola/estatisticas"');
-    expect(mail?.text).toContain("https://app.izcool.test/escola/estatisticas");
+    expect(mail?.html).toContain('href="https://app.izcool.test/instituicao/estatisticas"');
+    expect(mail?.text).toContain("https://app.izcool.test/instituicao/estatisticas");
     expect(buildNotice(payload({ month: "outubro de 2026", area: "parceiro" }), "https://app.izcool.test")?.html).toContain("/parceiro/estatisticas");
   });
 

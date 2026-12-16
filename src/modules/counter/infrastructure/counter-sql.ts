@@ -189,7 +189,7 @@ async function grantCourtesy(tx: SqlExecutor, schoolId: string, redemptionId: st
   await tx.execute(sql`
     insert into app.notifications (account_id, school_id, kind, title, body, deep_link)
     select ra.account_id, ${schoolId}, 'courtesy_granted', 'Cortesia concedida no balcão',
-           'Uma loja parceira concedeu a cortesia única a uma carteirinha com pendência administrativa. Confira a situação.', '/escola'
+           'Uma loja parceira concedeu a cortesia única a uma carteirinha com pendência administrativa. Confira a situação.', '/instituicao'
       from app.role_assignments ra join app.accounts a on a.id = ra.account_id and a.status = 'active'
      where ra.school_id = ${schoolId} and ra.role = 'school_admin' and ra.status = 'active'`);
   await tx.execute(sql`select app.write_audit('redemption.courtesy', 'redemption', ${redemptionId}::uuid, ${schoolId}::uuid, ${partnerId}::uuid, null,

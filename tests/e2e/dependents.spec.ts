@@ -56,7 +56,7 @@ test.describe("dependents", () => {
     const school = await browser.newContext({ ...info.project.use, storageState: stateFile("COORDINATOR") });
     try {
       const staff = await school.newPage();
-      await staff.goto("/escola/dependentes");
+      await staff.goto("/instituicao/dependentes");
       const request = staff.getByRole("article", { name: new RegExp(`^${name}, dependente de `) });
       await request.getByRole("button", { name: "Aprovar" }).click();
       await staff.getByRole("alertdialog", { name: "Aprovar este dependente?" }).getByRole("button", { name: "Aprovar dependente" }).click();

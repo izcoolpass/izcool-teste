@@ -1,11 +1,12 @@
 import type { CardState } from "../domain/card";
-import type { MemberStatus, RegistrableKind } from "../domain/member";
+import type { MemberKind, MemberStatus, RegistrableKind } from "../domain/member";
 import type { RejectionReason } from "../domain/photo";
 
 export type PhotoState = "missing" | "pending" | "approved" | "rejected";
 
 export interface MemberRow {
   id: string;
+  kind: MemberKind;
   fullName: string;
   memberCode: string;
   /** Always masked (***.456.789-**): the full CPF never reaches the browser. */
@@ -14,14 +15,21 @@ export interface MemberRow {
   validUntil: string | null;
   activated: boolean;
   photo: PhotoState;
-  /** Course · class for students, job title · department for employees. */
+  /** Course · class for students, job title · department for employees, "Dependente de <holder>" for dependents. */
   detail: string | null;
+}
+
+export interface MemberKindCounts {
+  all: number;
+  active: number;
+  activated: number;
 }
 
 export interface MemberPage {
   rows: MemberRow[];
   total: number;
-  counts: { all: number; active: number; activated: number; suspended: number; closed: number; memberLimit: number; schoolActive: number };
+  /** Counters per kind, whatever the list's filters. `schoolActive` is what the plan limit counts: never dependents (D144). */
+  counts: Record<MemberKind, MemberKindCounts> & { memberLimit: number; schoolActive: number };
 }
 
 /** One line of the platform admin's member list of a school (D128). */

@@ -257,7 +257,7 @@ validação no balcão.
 
 ```tsx
 <BackLink href="/beneficios">Benefícios</BackLink>
-<Breadcrumbs items={[{ label: "Alunos", href: "/escola/alunos" }, { label: "Importar CSV", href: "…" }, { label: "Resumo" }]} />
+<Breadcrumbs items={[{ label: "Alunos", href: "/instituicao/membros" }, { label: "Importar CSV", href: "…" }, { label: "Resumo" }]} />
 ```
 
 - `BackLink` é o padrão, com o nome do destino (nunca "Voltar"). Migalhas só com mais de dois níveis; a

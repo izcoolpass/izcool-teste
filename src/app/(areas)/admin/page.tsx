@@ -51,7 +51,7 @@ function Attention({ data }: { data: PlatformOverview }) {
         ) : null}
         {data.attention.map((a) => (
           <li key={a.schoolId} className="flex flex-wrap items-center justify-between gap-2 py-3 text-body-md">
-            <Link href={`/admin/escolas/${a.schoolId}` as Route} className="font-semibold text-brand-text">
+            <Link href={`/admin/instituicoes/${a.schoolId}` as Route} className="font-semibold text-brand-text">
               {a.name}
             </Link>
             <span className="text-muted-foreground">
@@ -88,7 +88,7 @@ export default async function AdminOverviewPage() {
         title="Visão geral"
         description="A plataforma inteira, nos últimos 30 dias."
         actions={
-          <ButtonLink href="/admin/escolas/nova">
+          <ButtonLink href="/admin/instituicoes/nova">
             <Plus aria-hidden />
             Cadastrar instituição
           </ButtonLink>

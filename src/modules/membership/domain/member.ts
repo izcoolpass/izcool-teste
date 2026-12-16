@@ -162,6 +162,13 @@ export const listMembersQuery = z.object({
 });
 export type ListMembersQuery = z.output<typeof listMembersQuery>;
 
+/** D171 — every kind of member an institution lists together. Dependents are listed, never registered here. */
+export const MEMBER_KINDS = [...REGISTRABLE_KINDS, "dependent"] as const;
+export type MemberKind = (typeof MEMBER_KINDS)[number];
+
+/** The institution's own list: every kind, or the one in `tipo`. */
+export const institutionMembersQuery = listMembersQuery.extend({ tipo: z.union([z.enum(MEMBER_KINDS), z.literal("")]).catch("") });
+
 export const ADMIN_PAGE_SIZES = ["25", "50", "100"] as const;
 
 /** D168 — the platform admin's list mixes both kinds and lets the page size be chosen. */

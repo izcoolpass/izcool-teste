@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { SearchParams } from "@/shared/kernel/search-params";
 
-/** Rows per page on /admin/seguranca and /admin/auditoria. */
+/** Rows per page on /admin/seguranca and /admin/seguranca/auditoria. */
 export const PAGE_SIZE = 50;
 
 export const SEVERITIES = ["info", "warning", "critical"] as const;

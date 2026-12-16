@@ -13,7 +13,7 @@ import { TERMS_COLUMNS, termsOf, type TermsRow } from "./benefit-queries";
  * follows the card the viewer is using: each card belongs to one group (D167).
  */
 
-const partnerUrl = (path: string) => `/api/lojas/${path}`;
+const partnerUrl = (path: string) => `/api/parceiros/${path}`;
 
 type CatalogRow = TermsRow & {
   id: string; title: string; time_zone: string; school_name: string; partner_id: string; trade_name: string; category_id: string; category: string; logo_path: string | null;

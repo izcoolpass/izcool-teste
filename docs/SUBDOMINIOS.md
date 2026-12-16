@@ -20,7 +20,7 @@ O super admin tem endereço próprio. No teste: `teste.izcool.com.br` (app) e `a
    - Entre com uma conta que não é super admin no admin: você cai em "Acesso negado", com o botão "Sair".
    - Abra `https://teste.izcool.com.br/admin`: deve redirecionar para o endereço do admin.
    - Entre em `https://teste.izcool.com.br/login` e depois abra o admin: a sessão do app não abre o admin (pede login de novo).
-   - No admin, `/escola` ou `/rede` respondem 404.
+   - No admin, `/instituicao` ou `/rede` respondem 404.
    - `izcool-teste-alpha.vercel.app` continua funcionando como endereço de pré-visualização: no teste, tudo abre nele como antes.
 
 Observação: os links dos e-mails continuam indo para o app. Depois de criar a senha, o super admin entra pelo admin. Um super admin que entra pelo app é levado ao endereço do admin e precisa entrar de novo lá.

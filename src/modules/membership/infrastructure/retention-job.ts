@@ -13,7 +13,7 @@ export type RetentionJobResult = { enabled: false; message: string } | ({ enable
  */
 export async function runRetentionJob(): Promise<RetentionJobResult> {
   if (serverEnv().RETENTION_CRON_ENABLED !== "on") {
-    return { enabled: false, message: "Expurgo automático desligado (RETENTION_CRON_ENABLED=off). O apagamento é feito em /admin/retencao." };
+    return { enabled: false, message: "Expurgo automático desligado (RETENTION_CRON_ENABLED=off). O apagamento é feito em /admin/seguranca/retencao." };
   }
   const result = await runRetention(erasureDeps(), SYSTEM);
   if (!result.success) throw new Error(`retention run refused: ${result.error.code}`);

@@ -20,7 +20,7 @@ export function HolderDependentsCard({ data }: { data: HolderDependents }) {
           {data.items.map((d) => (
             <li key={d.memberId} className="flex flex-col gap-1 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex min-w-0 flex-col">
-                <Link href={`/escola/dependentes/${d.memberId}` as Route} className="inline-flex min-h-11 items-center font-semibold text-brand-text underline-offset-4 hover:underline">{d.fullName}</Link>
+                <Link href={`/instituicao/dependentes/${d.memberId}` as Route} className="inline-flex min-h-11 items-center font-semibold text-brand-text underline-offset-4 hover:underline">{d.fullName}</Link>
                 <span className="text-label-sm text-muted-foreground">{relationshipText(d.relationship, d.relationshipNote)} · {d.status === "approved" ? "desde" : "pedido em"} {formatDate(d.since)}</span>
               </div>
               <DependentStatusBadge status={d.status} />

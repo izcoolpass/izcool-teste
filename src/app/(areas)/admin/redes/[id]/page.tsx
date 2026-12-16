@@ -47,7 +47,7 @@ export default async function NetworkDetailPage({ params, searchParams }: PagePr
           <ul className="mt-3 flex flex-col divide-y divide-border">
             {network.schools.map((s) => (
               <li key={s.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-                <Link href={`/admin/escolas/${s.id}` as Route} className="font-semibold text-foreground no-underline hover:underline">
+                <Link href={`/admin/instituicoes/${s.id}` as Route} className="font-semibold text-foreground no-underline hover:underline">
                   {s.name}
                 </Link>
                 <SchoolStatusBadge status={s.status} />

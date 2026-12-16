@@ -93,7 +93,7 @@ describe("service worker (D92)", () => {
     const before = sw.writes.length;
     const page = await sw.request("/carteirinha", { navigate: true, headers: { cookie: "sb-x-auth-token=secret" } });
     expect(await page?.text()).toBe("page /carteirinha");
-    expect(await sw.request("/escola/alunos", { navigate: true })).not.toBeNull();
+    expect(await sw.request("/instituicao/membros", { navigate: true })).not.toBeNull();
     expect(sw.writes.length).toBe(before);
   });
 
@@ -112,7 +112,7 @@ describe("service worker (D92)", () => {
     for (const path of ["/api/fotos/1", "/api/logos/a/b.webp", "/_next/static/chunks/app.js", "/_next/static/css/app.css", "/manifest.webmanifest"]) {
       expect(await sw.request(path)).toBeNull();
     }
-    expect(await sw.request("/escola/config", { method: "POST", body: "x" })).toBeNull();
+    expect(await sw.request("/instituicao/configuracoes", { method: "POST", body: "x" })).toBeNull();
     expect(sw.writes).toEqual([]);
   });
 

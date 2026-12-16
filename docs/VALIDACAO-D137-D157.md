@@ -1,6 +1,6 @@
-# Validação de D137 a D157 no site de testes
+# Validação de D137 a D171 no site de testes
 
-Lista do dono para liberar D137 a D157 para a produção (D158). Nenhuma delas está na produção ainda. Tudo no site de testes,
+Atualizado em 16/12/2026. Lista do dono para liberar D137 a D171 para a produção (D158). Nenhuma delas está na produção ainda. Tudo no site de testes,
 https://izcool-teste-alpha.vercel.app, com os logins do seed (`login.txt`). Abra cada tela no celular e
 no computador. Marque `[x]` no que passou; anote ao lado o que falhou e mande para o assistente.
 
@@ -11,41 +11,70 @@ Quando tudo estiver marcado: troque a etiqueta para `validado` e siga o [OPERACA
 
 - `[X]` / `[x]`: validado pelo dono. Não mexi em nenhum.
 - `[~]`: feito pelo assistente (com a decisão D### ou o commit), aguardando o dono testar no site de testes. Quando só parte foi feita, a etiqueta diz `parcial: falta …`.
-- `[ ]`: não feito, não conferi ou depende do dono testar pela primeira vez.
+- `[ ]`: o código está pronto, mas falta o dono testar pela primeira vez.
+- `Como testar`: os passos e o que deve aparecer. Se aparecer outra coisa, escreva `>>` embaixo do item.
 - Linhas `> ↳ **Assistente:**` respondem a uma nota `>>` do dono; o texto do dono ficou intacto.
 - Os itens do dono que valem como solicitação ao assistente (bloco abaixo) foram agrupados por assunto, sem perder nenhuma linha.
-- O que não consegui conferir no código está dito na própria etiqueta. As decisões D162 a D167 já estão no `main` (PRs #67 a #72).
+- O que não consegui conferir no código está dito na própria etiqueta. As decisões D162 a D169 já estão no `main` (PRs #67 a #75). A D170 também (PR #76). A D171 está na branch `feat/d171-links-instituicao`: teste pelo preview do PR dela.
 
-## Resumo
+## Situação em 16/12/2026
 
-| Seção | Validado pelo dono `[X]` | Feito, aguardando teste `[~]` | Pendente `[ ]` | Pedidos nas notas atendidos (↳) |
-|---|---|---|---|---|
-| SOLICITAÇÕES GERAIS PARA VOCÊ CLAUDE ARRUMAR NO SISTEMA | 11 | 5 | 1 | 0 |
-| D137 | 3 | 0 | 1 | 1 |
-| D138 | 3 | 0 | 0 | 2 |
-| D139 | 8 | 0 | 0 | 4 |
-| D140 | 0 | 0 | 5 | 0 |
-| D141 | 4 | 0 | 0 | 0 |
-| D142 | 1 | 0 | 1 | 2 |
-| D143 | 4 | 0 | 0 | 0 |
-| D144 | 9 | 0 | 1 | 4 |
-| D145 | 4 | 0 | 2 | 2 |
-| D146 | 2 | 0 | 6 | 0 |
-| D147 | 0 | 0 | 3 | 0 |
-| D148 | 0 | 0 | 6 | 0 |
-| D149 | 0 | 0 | 5 | 0 |
-| D150 | 0 | 0 | 5 | 0 |
-| D151 | 3 | 0 | 0 | 0 |
-| D152 | 0 | 0 | 4 | 0 |
-| D153 | 0 | 0 | 4 | 0 |
-| D154 | 2 | 0 | 4 | 0 |
-| D155 | 3 | 0 | 5 | 0 |
-| D156 | 0 | 0 | 7 | 0 |
-| D157 | 6 | 0 | 0 | 0 |
-| Antes de enviar à produção (assistente prepara, dono executa) | 0 | 0 | 3 | 0 |
-| **Total** | **63** | **5** | **63** | **15** |
+- **Validado por você:** 65 itens. Seções completas: D138, D139, D141, D143, D151, D157. Dos seus pedidos gerais, também estão validados os toasts (D164), "Mostrar PIN" (D169), o PIN pelo teclado (D162) e a zona perigosa (D161).
+- **Falta você testar:** 91 itens, todos com o código pronto.
+- **Falta programar:** nada desta rodada.
+- **Nada disso está na produção.**
 
-### Pendentes que dependem do dono
+### Por onde começar
+
+1. Teste a D171 pelo preview do PR dela.
+2. Teste as fotos num Samsung e num Motorola (D170).
+3. Teste o que é novo: os itens `[~]` dos pedidos gerais, "Novidades de 15 e 16/12" e "Reteste das correções".
+4. Faça as seções que faltam agrupadas por login, para não entrar e sair toda hora:
+
+| Login (senhas em `login.txt`) | Seções |
+|---|---|
+| Super admin (`seed-admin`) | D137, D142, D146, D155, D163, D165 |
+| Dono da loja (`seed-loja`) | D147, D149, D153, D154, D167 |
+| Coordenação (`seed-coordenacao`) | D144, D145, D149 (aprovar), D153, D155 |
+| Aluno (`seed-aluno`, `seed-multi`) | D140, D145, D150, D152 |
+| Conta criada para o teste | D148, D163 (concluir) |
+| Celular de verdade | D150, D155 (push), D156, D170 |
+
+5. Só depois: "Antes de enviar à produção", no fim do arquivo.
+
+### Contagem
+
+| Seção | Validado `[x]` | Feito, aguardando teste `[~]` | Falta o primeiro teste `[ ]` |
+|---|---|---|---|
+| SOLICITAÇÕES GERAIS PARA VOCÊ CLAUDE ARRUMAR NO SISTEMA | 13 | 4 | 0 |
+| D137 | 3 | 0 | 1 |
+| D138 | 3 | 0 | 0 |
+| D139 | 8 | 0 | 0 |
+| D140 | 0 | 0 | 5 |
+| D141 | 4 | 0 | 0 |
+| D142 | 1 | 0 | 1 |
+| D143 | 4 | 0 | 0 |
+| D144 | 9 | 0 | 1 |
+| D145 | 4 | 0 | 2 |
+| D146 | 2 | 0 | 6 |
+| D147 | 0 | 0 | 3 |
+| D148 | 0 | 0 | 6 |
+| D149 | 0 | 0 | 5 |
+| D150 | 0 | 0 | 5 |
+| D151 | 3 | 0 | 0 |
+| D152 | 0 | 0 | 4 |
+| D153 | 0 | 0 | 4 |
+| D154 | 2 | 0 | 4 |
+| D155 | 3 | 0 | 5 |
+| D156 | 0 | 0 | 7 |
+| D157 | 6 | 0 | 0 |
+| D171 | 0 | 0 | 10 |
+| Reteste das correções que você pediu | 0 | 0 | 12 |
+| Novidades de 15 e 16/12 sem item próprio | 0 | 0 | 6 |
+| Antes de enviar à produção (assistente prepara, dono executa) | 0 | 0 | 3 |
+| **Total** | **65** | **4** | **90** |
+
+### O que só dá para testar com celular, e-mail ou produção
 
 Só o dono consegue conferir, porque dependem do aparelho, da caixa de e-mail ou do ambiente de produção:
 
@@ -102,10 +131,15 @@ flowchart TD
 
 15/12/2026
 ### Admin: links, filtros e instituição
-- [~] mudar os links, exemplo "*/admin/escolas" leva para página de instituições pelo login de Administrador do sistema; faça mapeamento de tudo isso, dos links e como funcionam, e traga uma tabela de como esta hoje, o que o link representa, e sua sugestão de mudança. — _parcial: o mapeamento está na seção 'Mapa de links' abaixo; nenhuma rota foi renomeada ainda_
+- [~] mudar os links, exemplo "*/admin/escolas" leva para página de instituições pelo login de Administrador do sistema; faça mapeamento de tudo isso, dos links e como funcionam, e traga uma tabela de como esta hoje, o que o link representa, e sua sugestão de mudança. — _parcial: o mapeamento está na seção 'Mapa de links' abaixo; feito na D171: links novos, e os antigos levam a eles; falta o dono testar_
 >> Yes, follow the new links mapping.
-- [~] em "*/admin/escolas" (link atual), não temos como filtrar a tabela pela colunas: Tipo, Prefixo, Rede, Membros; — _feito: D168: filtros de Tipo e Rede, busca pelo prefixo e ordem por Membros; falta o dono testar_
-- [~] já dentro da página individual de cada instituição ("*/admin/escolas/b86c2a2c-ac2b-4cc8-84d9-4211f5be923b" (link atual)) separar cada sessão em abas, para ficar mais organizado; colocar a tabela de alunos e funcionários com melhor filtros e mais organizados, ela também ter paginação com 25 em 25 alunos, mas opção de escolher quantos mostrar por vez; na separação por abas, colocar Geral (onde mostra: membros, dados da instituição, Coordenação e secretaria), Contas (Alunos e funcionários), Ações (Dependentes), Notificações (Push por semana), Alterações (Alterações); — _feito: D168: cinco abas e 25, 50 ou 100 por página; falta o dono testar_
+> ↳ **Assistente:** feito na D171. Os testes estão em "D171 — Links novos, Membros e Moderação".
+- [x] em "*/admin/escolas" (link atual), não temos como filtrar a tabela pela colunas: Tipo, Prefixo, Rede, Membros; — _feito: D168: filtros de Tipo e Rede, busca pelo prefixo e ordem por Membros; falta o dono testar_
+  - **Como testar:** login do super admin → Instituições. Filtre por Tipo e por Rede; busque por um prefixo de carteirinha; clique na coluna "Membros" e depois mude um filtro. A lista muda sem recarregar a página, e a ordem por Membros continua.
+>> CHECKED OKAY 
+- [x] já dentro da página individual de cada instituição ("*/admin/escolas/b86c2a2c-ac2b-4cc8-84d9-4211f5be923b" (link atual)) separar cada sessão em abas, para ficar mais organizado; colocar a tabela de alunos e funcionários com melhor filtros e mais organizados, ela também ter paginação com 25 em 25 alunos, mas opção de escolher quantos mostrar por vez; na separação por abas, colocar Geral (onde mostra: membros, dados da instituição, Coordenação e secretaria), Contas (Alunos e funcionários), Ações (Dependentes), Notificações (Push por semana), Alterações (Alterações); — _feito: D168: cinco abas e 25, 50 ou 100 por página; falta o dono testar_
+  - **Como testar:** super admin → Instituições → abra uma. Passe pelas cinco abas. Em Contas, escolha 50 por página e filtre por Funcionário; abra um cadastro e volte por "Instituição": você cai de novo na aba Contas.
+>> CHECKED OKAY
 
 Abas da página da instituição (D168):
 
@@ -124,6 +158,7 @@ flowchart TD
 - [x] na página 'https://teste.izcool.com.br/parceiro/equipe' em 'Atendentes' mostrar já o botão de 'Editar' e 'Trocar PIN', e acrescentar o botão 'Mostrar PIN' (sei que isto vai de desencontro, mas agora que apenas o ADMIN da loja que pode acessar essa página de parceiro, ele pode ver os PIN gerados anteriormente, assim não precisa ficar gerando novos PINs toda hora quando não se lembrar; gera dados para auditoria e segurança); deixar o botão 'Suspender' para ser mostrado ao clicar nas 3 bolinhas '...'; — _parcial: 'Editar' e 'Trocar PIN' à vista e 'Suspender' no menu '...', D162, commit 8e62a1d; 'Mostrar PIN' feito na D169 (trocar uma vez os PINs antigos): falta o dono testar_
 >> CHECKED OKAY
 - [~] Criar uma nova página em BALCÃO do parceiro: Parcerias. Nesta página, o atendente consegue ver todos as parcerias e melhor descrição/mais detalhada de cada benefícios consedido pela empresa dele com as instituições que eles tem parcerias. É uma página de leitura mesmo, para novos funcionários e velhos também; quando tem mudanças/aterações/acréscimos/retirada de benefícios, fica com notificação e em destaque dentro da página para que ele saiba o que esta acontecendo. — _feito: D166 (PR #71); falta o dono testar_
+  - **Como testar:** (1) como dono da loja, edite uma oferta (e aprove como escola, se ela pedir aprovação); (2) abra o balcão e o turno: o menu mostra um número em Parcerias; (3) abra Parcerias: a oferta está em "O que mudou nos últimos 14 dias", e o número some; (4) pause a oferta: ela aparece como "Saiu", com o motivo. Repita pelo link da loja (`/balcao/<código>`), que ainda não foi conferido no navegador.
 
 ### Notificações e toasts
 - [x] O SISTEMA COMO UM TODO NÃO TEM 'toast messages' de erros, conclusão, alertas; FAÇA UMA PESQUISA EM TODO SISTEMA PARA QUE TENHAMOS ISSO ORGANIZADO E DE FORMA ORGANIZADA. — _feito: D164 (PR #69): erros curtos com "Mais informações", toda recusa de formulário também aparece em toast, no topo no celular e embaixo no computador_
@@ -131,45 +166,128 @@ flowchart TD
 
 ### Moderação e fotos
 - [~] na página */moderacao para fotos, ter um botão de atualização sem precisar clicar em F5; faça uma lista de outros links que também precisem dessa atualização por botão. — _feito: D168: botão Atualizar em Fotos e nas outras telas listadas em DECISIONS.md, D168; falta o dono testar_
+  - **Como testar:** login da coordenação → Fotos → "Atualizar": aparece "Página atualizada". O mesmo botão está em Solicitações, Dependentes, Ofertas e Lojas parceiras; na loja, em Histórico, Ofertas, Instituições parceiras e Meus registros; no admin, em Segurança, Auditoria e Encerramentos; e nas caixas de Notificações.
 - [~] Computadores Sansung ou Motorola que tenham acesso ao google fotos como principal, ai escolher a foto eles não aparecem fotos antigas. Nossos sistema tem como fazer com que o acesso as fotos sejam da galeria do celular e não outros sistemas? Assim o usuário acessa o que tem no celular dele. Também permitir que o usuário tire uma foto diretamente do Izcool.; Provavelmente teremos que pedir acesso as funções do celular, o usuário confirmação a permissão. — _feito: D170, botões "Tirar foto" e "Escolher da galeria" na página Foto; falta o dono testar num Samsung e num Motorola_
+  - **Como testar:** abra o site de testes num Samsung e num Motorola, entre como aluno e vá em Foto. (1) "Tirar foto" abre a câmera e volta com a prévia; (2) "Escolher da galeria" (ou "Escolher outra", se já houver prévia) mostra as fotos antigas do aparelho; (3) escolher um vídeo mostra "Este arquivo não é uma foto". No iPhone, repita 1 e 2.
 
 ---
 
-## Mapa de links (pedido do dono)
+## Mapa de links (revisado em 16/12/2026)
 
-Levantado em `src/app/(areas)/**/page.tsx`. A coluna 'Sugestão' é só proposta: nenhuma rota foi renomeada e nada aqui foi decidido. Se mudar algum link, os antigos precisam redirecionar (favoritos, e-mails e avisos já enviados).
+Conferido com as rotas que existem no código. **Programado na D171**, que muda a D143 (ela deixava `/escola` igual para escola e empresa).
 
-| Link atual | O que é | Sugestão |
-|---|---|---|
-| `/admin` | Painel do super admin | manter |
-| `/admin/escolas (+ /nova, /[id], /[id]/editar, /[id]/membros/[memberId])` | Lista de instituições (escolas e empresas, D143) e a página de cada uma | /admin/instituicoes: o nome da tela já diz 'instituição', e escola é só um tipo |
-| `/admin/parceiros (+ /[id], /[id]/editar)` | Lojas parceiras | /admin/lojas, para casar com o texto 'loja' da interface |
-| `/admin/redes (+ /nova, /[id])` | Redes de lojas ou escolas | manter |
-| `/admin/contas (+ /[id])` | Busca de contas e modo suporte (D157) | manter |
-| `/admin/encerramentos (+ /[id])` | Fila de pedidos de encerramento (D163) | manter |
-| `/admin/avisos` | Central de avisos do super admin (D155) | manter |
-| `/admin/estatisticas` | Estatísticas da plataforma (D141) | manter |
-| `/admin/financeiro, /admin/planos (+ /novo, /[id]), /admin/retencao` | Cobrança prevista, planos e retenção | agrupar em /admin/financeiro/planos e /admin/financeiro/retencao |
-| `/admin/seguranca (+ /[id]), /admin/auditoria` | Eventos de segurança e auditoria | agrupar sob /admin/seguranca/auditoria |
-| `/admin/documentos (+ /[tipo], /[tipo]/[versao]), /admin/site, /admin/marca` | Termos e documentos, textos do site, marca | agrupar sob /admin/conteudo |
-| `/admin/conta` | Minha conta do super admin | manter |
-| `/escola (painel), /escola/alunos, /escola/funcionarios (+ /novo, /importar, /[id], /[id]/editar)` | Cadastro de alunos e funcionários da instituição (vira 'colaboradores' em empresa) | manter; a rota não muda com o tipo, só o texto |
-| `/escola/dependentes (+ /[id]), /escola/solicitacoes, /escola/moderacao` | Fila de dependentes, solicitações e fotos | manter |
-| `/escola/ofertas, /escola/parceiros, /escola/codigos` | Ofertas a aprovar, lojas parceiras e códigos de ativação | all `/escola/*` goes to `/instituicao/*` |
-| `/escola/avisos, /escola/notificacoes, /escola/estatisticas, /escola/config, /escola/conta` | Avisos, caixa, estatísticas, configurações e conta da instituição | manter; /escola/config poderia ser /escola/configuracoes |
-| `/parceiro (painel), /parceiro/ofertas (+ /nova, /[id]), /parceiro/escolas` | Painel da loja, ofertas e instituições parceiras | /parceiro/escolas vira /parceiro/instituicoes |
-| `/parceiro/equipe, /parceiro/enderecos, /parceiro/perfil, /parceiro/historico, /parceiro/estatisticas, /parceiro/notificacoes, /parceiro/conta` | Atendentes, endereços, perfil, histórico de usos, estatísticas, caixa e conta da loja | manter |
-| `/parceiro/balcao (+ /registros)` | Balcão do atendente no painel | manter; a página Parcerias fica em /parceiro/balcao/parcerias (D166) |
-| `/balcao/<código>` | Link da loja para ativar o aparelho e abrir o turno (D159) | manter |
-| `/rede, /rede/unidades/[id], /rede/notificacoes, /rede/conta` | Painel da rede e suas unidades | manter |
-| `/carteirinha (+ /beneficios, /dependentes, /historico, /notificacoes, /foto, /dados, /conta)` | Área do membro | manter |
+### Links que mudam (44 de 140)
 
+Lista gerada a partir das rotas do código e conferida por script: nenhuma rota ficou de fora, nenhum link novo repete um link antigo, nenhum redirecionamento passa por dois passos, e não sobra nenhum `/escola/`.
 
+**Super admin**
+
+| Link antigo | Link novo |
+|---|---|
+| `/admin/auditoria` | `/admin/seguranca/auditoria` |
+| `/admin/avisos` | `/admin/notificacoes` |
+| `/admin/documentos` | `/admin/seguranca/documentos` |
+| `/admin/documentos/[tipo]` | `/admin/seguranca/documentos/[tipo]` |
+| `/admin/documentos/[tipo]/[versao]` | `/admin/seguranca/documentos/[tipo]/[versao]` |
+| `/admin/escolas` | `/admin/instituicoes` |
+| `/admin/escolas/[id]` | `/admin/instituicoes/[id]` |
+| `/admin/escolas/[id]/editar` | `/admin/instituicoes/[id]/editar` |
+| `/admin/escolas/[id]/membros/[memberId]` | `/admin/instituicoes/[id]/membros/[memberId]` |
+| `/admin/escolas/[id]/membros/[memberId]/editar` | `/admin/instituicoes/[id]/membros/[memberId]/editar` |
+| `/admin/escolas/nova` | `/admin/instituicoes/nova` |
+| `/admin/marca` | `/admin/site?aba=icones` |
+| `/admin/planos` | `/admin/financeiro/planos` |
+| `/admin/planos/[id]` | `/admin/financeiro/planos/[id]` |
+| `/admin/planos/novo` | `/admin/financeiro/planos/novo` |
+| `/admin/retencao` | `/admin/seguranca/retencao` |
+
+**Instituição (escola ou empresa)**
+
+| Link antigo | Link novo |
+|---|---|
+| `/escola` | `/instituicao` |
+| `/escola/alunos` | `/instituicao/membros?tipo=student` |
+| `/escola/alunos/[id]` | `/instituicao/membros/[id]` |
+| `/escola/alunos/[id]/editar` | `/instituicao/membros/[id]/editar` |
+| `/escola/alunos/importar` | `/instituicao/membros/importar?tipo=student` |
+| `/escola/alunos/importar/modelo` | `/instituicao/membros/importar/modelo?tipo=student` |
+| `/escola/alunos/novo` | `/instituicao/membros/novo?tipo=student` |
+| `/escola/avisos` | `/instituicao/avisos` |
+| `/escola/codigos` | `/instituicao/codigos` |
+| `/escola/config` | `/instituicao/configuracoes` |
+| `/escola/conta` | `/instituicao/conta` |
+| `/escola/dependentes` | `/instituicao/dependentes` |
+| `/escola/dependentes/[id]` | `/instituicao/dependentes/[id]` |
+| `/escola/estatisticas` | `/instituicao/estatisticas` |
+| `/escola/estatisticas/relatorio` | `/instituicao/estatisticas/relatorio` |
+| `/escola/funcionarios` | `/instituicao/membros?tipo=employee` |
+| `/escola/funcionarios/[id]` | `/instituicao/membros/[id]` |
+| `/escola/funcionarios/[id]/editar` | `/instituicao/membros/[id]/editar` |
+| `/escola/funcionarios/importar` | `/instituicao/membros/importar?tipo=employee` |
+| `/escola/funcionarios/importar/modelo` | `/instituicao/membros/importar/modelo?tipo=employee` |
+| `/escola/funcionarios/novo` | `/instituicao/membros/novo?tipo=employee` |
+| `/escola/moderacao` | `/instituicao/fotos` |
+| `/escola/notificacoes` | `/instituicao/notificacoes` |
+| `/escola/ofertas` | `/instituicao/ofertas` |
+| `/escola/parceiros` | `/instituicao/parceiros` |
+| `/escola/solicitacoes` | `/instituicao/solicitacoes` |
+| (página nova) | `/instituicao/moderacao` |
+
+**Loja**
+
+| Link antigo | Link novo |
+|---|---|
+| `/parceiro/escolas` | `/parceiro/instituicoes` |
+| `/api/lojas/[partnerId]/[file]` (logo do parceiro, interno) | `/api/parceiros/[partnerId]/[file]` |
+
+`?tipo=student` abre a lista só com alunos; `?tipo=employee`, só com funcionários. São os mesmos valores que a aba Contas do admin já usa.
+
+### Links que ficam iguais (96 de 140)
+
+- **Super admin:** `/admin`, `/admin/conta`, `/admin/contas`, `/admin/contas/[id]`, `/admin/encerramentos`, `/admin/encerramentos/[id]`, `/admin/estatisticas`, `/admin/financeiro`, `/admin/parceiros`, `/admin/parceiros/[id]`, `/admin/parceiros/[id]/editar`, `/admin/redes`, `/admin/redes/[id]`, `/admin/redes/nova`, `/admin/seguranca`, `/admin/seguranca/[id]`, `/admin/site`, `/admin/suporte/encerrar`, `/admin/verificacao`, `/admin/verificacao/ativar`, `/admin/verificacao/recuperar`
+- **Loja:** `/parceiro`, `/parceiro/balcao`, `/parceiro/balcao/foto/[token]`, `/parceiro/balcao/parcerias`, `/parceiro/balcao/registros`, `/parceiro/conta`, `/parceiro/enderecos`, `/parceiro/equipe`, `/parceiro/estatisticas`, `/parceiro/estatisticas/relatorio`, `/parceiro/historico`, `/parceiro/historico/exportar`, `/parceiro/notificacoes`, `/parceiro/ofertas`, `/parceiro/ofertas/[id]`, `/parceiro/ofertas/nova`, `/parceiro/perfil`
+- **Rede:** `/rede`, `/rede/conta`, `/rede/notificacoes`, `/rede/relatorio`, `/rede/unidades/[id]`
+- **Membro:** `/carteirinha`, `/carteirinha/beneficios`, `/carteirinha/beneficios/[id]`, `/carteirinha/conta`, `/carteirinha/dados`, `/carteirinha/dependentes`, `/carteirinha/foto`, `/carteirinha/historico`, `/carteirinha/notificacoes`
+- **Balcão por link:** `/balcao/[codigo]`, `/balcao/[codigo]/foto/[token]`, `/balcao/[codigo]/parcerias`, `/balcao/[codigo]/registros`. Este link já está salvo nos aparelhos das lojas.
+- **Site de apresentação:** `/site`, `/site/[...rest]`, `/site/alunos`, `/site/contato`, `/site/escolas`, `/site/lojas`, `/site/seguranca`. No endereço do site eles aparecem sem `/site`; `/escolas` continua sendo a página para escolas.
+- **Entrada e páginas comuns:** `/`, `/aceite`, `/acesso-negado`, `/ativar`, `/ativar/concluir`, `/auth/confirm`, `/avisos`, `/conta/senha`, `/convite`, `/convite/pendente`, `/design-system`, `/escolher-perfil`, `/esqueci-senha`, `/favicon.ico`, `/link-expirado`, `/login`, `/manutencao`, `/muitas-tentativas`, `/redefinir-senha`, `/sentry-tunnel`, `/termos`, `/termos/proxima`, `/verificacao`, `/verificacao/ativar`, `/verificacao/recuperar`
+- **Internos, que ninguém digita:** `/api/brand-icon/[slot]/[size]`, `/api/cron/[job]`, `/api/error-report`, `/api/fotos/[photoId]`, `/api/health`, `/api/logos/[schoolId]/[file]`, `/api/push/signal`, `/api/site-assets/[file]`
+
+### Páginas que mudam junto (aprovado em 16/12)
+
+**Membros, em `/instituicao/membros`**
+
+- **Escola:** alunos, funcionários e dependentes aprovados numa lista só, com o filtro Tipo.
+- **Empresa:** a mesma página, chamada "Colaboradores", com o filtro Tipo em Colaboradores e Dependentes.
+- **Estatísticas separadas por tipo:** Alunos, Funcionários e Dependentes, cada um com ativos, total e com acesso ativo.
+- **Limite do plano:** um cartão à parte, que diz "Dependentes não contam no limite". É a regra de hoje (D144): só alunos e funcionários ativos contam.
+- **Dependentes na lista:** a linha mostra de quem a pessoa é dependente e abre a ficha em `/instituicao/dependentes/[id]`. Não há cadastro nem planilha de dependentes, porque quem pede é o titular. Pedidos ainda não aprovados ficam só na Moderação.
+- **Cadastrar e importar:** na escola, a pessoa escolhe antes aluno ou funcionário, porque os campos e a planilha são diferentes.
+
+**Moderação, em `/instituicao/moderacao`**
+
+- É a página principal das análises: mostra quantos pedidos esperam em cada fila e leva a cada uma.
+- As filas continuam em páginas próprias: `/instituicao/fotos`, `/instituicao/solicitacoes` (correção de dados e pedido de responsável) e `/instituicao/dependentes` (pedidos, aprovados, vagas e histórico).
+- As quatro páginas têm as mesmas abas no topo, com os números, para passar de uma fila a outra.
+- No menu fica uma entrada, "Moderação", com o total esperando. Ofertas das lojas continua separada, porque é sobre lojas.
+
+### Como foi feito
+
+- **Os links antigos continuam funcionando:** cada um leva ao novo, com filtros e abas. Isso cobre favoritos, e-mails enviados e avisos já gravados no banco.
+- O redirecionamento começa como temporário e só vira definitivo depois da sua validação, porque o navegador guarda o definitivo e fica difícil voltar atrás.
+- A busca por CPF guarda um dado temporário preso ao endereço `/escola`; ele muda junto, senão essa busca pararia de funcionar.
+- Tudo está num PR só: separar criaria endereços provisórios para alunos e funcionários.
+- Uma migration troca os links que o banco escreve nos avisos novos de parceria.
+- No menu do admin, "Página do site" e "Ícones do site e do app" viram uma entrada só, "Site e marca". Documentos e Retenção continuam em "Segurança e conformidade".
+- Avisos e Notificações continuam separados na instituição: em Avisos ela escreve, em Notificações ela recebe. O super admin não tem caixa de entrada, então lá fica só Notificações.
+
+---
 
 ## D137 — Alertas verificados, primeiros passos, Termos do cadastro
 
 - [ ] `/admin/seguranca` → um evento → "Marcar como verificado" com motivo (10 a 300) → sai dos contadores de `/admin`
 >> Preciso que você gere um erro para eu poder testar isso.
+> ↳ **Assistente:** dá para gerar pela tela, sem mexer no banco. (1) Para o contador de críticos: entre como dono da loja e ative a verificação em duas etapas (o mesmo teste da D154); isso registra um evento crítico. (2) Entre como super admin: `/admin` mostra o alerta em "Pede atenção". (3) Abra o evento em Segurança → "Marcar como verificado" → escreva um motivo de 10 letras ou mais: o contador diminui. Para um evento comum, use "Enviar ao suporte" em qualquer mensagem de erro que mostre "Mais informações".
 - [X] Escola e loja com todos os passos feitos → o cartão "Primeiros passos" some
 >> Primeiros passos sumiram, mas agora a página de Painel fica sem informações, basicamente uma tela morta; vamos trazer algumas informações resumos para esta tela, assim as principais informações que o Dono da Loja precisa fica de fácil visualização e acesso; e uma forma dele também ir visualizar os dados completos nas páginas correspondentes.
 > ↳ **Assistente:** resumo na tela de Painel da loja e da escola feito, commits b5bbe10 e 2d8a578; falta o dono testar.
@@ -190,7 +308,7 @@ Levantado em `src/app/(areas)/**/page.tsx`. A coluna 'Sugestão' é só proposta
 >> Colocar a 'Linhas que não serão importadas' como principal da tela;
 >> Quando estiver na etapa 2, de prévia, troque nome para "Revisão", e nesta tela, não mostrar o card de importação de documento, ele deve ficar apenas na etapa 1 'Arquivo'; acrescentar botão voltar.
 >> Também ajustar a tela da etapa 3, 'Importação', para condizer com informações que fazem sentido para esta etapa do processo
-> ↳ **Assistente:** importação com seções recolhíveis (Ajustes automáticos, Linhas que não serão importadas), etapas Arquivo, Revisão e Importação e botão Voltar, commit 3709648; falta o dono testar. Não conferi: paginação acima de 25 itens e 'Linhas que não serão importadas' como seção principal.
+> ↳ **Assistente:** importação com seções recolhíveis (Ajustes automáticos, Linhas que não serão importadas), etapas Arquivo, Revisão e Importação e botão Voltar, commit 3709648; falta o dono testar. Conferi no código em 16/12: as listas mostram 25 linhas por vez, com "Anterior" e "Próxima".
 
 ## D139 — Balcão por link da loja + código pessoal
 
@@ -210,7 +328,7 @@ Levantado em `src/app/(areas)/**/page.tsx`. A coluna 'Sugestão' é só proposta
 - [X] Gerar o código de novo → o aparelho daquele atendente sai
 - [X] Loja pausada → o link não abre o balcão
 >> Link realmente fica inválido, não da para acessar. Só que a mensagem de aviso de erro que esta muito genérica e não informa que a loja esta Pausada. E não pode oferecer descontos ao clientes; Acrescentar também um texto de como pode informar ao cliente o problema que aconteceu. Deixar em tom leve, e de fácil entendimento para que não passe constrangimento no atendimento. Sugerir até mesmo ainda ofertar o desconto, mas que o cliente deve confirmar no aplicativo se a parceria ainda esta valendo, e que se não, no próximo atendimento não terá esse desconto (melhore meu texto acima). O atendimento precisa saber com clareza os 'próximos passos' dele
-> ↳ **Assistente:** tela própria de loja pausada com o que dizer ao cliente: D159; não conferi o texto sobre manter ou não o desconto; falta o dono testar.
+> ↳ **Assistente:** tela própria de loja pausada com o que dizer ao cliente: D159; conferi o texto em 16/12: diz o que falar ao cliente e que dar ou não o desconto hoje é decisão da loja, sem registro no izcool pass; falta o dono testar.
 >> Reativação da loja já aceita os códigos novamente!
 ```mermaid
 flowchart TD
@@ -233,6 +351,8 @@ Proposta do dono já implementada pela D159: um único código de ativação por
 
 ## D140 — Aluno em duas escolas
 
+> **Como testar:** use um CPF com carteirinha ativa e foto aprovada em duas escolas, e uma loja com parceria ativa nas duas. O login `seed-multi` tem mais de um perfil; se ele não tiver duas carteirinhas, cadastre o mesmo CPF como aluno na segunda escola.
+
 Use um CPF com carteirinha em duas escolas.
 
 - [ ] App → Benefícios mostra as ofertas das duas escolas, cada uma com o nome da escola
@@ -253,7 +373,7 @@ Use um CPF com carteirinha em duas escolas.
 - [X] Escola → pausar uma parceria e depois reativar
 >> Funcionou, mas a Loja não recebe uma informação da pausa; motivos, ou mesmo texto na página de painel ao entrar no login, o sistema só volta a mostrar o card de primeiros passos, que quando clico para aceitar convite, mostra que estamos pausados de parceria com a instituição; isso precisa de um fluxo melhor, e informações mais claras;
 > ↳ **Assistente:** aviso de pausa ou fim com motivo e faixa no painel da loja: D142, commits 1c39b01 e 2d8a578; falta o dono testar.
-- [ ] `/admin/estatisticas` → bloco "Pausas das parcerias" conta a volta e mostra a lista das pausadas agora com "desde"
+- [ ] (coordenação pausa uma parceria, espera alguns minutos e reativa; depois abra como super admin) `/admin/estatisticas` → bloco "Pausas das parcerias" conta a volta e mostra a lista das pausadas agora com "desde"
 >> Revisar no códigos se todos os registros estão sendo capturados. Se os tipos de estatísticas que queremos estão sendo enviados para os ADMIN, e se os textos dos cards explicam com clareza realmente o que esta sendo mostrado.
 > ↳ **Assistente:** revisão das estatísticas de pausa: commit 1c39b01; falta o dono conferir os textos dos cards.
 
@@ -285,6 +405,7 @@ flowchart LR
 >> Aprovação escola funciona;
 >> Aparece na troca de perfil
 - [ ] Aprovar o adulto → chega o convite de login no e-mail dele
+  - **Como testar:** como titular, peça um dependente de 18 anos ou mais com um e-mail seu que ainda não tem conta. Como coordenação, aprove em Dependentes. O convite chega nesse e-mail, e o link nunca aparece na tela.
 - [X] Recusar exige motivo
 >> Recusar e remoção pediram motivo.
 >> A tela de aprovação de dependentes, não mostra em nenhum momento histórico da instituição; PRECISAMOS acrescentar isso! Assim a escola consegue ter um controle mais fácil de como estão acontecendo as coisas na instituição.
@@ -301,10 +422,12 @@ flowchart LR
 
 ## D145 — Caixa de notificações do membro
 
+> **Como testar:** deixe duas janelas abertas, uma como coordenação e outra (anônima) como aluno. Faça cada decisão na primeira e atualize Notificações na segunda. Para o limite, mande 3 avisos pela coordenação: o 4º deve ser recusado com explicação. Os avisos chegam de verdade a todas as contas de teste do público escolhido.
+
 - [X] `/carteirinha/notificacoes` lista os avisos com o número de não lidos no menu
 >> Problema: contas novas mostram notificações antigas envidas.
 >> Melhorar sistema com regras de negócios já usadas pela maioria dos aplicativos, e o que é usado como standard!!
-> ↳ **Assistente:** caixa de notificações passou a seguir o perfil ativo (5de7a89); não conferi o problema de contas novas verem avisos antigos; falta o dono testar.
+> ↳ **Assistente:** caixa de notificações passou a seguir o perfil ativo (5de7a89); conferi no código em 16/12: no perfil de um dependente ou filho, a pessoa só vê avisos gerais posteriores ao início do vínculo; falta o dono testar.
 - [X] "Marcar como lida" e "Marcar todas como lidas" funcionam
 >> Aparece botão abrir nas notificações, e esse botão não faz nada. Remover ele.
 > ↳ **Assistente:** botão 'Abrir' removido, commit 5de7a89; falta o dono testar.
@@ -314,6 +437,8 @@ flowchart LR
 - [ ] O 4º aviso da escola na mesma semana é recusado
 
 ## D146 — Redes (super admin)
+
+> **Como testar:** super admin → Redes. Use e-mails seus, como `voce+rede1@…`, para ver os convites chegarem. "Reenviar convite" e "Corrigir e-mail" só aparecem enquanto a pessoa não ativou a conta.
 
 - [X] `/admin/redes` lista as redes com nome, situação, unidades e administradores
 - [X] "Nova rede": nome, identificador e e-mail da primeira administradora → a rede aparece na lista
@@ -326,12 +451,16 @@ flowchart LR
 
 ## D147 — Dono da loja cancela uso
 
+> **Como testar:** abra o balcão, registre um uso e entre como dono da loja em Histórico. Para o último item, procure um uso de ontem ou antes: ele não pode ter "Cancelar".
+
 - [ ] Registre um uso no balcão e entre como dono da loja → histórico → "Cancelar" aparece nesse uso
 - [ ] O motivo é obrigatório (3 a 280 caracteres); depois de cancelar, o limite ou o estoque volta
 - [ ] Um uso com mais de 24 h não mostra "Cancelar"
 
 ## D148 — Excluir a própria conta
 Use uma conta criada só para isso, porque a exclusão não tem volta.
+
+> **Como testar:** crie um aluno com um e-mail seu, ative a conta e entre nela. Em Minha conta → "Excluir conta", peça o código (vale 15 minutos e só 3 códigos por hora) e teste primeiro um número errado. Para as duas recusas, entre como coordenação e como um aluno menor de 18 anos: nenhum deles consegue excluir.
 
 - [ ] Membro → Minha conta → "Excluir conta" explica o que sai
 - [ ] "Enviar código" → chega um e-mail com 6 números
@@ -341,6 +470,8 @@ Use uma conta criada só para isso, porque a exclusão não tem volta.
 - [ ] Carteirinha de menor de 18 → a exclusão é recusada
 
 ## D149 — 5 tipos novos de oferta
+
+> **Como testar:** dono da loja → Ofertas → Nova oferta, uma de cada tipo. Entre como coordenação → Ofertas das lojas para aprovar. Teste o uso no balcão. Em "Reconquista", o mínimo é 30 dias sem voltar: confira pelo menos que quem usou a loja hoje **não** vê a oferta. Em "Progressiva", use N = 2 e registre usos até o atendente ver o aviso de desconto maior. Publicar avisa os alunos de teste; pause as ofertas depois.
 Entre como dono da loja e crie uma oferta de cada tipo; depois aprove como escola.
 
 - [ ] **Evento**: exige início e fim, com no máximo 31 dias
@@ -350,6 +481,8 @@ Entre como dono da loja e crie uma oferta de cada tipo; depois aprove como escol
 - [ ] **Progressiva**: a cada N usos, o próximo mostra "desconto maior" para o atendente
 
 ## D150 — Push no celular
+
+> **Como testar:** use um celular de verdade. No iPhone, instale o izcool pass na tela inicial antes. Entre como aluno → Avisos → "Ativar avisos no celular" → permita. Depois publique uma oferta relâmpago pela loja (e aprove, se precisar). Para o teto, coloque 1 em Escola → Configurações e publique duas ofertas: só a primeira manda push.
 
 - [ ] Membro → Avisos → "Ativar avisos no celular" → o celular pede permissão
 - [ ] Publicar uma oferta relâmpago → chega o push no celular do membro
@@ -365,6 +498,8 @@ Entre como dono da loja e crie uma oferta de cada tipo; depois aprove como escol
 
 ## D152 — NPS depois do uso
 
+> **Como testar:** registre um uso aprovado no balcão (cortesia não conta), entre como esse aluno → Notificações e responda com uma nota de 0 a 10. Para a loja ver a nota, são precisas 5 respostas de contas diferentes; com menos, o certo é **não** aparecer.
+
 - [ ] Após um uso aprovado, o membro recebe "Você indicaria <loja>?" na caixa de avisos
 - [ ] Responder com 1 toque funciona; não dá para responder de novo
 - [ ] Um novo uso na mesma loja em menos de 30 dias não pergunta de novo
@@ -372,12 +507,16 @@ Entre como dono da loja e crie uma oferta de cada tipo; depois aprove como escol
 
 ## D153 — Relatório mensal em PDF
 
-- [ ] `/escola/estatisticas` → "Baixar relatório do mês" → o PDF abre sem nome nem CPF
+> **Como testar:** entre como coordenação e depois como dono da loja → Estatísticas. Baixe o mês atual e um anterior, abra o PDF no celular e no computador e procure nomes e CPFs: não pode ter nenhum.
+
+- [ ] `/instituicao/estatisticas` → "Baixar relatório do mês" → o PDF abre sem nome nem CPF
 - [ ] `/parceiro/estatisticas` → mesmo botão → o PDF abre
 - [ ] É possível escolher os meses anteriores
 - [ ] O aviso do dia 1 vem do cron `monthly-report`: confira em 01/01 (caixa + e-mail)
 
 ## D154 — Verificação em duas etapas opcional
+
+> **Como testar:** comece pelo dono da loja (serve também para o alerta da D137). Guarde os 10 códigos de recuperação. Para desligar depois, me peça: não há botão para isso.
 
 - [ ] Coordenação → Minha conta → "Verificação em duas etapas" → "Ver como funciona e ativar" mostra o guia
 - [X] Leitura do QR code no Google/Microsoft Authenticator → primeiro código → 10 códigos de recuperação
@@ -388,7 +527,9 @@ Entre como dono da loja e crie uma oferta de cada tipo; depois aprove como escol
 
 ## D155 — Central de avisos do super admin
 
-- [X] `/admin/avisos` → escolher o público (todos, escola, rede, loja, papel, uma conta) → mostra quantas contas e aparelhos antes de enviar
+> **Como testar:** entre como coordenação, rede e dono da loja para ver o sino. Para pausar um tipo, use um celular com avisos ativados: super admin → Avisos → pause "Comunicados" → mande um Comunicado (chega só na caixa) e um Sistema (chega no celular). Religue no fim.
+
+- [X] `/admin/notificacoes` → escolher o público (todos, escola, rede, loja, papel, uma conta) → mostra quantas contas e aparelhos antes de enviar
 - [X] Aviso **Sistema** → chega push mesmo acima do teto
 - [X] Aviso **Comunicado** → respeita o teto e a preferência da pessoa
 - [ ] Coordenação, rede e dono de loja têm o sino e a página "Avisos" na própria área
@@ -398,6 +539,8 @@ Entre como dono da loja e crie uma oferta de cada tipo; depois aprove como escol
 - [ ] Os números do envio aparecem (contas, entregues, falhas, clicados)
 
 ## D156 — Balcão offline
+
+> **Como testar:** use um celular como balcão. Ligue o modo offline na loja **antes** de abrir o turno, espere a lista baixar e coloque em modo avião. Use o código da carteirinha, não o CPF. Para a pendente recusada, suspenda a carteirinha **antes** de registrar o uso no aparelho sem internet. No fim, reative a carteirinha e desligue o modo offline.
 
 - [ ] `/admin/parceiros/[id]` → ligar o modo offline da loja
 - [ ] Abrir o link do balcão → abrir o turno com internet (a lista é baixada)
@@ -430,7 +573,7 @@ sequenceDiagram
 - [X] Navegar pela área da pessoa funciona; **qualquer ação de salvar é recusada**
 - [X] Depois de 30 min a sessão termina sozinha; "Encerrar" termina na hora
 - [X] Outro super admin, conta suspensa ou convidada → a opção não existe
-- [X] `/admin/auditoria` mostra o início com o motivo, as páginas vistas e o fim
+- [X] `/admin/seguranca/auditoria` mostra o início com o motivo, as páginas vistas e o fim
 
 ```mermaid
 sequenceDiagram
@@ -444,13 +587,56 @@ sequenceDiagram
   A->>P: tenta salvar algo
   P-->>A: recusado (guard e transação só leitura); vira evento de segurança
   A->>S: Encerrar (ou passam 30 min)
-  S-->>A: sessão termina; fim registrado em /admin/auditoria
+  S-->>A: sessão termina; fim registrado em /admin/seguranca/auditoria
 ```
+
+---
+
+## D171 — Links novos, Membros e Moderação
+
+Nos passos abaixo, use o preview do PR. Se um link antigo não abrir a página certa, anote o link.
+
+- [ ] **Links antigos:** como coordenação, abra `/escola`, `/escola/alunos`, `/escola/moderacao` e `/escola/config`. Cada um abre a página nova, e o endereço na barra muda para `/instituicao/…`.
+- [ ] **Links antigos do admin:** abra `/admin/escolas`, `/admin/avisos`, `/admin/planos`, `/admin/retencao` e `/admin/marca`. Abrem em `/admin/instituicoes`, `/admin/notificacoes`, `/admin/financeiro/planos`, `/admin/seguranca/retencao` e a aba Ícones de `/admin/site`.
+- [ ] **Link antigo da loja:** `/parceiro/escolas` abre `/parceiro/instituicoes`. O link do balcão (`/balcao/<código>`) continua o mesmo.
+- [ ] **Membros, escola:** a lista mostra alunos, funcionários e dependentes juntos. No topo, cada tipo tem os seus números, e o limite do plano diz que dependentes não contam.
+- [ ] **Membros, filtro:** em Tipo, escolha Dependentes. Cada linha diz de quem a pessoa é dependente, e o nome abre a página do dependente.
+- [ ] **Membros, cadastrar e importar:** com Tipo em "Todos", os dois botões perguntam antes se é aluno ou funcionário. Com o filtro em Alunos, vão direto.
+- [ ] **Membros, CPF:** busque por um CPF completo. A pessoa aparece, e o CPF não fica no endereço.
+- [ ] **Colaboradores, empresa:** entre como RH de uma empresa. A página se chama "Colaboradores", e o filtro Tipo tem Colaboradores e Dependentes.
+- [ ] **Moderação:** com uma foto e um pedido de dependente esperando, o menu mostra a soma em Moderação. A página mostra cada fila, e as abas levam a Fotos, Solicitações e Dependentes.
+- [ ] **Modo suporte:** como super admin, use "Ver como esta pessoa" numa coordenação. As páginas `/instituicao/…` abrem, e nada pode ser salvo.
+
+## Reteste das correções que você pediu
+
+Estes pontos saíram das suas notas `>>`. O item original já está marcado, mas a correção veio depois: confira só a correção.
+
+- [ ] **Painel da loja e da escola (D137):** com os primeiros passos concluídos, o Painel mostra um resumo com links para as páginas completas.
+- [ ] **Cadastro de aluno (D138):** digite um CPF errado e salve. Nada do que foi digitado some, e há um botão "Cancelar" que volta para Alunos.
+- [ ] **Importação (D138):** envie uma planilha com uma linha errada. As etapas são Arquivo, Revisão e Importação; o cartão de envio só aparece na primeira; "Voltar" funciona; as listas abrem e fecham, com 25 linhas por vez.
+- [ ] **Código único da loja (D159):** em Atendentes, gere o código da loja e abra o link do balcão numa janela anônima. Um código libera o aparelho, e cada atendente entra só com o PIN.
+- [ ] **PIN errado (D159, D162):** erre o PIN. A tela diz quantas tentativas restam e, depois de 5 erros seguidos, manda falar com o responsável da loja, nunca com a escola. Não passe de 20 erros em 15 minutos, ou o aparelho fica bloqueado por um tempo.
+- [ ] **Loja pausada (D159):** pause a loja como super admin e abra o link do balcão. A tela diz que a loja está pausada, o que falar ao cliente e os próximos passos. Reative depois.
+- [ ] **Parceria pausada (D142):** como coordenação, pause uma parceria com motivo. No Painel da loja aparecem uma faixa e um aviso com esse motivo. Reative depois.
+- [ ] **Dependentes, histórico (D160):** coordenação → Dependentes → aba Histórico mostra pedidos, aprovações, recusas e remoções.
+- [ ] **Dependentes, remoção (D160):** remova um dependente como coordenação. O titular recebe um aviso com o motivo e "a coordenação", sem o nome da pessoa.
+- [ ] **Dependentes, CPF repetido (D160, D162):** peça um dependente com um CPF já usado. O erro aparece no campo, explica o que conferir, e nada é apagado.
+- [ ] **Dependentes, liberar vaga (D160):** a opção começa desligada. Ligue como coordenação ou super admin: o titular só pode pedir 30 dias depois da remoção, então hoje confira que a opção liga e que a tela explica o prazo.
+- [ ] **Notificações (D145):** não há mais o botão "Abrir" que não fazia nada, e o perfil de um dependente novo não mostra avisos gerais antigos.
+
+## Novidades de 15 e 16/12 sem item próprio
+
+- [ ] **D163, encerramentos:** como secretaria, envie um pedido em Minha conta e depois use "Retirar o pedido". Com outra conta, envie um pedido; como super admin, abra Encerramentos, mude a situação, escreva uma nota e cancele com motivo: a pessoa recebe o motivo por e-mail.
+- [ ] **D163, concluir:** use **só uma conta criada para o teste**, porque concluir remove o acesso de verdade. Com a única pessoa responsável por uma loja, aparece "Ainda não dá para concluir".
+- [ ] **D165, segundo responsável:** super admin → Instituições → uma instituição → "Adicionar coordenação", com um e-mail seu. Depois, Parceiros → uma loja → "Adicionar responsável". O convite chega; repetir o mesmo e-mail mostra o erro no campo.
+- [ ] **D165, loja bloqueada:** uma loja bloqueada sem nenhum responsável com conta ativa não pode voltar a ficar ativa.
+- [ ] **D167, formulário de oferta:** dono da loja → Ofertas → Nova oferta. Marque, por exemplo, Alunos e Dependentes de alunos, escolha as datas no calendário e salve. Ao editar, tudo continua marcado. Sem nenhum grupo, aparece "Escolha ao menos um grupo.". No balcão, quem está fora dos grupos não consegue usar a oferta. Publicar avisa os alunos de teste.
+- [ ] **PR #75, recarregar sozinha:** esse erro é raro e difícil de provocar. Basta confirmar que as telas abrem normalmente, sem recarregar sozinhas.
 
 ---
 
 ## Antes de enviar à produção (assistente prepara, dono executa)
 
-- [ ] Migrations de `20261128000100` (D139) a `20261207000100` (D157) aplicadas na produção (PILOTO §7)
+- [ ] As 37 migrations de `20261128000100` (D139) a `20261216000100` (D171), na ordem dos nomes, aplicadas na produção **antes** do código (PILOTO §7)
 - [ ] Chaves novas na Vercel de produção: `VAPID_*` (D150) e `RESEND_API_KEY` (D148)
 - [ ] Dados criados só para estes testes apagados no banco de teste (skill `test-data`)

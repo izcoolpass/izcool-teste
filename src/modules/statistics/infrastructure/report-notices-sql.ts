@@ -25,7 +25,7 @@ export async function queueNoticesSql(tx: SqlExecutor, { month, label, title, bo
       returning account_id, area
     ), notified as (
       insert into app.notifications (account_id, kind, title, body, deep_link)
-      select f.account_id, 'monthly_report', ${title}::text, ${body}::text, case f.area when 'escola' then '/escola/estatisticas' else '/parceiro/estatisticas' end
+      select f.account_id, 'monthly_report', ${title}::text, ${body}::text, case f.area when 'escola' then '/instituicao/estatisticas' else '/parceiro/estatisticas' end
         from fresh f
       returning id
     ), mailed as (

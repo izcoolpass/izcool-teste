@@ -36,5 +36,5 @@ pouco; **histórico** = registro congelado, só para consulta.
 ## Fora do Git
 
 - `docs/juridico/`: rascunhos locais dos textos legais. Os textos que valem são os publicados no editor
-  `/admin/documentos`, versionados no banco.
+  `/admin/seguranca/documentos`, versionados no banco.
 - `login.txt`, `.env.local` e `.env.example`: ficam só na máquina do dono.

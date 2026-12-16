@@ -11,7 +11,7 @@ describe("schoolOnboarding", () => {
   it("lists the five steps in the order they unblock each other, all open for a new school", () => {
     const o = schoolOnboarding(nothing, coordinator);
     expect(o.steps.map((s) => s.id)).toEqual(["identity", "members", "activation", "partner", "photo"]);
-    expect(o.steps.map((s) => s.href)).toEqual(["/escola/config", "/escola/alunos", "/escola/codigos", "/escola/parceiros", "/escola/moderacao"]);
+    expect(o.steps.map((s) => s.href)).toEqual(["/instituicao/configuracoes", "/instituicao/membros", "/instituicao/codigos", "/instituicao/parceiros", "/instituicao/fotos"]);
     expect(o.doneCount).toBe(0);
     expect(o.complete).toBe(false);
     expect(o.next?.id).toBe("identity");
@@ -36,8 +36,8 @@ describe("schoolOnboarding", () => {
   });
 
   it("points the coordination at the first open step, whichever it is", () => {
-    expect(schoolOnboarding({ ...done, activated: 0, approvedPhoto: false }, coordinator).next).toMatchObject({ id: "activation", href: "/escola/codigos" });
-    expect(schoolOnboarding({ ...done, activePartners: 0 }, coordinator).next).toMatchObject({ id: "partner", href: "/escola/parceiros" });
+    expect(schoolOnboarding({ ...done, activated: 0, approvedPhoto: false }, coordinator).next).toMatchObject({ id: "activation", href: "/instituicao/codigos" });
+    expect(schoolOnboarding({ ...done, activePartners: 0 }, coordinator).next).toMatchObject({ id: "partner", href: "/instituicao/parceiros" });
   });
 
   it("skips what only the coordination can do when the office looks", () => {
@@ -70,6 +70,6 @@ describe("schoolOnboarding", () => {
     expect(text).toContain("empresa");
     expect(text).toContain("colaboradores");
     expect(text).toContain("Peça ao RH:");
-    expect(text).not.toMatch(/escola|aluno|coordenação/);
+    expect(text).not.toMatch(/instituicao|aluno|coordenação/);
   });
 });

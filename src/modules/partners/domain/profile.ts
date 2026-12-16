@@ -95,5 +95,5 @@ export const PARTNER_LOGO_OUTPUT = 256;
 export const PARTNER_LOGO_MIN_SOURCE = 64;
 
 export const partnerLogoPath = (partnerId: string, fileId: string) => `${partnerId}/${fileId}.webp`;
-export const partnerLogoUrl = (path: string) => `/api/lojas/${path}`;
+export const partnerLogoUrl = (path: string) => `/api/parceiros/${path}`;
 export const partnerLogoFileInput = z.object({ partnerId: z.uuid(), file: z.string().regex(/^[0-9a-f-]{36}\.webp$/) });

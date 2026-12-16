@@ -17,8 +17,8 @@ async function signIn(page: Page, email: string, password: string, next?: string
 }
 
 test("protected areas redirect anonymous visitors to login with `next`", async ({ page }) => {
-  await page.goto("/escola");
-  await expect(page).toHaveURL(/\/login\?next=%2Fescola/);
+  await page.goto("/instituicao");
+  await expect(page).toHaveURL(/\/login\?next=%2Finstituicao/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Boas-vindas ao Izcool pass");
 });
 
@@ -40,7 +40,7 @@ test("auth cookies are HttpOnly and the session reaches the student's card", asy
     expect(c.sameSite).toBe("Lax");
   }
 
-  await page.goto("/escola");
+  await page.goto("/instituicao");
   await expect(page).toHaveURL(/\/acesso-negado$/);
 });
 
@@ -51,7 +51,7 @@ test("an account with two profiles picks one, and the choice is enforced", async
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Como você quer entrar?");
 
   await page.getByRole("button", { name: /Secretaria/ }).click();
-  await expect(page).toHaveURL(/\/escola$/);
+  await expect(page).toHaveURL(/\/instituicao$/);
   await page.goto("/carteirinha");
   await expect(page).toHaveURL(/\/acesso-negado$/);
 

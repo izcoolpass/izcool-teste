@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatIsoDay, publishSummary, STATUS_VIEW } from "../../../src/app/(areas)/admin/documentos/_components/publish-summary";
+import { formatIsoDay, publishSummary, STATUS_VIEW } from "../../../src/app/(areas)/admin/seguranca/documentos/_components/publish-summary";
 
 describe("publish summary", () => {
   it("formats a calendar day without shifting time zones", () => {

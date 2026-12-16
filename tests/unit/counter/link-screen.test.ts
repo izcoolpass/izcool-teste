@@ -37,7 +37,7 @@ describe("refusal headings", () => {
   it("every refusal has its own title, and none points to the school", () => {
     const titles = all.map(refusalTitle);
     expect(new Set(titles).size).toBe(all.length);
-    for (const r of all) expect(`${refusalTitle(r)} ${refusalText(r).message}`).not.toMatch(/escola|coordena/i);
+    for (const r of all) expect(`${refusalTitle(r)} ${refusalText(r).message}`).not.toMatch(/instituicao|coordena/i);
   });
 
   it("locks and the pause are a wait (amber); mistakes are red", () => {
