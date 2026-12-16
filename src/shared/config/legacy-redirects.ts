@@ -4,7 +4,8 @@ const memberPages = (old: string, kind: "student" | "employee") =>
 /**
  * D171 — the addresses before `/instituicao`. Old bookmarks, e-mails already sent and links stored in
  * `app.notifications` keep working; the query string (filters, tabs) travels along. First match wins.
- * Temporary (307) until the owner validates the new map: a browser keeps a permanent one for good.
+ * Temporary (307) until production is stable on the new map (BACKLOG): a browser keeps a permanent one for good,
+ * and would send people to missing pages after a rollback.
  */
 const MOVED: ReadonlyArray<readonly [from: string, to: string]> = [
   ["/admin/escolas/:path*", "/admin/instituicoes/:path*"],
@@ -25,4 +26,9 @@ const MOVED: ReadonlyArray<readonly [from: string, to: string]> = [
   ["/api/lojas/:path*", "/api/parceiros/:path*"],
 ];
 
-export const LEGACY_REDIRECTS = MOVED.map(([source, destination]) => ({ source, destination, permanent: false }));
+const TAIL = "/:path*";
+
+/** Each section root gets its own rule first: with an empty `:path*`, Vercel answers `/instituicao/`, and the menu misses the page. */
+export const LEGACY_REDIRECTS = MOVED.flatMap(([from, to]) => (from.endsWith(TAIL) ? [[from.slice(0, -TAIL.length), to.slice(0, -TAIL.length)], [from, to]] : [[from, to]])).map(
+  ([source, destination]) => ({ source: source!, destination: destination!, permanent: false }),
+);

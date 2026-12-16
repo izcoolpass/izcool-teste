@@ -15,7 +15,7 @@ Quando tudo estiver marcado: troque a etiqueta para `validado` e siga o [OPERACA
 - `Como testar`: os passos e o que deve aparecer. Se aparecer outra coisa, escreva `>>` embaixo do item.
 - Linhas `> ↳ **Assistente:**` respondem a uma nota `>>` do dono; o texto do dono ficou intacto.
 - Os itens do dono que valem como solicitação ao assistente (bloco abaixo) foram agrupados por assunto, sem perder nenhuma linha.
-- O que não consegui conferir no código está dito na própria etiqueta. As decisões D162 a D169 já estão no `main` (PRs #67 a #75). A D170 também (PR #76). A D171 está na branch `feat/d171-links-instituicao`: teste pelo preview do PR dela.
+- O que não consegui conferir no código está dito na própria etiqueta. As decisões D162 a D169 já estão no `main` (PRs #67 a #75). A D170 (PR #76) e a D171 (PR #77) também: teste tudo no site de testes.
 
 ## Situação em 16/12/2026
 
@@ -26,7 +26,7 @@ Quando tudo estiver marcado: troque a etiqueta para `validado` e siga o [OPERACA
 
 ### Por onde começar
 
-1. Teste a D171 pelo preview do PR dela.
+1. Teste a D171 no site de testes.
 2. Teste as fotos num Samsung e num Motorola (D170).
 3. Teste o que é novo: os itens `[~]` dos pedidos gerais, "Novidades de 15 e 16/12" e "Reteste das correções".
 4. Faça as seções que faltam agrupadas por login, para não entrar e sair toda hora:
@@ -274,7 +274,7 @@ Lista gerada a partir das rotas do código e conferida por script: nenhuma rota 
 ### Como foi feito
 
 - **Os links antigos continuam funcionando:** cada um leva ao novo, com filtros e abas. Isso cobre favoritos, e-mails enviados e avisos já gravados no banco.
-- O redirecionamento começa como temporário e só vira definitivo depois da sua validação, porque o navegador guarda o definitivo e fica difícil voltar atrás.
+- O redirecionamento começa como temporário e só vira definitivo depois da sua validação e de a produção ficar estável (item importante do [BACKLOG.md](BACKLOG.md)), porque o navegador guarda o definitivo e fica difícil voltar atrás.
 - A busca por CPF guarda um dado temporário preso ao endereço `/escola`; ele muda junto, senão essa busca pararia de funcionar.
 - Tudo está num PR só: separar criaria endereços provisórios para alunos e funcionários.
 - Uma migration troca os links que o banco escreve nos avisos novos de parceria.
@@ -596,7 +596,7 @@ sequenceDiagram
 
 Nos passos abaixo, use o preview do PR. Se um link antigo não abrir a página certa, anote o link.
 
-- [ ] **Links antigos:** como coordenação, abra `/escola`, `/escola/alunos`, `/escola/moderacao` e `/escola/config`. Cada um abre a página nova, e o endereço na barra muda para `/instituicao/…`.
+- [ ] **Links antigos:** como coordenação, abra `/escola`, `/escola/alunos`, `/escola/moderacao` e `/escola/config`. Cada um abre a página nova, e o endereço na barra muda para `/instituicao/…`. Em `/escola`, o item Painel fica destacado no menu.
 - [ ] **Links antigos do admin:** abra `/admin/escolas`, `/admin/avisos`, `/admin/planos`, `/admin/retencao` e `/admin/marca`. Abrem em `/admin/instituicoes`, `/admin/notificacoes`, `/admin/financeiro/planos`, `/admin/seguranca/retencao` e a aba Ícones de `/admin/site`.
 - [ ] **Link antigo da loja:** `/parceiro/escolas` abre `/parceiro/instituicoes`. O link do balcão (`/balcao/<código>`) continua o mesmo.
 - [ ] **Membros, escola:** a lista mostra alunos, funcionários e dependentes juntos. No topo, cada tipo tem os seus números, e o limite do plano diz que dependentes não contam.
