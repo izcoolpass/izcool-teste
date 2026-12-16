@@ -65,7 +65,7 @@ export function StaffDialog({ staff, locations, action }: { staff: StaffView | n
           <FormError state={d.state} />
           <TextField name="displayName" label="Nome" defaultValue={staff?.displayName ?? ""} errors={d.err("displayName")} />
           <SelectField name="locationId" label="Endereço" defaultValue={staff?.locationId ?? NO_LOCATION} options={placeOptions(locations)} errors={d.err("locationId")} />
-          {staff ? null : <MaskedField mask="pin" name="pin" label="PIN de 4 números" description="Evite 1234 ou 1111. Só você vê isto agora; depois só dá para trocar." autoComplete="off" errors={d.err("pin")} />}
+          {staff ? null : <MaskedField mask="pin" name="pin" label="PIN de 4 números" description="Evite 1234 ou 1111. Depois, só você vê este PIN, em “Mostrar PIN”." autoComplete="off" errors={d.err("pin")} />}
           <Footer pending={d.pending} onCancel={() => d.setOpen(false)} label="Salvar" />
         </form>
       </Modal>
@@ -73,7 +73,7 @@ export function StaffDialog({ staff, locations, action }: { staff: StaffView | n
   );
 }
 
-/** A forgotten or leaked PIN is replaced, never read back: only the HMAC is stored. */
+/** Replaces a PIN that leaked, or one set before PINs could be shown again (D169). */
 export function PinDialog({ staff, action, controlled }: { staff: StaffView; action: Action; controlled: Controlled }) {
   const d = useDialog(action, "PIN trocado.", controlled);
   return (

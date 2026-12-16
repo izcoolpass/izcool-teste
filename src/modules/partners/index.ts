@@ -4,7 +4,7 @@ export { partnerLogoFile, removePartnerLogo, updatePartnerProfile, uploadPartner
 export { removeLocation, saveLocation } from "./application/locations";
 export { createCounterLink, revokeCounterDevice, rotateCounterLink } from "./application/counter-link";
 export { counterLinkUrl } from "./domain/counter-link";
-export { createStaff, resetStaffPin, setStaffStatus, updateStaff } from "./application/staff";
+export { createStaff, resetStaffPin, setStaffStatus, showStaffPin, updateStaff } from "./application/staff";
 export type { CategoryOption, CounterDeviceView, CounterLinkView, LocationView, PartnerProfileView, SchoolPartnershipView, StaffView, StorePartnershipNotice, StorePartnershipView, StoreStatusName } from "./application/read-models";
 export type { PartnershipStatusName } from "./application/ports";
 export { actionsFor, needsReason, PARTNERSHIP_REASON_MAX, PARTNERSHIP_REASON_MIN, type PartnershipAction } from "./domain/invite";

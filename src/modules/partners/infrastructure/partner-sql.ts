@@ -2,7 +2,7 @@ import { sql } from "drizzle-orm";
 import type { SqlExecutor } from "@/shared/infrastructure/db/executor";
 import type { LocationInput } from "../domain/location";
 import type { PartnerProfileInput } from "../domain/profile";
-import type { PartnershipChange, PartnershipStatusName } from "../application/ports";
+import type { PartnershipChange, PartnershipStatusName, StoredPin } from "../application/ports";
 
 /**
  * Store-side writes inside the caller's transaction, as the OWNER's own session: RLS lets only the
@@ -102,11 +102,11 @@ async function locationBelongs(tx: SqlExecutor, partnerId: string, locationId: s
   return rows.length > 0;
 }
 
-export async function createStaffSql(tx: SqlExecutor, partnerId: string, input: { displayName: string; locationId: string | null; pinDigest: string }): Promise<{ id: string } | "location_not_found"> {
+export async function createStaffSql(tx: SqlExecutor, partnerId: string, input: { displayName: string; locationId: string | null } & StoredPin): Promise<{ id: string } | "location_not_found"> {
   if (!(await locationBelongs(tx, partnerId, input.locationId))) return "location_not_found";
   const [row] = await tx.execute<{ id: string }>(sql`
-    insert into app.partner_staff (partner_id, location_id, display_name, pin_digest)
-    values (${partnerId}, ${input.locationId}, ${input.displayName}, ${input.pinDigest})
+    insert into app.partner_staff (partner_id, location_id, display_name, pin_digest, pin_ciphertext)
+    values (${partnerId}, ${input.locationId}, ${input.displayName}, ${input.pinDigest}, ${input.pinSealed})
     returning id`);
   if (!row) throw new Error("staff insert returned no row");
   await audit(tx, "partner.staff_create", "partner_staff", row.id, partnerId, null, null, { display_name: input.displayName });
@@ -123,12 +123,18 @@ export async function updateStaffSql(tx: SqlExecutor, partnerId: string, staffId
   return "ok";
 }
 
-/** The PIN digest itself never reaches the audit: only the fact that it changed. */
-export async function setStaffPinSql(tx: SqlExecutor, partnerId: string, staffId: string, pinDigest: string): Promise<"ok" | "not_found"> {
-  const updated = await tx.execute(sql`update app.partner_staff set pin_digest = ${pinDigest} where id = ${staffId} and partner_id = ${partnerId} returning id`);
+/** The PIN, its digest and its sealed copy never reach the audit: only the fact that it changed. */
+export async function setStaffPinSql(tx: SqlExecutor, partnerId: string, staffId: string, pin: StoredPin): Promise<"ok" | "not_found"> {
+  const updated = await tx.execute(sql`update app.partner_staff set pin_digest = ${pin.pinDigest}, pin_ciphertext = ${pin.pinSealed} where id = ${staffId} and partner_id = ${partnerId} returning id`);
   if (updated.length === 0) return "not_found";
   await audit(tx, "partner.staff_pin", "partner_staff", staffId, partnerId, null, null, null);
   return "ok";
+}
+
+/** D169 — `app.reveal_staff_pin` checks the owner and records the view in the same transaction. */
+export async function revealStaffPinSql(tx: SqlExecutor, partnerId: string, staffId: string): Promise<{ sealed: string | null } | "not_found"> {
+  const [row] = await tx.execute<{ pin_ciphertext: string | null }>(sql`select pin_ciphertext from app.reveal_staff_pin(${partnerId}::uuid, ${staffId}::uuid)`);
+  return row ? { sealed: row.pin_ciphertext } : "not_found";
 }
 
 export async function setStaffStatusSql(tx: SqlExecutor, partnerId: string, staffId: string, status: "active" | "suspended"): Promise<"ok" | "not_found"> {

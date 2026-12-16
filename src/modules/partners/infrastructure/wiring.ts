@@ -4,7 +4,7 @@ import { after } from "next/server";
 import { deliverOutbox, type Actor } from "@/modules/identity";
 import { rateLimiter, securityEvents } from "@/modules/security";
 import { counterAccess } from "@/shared/infrastructure/crypto/counter-access";
-import { digest } from "@/shared/infrastructure/crypto/pii";
+import { decrypt, digest, encrypt } from "@/shared/infrastructure/crypto/pii";
 import { isDemoMode, serverEnv } from "@/shared/infrastructure/env";
 import { log } from "@/shared/infrastructure/logger";
 import type { PartnerEditDeps } from "../application/edit-ports";
@@ -14,6 +14,9 @@ import { partnerAuthUsers } from "./privileged-partner-auth";
 import { partnerLogoFiles } from "./privileged-partner-files";
 import { partnerEditStore } from "./partner-edit-store";
 import { counterLinkStore, locationStore, partnerLogoProcessor, partnerProfileStore, partnershipStore, staffStore } from "./partner-store";
+
+/** Binds the sealed PIN to its column and store: moved to another store it does not open (D72). */
+const pinAad = (partnerId: string) => `partner_staff.pin:${partnerId}`;
 
 export function partnersDeps(): PartnersDeps {
   return {
@@ -30,6 +33,15 @@ export function partnersDeps(): PartnersDeps {
     outbox: { deliverSoon: () => after(() => deliverOutbox(5).catch((e: unknown) => log.error("outbox kick failed", {}, e))) },
     // HMAC(store ‖ PIN): the same PIN in two stores gives two digests, and a digest cannot be replayed elsewhere (V11).
     pinDigest: (partnerId, pin) => digest(`${partnerId}:${pin}`, serverEnv().PII_HMAC_KEY, "pin"),
+    sealPin: (partnerId, pin) => encrypt(pin, serverEnv().PII_KEYS, serverEnv().PII_ACTIVE_KID, pinAad(partnerId)),
+    openPin: (partnerId, sealed) => {
+      try {
+        return decrypt(sealed, serverEnv().PII_KEYS, pinAad(partnerId));
+      } catch (error) {
+        log.warn("attendant pin did not decrypt", { reason: error instanceof Error ? error.message : "unknown" });
+        return null;
+      }
+    },
     newLinkCode: counterAccess.linkCode,
     newId: () => randomUUID(),
     limiter: rateLimiter,

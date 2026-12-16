@@ -5,13 +5,13 @@ import { after } from "next/server";
 import { redirect } from "next/navigation";
 import { requireActor, type FormState } from "@/modules/identity";
 import {
-  changePartnershipAsPartner, createCounterLink, createStaff, LOCATION_FORM_FIELDS, partnerActor, partnersDeps, removeLocation, removePartnerLogo, resetStaffPin, revokeCounterDevice, rotateCounterLink, saveLocation, setStaffStatus, updatePartnerProfile, updateStaff, uploadPartnerLogo,
+  changePartnershipAsPartner, createCounterLink, createStaff, LOCATION_FORM_FIELDS, partnerActor, partnersDeps, removeLocation, removePartnerLogo, resetStaffPin, revokeCounterDevice, rotateCounterLink, saveLocation, setStaffStatus, showStaffPin, updatePartnerProfile, updateStaff, uploadPartnerLogo,
 } from "@/modules/partners";
 import { cancelUseAsOwner, counterActor, generateStoreCode, ownerCancelDeps, storeCodeDeps } from "@/modules/counter";
 import { deliverPendingPush } from "@/modules/notifications";
 import { createBenefit, offerOwner, offersDeps, setBenefitStatus, updateBenefit } from "@/modules/offers";
 import { formText } from "@/shared/kernel/form-data";
-import { fail } from "@/shared/kernel/result";
+import { fail, type Result } from "@/shared/kernel/result";
 
 /** Store owner actions. The store always comes from the active profile; hidden fields are only ids. */
 
@@ -70,6 +70,11 @@ export async function resetPinAction(_: FormState, data: FormData): Promise<Form
   const result = await resetStaffPin(partnersDeps(), partnerActor(await requireActor("parceiro")), fields(data, ["staffId", "pin"]));
   if (result.success) revalidatePath("/parceiro", "layout");
   return result;
+}
+
+/** D169 — the PIN travels back only in this response. */
+export async function showStaffPinAction(data: FormData): Promise<Result<{ pin: string }>> {
+  return showStaffPin(partnersDeps(), partnerActor(await requireActor("parceiro")), fields(data, ["staffId"]));
 }
 
 export async function staffStatusAction(_: FormState, data: FormData): Promise<FormState> {

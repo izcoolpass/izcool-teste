@@ -4,7 +4,7 @@ import { removeLocation, saveLocation } from "@/modules/partners/application/loc
 import { changePartnershipAsPartner, changePartnershipAsSchool, inviteStore } from "@/modules/partners/application/partnerships";
 import type { PartnersDeps, PartnershipStatusName } from "@/modules/partners/application/ports";
 import { updatePartnerProfile, uploadPartnerLogo } from "@/modules/partners/application/profile";
-import { createStaff, setStaffStatus } from "@/modules/partners/application/staff";
+import { createStaff, setStaffStatus, showStaffPin } from "@/modules/partners/application/staff";
 
 const SCHOOL = "22222222-2222-4222-8222-222222222222";
 const PARTNER = "33333333-3333-4333-8333-333333333333";
@@ -23,6 +23,7 @@ function deps(options: { lookup?: Awaited<ReturnType<PartnersDeps["invites"]["ow
     locations: { create: vi.fn(async () => ({ id: "loc" })), update: vi.fn(async () => "ok" as const), remove: vi.fn(async () => "ok" as const) },
     staff: {
       create: vi.fn(async () => ({ id: STAFF_ID })), update: vi.fn(), setPin: vi.fn(),
+      revealPin: vi.fn(async (): Promise<{ sealed: string | null } | "not_found"> => ({ sealed: `sealed:${PARTNER}:4827` })),
       setStatus: vi.fn(async (): Promise<"ok" | { conflict: Record<string, string[]> }> => "ok"),
     },
     partnerships: {
@@ -42,6 +43,8 @@ function deps(options: { lookup?: Awaited<ReturnType<PartnersDeps["invites"]["ow
     images: { logo: vi.fn() },
     outbox: { deliverSoon: vi.fn() },
     pinDigest: vi.fn((partnerId: string, pin: string) => `${partnerId}:${pin}`),
+    sealPin: vi.fn((partnerId: string, pin: string) => `sealed:${partnerId}:${pin}`),
+    openPin: vi.fn((partnerId: string, sealed: string) => (sealed.startsWith(`sealed:${partnerId}:`) ? sealed.slice(-4) : null)),
     newId: () => "55555555-5555-4555-8555-555555555555",
     limiter: { hit: vi.fn(async (_checks: readonly RateCheck[]) => ({ allowed: !options.exhausted, retryAfterSeconds: 90 })) },
     events: { record: vi.fn(async () => undefined) },
@@ -166,9 +169,22 @@ describe("store owner writes (US6.3 to US6.5)", () => {
   it("the PIN is digested with the store id before it reaches the store, and a weak one never does", async () => {
     const d = deps();
     expect(await createStaff(d, owner, { displayName: "Ana", locationId: "", pin: "4827" })).toEqual({ success: true, data: { staffId: STAFF_ID } });
-    expect(d.staff.create).toHaveBeenCalledWith(owner, expect.objectContaining({ pinDigest: `${PARTNER}:4827` }));
+    expect(d.staff.create).toHaveBeenCalledWith(owner, expect.objectContaining({ pinDigest: `${PARTNER}:4827`, pinSealed: `sealed:${PARTNER}:4827` }));
     expect(await createStaff(d, owner, { displayName: "Bia", locationId: "", pin: "1234" })).toMatchObject({ success: false, error: { code: "VALIDATION_FAILED", fields: { pin: [expect.any(String)] } } });
     expect(d.staff.create).toHaveBeenCalledTimes(1);
+  });
+
+  it("D169: only the store's owner sees a PIN; one without a sealed copy asks to be changed once", async () => {
+    const d = deps();
+    expect(await showStaffPin(d, nobody, { staffId: STAFF_ID })).toMatchObject({ success: false, error: { code: "FORBIDDEN" } });
+    expect(d.staff.revealPin).not.toHaveBeenCalled();
+    expect(await showStaffPin(d, owner, { staffId: STAFF_ID })).toEqual({ success: true, data: { pin: "4827" } });
+    d.staff.revealPin.mockResolvedValueOnce({ sealed: null });
+    expect(await showStaffPin(d, owner, { staffId: STAFF_ID })).toMatchObject({ success: false, error: { code: "PRECONDITION_FAILED", message: expect.stringContaining("Trocar PIN") } });
+    d.staff.revealPin.mockResolvedValueOnce({ sealed: "sealed:other-store:4827" });
+    expect(await showStaffPin(d, owner, { staffId: STAFF_ID })).toMatchObject({ success: false, error: { code: "PRECONDITION_FAILED" } });
+    d.staff.revealPin.mockResolvedValueOnce("not_found");
+    expect(await showStaffPin(d, owner, { staffId: STAFF_ID })).toMatchObject({ success: false, error: { code: "NOT_FOUND" } });
   });
 
   it("reactivating over another active PIN explains how to fix it", async () => {
