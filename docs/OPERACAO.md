@@ -191,6 +191,11 @@ pasta por bucket (`member-photos`, `school-logos`, `partner-logos`).
 7. **Se o fluxo abrir uma issue** "Publicação com problema: <código>": abra o site de produção você
    mesmo. Se está quebrado, faça o rollback da seção 5 **antes** de investigar. Se está normal (às vezes
    a Vercel ainda estava terminando), feche a issue dizendo isso.
+8. **Lembrete, só no envio que leva a D173: criar o monitor do UptimeRobot para `/api/health/jobs`.** Crie só
+   **depois** do envio; antes, ele dá alarme falso. Primeiro abra `https://app.izcool.com.br/api/health/jobs`:
+   se aparecer `ok`, crie o monitor ([LOGS.md](LOGS.md), "Configurar uma vez", passo 1). Se disser que uma tarefa está
+   atrasada, espere as tarefas do dia rodarem (a última é às 9h de Brasília) e abra de novo. O assistente repete
+   este lembrete no resumo do envio. Depois de criar, apague este passo.
 
 ## 5. Voltar uma versão (rollback)
 

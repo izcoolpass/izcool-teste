@@ -125,6 +125,9 @@ códigos para o suporte) em formulários e telas de erro; cadeia de auditoria ex
    `20261216000200` (D173), na ordem dos nomes. Chaves novas na Vercel de produção: `VAPID_*` (D150) e
    `RESEND_API_KEY` (D148). **Importante, depois do envio:** tornar definitivos os links antigos da D171, com a
    produção estável ([BACKLOG.md](BACKLOG.md)).
+   **Lembrete para o resumo do envio (o assistente repete ao dono junto do `git push producao main`):** criar o
+   monitor do UptimeRobot para `/api/health/jobs` só **depois** do envio; antes, ele dá alarme falso
+   ([OPERACAO.md](OPERACAO.md) §4, passo 8).
 2. **Feito pelo dono:** SMTP próprio no Supabase, projeto Vercel `izcool-teste` e domínio do site.
 3. **Lembrar o dono depois:** D122, a demonstração com fotos e logos e o balcão de ponta a ponta.
 4. Dependabot: o dono fechou os PRs #29, #30 e #31 no `izcool-teste`. O Dependabot abre de novo quando sair

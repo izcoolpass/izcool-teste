@@ -15,18 +15,18 @@ Quando tudo estiver marcado: troque a etiqueta para `validado` e siga o [OPERACA
 - `Como testar`: os passos e o que deve aparecer. Se aparecer outra coisa, escreva `>>` embaixo do item.
 - Linhas `> ↳ **Assistente:**` respondem a uma nota `>>` do dono; o texto do dono ficou intacto.
 - Os itens do dono que valem como solicitação ao assistente (bloco abaixo) foram agrupados por assunto, sem perder nenhuma linha.
-- O que não consegui conferir no código está dito na própria etiqueta. As decisões D162 a D169 já estão no `main` (PRs #67 a #75). A D170 (PR #76) e a D171 (PR #77) também: teste tudo no site de testes.
+- O que não consegui conferir no código está dito na própria etiqueta. As decisões D162 a D169 já estão no `main` (PRs #67 a #75). A D170 (PR #76), a D171 (PRs #77 e #78), a D172 (PR #79) e a D173 (PR #80) também: teste tudo no site de testes.
 
 ## Situação em 16/12/2026
 
-- **Validado por você:** 65 itens. Seções completas: D138, D139, D141, D143, D151, D157. Dos seus pedidos gerais, também estão validados os toasts (D164), "Mostrar PIN" (D169), o PIN pelo teclado (D162) e a zona perigosa (D161).
-- **Falta você testar:** 101 itens, todos com o código pronto.
+- **Validado por você:** 67 itens. Seções completas: D138, D139, D141, D143, D151, D157. Dos seus pedidos gerais, também estão validados os toasts (D164), "Mostrar PIN" (D169), o PIN pelo teclado (D162) e a zona perigosa (D161).
+- **Falta você testar:** 99 itens, todos com o código pronto.
 - **Falta programar:** nada desta rodada.
 - **Nada disso está na produção.**
 
 ### Por onde começar
 
-1. Teste a D171 no site de testes.
+1. Teste a D171, a D172 e a D173 no site de testes.
 2. Teste as fotos num Samsung e num Motorola (D170).
 3. Teste o que é novo: os itens `[~]` dos pedidos gerais, "Novidades de 15 e 16/12" e "Reteste das correções".
 4. Faça as seções que faltam agrupadas por login, para não entrar e sair toda hora:
@@ -46,7 +46,7 @@ Quando tudo estiver marcado: troque a etiqueta para `validado` e siga o [OPERACA
 
 | Seção | Validado `[x]` | Feito, aguardando teste `[~]` | Falta o primeiro teste `[ ]` |
 |---|---|---|---|
-| SOLICITAÇÕES GERAIS PARA VOCÊ CLAUDE ARRUMAR NO SISTEMA | 13 | 4 | 0 |
+| SOLICITAÇÕES GERAIS PARA VOCÊ CLAUDE ARRUMAR NO SISTEMA | 15 | 2 | 0 |
 | D137 | 3 | 0 | 1 |
 | D138 | 3 | 0 | 0 |
 | D139 | 8 | 0 | 0 |
@@ -74,7 +74,7 @@ Quando tudo estiver marcado: troque a etiqueta para `validado` e siga o [OPERACA
 | Reteste das correções que você pediu | 0 | 0 | 12 |
 | Novidades de 15 e 16/12 sem item próprio | 0 | 0 | 6 |
 | Antes de enviar à produção (assistente prepara, dono executa) | 0 | 0 | 3 |
-| **Total** | **65** | **4** | **97** |
+| **Total** | **67** | **2** | **97** |
 
 ### O que só dá para testar com celular, e-mail ou produção
 
@@ -613,7 +613,7 @@ Use o site de testes. Se um link antigo não abrir a página certa, anote o link
 
 ## D172 — Número de versão e novidades
 
-Até o merge, teste no preview do PR da D172.
+Já está no `main` (PR #79): teste no site de testes.
 
 - [ ] **Minha conta:** como coordenação, loja e aluno, o fim da página mostra "Versão 2026.12.1".
 - [ ] **Super admin:** em Minha conta aparecem também "Teste" e o código do commit.
@@ -621,12 +621,12 @@ Até o merge, teste no preview do PR da D172.
 
 ## D173 — Página Sistema e registros
 
-Até o merge, teste no preview do PR da D173. As tarefas diárias só rodam no site de testes, depois do merge.
+Já está no `main` (PR #80, merge em 16/12/2026): teste no site de testes. As tarefas diárias rodam lá uma vez por dia.
 
 - [ ] **Sistema:** super admin → Sistema mostra a versão, os e-mails, os erros da semana e as 6 tarefas diárias.
 - [ ] **Um dia depois do merge:** as tarefas aparecem "Em dia", e Retenção de dados aparece "Desligada". Antes disso é normal ver "Ainda não rodou" ou "Atrasada".
 - [ ] **Código do erro (só na produção, depois do envio):** em Segurança, abra um erro novo, copie o `trace` de "Detalhes técnicos" e busque por ele em "Código do erro": o mesmo evento aparece. No site de testes não há `trace`, porque o Sentry está ligado só na produção.
-- [ ] **UptimeRobot (só na produção, depois do envio):** o passo 1 de "Configurar uma vez" em [LOGS.md](LOGS.md).
+- [ ] **UptimeRobot (só na produção, depois do envio):** crie o monitor de `/api/health/jobs`, passo 8 do [OPERACAO.md](OPERACAO.md) §4. Criado antes do envio, ele dá alarme falso.
 
 ## Reteste das correções que você pediu
 
