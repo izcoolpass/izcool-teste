@@ -86,12 +86,12 @@ test.skip(!hasRole("ADMIN"), "E2E_ADMIN_* not set");
 test("filters update the list in place, without reloading the page", async ({ page }) => {
   await page.goto("/admin/escolas");
   await page.evaluate(() => ((window as unknown as { __noReload: boolean }).__noReload = true));
-  await page.getByLabel("Buscar por nome, cidade ou identificador").fill("Demo A");
+  await page.getByLabel("Buscar", { exact: true }).fill("Demo A");
   await expect(page).toHaveURL(/\/admin\/escolas\?q=Demo\+A$/);
   await expect(page.getByText("Colégio Demo A").locator("visible=true").first()).toBeVisible();
   await expect(page.getByText("Colégio Demo B")).toHaveCount(0);
   expect(await page.evaluate(() => (window as unknown as { __noReload?: boolean }).__noReload)).toBe(true);
-  await expect(page.getByLabel("Buscar por nome, cidade ou identificador")).toBeFocused();
+  await expect(page.getByLabel("Buscar", { exact: true })).toBeFocused();
 });
 
 test("on phones the panel has a menu drawer and a bottom bar", async ({ page, isMobile }) => {
