@@ -67,6 +67,17 @@ ponto de chamada. Ligar significa escrever o adaptador e configurar a variável.
 - A coordenação da escola A nunca recebe um número da escola B, nem a loja A um da loja B.
 - Desmarcar uma métrica para a loja faz o gráfico sumir para a loja, e o servidor não envia mais o número.
 
+### Encerramento: avisar quem é a única pessoa responsável (2026-12-16)
+
+- **Por que existe:** o dono da loja pediu o encerramento e o pedido foi aceito sem nenhum aviso. Só o super admin vê que ele é a única
+  pessoa responsável e que o pedido não pode ser concluído assim (D163).
+- **O que trava:** nada.
+- **Como fazer:** em Minha conta, antes do envio, dizer que a loja, a instituição ou a rede precisa de outra pessoa responsável e como
+  pedir (D165). A pessoa ainda pode enviar, e o pedido chega ao super admin com essa informação e o contato, como já acontece hoje. A
+  regra já existe em `soleAdminOfSql` (`src/modules/support/infrastructure/closure-sql.ts`); os textos atuais falam com o super admin,
+  então a pessoa precisa de textos próprios.
+- **Como validar:** o único responsável por uma loja vê o aviso e consegue enviar; com um segundo responsável ativo, o aviso não aparece.
+
 ### ⚠️ Importante: tornar definitivos os links antigos da D171 (2026-12-16)
 
 - **Por que existe:** os endereços antigos (`/escola/…`, `/admin/escolas`…) levam aos novos com um redirecionamento temporário
