@@ -11,6 +11,8 @@ export const errorReportInput = z.object({
   path: z.string().max(300).regex(/^\/[^?#\s]*$/),
   title: z.string().trim().max(150),
   digest: z.string().regex(/^[\w@:.-]{1,64}$/).nullable(),
+  /** D172 — the version the person had open; a tab from before the last release still says the old one, or nothing. */
+  version: z.string().regex(/^[\d.]{1,20}$/).optional(),
 });
 
 export async function reportError(
@@ -22,10 +24,10 @@ export async function reportError(
   if (!parsed.success) return failFromZod(parsed.error);
   const verdict = await deps.limiter.hit([{ rule: RATE_LIMITS.errorReport, key: actor.accountId ?? actor.ip ?? "unknown" }]);
   if (!verdict.allowed) return fail("RATE_LIMITED", { retryAfterSeconds: verdict.retryAfterSeconds });
-  const { code, path, title, digest } = parsed.data;
+  const { code, path, title, digest, version } = parsed.data;
   await deps.events.record({
     kind: "user.error_report", severity: "warning", actorAccountId: actor.accountId, ip: actor.ip, userAgent: actor.userAgent,
-    path, message: `${title} (${code})`, ...(digest ? { digest } : {}),
+    path, message: `${title} (${code}${version ? `, versão ${version}` : ""})`, ...(digest ? { digest } : {}),
   });
   return ok({ sent: true });
 }

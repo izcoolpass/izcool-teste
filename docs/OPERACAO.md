@@ -162,6 +162,9 @@ pasta por bucket (`member-photos`, `school-logos`, `partner-logos`).
    celular e no computador; veja também se o CI está verde. Aprovado: troque a etiqueta para `validado` e
    faça o merge. Não aprovado ou ainda não testado: deixe o PR aberto, ele não vai para a produção. O `main`
    fica só com o que você aprovou, então ele inteiro pode ser lançado.
+   **Número da versão (D172).** Antes de um envio, o assistente abre um PR de versão: roda
+   `npm version AAAA.M.N --no-git-tag-version` (ano, mês e número do envio no mês: `2026.12.1`, `2026.12.2`) e
+   escreve no [CHANGELOG.md](../CHANGELOG.md) o que mudou. Você valida e faz o merge como nos outros PRs.
 2. **Frase-chave.** Para promover para produção você escreve na conversa, literalmente:
 
    ```text
@@ -172,8 +175,8 @@ pasta por bucket (`member-photos`, `school-logos`, `partner-logos`).
    (o script aplica só o que falta) e só depois o código vai.
 4. **Promoção.** Você digita no seu terminal `git push producao main` (o assistente prepara o resumo e
    nunca envia a esse repositório). A Vercel publica em 1 a 2 minutos.
-5. **Etiqueta (tag).** Depois que o site de produção estiver bem, marque a versão com o nome
-   `vAAAA.MM.DD-N` (ano, mês, dia e o número da versão do dia: `v2026.11.20-1`, `v2026.11.20-2`).
+5. **Etiqueta (tag).** Depois que o site de produção estiver bem, confira em Minha conta
+   (super admin) que ele mostra a versão nova e "Produção". Depois marque a versão com `v` e o número dela: `v2026.12.1`.
    No GitHub, repositório `izcool`: **Releases → Draft a new release → Choose a tag**, digite a tag e
    escolha **Create new tag**, clique em **Generate release notes** (lista os PRs incluídos) e em
    **Publish release**. A tag fica sendo o ponto de referência para voltar no tempo.

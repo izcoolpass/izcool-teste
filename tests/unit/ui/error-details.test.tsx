@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { APP_VERSION } from "@/shared/config/version";
 import { ERROR_CODES } from "@/shared/kernel/errors";
 import { fail } from "@/shared/kernel/result";
 import { Alert } from "@/shared/ui/alert";
@@ -13,6 +14,7 @@ describe("ErrorExplanation", () => {
       expect(html).toContain("O que aconteceu");
       expect(html).toContain("O que fazer");
       expect(html).toContain(`Código do erro: ${code}`);
+      expect(html).toContain(`Versão ${APP_VERSION}`);
     }
   });
 

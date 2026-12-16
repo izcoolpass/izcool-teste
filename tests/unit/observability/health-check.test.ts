@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { APP_VERSION } from "@/shared/config/version";
 import { checkHealth, shortCommit } from "@/shared/infrastructure/health/health-check";
 
 const base = { timeoutMs: 50, env: "test" };
@@ -14,7 +15,7 @@ describe("shortCommit", () => {
 describe("checkHealth", () => {
   it("answers ok with the short commit and the environment", async () => {
     const result = await checkHealth({ ...base, ping: async () => [{ "?column?": 1 }], commit: "abcdef0123456" });
-    expect(result).toEqual({ success: true, data: { status: "ok", commit: "abcdef0", env: "test" } });
+    expect(result).toEqual({ success: true, data: { status: "ok", version: APP_VERSION, commit: "abcdef0", env: "test" } });
   });
 
   it("answers UNAVAILABLE and reports the cause when the database throws", async () => {
