@@ -15,18 +15,18 @@ Quando tudo estiver marcado: troque a etiqueta para `validado` e siga o [OPERACA
 - `Como testar`: os passos e o que deve aparecer. Se aparecer outra coisa, escreva `>>` embaixo do item.
 - Linhas `> ↳ **Assistente:**` respondem a uma nota `>>` do dono; o texto do dono ficou intacto.
 - Os itens do dono que valem como solicitação ao assistente (bloco abaixo) foram agrupados por assunto, sem perder nenhuma linha.
-- O que não consegui conferir no código está dito na própria etiqueta. As decisões D162 a D169 já estão no `main` (PRs #67 a #75). A D170 (PR #76), a D171 (PRs #77 e #78), a D172 (PR #79) e a D173 (PR #80) também: teste tudo no site de testes.
+- O que não consegui conferir no código está dito na própria etiqueta. As decisões D162 a D169 já estão no `main` (PRs #67 a #75). A D170 (PR #76), a D171 (PRs #77 e #78), a D172 (PR #79), a D173 (PR #80) e a D174 (PR #82) também: teste tudo no site de testes.
 
 ## Situação em 16/12/2026
 
-- **Validado por você:** 67 itens. Seções completas: D138, D139, D141, D143, D151, D157. Dos seus pedidos gerais, também estão validados os toasts (D164), "Mostrar PIN" (D169), o PIN pelo teclado (D162) e a zona perigosa (D161).
-- **Falta você testar:** 104 itens, todos com o código pronto.
-- **Falta programar:** nada desta rodada.
+- **Validado por você:** 83 itens. Seções completas: D138, D139, D141, D143, D147, D151, D157, D172. Dos seus pedidos gerais, também estão validados os toasts (D164), "Mostrar PIN" (D169), o PIN pelo teclado (D162) e a zona perigosa (D161).
+- **Falta você testar:** 88 itens, todos com o código pronto.
+- **Falta programar:** 1 pedido seu, o aviso na tela para quem é a única pessoa responsável e pede o encerramento (nota na D148, [BACKLOG.md](BACKLOG.md)).
 - **Nada disso está na produção.**
 
 ### Por onde começar
 
-1. Teste a D171, a D172 e a D173 no site de testes.
+1. Teste a D174 e os 2 itens que faltam da D171 (Moderação e Modo suporte) no site de testes.
 2. Teste as fotos num Samsung e num Motorola (D170).
 3. Teste o que é novo: os itens `[~]` dos pedidos gerais, "Novidades de 15 e 16/12" e "Reteste das correções".
 4. Faça as seções que faltam agrupadas por login, para não entrar e sair toda hora:
@@ -34,7 +34,7 @@ Quando tudo estiver marcado: troque a etiqueta para `validado` e siga o [OPERACA
 | Login (senhas em `login.txt`) | Seções |
 |---|---|
 | Super admin (`seed-admin`) | D137, D142, D146, D155, D163, D165 |
-| Dono da loja (`seed-loja`) | D147, D149, D153, D154, D167 |
+| Dono da loja (`seed-loja`) | D149, D153, D154, D167 |
 | Coordenação (`seed-coordenacao`) | D144, D145, D149 (aprovar), D153, D155 |
 | Aluno (`seed-aluno`, `seed-multi`) | D140, D145, D150, D152 |
 | Conta criada para o teste | D148, D163 (concluir) |
@@ -57,7 +57,7 @@ Quando tudo estiver marcado: troque a etiqueta para `validado` e siga o [OPERACA
 | D144 | 9 | 0 | 1 |
 | D145 | 4 | 0 | 2 |
 | D146 | 2 | 0 | 6 |
-| D147 | 0 | 0 | 3 |
+| D147 | 3 | 0 | 0 |
 | D148 | 0 | 0 | 6 |
 | D149 | 0 | 0 | 5 |
 | D150 | 0 | 0 | 5 |
@@ -68,14 +68,14 @@ Quando tudo estiver marcado: troque a etiqueta para `validado` e siga o [OPERACA
 | D155 | 3 | 0 | 5 |
 | D156 | 0 | 0 | 7 |
 | D157 | 6 | 0 | 0 |
-| D171 | 0 | 0 | 10 |
-| D172 | 0 | 0 | 3 |
-| D173 | 0 | 0 | 4 |
+| D171 | 8 | 0 | 2 |
+| D172 | 3 | 0 | 0 |
+| D173 | 2 | 0 | 2 |
 | D174 | 0 | 0 | 5 |
 | Reteste das correções que você pediu | 0 | 0 | 12 |
 | Novidades de 15 e 16/12 sem item próprio | 0 | 0 | 6 |
 | Antes de enviar à produção (assistente prepara, dono executa) | 0 | 0 | 3 |
-| **Total** | **67** | **2** | **102** |
+| **Total** | **83** | **2** | **86** |
 
 ### O que só dá para testar com celular, e-mail ou produção
 
@@ -458,9 +458,9 @@ flowchart LR
 
 > **Como testar:** abra o balcão, registre um uso e entre como dono da loja em Histórico. Para o último item, procure um uso de ontem ou antes: ele não pode ter "Cancelar".
 
-- [ ] Registre um uso no balcão e entre como dono da loja → histórico → "Cancelar" aparece nesse uso
-- [ ] O motivo é obrigatório (3 a 280 caracteres); depois de cancelar, o limite ou o estoque volta
-- [ ] Um uso com mais de 24 h não mostra "Cancelar"
+- [x] Registre um uso no balcão e entre como dono da loja → histórico → "Cancelar" aparece nesse uso
+- [x] O motivo é obrigatório (3 a 280 caracteres); depois de cancelar, o limite ou o estoque volta
+- [x] Um uso com mais de 24 h não mostra "Cancelar"
 
 ## D148 — Excluir a própria conta
 Use uma conta criada só para isso, porque a exclusão não tem volta.
@@ -472,7 +472,10 @@ Use uma conta criada só para isso, porque a exclusão não tem volta.
 - [ ] Código errado → recusa; código certo → a conta sai e a sessão termina
 - [ ] Depois disso, o login com esse e-mail não funciona
 - [ ] Coordenação/loja (conta com papel) → a exclusão é recusada com explicação
+>> PEDI EXCLUSÃO DA CONTA DE LOJA [PARCEIRO], E O ENVIO DA SOLICITAÇÃO FOI ACEITO.! Essa informação chega apenas para o Admin do sistema. Mas a informação de que ele precisa de outra pessoa para exclusão deveria vir para o usuário também, e se mesmo assim ele solicitar o cancelamento, ai chega no Admin com essa informação, com os dados para entrar em contato por email/e no sistema, e então fazer a confirmação da solicitação de exclusão. // Na página do admin, eu consigo cancelar a solicitação e enviar o motivo. E email é enviado para o usuário sobre o motivo de cancelar a solicitação de exclusão de conta. Não confirmei se tem email confirmando a exclusão propriamente dita.
+> ↳ **Assistente:** hoje o aviso "é a única pessoa responsável" aparece só para o super admin, na página do pedido, junto com o contato. Mostrar também para a pessoa, antes de ela enviar, ainda não existe: entrou no [BACKLOG.md](BACKLOG.md). Sobre o e-mail: ao **concluir**, o sistema envia um e-mail à pessoa (D163). Para conferir, conclua o pedido de uma conta criada só para o teste.
 - [ ] Carteirinha de menor de 18 → a exclusão é recusada
+
 
 ## D149 — 5 tipos novos de oferta
 
@@ -601,37 +604,40 @@ sequenceDiagram
 
 Use o site de testes. Se um link antigo não abrir a página certa, anote o link.
 
-- [ ] **Links antigos:** como coordenação, abra `/escola`, `/escola/alunos`, `/escola/moderacao` e `/escola/config`. Cada um abre a página nova, e o endereço na barra muda para `/instituicao/…`. Em `/escola`, o item Painel fica destacado no menu.
-- [ ] **Links antigos do admin:** abra `/admin/escolas`, `/admin/avisos`, `/admin/planos`, `/admin/retencao` e `/admin/marca`. Abrem em `/admin/instituicoes`, `/admin/notificacoes`, `/admin/financeiro/planos`, `/admin/seguranca/retencao` e a aba Ícones de `/admin/site`.
-- [ ] **Link antigo da loja:** `/parceiro/escolas` abre `/parceiro/instituicoes`. O link do balcão (`/balcao/<código>`) continua o mesmo.
-- [ ] **Membros, escola:** a lista mostra alunos, funcionários e dependentes juntos. No topo, cada tipo tem os seus números, e o limite do plano diz que dependentes não contam.
-- [ ] **Membros, filtro:** em Tipo, escolha Dependentes. Cada linha diz de quem a pessoa é dependente, e o nome abre a página do dependente.
-- [ ] **Membros, cadastrar e importar:** com Tipo em "Todos", os dois botões perguntam antes se é aluno ou funcionário. Com o filtro em Alunos, vão direto.
-- [ ] **Membros, CPF:** busque por um CPF completo. A pessoa aparece, e o CPF não fica no endereço.
-- [ ] **Colaboradores, empresa:** entre como RH de uma empresa. A página se chama "Colaboradores", e o filtro Tipo tem Colaboradores e Dependentes.
+- [x] **Links antigos:** como coordenação, abra `/escola`, `/escola/alunos`, `/escola/moderacao` e `/escola/config`. Cada um abre a página nova, e o endereço na barra muda para `/instituicao/…`. Em `/escola`, o item Painel fica destacado no menu.
+- [x] **Links antigos do admin:** abra `/admin/escolas`, `/admin/avisos`, `/admin/planos`, `/admin/retencao` e `/admin/marca`. Abrem em `/admin/instituicoes`, `/admin/notificacoes`, `/admin/financeiro/planos`, `/admin/seguranca/retencao` e a aba Ícones de `/admin/site`.
+- [x] **Link antigo da loja:** `/parceiro/escolas` abre `/parceiro/instituicoes`. O link do balcão (`/balcao/<código>`) continua o mesmo.
+- [x] **Membros, escola:** a lista mostra alunos, funcionários e dependentes juntos. No topo, cada tipo tem os seus números, e o limite do plano diz que dependentes não contam.
+- [x] **Membros, filtro:** em Tipo, escolha Dependentes. Cada linha diz de quem a pessoa é dependente, e o nome abre a página do dependente.
+- [x] **Membros, cadastrar e importar:** com Tipo em "Todos", os dois botões perguntam antes se é aluno ou funcionário. Com o filtro em Alunos, vão direto.
+- [x] **Membros, CPF:** busque por um CPF completo. A pessoa aparece, e o CPF não fica no endereço.
+- [x] **Colaboradores, empresa:** entre como RH de uma empresa. A página se chama "Colaboradores", e o filtro Tipo tem Colaboradores e Dependentes.
 - [ ] **Moderação:** com uma foto e um pedido de dependente esperando, o menu mostra a soma em Moderação. A página mostra cada fila, e as abas levam a Fotos, Solicitações e Dependentes.
 - [ ] **Modo suporte:** como super admin, use "Ver como esta pessoa" numa coordenação. As páginas `/instituicao/…` abrem, e nada pode ser salvo.
+>> CHECKED OKAY
 
 ## D172 — Número de versão e novidades
 
 Já está no `main` (PR #79): teste no site de testes.
 
-- [ ] **Minha conta:** como coordenação, loja e aluno, o fim da página mostra "Versão 2026.12.1".
-- [ ] **Super admin:** em Minha conta aparecem também "Teste" e o código do commit.
-- [ ] **Novidades:** leia o [CHANGELOG.md](../CHANGELOG.md) e anote com `>>` aqui o que quiser mudar no texto.
+- [x] **Minha conta:** como coordenação, loja e aluno, o fim da página mostra "Versão 2026.12.1".
+- [x] **Super admin:** em Minha conta aparecem também "Teste" e o código do commit.
+- [x] **Novidades:** leia o [CHANGELOG.md](../CHANGELOG.md) e anote com `>>` aqui o que quiser mudar no texto.
 
 ## D173 — Página Sistema e registros
 
 Já está no `main` (PR #80, merge em 16/12/2026): teste no site de testes. As tarefas diárias rodam lá uma vez por dia.
 
-- [ ] **Sistema:** super admin → Sistema mostra a versão, os e-mails, os erros da semana e as 6 tarefas diárias.
-- [ ] **Um dia depois do merge:** as tarefas aparecem "Em dia", e Retenção de dados aparece "Desligada". Antes disso é normal ver "Ainda não rodou" ou "Atrasada".
+- [x] **Sistema:** super admin → Sistema mostra a versão, os e-mails, os erros da semana e as 6 tarefas diárias.
+- [x] **Um dia depois do merge:** as tarefas aparecem "Em dia", e Retenção de dados aparece "Desligada". Antes disso é normal ver "Ainda não rodou" ou "Atrasada".
 - [ ] **Código do erro (só na produção, depois do envio):** em Segurança, abra um erro novo, copie o `trace` de "Detalhes técnicos" e busque por ele em "Código do erro": o mesmo evento aparece. No site de testes não há `trace`, porque o Sentry está ligado só na produção.
+>> Não vi na produção ainda
 - [ ] **UptimeRobot (só na produção, depois do envio):** crie o monitor de `/api/health/jobs`, passo 8 do [OPERACAO.md](OPERACAO.md) §4. Criado antes do envio, ele dá alarme falso.
+>> Não vi na produção ainda
 
 ## D174 — Métricas e quem vê o quê
 
-Até o merge, teste no preview do PR da D174.
+Já está no `main` (PR #82, merge em 16/12/2026): teste no site de testes.
 
 - [ ] **O que é coletado:** super admin → Estatísticas → "Métricas e quem vê". Abra os grupos: cada métrica mostra o valor e desde quando existe.
 - [ ] **Quem vê:** na aba Dono da loja, desmarque uma métrica e um detalhe de outra, salve e recarregue: a escolha continua. "Voltar ao padrão" e Salvar desfaz. Em Auditoria aparece "Métricas de um perfil alteradas".
