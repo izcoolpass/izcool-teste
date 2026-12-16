@@ -5,6 +5,7 @@ import { startTransition } from "react";
 import { Alert } from "@/shared/ui/alert";
 import { Button } from "@/shared/ui/button";
 import { ErrorExplanation } from "@/shared/ui/error-details";
+import { isMissingFile, useReloadOnMissingFile } from "@/shared/ui/stale-files";
 
 export type AreaErrorProps = { error: Error & { digest?: string }; reset: () => void };
 
@@ -15,11 +16,14 @@ export type AreaErrorProps = { error: Error & { digest?: string }; reset: () => 
  */
 export function AreaError({ error, reset, where }: AreaErrorProps & { where: string }) {
   const router = useRouter();
+  useReloadOnMissingFile(error);
   const retry = () =>
-    startTransition(() => {
-      router.refresh();
-      reset();
-    });
+    isMissingFile(error)
+      ? window.location.reload()
+      : startTransition(() => {
+          router.refresh();
+          reset();
+        });
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 px-4 py-8">
       <Alert

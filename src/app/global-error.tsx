@@ -4,10 +4,12 @@ import * as Sentry from "@sentry/nextjs";
 import { useEffect } from "react";
 import { DetailsToggle } from "@/shared/ui/details-toggle";
 import { ErrorExplanation } from "@/shared/ui/error-details";
+import { isMissingFile, useReloadOnMissingFile } from "@/shared/ui/stale-files";
 import "./globals.css";
 
 /** Last-resort boundary (the root layout itself failed): plain markup, no providers. */
 export default function GlobalError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
+  useReloadOnMissingFile(error);
   useEffect(() => {
     if (!error.digest) Sentry.captureException(error);
   }, [error]);
@@ -20,7 +22,7 @@ export default function GlobalError({ error, reset }: { error: Error & { digest?
           <DetailsToggle>
             <ErrorExplanation digest={error.digest} />
           </DetailsToggle>
-          <button type="button" onClick={reset} className="h-12 rounded-control bg-brand px-6 font-semibold text-brand-foreground">
+          <button type="button" onClick={() => (isMissingFile(error) ? window.location.reload() : reset())} className="h-12 rounded-control bg-brand px-6 font-semibold text-brand-foreground">
             Tentar de novo
           </button>
         </main>
