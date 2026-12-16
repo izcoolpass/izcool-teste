@@ -1,6 +1,6 @@
 /** D173 — the daily jobs of vercel.json, in the order they run. A test keeps both lists equal. */
 export const DAILY_JOBS = [
-  { job: "maintenance", label: "Limpeza do banco", what: "Apaga registros fora do prazo e prepara o ano seguinte." },
+  { job: "maintenance", label: "Limpeza do banco", what: "Apaga registros fora do prazo, prepara o ano seguinte e soma as métricas do dia." },
   { job: "photos", label: "Fotos antigas", what: "Apaga os arquivos de fotos trocadas e de rascunhos vencidos." },
   { job: "outbox", label: "E-mails", what: "Envia convites e avisos que ficaram na fila." },
   { job: "retention", label: "Retenção de dados", what: "Apaga cadastros com o prazo vencido, quando está ligada." },

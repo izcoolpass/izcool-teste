@@ -26,103 +26,46 @@ ponto de chamada. Ligar significa escrever o adaptador e configurar a variável.
 
 ## 📋 Pedidos do dono, para depois
 
-### 📊 Métricas, gráficos e histórico (próximo PR de código, pedido do dono em 2026-12-16)
+### 📊 Métricas: gráficos e histórico (as 4 etapas depois da coleta, pedido do dono em 2026-12-16)
 
-- **Por que existe:** as Estatísticas mostram totais e comparam dois períodos, mas nenhuma tela mostra a evolução no tempo. E parte
-  dos dados nunca é gravada ou é sobrescrita: motivo da recusa no balcão com internet, ofertas abertas, buscas sem resultado, acessos
-  por dia e execuções das tarefas diárias. O que não é gravado hoje não dá para recuperar depois.
-- **O que trava:** nada no código. Pela D158, vem depois de o dono validar e enviar a D137 a D173. Antes de programar, o dono responde às
-  perguntas do fim deste item. A decisão recebe o próximo número livre em [DECISIONS.md](DECISIONS.md).
+- **Por que existe:** a D174 já coleta os totais por dia. Falta mostrar a evolução no tempo: as Estatísticas ainda só comparam dois
+  períodos, e o que cada perfil pode ver já se escolhe em **Admin → Estatísticas → Métricas e quem vê**, mas nenhuma tela de cliente usa.
+- **O que trava:** nada no código. Pela D158, vem depois de o dono validar a D174. Quanto mais dias coletados, mais úteis os gráficos.
+- **O que já existe:** a lista `src/shared/domain/metrics.ts`, as tabelas `metric_daily`, `metric_days` e `metric_visibility`, e
+  `visibleTo(perfil, linhas)` em `src/modules/statistics/domain/metric-visibility.ts`, que diz o que o perfil vê.
 
-#### A base: uma tabela e uma lista
+#### As etapas, em PRs separados (D158)
 
-1. **Uma tabela de totais por dia**, `app.metric_daily`: dia (fuso de São Paulo), métrica, alcance (plataforma, instituição, loja ou
-   oferta), detalhe (por exemplo, o motivo da recusa) e valor. Uma linha por combinação. **Nunca** guarda pessoa, conta, CPF,
-   código, IP ou texto digitado. Sem acesso pelas sessões: só o caminho privilegiado lê, com o alcance conferido no servidor.
-2. **Uma lista única no código**, `src/modules/statistics/domain/metrics.ts`. Cada métrica diz: chave, nome em português, unidade
-   (número, reais, porcentagem, tempo), tipo (soma do dia ou situação no fim do dia), detalhes permitidos, quem vê (super admin,
-   rede, instituição, loja) e o gráfico.
-3. **Duas formas de preencher:**
-   - **Calculada:** uma consulta sobre as tabelas que já existem, rodada na tarefa diária `maintenance`. Refaz os últimos 3
-     dias sem duplicar, porque um uso pode ser cancelado em até 24 h e o balcão offline sincroniza depois.
-   - **Contada na hora:** `countMetric(chave, alcance, detalhe)` soma 1 no momento do fato, para o que não fica gravado em lugar nenhum.
-     Uma falha na contagem nunca derruba a ação da pessoa.
-4. **Telas que leem a lista:** um componente de gráfico (linha ou barras, com tabela equivalente para leitor de tela e botão CSV) e uma
-   página que mostra cada métrica permitida para aquele perfil.
-
-**Para acrescentar uma métrica no futuro:** uma entrada na lista e uma consulta (ou uma chamada de `countMetric`). Sem migration,
-sem tela nova. Um teste falha se uma métrica da lista não tiver como ser preenchida, ou se uma chave gravada não estiver na lista.
-
-#### As métricas
-
-**Calculada** = os dados já existem. **Na hora** = começa a contar só depois de publicado.
-
-| Grupo | Métricas | Origem |
-|---|---|---|
-| **Uso e economia** | usos aprovados; economia; valor das compras, quando informado; desconto dado; cortesias, por motivo; usos por tipo de pessoa (aluno, funcionário, dependente), por CPF ou código, por tipo de oferta, por dia da semana e hora, por endereço da loja | Calculada (`redemptions`) |
-| **Cancelamentos** | usos cancelados e taxa; tempo até cancelar | Calculada (`redemptions`) |
-| **Pessoas que usam** | pessoas diferentes por semana e por mês; primeira vez; voltaram; pararam de usar há 60 dias; usos por pessoa | Calculada (`redemptions`) |
-| **Balcão** | consultas; não encontrados; registros offline aprovados e recusados, por motivo; atendentes e aparelhos ativos | Calculada (`redemption_attempts`, `offline_sync_receipts`, `redemptions`, `partner_staff`, `counter_devices`) |
-| **Recusas no balcão** | recusas por motivo, por loja e por oferta, com internet; turnos abertos; PIN errado; tempo entre a consulta e o registro | Na hora |
-| **Carteirinhas** | cadastradas, ativadas, encerradas; ativas no fim do dia; vencidas e vencendo em 30 dias; uso do limite do plano; tempo entre cadastro e ativação | Calculada (`members`) |
-| **Funil de ativação** | cadastrada → ativada → foto aprovada → primeiro uso → segundo uso | Calculada (`members`, `member_photos`, `redemptions`) |
-| **Fotos** | enviadas, aprovadas, recusadas, por motivo; tempo até a decisão; fila no fim do dia | Calculada (`member_photos`) |
-| **Solicitações e dependentes** | correções pedidas e decididas; dependentes pedidos, aprovados, recusados e removidos; tempo até a decisão; fila no fim do dia | Calculada (`change_requests`, `dependent_links`, `dependent_slot_requests`) |
-| **Importações** | planilhas enviadas; linhas aceitas e com erro | Calculada (`import_jobs`, `import_job_errors`) |
-| **Acesso** | contas que entraram no dia, por perfil; semanais e mensais; celular ou computador; app instalado | Na hora (`accounts.last_seen_at` guarda só o último acesso) |
-| **Ofertas** | criadas, aprovadas, recusadas; tempo até a aprovação; ativas no fim do dia; vencendo em 7 dias; sem nenhum uso em 30 dias | Calculada (`benefits`, `redemptions`) |
-| **Interesse nas ofertas** | vezes em que a oferta foi aberta; aberturas → usos; filtro de categoria usado; buscas feitas e buscas sem resultado (só a quantidade) | Na hora |
-| **Parcerias** | novas, pausadas, retomadas, encerradas; dias em pausa; parcerias sem uso em 30 dias | Calculada (`partnerships`, `partnership_status_history`, `redemptions`) |
-| **Satisfação** | NPS, respostas e taxa de resposta, com o mínimo de respostas da D152 | Calculada (`nps_responses`) |
-| **Avisos e push** | enviados, entregues, falhas, exibidos, clicados, lidos; aparelhos ativos; barrados pelo teto semanal | Calculada (`notification_sends`, `notifications`, `push_subscriptions`) |
-| **Clientes** | instituições, lojas e redes ativas, novas e perdidas; health score por dia, para ver quem está caindo | Calculada (`schools`, `partners`, `networks`) |
-| **Negócio** | previsto pelos planos; com a cobrança ligada: MRR, ARR, ARPU, churn, LTV, inadimplência e receita de pacotes | Calculada (`subscriptions`, `payments`, `plans`) |
-| **Suporte e conta** | encerramentos pedidos e concluídos, com o tempo; contas excluídas; modo suporte usado | Calculada (`account_closure_requests`, `member_erasures`, `audit_logs`, `impersonation_sessions`) |
-| **Segurança** | logins recusados, bloqueios, acessos negados, limites atingidos, eventos críticos; tempo até verificar | Na hora para a contagem por dia (`security_events` junta repetições e guarda 90 dias); tempo calculado |
-| **Sistema** | erros do servidor e erros enviados por usuários; e-mails enviados, com falha e na fila; cada tarefa diária, com resultado e duração; tempo de resposta do banco | Na hora (`job_status` guarda só a última execução; a `outbox` apaga os enviados em 30 dias) |
-
-**Fica fora:** velocidade das páginas (a Vercel e o Sentry já medem), gravação de tela, localização e qualquer número ligado a uma
-pessoa. O texto das buscas não é gravado: alguém pode digitar um nome ou um CPF.
+1. **Gráficos do super admin:** evolução em `/admin/estatisticas`, funil (cadastrada → ativada → foto aprovada → primeiro uso → segundo
+   uso), health score no tempo e histórico em `/admin/sistema`.
+2. **Gráficos dos clientes:** instituição, loja (ofertas abertas → usos, recusas por motivo) e rede, e a evolução no relatório mensal.
+   Aqui a escolha de "quem vê" passa a valer: a tela só recebe do servidor as métricas e os detalhes liberados.
+3. **Para o membro:** economia do mês, do ano e por mês, e lojas preferidas em `/carteirinha/historico`; em Benefícios, "Acaba em
+   breve", "Novas", "Mais usadas na sua instituição" e favoritas. A economia de cada um vem de `redemptions`, só para a própria pessoa,
+   e nunca vai para `metric_daily`.
+4. **Resumo semanal por e-mail** para o dono: o que subiu, o que caiu e quem está em risco.
 
 #### Cuidados
 
-- **Pessoas diferentes não se somam.** Quem usou na segunda e na terça é 1 pessoa na semana, não 2. Essas métricas são calculadas
-  para a semana e o mês inteiros, nunca pela soma dos dias. O mesmo vale para NPS, taxas e tempos: guardar as partes e calcular no fim.
-- **Grupos pequenos:** esconder um detalhe com menos de 5 pessoas, para ninguém ser reconhecido. Muitos membros são menores.
-- **Recusas:** consultar a mesma carteirinha três vezes não são três recusas. Contar uma por carteirinha, oferta e dia, sem guardar
-  qual carteirinha.
-- **Passado:** as calculadas de soma são preenchidas com o histórico existente. As de situação no fim do dia e as contadas na hora começam no
-  dia da publicação, e o gráfico diz "desde dd/mm/aaaa".
-- **Modo suporte (D157):** as visitas do super admin como outra pessoa não contam.
-- **Tarefa diária:** usar a `maintenance`. Uma tarefa nova exigiria `vercel.json`, `DAILY_JOBS` e `job_status`, e sem a linha em
-  `job_status` o monitor avisaria atraso.
-- **Gráficos:** sem biblioteca nova. O `Bars` de `own-blocks.tsx` já resolve barras; a linha é um SVG pequeno, com as cores do design system.
+- **Pessoas diferentes não se somam.** Quem usou na segunda e na terça é 1 pessoa na semana, não 2. Pessoas por semana e por mês são
+  calculadas direto de `redemptions`, que guarda o histórico. Por isso não estão em `metric_daily`.
+- **Grupos pequenos (dono, 2026-12-16):** para os clientes, esconder um detalhe com menos de 5 pessoas. Muitos membros são menores.
+- **Médias:** dividir a soma da métrica pela soma da outra (`per` na lista), nunca a média das médias.
+- **Zero ou sem coleta:** `metric_days` diz em que dias a situação do fim do dia foi coletada. O gráfico diz "desde dd/mm/aaaa".
+- **Gráficos:** sem biblioteca nova. O `Bars` de `own-blocks.tsx` já resolve barras; a linha é um SVG pequeno, com as cores do design
+  system, com tabela equivalente para leitor de tela e botão CSV.
 
-#### Entrega, em PRs separados (D158)
+#### Ainda não coletado
 
-1. **Coleta:** a tabela, a lista, `countMetric`, as consultas e o preenchimento do passado. Primeiro, porque cada semana sem
-   ele é dado perdido.
-2. **Gráficos do super admin:** evolução em `/admin/estatisticas`, funil, health score no tempo e histórico em `/admin/sistema`.
-3. **Gráficos dos clientes:** instituição, loja (ofertas abertas → usos, recusas por motivo) e rede, e a evolução no relatório mensal.
-4. **Para o membro:** economia do mês, do ano e por mês, e lojas preferidas em `/carteirinha/historico`; em Benefícios, "Acaba em
-   breve", "Novas", "Mais usadas na sua instituição" e favoritas. A economia de cada um vem de `redemptions`, só para a própria pessoa,
-   e nunca vai para `metric_daily`.
-5. **Resumo semanal por e-mail** para o dono: o que subiu, o que caiu e quem está em risco.
+- **App instalado:** o navegador não avisa o servidor; precisa de um sinal da tela.
+- **MRR, churn e inadimplência por dia:** entram junto com a cobrança (Asaas).
+- **Tempo de resposta do banco e velocidade das páginas:** a Vercel e o Sentry já medem.
 
 #### Como validar
 
-- A soma dos dias de um mês é igual ao total do mesmo mês nas Estatísticas. Cancelar um uso corrige o dia.
-- Rodar a tarefa duas vezes no mesmo dia não muda nenhum número.
+- A soma dos dias de um mês é igual ao total do mesmo mês nas Estatísticas.
 - A coordenação da escola A nunca recebe um número da escola B, nem a loja A um da loja B.
-- Nenhuma coluna ou detalhe de `metric_daily` aceita texto livre: só chaves da lista.
-- Acrescentar uma métrica de teste pede só a entrada na lista e a consulta, e ela aparece na página.
-
-#### Perguntas para o dono antes de programar
-
-1. Por quanto tempo guardar os totais por dia? Sugestão: 5 anos, porque não têm dado pessoal.
-2. A loja pode ver as recusas por motivo, como "carteirinha vencida", só em quantidade? Sugestão: sim.
-3. A instituição pode ver quantas vezes cada oferta foi aberta? Sugestão: sim; a loja vê só as dela.
-4. O mínimo de 5 pessoas para mostrar um detalhe está bom? Sugestão: sim.
+- Desmarcar uma métrica para a loja faz o gráfico sumir para a loja, e o servidor não envia mais o número.
 
 ### ⚠️ Importante: tornar definitivos os links antigos da D171 (2026-12-16)
 

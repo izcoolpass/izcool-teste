@@ -106,6 +106,7 @@ export const AUDIT_ACTION_LABEL: Readonly<Record<string, string>> = {
   "security_event.resolved": "Evento de segurança verificado",
   "plan.created": "Plano criado",
   "plan.updated": "Plano alterado",
+  "metric_visibility.updated": "Métricas de um perfil alteradas",
   "platform_prices.updated": "Valores da plataforma alterados",
   "site.content_updated": "Textos do site alterados",
   "site.image_set": "Imagem do site enviada",

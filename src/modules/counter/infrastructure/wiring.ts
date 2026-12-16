@@ -1,6 +1,7 @@
 import "server-only";
 import type { Actor } from "@/modules/identity";
 import { analytics } from "@/shared/infrastructure/analytics";
+import { metricCounter } from "@/shared/infrastructure/privileged-metrics";
 import { rateLimiter, securityEvents } from "@/modules/security";
 import { counterAccess } from "@/shared/infrastructure/crypto/counter-access";
 import type { CounterDeps, LinkDeps, OfflineDeps, OwnerActor } from "../application/ports";
@@ -28,6 +29,7 @@ export function counterDeps(): CounterDeps {
     limiter: rateLimiter,
     events: securityEvents,
     analytics: analytics(),
+    metrics: metricCounter,
   };
 }
 

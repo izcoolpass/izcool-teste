@@ -9,13 +9,14 @@ import { deviceIdOf, eventWho, originOf } from "./origin";
 import { DEFAULT_TIME_ZONE } from "@/shared/domain/time-zone";
 import { triesLeft } from "./tries-left";
 import type { Attendant, CancelOutcome, CounterActor, CounterDeps, CounterDevice, DeviceActor, LookupCard, Method, RecentUse, UseResult } from "./ports";
+import { confirmHit, lookupHits } from "./refusal-metrics";
 import { buildOfferBoard, type OfferBoard } from "./offer-board";
 
 const DEVICE_ONLY = "O balcão só abre no aparelho da loja.";
 const NO_SHIFT = "O turno acabou. Digite o PIN para continuar.";
 
 /** A card for the browser: the signed photo link only, never the photo id behind it. */
-export type LookupCardView = Omit<LookupCard, "photoId"> & { photoUrl: string | null };
+export type LookupCardView = Omit<LookupCard, "photoId" | "schoolId"> & { photoUrl: string | null };
 export type LookupView = { cards: LookupCardView[] };
 
 export const device = (actor: CounterActor): CounterDevice | null => (actor.partnerId ? { ...actor, partnerId: actor.partnerId } : null);
@@ -63,6 +64,7 @@ export async function startShift(deps: CounterDeps, actor: CounterActor, raw: { 
   }
   const now = deps.now();
   await deps.shifts.write({ origin: originOf(d), partnerId: d.partnerId, staffId: attendant.id, startedAt: now, lastAt: now });
+  deps.metrics?.count([{ metric: "balcao.turnos", partnerId: d.partnerId }]);
   return ok({ attendant: attendant.name });
 }
 
@@ -94,6 +96,7 @@ async function startDeviceShift(deps: CounterDeps, d: CounterDevice & DeviceActo
   }
   const now = deps.now();
   await deps.shifts.write({ origin: originOf(d), partnerId: d.partnerId, staffId: attendant.id, startedAt: now, lastAt: now });
+  deps.metrics?.count([{ metric: "balcao.turnos", partnerId: d.partnerId }]);
   return ok({ attendant: attendant.name });
 }
 
@@ -140,8 +143,9 @@ export async function lookupMember(deps: CounterDeps, actor: CounterActor, raw: 
       });
       return fail("RATE_LIMITED", { message: `Muitas consultas sem resultado. Aguarde ${formatWait(outcome.blocked.retryAfterSeconds)} ou chame o responsável pela loja.`, retryAfterSeconds: outcome.blocked.retryAfterSeconds });
     }
+    deps.metrics?.count(lookupHits(outcome.cards, d.partnerId));
     return ok({
-      cards: outcome.cards.map(({ photoId, ...card }) => ({ ...card, photoUrl: photoId ? deps.photoLink(photoId, d.partnerId, attendant.id) : null })),
+      cards: outcome.cards.map(({ photoId, schoolId: _schoolId, ...card }) => ({ ...card, photoUrl: photoId ? deps.photoLink(photoId, d.partnerId, attendant.id) : null })),
     });
   });
 }
@@ -187,7 +191,10 @@ export async function confirmUse(deps: CounterDeps, actor: CounterActor, raw: Re
       const field = outcome.rejected === "purchase_too_high" || outcome.rejected === "purchase_required" ? { purchase: [CONFIRM_MESSAGE[outcome.rejected]] } : undefined;
       return fail(outcome.rejected === "benefit_not_found" ? "NOT_FOUND" : "PRECONDITION_FAILED", { message: CONFIRM_MESSAGE[outcome.rejected], ...(field ? { fields: field } : {}) });
     }
-    if (!outcome.approved) return ok<UseResult>(outcome);
+    if (!outcome.approved) {
+      deps.metrics?.count([confirmHit(parsed.data.memberId, parsed.data.benefitId, d.partnerId, outcome.reason)]);
+      return ok<UseResult>(outcome);
+    }
     const { offerType, ...use } = outcome;
     if (!use.duplicate && offerType) {
       deps.analytics?.track("redemption_confirmed", { offer_type: offerType, value_mode: use.saving.mode });

@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => ({
   log: { error: vi.fn(), warn: vi.fn(), info: vi.fn() },
 }));
 
+vi.mock("@/shared/infrastructure/privileged-metrics", () => ({ metricCounter: { count: vi.fn() } }));
 vi.mock("next/server", () => ({ after: mocks.after }));
 vi.mock("@/shared/infrastructure/privileged-outbox-worker", () => ({ runOutbox: mocks.runOutbox }));
 vi.mock("@/shared/infrastructure/email/resend-sender", () => ({ deliverNotice: mocks.deliverNotice }));

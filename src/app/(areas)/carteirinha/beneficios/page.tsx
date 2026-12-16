@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { requireActor } from "@/modules/identity";
-import { catalog, CatalogList, memberCards } from "@/modules/offers";
+import { catalog, CatalogList, memberCards, searchHits } from "@/modules/offers";
 import { partnerCategories } from "@/modules/partners";
 import { clientTerms, INSTITUTION } from "@/shared/domain/client-terms";
+import { metricCounter } from "@/shared/infrastructure/privileged-metrics";
 import { PageHeader } from "@/shared/ui/navigation";
 import { wardFirstName } from "../_copy";
 
@@ -28,6 +29,8 @@ export default async function BenefitsPage({ searchParams }: PageProps<"/carteir
   const kinds = new Set(actor.profiles.flatMap((p) => (p.kind === "card" && schools.has(p.schoolId) ? [p.clientKind] : [])));
   const scope = child ? `da ${t.org} de ${child}` : schools.size > 1 ? `das suas ${kinds.size > 1 ? INSTITUTION.many : t.orgs}` : `da sua ${t.org}`;
   const [offers, categories] = await Promise.all([catalog(viewer, cards, { q: params.q, category: params.categoria }), partnerCategories(viewer)]);
+  // D174/D157: support mode is not the person searching.
+  if (!actor.impersonation) metricCounter.count(searchHits({ accountId: actor.accountId, schoolId: cards[0]!.schoolId }, { q: params.q, category: params.categoria }, offers.length, categories));
   return (
     <div className="flex flex-col gap-6">
       <PageHeader title="Benefícios" description={`Descontos das lojas parceiras ${scope}. Mostre a carteirinha no balcão para usar.`} />

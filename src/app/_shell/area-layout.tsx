@@ -1,6 +1,6 @@
 import { cookies } from "next/headers";
 import { cache, Suspense, type ReactNode } from "react";
-import { profileLabel, requireActor, type Actor } from "@/modules/identity";
+import { profileLabel, recordVisit, requireActor, type Actor } from "@/modules/identity";
 import { inboxScopeOf, unreadNotificationCount } from "@/modules/notifications";
 import { memberPendingWork, schoolPendingWork } from "@/modules/membership";
 import { platformPendingWork, storePendingWork } from "@/modules/partners";
@@ -34,6 +34,12 @@ async function ProfileRole({ area }: { area: Area }) {
 
 async function AccountFooter({ area }: { area: Area }) {
   return <AccountMenu actor={await requireActor(area)} />;
+}
+
+/** D174: one person a day. Coming back to the tab refreshes the shell, so a tab left open for days counts too. */
+async function Visit({ area }: { area: Area }) {
+  await recordVisit(await requireActor(area));
+  return null;
 }
 
 /** What waits on the active profile, per area. The network area only has its notifications. */
@@ -136,6 +142,7 @@ export async function AreaLayout({ area, wide = false, clientKind = null, childr
   const menuMark = groups === nav ? null : mark(null);
   const banner = (
     <Suspense fallback={null}>
+      <Visit area={area} />
       <ImpersonationBanner area={area} />
     </Suspense>
   );

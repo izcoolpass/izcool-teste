@@ -12,6 +12,13 @@ export { adminStatistics, ownStatistics, parseStatisticsQuery } from "./applicat
 export { monthlyReport } from "./application/report";
 export type { AdminStatistics, DependentsStatistics, HealthRow, HealthStatistics, MonthlyReport, NpsRow, OwnStatistics, OwnStatisticsActor, RankRow, ReportDeps, StatisticsActor, StatisticsDeps, StatisticsStore } from "./application/ports";
 
+// Metrics (D174)
+export { choicesOf } from "./domain/metric-visibility";
+export { metricsOverview, roleVisibility, saveRoleVisibility } from "./application/metrics";
+export { collectDailyMetrics, metricsStore } from "./infrastructure/privileged-metrics-store";
+export { MetricsTable } from "./ui/metrics-table";
+export { MetricVisibilityForm } from "./ui/metric-visibility-form";
+
 // Infrastructure
 export { ownStatisticsActor, reportDeps, sendMonthlyReportNotices, statisticsActor, statisticsDeps } from "./infrastructure/wiring";
 

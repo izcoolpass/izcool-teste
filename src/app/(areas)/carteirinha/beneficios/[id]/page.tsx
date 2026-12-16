@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { requireActor } from "@/modules/identity";
-import { catalogDetail, CatalogDetailView, memberCards } from "@/modules/offers";
+import { catalogDetail, CatalogDetailView, memberCards, openedHit } from "@/modules/offers";
+import { metricCounter } from "@/shared/infrastructure/privileged-metrics";
 import { BackLink, PageHeader } from "@/shared/ui/navigation";
 
 export const metadata: Metadata = { title: "Benefício" };
@@ -16,6 +17,8 @@ export default async function BenefitPage({ params }: PageProps<"/carteirinha/be
   if (!ID.test(id)) notFound();
   const offer = await catalogDetail({ accountId: actor.accountId }, cards, id);
   if (!offer) notFound();
+  // D174/D157: support mode is not the person opening it.
+  if (!actor.impersonation) metricCounter.count([openedHit(actor.accountId, id)]);
   return (
     <div className="flex flex-col gap-6">
       <PageHeader title={offer.partner.tradeName} description="Benefício para a sua carteirinha." back={<BackLink href="/carteirinha/beneficios">Benefícios</BackLink>} />

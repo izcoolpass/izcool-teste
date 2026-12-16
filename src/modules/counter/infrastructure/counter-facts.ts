@@ -187,7 +187,7 @@ export function lookupCardOf(card: CardRow, offers: readonly OfferRow[]): Lookup
       };
     });
   return {
-    memberId: card.id, name: card.full_name, code: card.member_code, birthDate: card.birth_date, kind: card.kind, schoolName: card.school_name, clientKind: card.client_kind, timeZone: card.time_zone,
+    memberId: card.id, schoolId: card.school_id, name: card.full_name, code: card.member_code, birthDate: card.birth_date, kind: card.kind, schoolName: card.school_name, clientKind: card.client_kind, timeZone: card.time_zone,
     validUntil: card.valid_until, photoId: card.photo_id, problems, visitNumber: card.visits + 1, lastVisitAt: card.last_visit_at,
     courtesy: card.courtesy_used ? null : courtesyReason, valueMode: card.value_mode, offers: lines,
   };
