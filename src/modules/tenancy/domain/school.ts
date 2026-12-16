@@ -72,11 +72,20 @@ export const createSchoolInput = z.object({
 });
 export type CreateSchoolInput = z.output<typeof createSchoolInput>;
 
+/** `rede` value for the institutions that belong to no network. */
+export const NO_NETWORK = "independente";
+
+/** Filters and sort of the institutions list (D168). Without a direction, "membros" starts with the largest. */
 export const listSchoolsQuery = z.object({
   q: z.string().trim().max(80).default(""),
   status: z.union([z.enum(SCHOOL_STATUSES), z.literal("")]).default(""),
   page: z.coerce.number().int().min(1).max(10_000).default(1),
-});
+  // A hand-edited or stale link falls back to the default instead of failing the page.
+  tipo: z.union([z.enum(CLIENT_KINDS), z.literal("")]).catch(""),
+  rede: z.union([z.uuid(), z.literal(NO_NETWORK), z.literal("")]).catch(""),
+  ordem: z.enum(["nome", "prefixo", "membros"]).catch("nome"),
+  sentido: z.enum(["asc", "desc"]).optional().catch(undefined),
+}).transform((q) => ({ ...q, sentido: q.sentido ?? (q.ordem === "membros" ? ("desc" as const) : ("asc" as const)) }));
 export type ListSchoolsQuery = z.output<typeof listSchoolsQuery>;
 
 export const PAGE_SIZE = 20;

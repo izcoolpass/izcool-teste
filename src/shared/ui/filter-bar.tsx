@@ -49,7 +49,8 @@ export function FilterBar({ q, status, statuses, searchLabel, searchPlaceholder,
   const pathname = usePathname();
   const [pending, startTransition] = useTransition();
   const [query, setQuery] = useState(q);
-  const [values, setValues] = useState<Record<string, string>>(() => ({ status, ...Object.fromEntries(selects.map((s) => [s.name, s.value])) }));
+  // Only what was changed in this bar: the rest follows the URL, so a sort picked on a column header is not sent back to its old value.
+  const [changed, setChanged] = useState<Record<string, string>>({});
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   function apply(text: string, selected: Record<string, string>) {
@@ -65,14 +66,14 @@ export function FilterBar({ q, status, statuses, searchLabel, searchPlaceholder,
   }
 
   function select(name: string, value: string) {
-    const next = { ...values, [name]: value };
-    setValues(next);
+    const next = { ...changed, [name]: value };
+    setChanged(next);
     apply(query, next);
   }
 
   function onSubmit(event: FormEvent) {
     event.preventDefault();
-    apply(query, values);
+    apply(query, changed);
   }
 
   return (
@@ -84,17 +85,17 @@ export function FilterBar({ q, status, statuses, searchLabel, searchPlaceholder,
         onChange={(value) => {
           setQuery(value);
           clearTimeout(timer.current);
-          timer.current = setTimeout(() => apply(value, values), TYPING_DELAY_MS);
+          timer.current = setTimeout(() => apply(value, changed), TYPING_DELAY_MS);
         }}
         placeholder={searchPlaceholder}
         leadingIcon={<Search />}
         className="min-w-56 flex-1"
       />
-      {/* Two columns on phones; in line on wider screens. */}
-      <div className="grid w-full grid-cols-2 gap-3 sm:flex sm:w-auto">
-      <SelectField name="status" label="Situação" value={values.status ?? ""} onChange={(value) => select("status", value)} options={[{ value: "", label: "Todas" }, ...statuses]} className="sm:w-44" />
+      {/* Two columns on phones; in line on wider screens, wrapping when they do not fit. */}
+      <div className="grid w-full grid-cols-2 gap-3 sm:flex sm:w-auto sm:max-w-full sm:flex-wrap">
+      <SelectField name="status" label="Situação" value={changed.status ?? status} onChange={(value) => select("status", value)} options={[{ value: "", label: "Todas" }, ...statuses]} className="sm:w-44" />
       {selects.map((s) => (
-        <SelectField key={s.name} name={s.name} label={s.label} value={values[s.name] ?? ""} onChange={(value) => select(s.name, value)} options={s.options} className={cn("sm:w-44", s.className)} />
+        <SelectField key={s.name} name={s.name} label={s.label} value={changed[s.name] ?? s.value} onChange={(value) => select(s.name, value)} options={s.options} className={cn("sm:w-44", s.className)} />
       ))}
       </div>
       <p aria-live="polite" className="flex h-11 items-center gap-1.5 text-sm text-muted-foreground">

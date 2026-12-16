@@ -15,7 +15,7 @@ export default async function StoreSchoolsPage() {
   const partnerships = await storePartnerships(viewer, actor.partnerId);
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Instituições parceiras" description="As escolas e empresas que convidaram a loja para atender os alunos e colaboradores delas." />
+      <PageHeader refresh title="Instituições parceiras" description="As escolas e empresas que convidaram a loja para atender os alunos e colaboradores delas." />
       <StorePartnershipList partnerships={partnerships} action={partnershipAction} />
     </div>
   );

@@ -52,6 +52,7 @@ export default async function PhotoQueuePage({ searchParams }: PageProps<"/escol
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
+        refresh
         title="Fotos"
         description="Confira se a foto mostra bem o rosto de quem usa a carteirinha. Quando já existe uma foto aprovada, ela aparece ao lado para comparar."
       />

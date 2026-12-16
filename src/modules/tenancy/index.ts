@@ -4,7 +4,7 @@ export { partnershipState, type PartnershipState } from "./domain/partnership-st
 export { COMPARE_METRICS, compareUnits, NETWORK_PERIODS, networkViewQuery, periodPhrase, REPORT_TIME_ZONE, type CompareMetric, type NetworkPeriod, type NetworkView } from "./domain/network-report";
 export { BRAND_PRESETS, brandContrast, VALUE_CAPTURE_MODES, type ValueCaptureMode } from "./domain/settings";
 export { schoolOnboarding, type SchoolOnboarding, type SchoolOnboardingFacts } from "./domain/school-onboarding";
-export { listSchoolsQuery, PAGE_SIZE, SCHOOL_STATUS_LABEL, SCHOOL_TRANSITIONS, slugify, suggestPrefix, UF, type SchoolStatus } from "./domain/school";
+export { listSchoolsQuery, NO_NETWORK, PAGE_SIZE, SCHOOL_STATUS_LABEL, SCHOOL_TRANSITIONS, slugify, suggestPrefix, UF, type SchoolStatus } from "./domain/school";
 
 // Use cases
 export { changeSchoolStatus, correctCoordinatorEmail, createSchool, resendCoordinatorInvite } from "./application/schools";

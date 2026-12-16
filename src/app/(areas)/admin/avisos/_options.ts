@@ -1,5 +1,5 @@
 import { PARTNERS_PAGE_SIZE, listPartners } from "@/modules/partners";
-import { PAGE_SIZE, listNetworks, listSchools } from "@/modules/tenancy";
+import { PAGE_SIZE, listNetworks, listSchools, listSchoolsQuery } from "@/modules/tenancy";
 import type { AudienceOptions } from "@/modules/notifications";
 
 const MAX_PAGES = 10; // 200 entries: the same ceiling as the audience (MAX_AUDIENCE_IDS)
@@ -16,7 +16,7 @@ async function allPages<T>(read: (page: number) => Promise<{ rows: T[]; total: n
 export async function audienceLists(accountId: string): Promise<Omit<AudienceOptions, "account">> {
   const viewer = { accountId };
   const [schools, networks, partners] = await Promise.all([
-    allPages((page) => listSchools(viewer, { q: "", status: "", page }), PAGE_SIZE),
+    allPages((page) => listSchools(viewer, listSchoolsQuery.parse({ page })), PAGE_SIZE),
     listNetworks(viewer),
     allPages((page) => listPartners(viewer, { q: "", status: "", page }), PARTNERS_PAGE_SIZE),
   ]);

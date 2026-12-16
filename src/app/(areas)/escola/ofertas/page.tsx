@@ -19,7 +19,7 @@ export default async function SchoolOffersPage() {
   const offers = await schoolBenefits({ accountId: actor.accountId }, actor.schoolId, logoUrl);
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Ofertas das lojas" description={t.kind === "school" ? "Ofertas que as lojas parceiras criaram para os alunos e funcionários da escola." : "Ofertas que as lojas parceiras criaram para os colaboradores da empresa."} />
+      <PageHeader refresh title="Ofertas das lojas" description={t.kind === "school" ? "Ofertas que as lojas parceiras criaram para os alunos e funcionários da escola." : "Ofertas que as lojas parceiras criaram para os colaboradores da empresa."} />
       <ReviewList offers={offers} action={reviewBenefitAction} canReview={actor.isCoordinator} terms={t} />
     </div>
   );

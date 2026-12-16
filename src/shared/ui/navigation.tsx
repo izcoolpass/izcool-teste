@@ -3,6 +3,7 @@ import type { Route } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { cn } from "./cn";
+import { RefreshButton } from "./refresh-button";
 
 /** "← Nome da página" — never "Voltar" (manual § Navegação). */
 export function BackLink({ href, children }: { href: Route; children: ReactNode }) {
@@ -14,8 +15,8 @@ export function BackLink({ href, children }: { href: Route; children: ReactNode 
   );
 }
 
-/** Page title block: one <h1> per route; headline-md on mobile, headline-lg from sm. */
-export function PageHeader({ title, description, eyebrow, back, actions }: { title: string; description?: ReactNode; eyebrow?: string; back?: ReactNode; actions?: ReactNode }) {
+/** Page title block: one <h1> per route; headline-md on mobile, headline-lg from sm. `refresh` adds the "Atualizar" button (pages that other people change while this one is open). */
+export function PageHeader({ title, description, eyebrow, back, actions, refresh }: { title: string; description?: ReactNode; eyebrow?: string; back?: ReactNode; actions?: ReactNode; refresh?: boolean }) {
   return (
     <header className="flex flex-col gap-3">
       {back}
@@ -25,7 +26,12 @@ export function PageHeader({ title, description, eyebrow, back, actions }: { tit
           <h1 className="text-headline-md sm:text-headline-lg">{title}</h1>
           {description ? <p className="max-w-[64ch] text-body-lg text-muted-foreground">{description}</p> : null}
         </div>
-        {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
+        {actions || refresh ? (
+          <div className="flex flex-wrap items-center gap-2">
+            {actions}
+            {refresh ? <RefreshButton /> : null}
+          </div>
+        ) : null}
       </div>
     </header>
   );

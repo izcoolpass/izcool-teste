@@ -40,7 +40,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Auditoria" description="Quem mudou o quê, quando e por quê. Os dados pessoais já estão mascarados e nada aqui pode ser editado." />
+      <PageHeader refresh title="Auditoria" description="Quem mudou o quê, quando e por quê. Os dados pessoais já estão mascarados e nada aqui pode ser editado." />
       <AuditChainCard status={chain?.success ? chain.data : null} action={<AuditChainCheckButton action={checkAuditChainAction} />} />
       <AuditFiltersForm filters={filters} options={options} />
       <AuditList rows={rows} />

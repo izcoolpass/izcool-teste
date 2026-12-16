@@ -29,6 +29,7 @@ export default async function StoreOffersPage({ searchParams }: PageProps<"/parc
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
+        refresh
         title="Ofertas"
         description="Os descontos que a loja dá em cada instituição parceira. Em instituições com aprovação manual, a oferta só aparece no catálogo depois que a instituição aprova."
         actions={partnerships.length > 0 ? <ButtonLink href="/parceiro/ofertas/nova"><Plus aria-hidden />Nova oferta</ButtonLink> : undefined}

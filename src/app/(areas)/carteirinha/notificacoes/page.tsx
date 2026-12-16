@@ -22,6 +22,7 @@ export default async function NotificationsPage({ searchParams }: PageProps<"/ca
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
+        refresh
         title="Avisos"
         description="O resultado do que você pediu e os recados da escola. Abrir esta página não marca nada como lido."
         actions={inbox.unread > 0 ? <Badge tone="info">{inbox.unread === 1 ? "1 não lido" : `${inbox.unread} não lidos`}</Badge> : undefined}

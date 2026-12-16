@@ -1,10 +1,10 @@
 import "server-only";
-import { sql } from "drizzle-orm";
+import { sql, type SQL } from "drizzle-orm";
 import { likePattern } from "@/shared/infrastructure/db/like";
-import { executorOf } from "@/shared/infrastructure/db/executor";
+import { executorOf, type SqlExecutor } from "@/shared/infrastructure/db/executor";
 import { withUserTransaction, type SessionIdentity } from "@/shared/infrastructure/db/session";
 import type { FormOptions, PlatformOverview, SchoolDetail, SchoolPage, SchoolRow } from "../application/read-models";
-import { PAGE_SIZE, type ListSchoolsQuery } from "../domain/school";
+import { NO_NETWORK, PAGE_SIZE, type ListSchoolsQuery } from "../domain/school";
 import { storeOwnersSql } from "./manager-sql";
 
 /**
@@ -63,19 +63,29 @@ const toRow = (r: SchoolRecord): SchoolRow => ({
   status: r.status, memberLimit: n(r.member_limit), members: n(r.members), networkName: r.network_name,
 });
 
-export async function listSchools(viewer: SessionIdentity, query: ListSchoolsQuery): Promise<SchoolPage> {
-  return withUserTransaction(viewer, async (tx) => {
-    const pattern = likePattern(query.q);
-    const [rows, [c]] = await Promise.all([
-      tx.execute<SchoolRecord & { total: number }>(sql`
+/** Whitelisted ORDER BY fragments: the URL picks a key, never SQL text. `members` is the column alias of the query. */
+const SCHOOL_SORT: Record<ListSchoolsQuery["ordem"], SQL> = { nome: sql`s.name`, prefixo: sql`s.member_code_prefix`, membros: sql`members` };
+
+/** One page of the institutions list, filtered and sorted in SQL; the window count rides on the rows. */
+export function schoolRowsSql(tx: SqlExecutor, query: ListSchoolsQuery) {
+  const pattern = likePattern(query.q);
+  return tx.execute<SchoolRecord & { total: number }>(sql`
       select s.id, s.name, s.kind::text as kind, s.slug, s.city, s.state, s.member_code_prefix, s.status, s.member_limit, n.name as network_name,
              (select count(*)::int from app.members m where m.school_id = s.id and m.status = 'active') as members,
              count(*) over ()::int as total
         from app.schools s left join app.networks n on n.id = s.network_id
-       where (${query.q} = '' or s.name ilike ${pattern} or s.city ilike ${pattern} or s.slug ilike ${pattern})
+       where (${query.q} = '' or s.name ilike ${pattern} or s.city ilike ${pattern} or s.slug ilike ${pattern} or s.member_code_prefix ilike ${pattern})
          and (${query.status} = '' or s.status::text = ${query.status})
-       order by s.name
-       limit ${PAGE_SIZE} offset ${(query.page - 1) * PAGE_SIZE}`),
+         and (${query.tipo} = '' or s.kind::text = ${query.tipo})
+         and (${query.rede} = '' or s.network_id::text = ${query.rede} or (${query.rede} = ${NO_NETWORK} and s.network_id is null))
+       order by ${SCHOOL_SORT[query.ordem]} ${query.sentido === "desc" ? sql`desc` : sql`asc`}, s.name, s.id
+       limit ${PAGE_SIZE} offset ${(query.page - 1) * PAGE_SIZE}`);
+}
+
+export async function listSchools(viewer: SessionIdentity, query: ListSchoolsQuery): Promise<SchoolPage> {
+  return withUserTransaction(viewer, async (tx) => {
+    const [rows, [c]] = await Promise.all([
+      schoolRowsSql(executorOf(tx), query),
       tx.execute<Record<string, unknown>>(sql`
       select count(*) as total, count(*) filter (where status = 'active') as active, count(*) filter (where status = 'trial') as trial,
              coalesce(sum(member_limit) filter (where status in ('trial', 'active')), 0) as capacity,

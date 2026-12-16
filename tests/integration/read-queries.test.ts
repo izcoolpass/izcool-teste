@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { listMembersQuery } from "@/modules/membership/domain/member";
+import { adminMembersQuery, listMembersQuery } from "@/modules/membership/domain/member";
 import { adminSchoolMembers } from "@/modules/membership/infrastructure/admin-member-queries";
 import { cpfProtector } from "@/modules/membership/infrastructure/cpf-crypto";
 import { listMembers } from "@/modules/membership/infrastructure/member-queries";
@@ -151,11 +151,19 @@ describe("listMembers picks the page first, then joins details for that page onl
   });
 
   it("the admin list takes the same search, filters and sort", async () => {
-    const admin = (q: Record<string, string>) => adminSchoolMembers({ accountId: w.staff }, w.schoolA, listMembersQuery.parse(q));
+    const admin = (q: Record<string, string>) => adminSchoolMembers({ accountId: w.staff }, w.schoolA, adminMembersQuery.parse(q));
     expect((await admin({ q: "3º A" })).total).toBe(8);
     expect((await admin({ acesso: "nao_ativado" })).total).toBe(26);
     const desc = (await admin({ ordem: "nome", sentido: "desc" })).rows.map((r) => r.fullName);
     expect(desc).toEqual([...desc].sort().reverse());
+  });
+
+  it("the admin list filters by kind and pages by the chosen size", async () => {
+    const admin = (q: Record<string, string>) => adminSchoolMembers({ accountId: w.staff }, w.schoolA, adminMembersQuery.parse(q));
+    expect((await admin({ tipo: "employee" })).rows.map((r) => r.kind)).toEqual(["employee"]);
+    expect((await admin({})).rows).toHaveLength(25);
+    expect((await admin({ page: "2" })).rows).toHaveLength(1);
+    expect((await admin({ por: "50" })).rows).toHaveLength(26);
   });
 
   it("staff of another school sees nothing of it, even asking for it by id", async () => {

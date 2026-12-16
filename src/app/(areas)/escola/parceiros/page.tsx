@@ -19,7 +19,7 @@ export default async function SchoolPartnersPage() {
   const [partnerships, categories] = await Promise.all([schoolPartnerships(viewer, actor.schoolId), partnerCategories(viewer)]);
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Lojas parceiras" description={t.kind === "school" ? "Convide as lojas que dão desconto aos alunos e funcionários da escola." : "Convide as lojas que dão desconto aos colaboradores da empresa."} />
+      <PageHeader refresh title="Lojas parceiras" description={t.kind === "school" ? "Convide as lojas que dão desconto aos alunos e funcionários da escola." : "Convide as lojas que dão desconto aos colaboradores da empresa."} />
       {actor.isCoordinator ? (
         <InviteStoreForm categories={categories} action={inviteStoreAction} />
       ) : (

@@ -161,3 +161,12 @@ export const listMembersQuery = z.object({
   acesso: z.union([z.enum(ACCESS_FILTERS), z.literal("")]).catch(""),
 });
 export type ListMembersQuery = z.output<typeof listMembersQuery>;
+
+export const ADMIN_PAGE_SIZES = ["25", "50", "100"] as const;
+
+/** D168 — the platform admin's list mixes both kinds and lets the page size be chosen. */
+export const adminMembersQuery = listMembersQuery.extend({
+  tipo: z.union([z.enum(REGISTRABLE_KINDS), z.literal("")]).catch(""),
+  por: z.enum(ADMIN_PAGE_SIZES).catch("25").transform(Number),
+});
+export type AdminMembersQuery = z.output<typeof adminMembersQuery>;

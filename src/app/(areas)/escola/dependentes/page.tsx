@@ -55,6 +55,7 @@ export default async function SchoolDependentsPage({ searchParams }: PageProps<"
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
+        refresh
         title="Dependentes"
         actions={pending.length > 0 ? <Badge tone="warning">{pending.length === 1 ? "1 pedido aguardando" : `${pending.length} pedidos aguardando`}</Badge> : undefined}
         description={`Familiares que ${t.students} e ${t.employees} pedem para incluir. Ao aprovar, a vaga trava por 6 meses. Quem tem 18 anos ou mais recebe um convite por e-mail.`}
