@@ -31,6 +31,7 @@ pouco; **histórico** = registro congelado, só para consulta.
 | [PILOTO.md](PILOTO.md) | Passo a passo para subir teste e produção: contas, migrations, primeiro super admin, redes | Vivo |
 | [ACEITE.md](ACEITE.md) | Roteiro manual de aceite ponta a ponta (primeiro no teste, depois em produção) | Vivo |
 | [OPERACAO.md](OPERACAO.md) | Guia para quem não programa: onde fica cada coisa, publicar e voltar versão, incidentes | Vivo |
+| [LOGS.md](LOGS.md) | O que cada registro guarda, por quanto tempo, quem vê e por onde começar (D173) | Vivo |
 | [SEGURANCA.md](SEGURANCA.md) | Segurança operacional: manutenção, retenção de dado pessoal, eventos | Vivo |
 | [SUBDOMINIOS.md](SUBDOMINIOS.md) | Endereços separados de app, admin e site (D119, D124) | Base |
 

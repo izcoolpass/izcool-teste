@@ -1,4 +1,4 @@
-import { captureLoggedError } from "../observability/capture";
+import { captureLoggedError, currentTraceId, sendLog } from "../observability/capture";
 import { scrub, scrubDeep } from "./scrub";
 
 type Level = "info" | "warn" | "error";
@@ -10,13 +10,10 @@ function describe(error: unknown): Record<string, unknown> | undefined {
 }
 
 function write(level: Level, message: string, meta?: Record<string, unknown>, error?: unknown) {
-  const line = JSON.stringify({
-    level,
-    time: new Date().toISOString(),
-    message: scrub(message),
-    ...(meta ? { meta: scrubDeep(meta) } : {}),
-    ...(error !== undefined ? { error: describe(error) } : {}),
-  });
+  const trace = currentTraceId();
+  const fields = { ...(meta ? { meta: scrubDeep(meta) } : {}), ...(error !== undefined ? { error: describe(error) } : {}) };
+  const line = JSON.stringify({ level, time: new Date().toISOString(), message: scrub(message), ...(trace ? { trace } : {}), ...fields });
+  if (level !== "info") sendLog(level, scrub(message), fields);
   if (level === "error") {
     console.error(line);
     captureLoggedError(scrub(message), meta ? (scrubDeep(meta) as Record<string, unknown>) : undefined, error);

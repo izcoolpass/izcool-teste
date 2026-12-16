@@ -31,7 +31,7 @@ para o OneDrive.
 | Cloudflare | O DNS do domínio, o encaminhamento de `contato@izcool.com.br` para o Gmail e o bucket R2 dos backups |
 | Resend | O envio de e-mail (convite, ativação, esqueci a senha). Uma chave por ambiente |
 | Sentry | Os avisos de erro do sistema |
-| UptimeRobot | O aviso por e-mail quando o site sai do ar |
+| UptimeRobot | O aviso por e-mail quando o site sai do ar ou uma tarefa diária para (D173, [LOGS.md](LOGS.md)) |
 | PostHog | A medição de uso do sistema |
 | registro.br | O domínio `izcool.com.br` (o sistema fica em `app.izcool.com.br`) |
 
@@ -268,6 +268,7 @@ rodar, e então qualquer agente com acesso ao GitHub poderia disparar a alteraç
 
 **Toda semana (10 minutos):**
 
+- Abra Admin → **Sistema**: todas as tarefas em dia e nenhum e-mail parado.
 - Leia os e-mails do UptimeRobot e do Sentry. Um aviso repetido merece atenção, mesmo que o site tenha
   voltado.
 - Abra os PRs do Dependabot e peça ao assistente para revisar e testar (atualizações de segurança

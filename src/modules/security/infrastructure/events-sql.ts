@@ -71,7 +71,7 @@ export async function listSecurityEventsSql(tx: SqlExecutor, f: SecurityFilters,
        and ${accountMatches(sql`e.actor_account_id`, f.accountEmail)}
        and (${f.schoolId}::uuid is null or e.school_id = ${f.schoolId}::uuid)
        and (${f.partnerId}::uuid is null or e.partner_id = ${f.partnerId}::uuid)
-       and (${f.code}::text is null or e.digest = ${f.code}::text)
+       and (${f.code}::text is null or e.digest = ${f.code}::text or e.metadata->>'trace' = ${f.code}::text)
        and (${f.cursor}::uuid is null
             or not exists (select 1 from app.security_events c where c.id = ${f.cursor}::uuid)
             or (e.last_seen_at, e.id) < (select c.last_seen_at, c.id from app.security_events c where c.id = ${f.cursor}::uuid))

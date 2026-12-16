@@ -1,14 +1,14 @@
 import { deliverOutbox } from "@/modules/identity";
 import { purgePhotoFiles, runRetentionJob } from "@/modules/membership";
 import { deliverPendingPush, queueAutomaticOfferPushes } from "@/modules/notifications";
-import { runDailyMaintenance } from "@/modules/security";
+import { runDailyMaintenance, trackJob, type JobName } from "@/modules/security";
 import { sendMonthlyReportNotices } from "@/modules/statistics";
 import { safeEqual } from "@/shared/infrastructure/crypto/timing-safe";
 import { serverEnv } from "@/shared/infrastructure/env";
 import { log } from "@/shared/infrastructure/logger";
 import { fail, ok } from "@/shared/kernel/result";
 
-const JOBS: Record<string, () => Promise<unknown>> = {
+const JOBS: Record<JobName, () => Promise<unknown>> = {
   outbox: () => deliverOutbox(25),
   maintenance: runDailyMaintenance,
   photos: purgePhotoFiles,
@@ -31,10 +31,9 @@ export async function GET(request: Request, { params }: RouteContext<"/api/cron/
     return Response.json(fail("UNAUTHENTICATED"), { status: 401 });
   }
   const { job } = await params;
-  const run = Object.hasOwn(JOBS, job) ? JOBS[job] : undefined;
-  if (!run) return Response.json(fail("NOT_FOUND"), { status: 404 });
+  if (!Object.hasOwn(JOBS, job)) return Response.json(fail("NOT_FOUND"), { status: 404 });
   try {
-    return Response.json(ok(await run()));
+    return Response.json(ok(await trackJob(job as JobName, JOBS[job as JobName])));
   } catch (error) {
     log.error("cron job failed", { job }, error);
     return Response.json(fail("INTERNAL"), { status: 500 });

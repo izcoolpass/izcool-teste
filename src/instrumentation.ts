@@ -36,6 +36,9 @@ export const onRequestError: Instrumentation.onRequestError = async (error, requ
   if (process.env.NEXT_RUNTIME === "nodejs") {
     const { securityEvents } = await import("@/modules/security");
     const digest = typeof error === "object" && error && "digest" in error ? String((error as { digest: unknown }).digest) : undefined;
+    // D173: Sentry stores the error before Next.js gives it the code the person sees, so this line ties both to the request.
+    const { log } = await import("@/shared/infrastructure/logger");
+    log.warn("page error", { digest: digest ?? null, route: context.routePath });
     const name = error instanceof Error ? error.name : "Error";
     await securityEvents.record({
       kind: "app.error",

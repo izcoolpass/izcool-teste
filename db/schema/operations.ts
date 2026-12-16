@@ -33,6 +33,15 @@ export const redemptions = app.table("redemptions", {
   syncedAt: timestamp({ withTimezone: true }),
 });
 
+/** D173 — one row per daily job, overwritten at every run. No session access. */
+export const jobStatus = app.table("job_status", {
+  job: text().primaryKey(),
+  trackedSince: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  lastRunAt: timestamp({ withTimezone: true }),
+  lastOkAt: timestamp({ withTimezone: true }),
+  lastError: text(),
+});
+
 export const courtesyGrants = app.table("courtesy_grants", {
   memberId: uuid().primaryKey(),
   redemptionId: uuid().notNull(),

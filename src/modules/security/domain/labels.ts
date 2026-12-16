@@ -32,6 +32,7 @@ export const EVENT_KIND_LABEL: Readonly<Record<string, string>> = {
   "counter.scan_blocked": "Leitura bloqueada no balcão",
   "rate_limit.account_profile": "Limite: perfil da conta",
   "user.error_report": "Erro enviado por um usuário",
+  "job.failed": "Tarefa diária falhou",
   "email.not_configured": "Envio de e-mails não configurado",
   "support.email_desync": "Suporte: e-mail fora de sincronia",
   "support.closure_conclude": "Suporte: encerramento de conta concluído",
@@ -69,6 +70,7 @@ export const KIND_FILTER_OPTIONS: ReadonlyArray<{ value: string; label: string }
   { value: "rate_limit", label: "Limites de uso" },
   { value: "account", label: "Contas" },
   { value: "support", label: "Suporte" },
+  { value: "job", label: "Tarefas diárias" },
 ];
 
 export function kindLabel(kind: string): string {
