@@ -5,11 +5,11 @@ import { LEGACY_REDIRECTS } from "@/shared/config/legacy-redirects";
 import { ROUTE_ACCESS } from "@/shared/config/routes";
 import { findRouteRule } from "@/shared/domain/access";
 
-/** Next.js takes the first rule that matches; only the `:path*` tail is used here. */
+/** The first rule that matches wins; only the `:path*` tail is used here. Like Vercel, an empty tail leaves the slash before it. */
 function follow(path: string): string {
   for (const { source, destination } of LEGACY_REDIRECTS) {
     const base = source.replace("/:path*", "");
-    if (path === source || (source !== base && (path === base || path.startsWith(`${base}/`)))) return destination.replace("/:path*", path.slice(base.length));
+    if (path === source || (source !== base && (path === base || path.startsWith(`${base}/`)))) return destination.replace(":path*", path.slice(base.length + 1));
   }
   return path;
 }
@@ -29,6 +29,9 @@ describe("legacy redirects (D171)", () => {
     ["/escola/config", "/instituicao/configuracoes"],
     ["/escola/dependentes/abc", "/instituicao/dependentes/abc"],
     ["/escola/estatisticas/relatorio", "/instituicao/estatisticas/relatorio"],
+    ["/admin/escolas", "/admin/instituicoes"],
+    ["/admin/planos", "/admin/financeiro/planos"],
+    ["/admin/documentos", "/admin/seguranca/documentos"],
     ["/admin/escolas/abc/membros/def/editar", "/admin/instituicoes/abc/membros/def/editar"],
     ["/admin/planos/novo", "/admin/financeiro/planos/novo"],
     ["/admin/documentos/termos/3", "/admin/seguranca/documentos/termos/3"],
@@ -53,7 +56,7 @@ describe("legacy redirects (D171)", () => {
     }
   });
 
-  it("stays temporary until the owner validates the map", () => {
+  it("stays temporary until production is stable on the new map (BACKLOG)", () => {
     expect(LEGACY_REDIRECTS.every((r) => r.permanent === false)).toBe(true);
   });
 });

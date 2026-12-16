@@ -26,6 +26,17 @@ ponto de chamada. Ligar significa escrever o adaptador e configurar a variável.
 
 ## 📋 Pedidos do dono, para depois
 
+### ⚠️ Importante: tornar definitivos os links antigos da D171 (2026-12-16)
+
+- **Por que existe:** os endereços antigos (`/escola/…`, `/admin/escolas`…) levam aos novos com um redirecionamento temporário
+  (307). O definitivo (308) fica guardado no navegador, que passa a abrir direto o endereço novo.
+- **O que trava:** três condições, nesta ordem: o dono valida a D171; a D171 vai para a produção; a produção fica de uma a
+  duas semanas sem precisar voltar de versão. Antes disso, um rollback deixaria quem usou um link antigo numa página que não
+  existe na versão anterior, e não há como limpar o navegador da pessoa.
+- **Como fazer:** `permanent: true` em `src/shared/config/legacy-redirects.ts` e o último teste de
+  `tests/unit/shared/legacy-redirects.test.ts`, que hoje exige o temporário.
+- **Como validar:** no site de testes, cada endereço antigo responde 308 e abre a página certa, sem barra no fim.
+
 ### Parcerias do balcão: mostrar o que mudou na oferta (2026-12-15)
 
 - **Por que existe:** na página Parcerias (D166), o selo "Mudou" diz que a oferta foi editada e quando, mas não o que era antes.
