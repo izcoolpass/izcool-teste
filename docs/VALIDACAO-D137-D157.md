@@ -133,8 +133,9 @@ flowchart TD
 
 15/12/2026
 ### Admin: links, filtros e instituição
-- [~] mudar os links, exemplo "*/admin/escolas" leva para página de instituições pelo login de Administrador do sistema; faça mapeamento de tudo isso, dos links e como funcionam, e traga uma tabela de como esta hoje, o que o link representa, e sua sugestão de mudança. — _parcial: o mapeamento está na seção 'Mapa de links' abaixo; feito na D171: links novos, e os antigos levam a eles; falta o dono testar_
->> Yes, follow the new links mapping.
+- [x] mudar os links, exemplo "*/admin/escolas" leva para página de instituições pelo login de Administrador do sistema; faça mapeamento de tudo isso, dos links e como funcionam, e traga uma tabela de como esta hoje, o que o link representa, e sua sugestão de mudança. — _parcial: o mapeamento está na seção 'Mapa de links' abaixo; feito na D171: links novos, e os antigos levam a eles; falta o dono testar_
+>> Yes, follows the new links mapping.
+>> CHECKED OKAY 
 > ↳ **Assistente:** feito na D171. Os testes estão em "D171 — Links novos, Membros e Moderação".
 - [x] em "*/admin/escolas" (link atual), não temos como filtrar a tabela pela colunas: Tipo, Prefixo, Rede, Membros; — _feito: D168: filtros de Tipo e Rede, busca pelo prefixo e ordem por Membros; falta o dono testar_
   - **Como testar:** login do super admin → Instituições. Filtre por Tipo e por Rede; busque por um prefixo de carteirinha; clique na coluna "Membros" e depois mude um filtro. A lista muda sem recarregar a página, e a ordem por Membros continua.
@@ -159,8 +160,9 @@ flowchart TD
 >> CHECKED OKAY
 - [x] na página 'https://teste.izcool.com.br/parceiro/equipe' em 'Atendentes' mostrar já o botão de 'Editar' e 'Trocar PIN', e acrescentar o botão 'Mostrar PIN' (sei que isto vai de desencontro, mas agora que apenas o ADMIN da loja que pode acessar essa página de parceiro, ele pode ver os PIN gerados anteriormente, assim não precisa ficar gerando novos PINs toda hora quando não se lembrar; gera dados para auditoria e segurança); deixar o botão 'Suspender' para ser mostrado ao clicar nas 3 bolinhas '...'; — _parcial: 'Editar' e 'Trocar PIN' à vista e 'Suspender' no menu '...', D162, commit 8e62a1d; 'Mostrar PIN' feito na D169 (trocar uma vez os PINs antigos): falta o dono testar_
 >> CHECKED OKAY
-- [~] Criar uma nova página em BALCÃO do parceiro: Parcerias. Nesta página, o atendente consegue ver todos as parcerias e melhor descrição/mais detalhada de cada benefícios consedido pela empresa dele com as instituições que eles tem parcerias. É uma página de leitura mesmo, para novos funcionários e velhos também; quando tem mudanças/aterações/acréscimos/retirada de benefícios, fica com notificação e em destaque dentro da página para que ele saiba o que esta acontecendo. — _feito: D166 (PR #71); falta o dono testar_
+- [x] Criar uma nova página em BALCÃO do parceiro: Parcerias. Nesta página, o atendente consegue ver todos as parcerias e melhor descrição/mais detalhada de cada benefícios consedido pela empresa dele com as instituições que eles tem parcerias. É uma página de leitura mesmo, para novos funcionários e velhos também; quando tem mudanças/aterações/acréscimos/retirada de benefícios, fica com notificação e em destaque dentro da página para que ele saiba o que esta acontecendo. — _feito: D166 (PR #71); falta o dono testar_
   - **Como testar:** (1) como dono da loja, edite uma oferta (e aprove como escola, se ela pedir aprovação); (2) abra o balcão e o turno: o menu mostra um número em Parcerias; (3) abra Parcerias: a oferta está em "O que mudou nos últimos 14 dias", e o número some; (4) pause a oferta: ela aparece como "Saiu", com o motivo. Repita pelo link da loja (`/balcao/<código>`), que ainda não foi conferido no navegador.
+>> CHECKED OKAY
 
 ### Notificações e toasts
 - [x] O SISTEMA COMO UM TODO NÃO TEM 'toast messages' de erros, conclusão, alertas; FAÇA UMA PESQUISA EM TODO SISTEMA PARA QUE TENHAMOS ISSO ORGANIZADO E DE FORMA ORGANIZADA. — _feito: D164 (PR #69): erros curtos com "Mais informações", toda recusa de formulário também aparece em toast, no topo no celular e embaixo no computador_
@@ -623,8 +625,8 @@ Até o merge, teste no preview do PR da D173. As tarefas diárias só rodam no s
 
 - [ ] **Sistema:** super admin → Sistema mostra a versão, os e-mails, os erros da semana e as 6 tarefas diárias.
 - [ ] **Um dia depois do merge:** as tarefas aparecem "Em dia", e Retenção de dados aparece "Desligada". Antes disso é normal ver "Ainda não rodou" ou "Atrasada".
-- [ ] **Código do erro:** em Segurança, abra um erro novo, copie o `trace` de "Detalhes técnicos" e busque por ele em "Código do erro": o mesmo evento aparece. Sem o Sentry ligado no site de testes não há `trace`.
-- [ ] **Configurar uma vez:** os passos do UptimeRobot e do Sentry em [LOGS.md](LOGS.md).
+- [ ] **Código do erro (só na produção, depois do envio):** em Segurança, abra um erro novo, copie o `trace` de "Detalhes técnicos" e busque por ele em "Código do erro": o mesmo evento aparece. No site de testes não há `trace`, porque o Sentry está ligado só na produção.
+- [ ] **UptimeRobot (só na produção, depois do envio):** o passo 1 de "Configurar uma vez" em [LOGS.md](LOGS.md).
 
 ## Reteste das correções que você pediu
 

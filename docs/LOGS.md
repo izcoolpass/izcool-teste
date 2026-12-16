@@ -35,6 +35,9 @@ O filtro roda antes de gravar e de novo antes de enviar ao Sentry.
 
 ## Avisos que chegam sozinhos
 
+**Resend, Sentry e UptimeRobot estão ligados só na produção.** No site de testes nenhum destes avisos sai: em Sistema, os
+e-mails de aviso aparecem como não entregues, e os eventos não têm `trace`. É o esperado.
+
 - **E-mail (`ALERT_EMAIL_TO`):** erro novo do servidor, evento crítico, erro enviado por um usuário e tarefa diária que falhou.
   No máximo um por tipo por hora.
 - **UptimeRobot:** site fora do ar (`/api/health`) e tarefa diária sem dar certo há mais de 26 horas (`/api/health/jobs`).
@@ -42,8 +45,8 @@ O filtro roda antes de gravar e de novo antes de enviar ao Sentry.
 ## Configurar uma vez (dono)
 
 1. **UptimeRobot → Add new monitor → HTTP(s):** `https://app.izcool.com.br/api/health/jobs`, a cada 5 minutos, com o seu e-mail.
-   Crie só depois que esta versão estiver na produção. Se quiser, repita para o site de testes.
-2. **Sentry no site de testes:** na Vercel, projeto `izcool-teste` → Settings → Environment Variables, crie `SENTRY_DSN` e
+   Crie só depois que esta versão estiver na produção.
+2. **Sentry no site de testes (opcional):** para ver os erros antes da produção, na Vercel, projeto `izcool-teste` → Settings → Environment Variables, crie `SENTRY_DSN` e
    `NEXT_PUBLIC_SENTRY_DSN` com o mesmo valor da produção, e `NEXT_PUBLIC_APP_ENV` = `test`. Publique de novo. Os erros do teste
    chegam marcados como `test`.
 3. **Sentry, projeto `izcool` (vazio):** nunca recebeu nada; pode ser apagado. O projeto em uso é o `izcool-m7`.
