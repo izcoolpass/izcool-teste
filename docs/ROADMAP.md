@@ -200,7 +200,7 @@ códigos para o suporte) em formulários e telas de erro; cadeia de auditoria ex
     `/admin/encerramentos`); (3) erros curtos com
     "Mais informações" e envio ao suporte, e toasts (D164); (4) balcão: cartões de oferta com o tipo e a página Parcerias (D166);
     (5) formulário de oferta: data e hora no design system e "Quem pode usar" com caixas de seleção (D167); (6) admin: filtros,
-    abas da instituição e botão de atualizar (D168); (7) Mostrar PIN (D169); (8) fotos pelo celular;
+    abas da instituição e botão de atualizar (D168); (7) Mostrar PIN (D169); (8) fotos pelo celular (D170);
     (9) endereços das páginas. Segundo responsável por instituição e loja: D165.
     **Falta decidir (D43, com o advogado):** quando apagar o login depois de um encerramento concluído. A LGPD não fixa um número
     de dias para apagar (art. 16 e 18); os 15 dias do art. 19 são para pedido de acesso. O Marco Civil (art. 15) manda guardar os
