@@ -2,7 +2,7 @@ import { deliverOutbox } from "@/modules/identity";
 import { purgePhotoFiles, runRetentionJob } from "@/modules/membership";
 import { deliverPendingPush, queueAutomaticOfferPushes } from "@/modules/notifications";
 import { runDailyMaintenance, trackJob, type JobName } from "@/modules/security";
-import { sendMonthlyReportNotices } from "@/modules/statistics";
+import { collectDailyMetrics, sendMonthlyReportNotices } from "@/modules/statistics";
 import { safeEqual } from "@/shared/infrastructure/crypto/timing-safe";
 import { serverEnv } from "@/shared/infrastructure/env";
 import { log } from "@/shared/infrastructure/logger";
@@ -10,7 +10,8 @@ import { fail, ok } from "@/shared/kernel/result";
 
 const JOBS: Record<JobName, () => Promise<unknown>> = {
   outbox: () => deliverOutbox(25),
-  maintenance: runDailyMaintenance,
+  // D174: in this order, each in its own transaction, so a metrics failure never undoes the cleanup.
+  maintenance: async () => ({ cleanup: await runDailyMaintenance(), metrics: await collectDailyMetrics() }),
   photos: purgePhotoFiles,
   // D60: scheduled but OFF — answers "disabled" until RETENTION_CRON_ENABLED=on.
   retention: runRetentionJob,

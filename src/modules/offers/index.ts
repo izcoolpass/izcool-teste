@@ -1,4 +1,5 @@
 export { createBenefit, reviewBenefit, setBenefitStatus, updateBenefit } from "./application/benefits";
+export { openedHit, searchHits } from "./application/interest-metrics";
 export type { CatalogBenefit, CatalogDetail, CatalogFilters, CatalogLocation, OfferPartnership, OfferTerms, SchoolBenefit, StoreBenefit } from "./application/read-models";
 export { benefitInput, forcedLimit } from "./domain/benefit";
 export { dateTimeLabel, discountLabel, limitLabel, offerRuleLabel, offerTiming, scheduleLabel, type OfferTiming } from "./domain/describe";

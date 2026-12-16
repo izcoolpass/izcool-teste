@@ -26,6 +26,47 @@ ponto de chamada. Ligar significa escrever o adaptador e configurar a variável.
 
 ## 📋 Pedidos do dono, para depois
 
+### 📊 Métricas: gráficos e histórico (as 4 etapas depois da coleta, pedido do dono em 2026-12-16)
+
+- **Por que existe:** a D174 já coleta os totais por dia. Falta mostrar a evolução no tempo: as Estatísticas ainda só comparam dois
+  períodos, e o que cada perfil pode ver já se escolhe em **Admin → Estatísticas → Métricas e quem vê**, mas nenhuma tela de cliente usa.
+- **O que trava:** nada no código. Pela D158, vem depois de o dono validar a D174. Quanto mais dias coletados, mais úteis os gráficos.
+- **O que já existe:** a lista `src/shared/domain/metrics.ts`, as tabelas `metric_daily`, `metric_days` e `metric_visibility`, e
+  `visibleTo(perfil, linhas)` em `src/modules/statistics/domain/metric-visibility.ts`, que diz o que o perfil vê.
+
+#### As etapas, em PRs separados (D158)
+
+1. **Gráficos do super admin:** evolução em `/admin/estatisticas`, funil (cadastrada → ativada → foto aprovada → primeiro uso → segundo
+   uso), health score no tempo e histórico em `/admin/sistema`.
+2. **Gráficos dos clientes:** instituição, loja (ofertas abertas → usos, recusas por motivo) e rede, e a evolução no relatório mensal.
+   Aqui a escolha de "quem vê" passa a valer: a tela só recebe do servidor as métricas e os detalhes liberados.
+3. **Para o membro:** economia do mês, do ano e por mês, e lojas preferidas em `/carteirinha/historico`; em Benefícios, "Acaba em
+   breve", "Novas", "Mais usadas na sua instituição" e favoritas. A economia de cada um vem de `redemptions`, só para a própria pessoa,
+   e nunca vai para `metric_daily`.
+4. **Resumo semanal por e-mail** para o dono: o que subiu, o que caiu e quem está em risco.
+
+#### Cuidados
+
+- **Pessoas diferentes não se somam.** Quem usou na segunda e na terça é 1 pessoa na semana, não 2. Pessoas por semana e por mês são
+  calculadas direto de `redemptions`, que guarda o histórico. Por isso não estão em `metric_daily`.
+- **Grupos pequenos (dono, 2026-12-16):** para os clientes, esconder um detalhe com menos de 5 pessoas. Muitos membros são menores.
+- **Médias:** dividir a soma da métrica pela soma da outra (`per` na lista), nunca a média das médias.
+- **Zero ou sem coleta:** `metric_days` diz em que dias a situação do fim do dia foi coletada. O gráfico diz "desde dd/mm/aaaa".
+- **Gráficos:** sem biblioteca nova. O `Bars` de `own-blocks.tsx` já resolve barras; a linha é um SVG pequeno, com as cores do design
+  system, com tabela equivalente para leitor de tela e botão CSV.
+
+#### Ainda não coletado
+
+- **App instalado:** o navegador não avisa o servidor; precisa de um sinal da tela.
+- **MRR, churn e inadimplência por dia:** entram junto com a cobrança (Asaas).
+- **Tempo de resposta do banco e velocidade das páginas:** a Vercel e o Sentry já medem.
+
+#### Como validar
+
+- A soma dos dias de um mês é igual ao total do mesmo mês nas Estatísticas.
+- A coordenação da escola A nunca recebe um número da escola B, nem a loja A um da loja B.
+- Desmarcar uma métrica para a loja faz o gráfico sumir para a loja, e o servidor não envia mais o número.
+
 ### ⚠️ Importante: tornar definitivos os links antigos da D171 (2026-12-16)
 
 - **Por que existe:** os endereços antigos (`/escola/…`, `/admin/escolas`…) levam aos novos com um redirecionamento temporário

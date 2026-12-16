@@ -11,10 +11,8 @@ const RANKING_SIZE = 10;
 /**
  * D151: the health facts of every school in scope, over the last 30 days, in ONE statement (cards, uses and
  * partnerships are aggregated per school, never queried per school). The score itself is the pure `healthScore`.
- * A store has no health score: null.
  */
-export async function healthSql(tx: SqlExecutor, scope: StatisticsScope | null): Promise<HealthStatistics | null> {
-  if (scope?.kind === "loja") return null;
+export async function healthRowsSql(tx: SqlExecutor, scope: StatisticsScope | null): Promise<HealthRow[]> {
   const since = sql`(now() - interval '30 days')`;
   const used = sql`r.status = 'approved' and r.created_at >= ${since} and r.school_id in (select id from in_scope)`;
   const rows = await tx.execute(sql`
@@ -47,7 +45,7 @@ export async function healthSql(tx: SqlExecutor, scope: StatisticsScope | null):
       left join cards c on c.school_id = s.id
       left join uses u on u.school_id = s.id
       left join partners p on p.school_id = s.id`);
-  const all: HealthRow[] = rows.map((r) => ({
+  return rows.map((r) => ({
     id: String(r.id),
     name: String(r.name),
     health: healthScore({
@@ -55,6 +53,12 @@ export async function healthSql(tx: SqlExecutor, scope: StatisticsScope | null):
       activePartnerships: n(r.active_partnerships), partnershipsWithUse: n(r.partnerships_with_use), approvedUses: n(r.approved_uses),
     }),
   }));
+}
+
+/** The ranking of the Estatísticas page. A store has no health score: null. */
+export async function healthSql(tx: SqlExecutor, scope: StatisticsScope | null): Promise<HealthStatistics | null> {
+  if (scope?.kind === "loja") return null;
+  const all = await healthRowsSql(tx, scope);
   const scored = all.filter((r) => r.health !== null).sort((a, b) => (a.health?.total ?? 0) - (b.health?.total ?? 0) || a.name.localeCompare(b.name, "pt-BR"));
   return {
     ranking: scored.slice(0, RANKING_SIZE),

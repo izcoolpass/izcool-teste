@@ -3,6 +3,7 @@ import { requireActor } from "@/modules/identity";
 import { adminPushStatistics, adminStatistics, BusinessBlock, ClientsBlock, HealthBlock, NpsBlock, PartnershipsBlock, PausesBlock, PushBlock, RankingBlock, UsageBlock, statisticsActor, statisticsDeps } from "@/modules/statistics";
 import { ChipLinks, NETWORK_PERIODS, type NetworkPeriod } from "@/modules/tenancy";
 import { Alert } from "@/shared/ui/alert";
+import { ButtonLink } from "@/shared/ui/button-link";
 import { BackLink, PageHeader } from "@/shared/ui/navigation";
 
 export const metadata: Metadata = { title: "Estatísticas" };
@@ -37,6 +38,7 @@ export default async function StatisticsPage({ searchParams }: PageProps<"/admin
         eyebrow={stats.scopeName ? "Estatísticas do cliente" : undefined}
         description={stats.scopeName ? undefined : "Todos os clientes, só números agregados."}
         back={stats.scope ? <BackLink href={"/admin/estatisticas" as Route}>Ver todos os clientes</BackLink> : undefined}
+        actions={stats.scope ? undefined : <ButtonLink href="/admin/estatisticas/metricas" variant="secondary">Métricas e quem vê</ButtonLink>}
       />
       <ChipLinks label="Período das estatísticas" items={chips} />
       <ClientsBlock stats={stats} />

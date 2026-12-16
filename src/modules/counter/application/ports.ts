@@ -1,5 +1,6 @@
 import type { RateLimiter, RatePeeker, SecurityEventSink } from "@/modules/security";
 import type { Analytics } from "@/shared/domain/analytics";
+import type { MetricCounter } from "@/shared/domain/metrics";
 import type { AudienceGroup } from "@/shared/domain/audience";
 import type { ClientKind } from "@/shared/domain/client-terms";
 import type { CounterTarget } from "../domain/identifier";
@@ -61,6 +62,8 @@ export interface OfferLine {
 /** One card that matched the lookup, with every offer of the store at its school and the verdict for each. */
 export interface LookupCard {
   memberId: string;
+  /** For the day's totals only (D174); never sent to the browser. */
+  schoolId: string;
   name: string;
   code: string;
   /** ISO date; the attendant reads it as a second check next to the photo (D40). */
@@ -194,6 +197,8 @@ export interface CounterDeps {
   events: SecurityEventSink;
   /** Product metrics (anonymous, no personal data). Optional so tests can omit it. */
   analytics?: Analytics;
+  /** D174 — daily totals, never a person. Optional so tests can omit it. */
+  metrics?: MetricCounter;
 }
 
 // ---------------------------------------------------------------------------------------------

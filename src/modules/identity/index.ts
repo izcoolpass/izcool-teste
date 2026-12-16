@@ -16,6 +16,7 @@ export { nextEmailChangeAt, formatEmailChangeDate } from "./domain/email-change"
 export { PHONE_HELP, readAccountProfile, updateAccountProfile, type AccountProfile, type AccountProfileDeps } from "./application/account-profile";
 
 // Request-bound infrastructure
+export { recordVisit } from "./infrastructure/privileged-visit";
 export { ADMIN_VERIFICATION_PATH, enterSignedIn, requireActor, requireSession, sessionState, type Actor, type SessionState } from "./infrastructure/guard";
 export { clearImpersonationCookie, setImpersonationCookie } from "./infrastructure/impersonation-cookie-store";
 export { endImpersonation, startImpersonation, loadTargetContext } from "./infrastructure/impersonation-repo";

@@ -8,6 +8,7 @@ import { withSystemTransaction } from "@/shared/infrastructure/db/privileged";
 import { log } from "@/shared/infrastructure/logger";
 import { scrub, scrubDeep } from "@/shared/infrastructure/logger/scrub";
 import { currentTraceId } from "@/shared/infrastructure/observability/capture";
+import { metricCounter } from "@/shared/infrastructure/privileged-metrics";
 import { runOutbox, type OutboxHandler } from "@/shared/infrastructure/privileged-outbox-worker";
 import { alertFor } from "../application/alerts";
 import type { SecurityEvent, SecurityEventSink } from "../application/ports";
@@ -70,6 +71,8 @@ async function enqueueAlert(event: SecurityEvent, occurrences: number): Promise<
  */
 export const dbSecurityEvents: SecurityEventSink = {
   async record(event: SecurityEvent): Promise<void> {
+    // D174: the table folds repeats and keeps 90 days; the daily total keeps every one.
+    metricCounter.count([{ metric: "seguranca.eventos", details: { tipo: event.kind, gravidade: event.severity ?? "info" } }]);
     const message = event.message ? scrub(event.message).slice(0, 500) : null;
     // Paths and user agents are attacker-controlled text too: a CPF or email typed into a URL must
     // not reach the table in clear (INPUT-2).

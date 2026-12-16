@@ -6,3 +6,4 @@ export * from "./operations";
 export * from "./site";
 export * from "./push";
 export * from "./feedback";
+export * from "./metrics";

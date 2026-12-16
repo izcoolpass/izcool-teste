@@ -1,6 +1,6 @@
-# Validação de D137 a D173 no site de testes
+# Validação de D137 a D174 no site de testes
 
-Atualizado em 16/12/2026. Lista do dono para liberar D137 a D173 para a produção (D158). Nenhuma delas está na produção ainda. Tudo no site de testes,
+Atualizado em 16/12/2026. Lista do dono para liberar D137 a D174 para a produção (D158). Nenhuma delas está na produção ainda. Tudo no site de testes,
 https://izcool-teste-alpha.vercel.app, com os logins do seed (`login.txt`). Abra cada tela no celular e
 no computador. Marque `[x]` no que passou; anote ao lado o que falhou e mande para o assistente.
 
@@ -20,7 +20,7 @@ Quando tudo estiver marcado: troque a etiqueta para `validado` e siga o [OPERACA
 ## Situação em 16/12/2026
 
 - **Validado por você:** 67 itens. Seções completas: D138, D139, D141, D143, D151, D157. Dos seus pedidos gerais, também estão validados os toasts (D164), "Mostrar PIN" (D169), o PIN pelo teclado (D162) e a zona perigosa (D161).
-- **Falta você testar:** 99 itens, todos com o código pronto.
+- **Falta você testar:** 104 itens, todos com o código pronto.
 - **Falta programar:** nada desta rodada.
 - **Nada disso está na produção.**
 
@@ -71,10 +71,11 @@ Quando tudo estiver marcado: troque a etiqueta para `validado` e siga o [OPERACA
 | D171 | 0 | 0 | 10 |
 | D172 | 0 | 0 | 3 |
 | D173 | 0 | 0 | 4 |
+| D174 | 0 | 0 | 5 |
 | Reteste das correções que você pediu | 0 | 0 | 12 |
 | Novidades de 15 e 16/12 sem item próprio | 0 | 0 | 6 |
 | Antes de enviar à produção (assistente prepara, dono executa) | 0 | 0 | 3 |
-| **Total** | **67** | **2** | **97** |
+| **Total** | **67** | **2** | **102** |
 
 ### O que só dá para testar com celular, e-mail ou produção
 
@@ -628,6 +629,16 @@ Já está no `main` (PR #80, merge em 16/12/2026): teste no site de testes. As t
 - [ ] **Código do erro (só na produção, depois do envio):** em Segurança, abra um erro novo, copie o `trace` de "Detalhes técnicos" e busque por ele em "Código do erro": o mesmo evento aparece. No site de testes não há `trace`, porque o Sentry está ligado só na produção.
 - [ ] **UptimeRobot (só na produção, depois do envio):** crie o monitor de `/api/health/jobs`, passo 8 do [OPERACAO.md](OPERACAO.md) §4. Criado antes do envio, ele dá alarme falso.
 
+## D174 — Métricas e quem vê o quê
+
+Até o merge, teste no preview do PR da D174.
+
+- [ ] **O que é coletado:** super admin → Estatísticas → "Métricas e quem vê". Abra os grupos: cada métrica mostra o valor e desde quando existe.
+- [ ] **Quem vê:** na aba Dono da loja, desmarque uma métrica e um detalhe de outra, salve e recarregue: a escolha continua. "Voltar ao padrão" e Salvar desfaz. Em Auditoria aparece "Métricas de um perfil alteradas".
+- [ ] **Recusa no balcão:** consulte uma carteirinha sem foto aprovada, duas vezes. Em "Balcão", "Recusas no balcão" sobe 1, não 2, e "Turnos abertos" conta o turno.
+- [ ] **Interesse:** como aluno, busque algo que não existe e abra uma oferta. Em "Acesso e interesse", os números sobem 1.
+- [ ] **Um dia depois do merge:** o valor de ontem aparece nas métricas, e em Sistema a tarefa "Limpeza do banco" está "Em dia".
+
 ## Reteste das correções que você pediu
 
 Estes pontos saíram das suas notas `>>`. O item original já está marcado, mas a correção veio depois: confira só a correção.
@@ -658,6 +669,6 @@ Estes pontos saíram das suas notas `>>`. O item original já está marcado, mas
 
 ## Antes de enviar à produção (assistente prepara, dono executa)
 
-- [ ] As 38 migrations de `20261128000100` (D139) a `20261216000200` (D173), na ordem dos nomes, aplicadas na produção **antes** do código (PILOTO §7)
+- [ ] As 39 migrations de `20261128000100` (D139) a `20261217000100` (D174), na ordem dos nomes, aplicadas na produção **antes** do código (PILOTO §7)
 - [ ] Chaves novas na Vercel de produção: `VAPID_*` (D150) e `RESEND_API_KEY` (D148)
 - [ ] Dados criados só para estes testes apagados no banco de teste (skill `test-data`)

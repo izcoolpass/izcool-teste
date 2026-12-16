@@ -18,6 +18,7 @@ Vale desde a D173 (16/12/2026). Revisar uma vez por ano e quando entrar um servi
 | Admin → Auditoria | Quem mudou o quê, com motivo. Não pode ser alterada sem aparecer | 5 anos ou mais | Super admin |
 | Admin → Segurança | Erros do servidor, logins recusados, bloqueios, tarefas que falharam | 90 dias | Super admin |
 | Admin → Sistema | Versão, última vez que cada tarefa diária deu certo, fila de e-mails | Só a situação atual | Super admin |
+| Admin → Estatísticas → Métricas e quem vê | Totais por dia, sem dado pessoal, e o que cada perfil pode ver (D174) | 5 anos | Super admin |
 | Sentry (Issues e Logs) | Erros com detalhes técnicos; avisos e erros do servidor | 30 dias no plano gratuito | Dono da conta |
 | Vercel → Logs | Todas as linhas do servidor | 1 hora no plano Hobby | Dono da conta |
 | PostHog | Uso do produto, anônimo: páginas e eventos de uma lista fechada | 1 ano no plano gratuito | Dono da conta |
