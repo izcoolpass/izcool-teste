@@ -196,7 +196,7 @@ function dependentMail(kind: "dependent_requested" | "dependent_approved" | "dep
     },
   }[kind];
   // The staff goes straight to the queue (the sign-in sends them back after the login).
-  const queue = { url: `${siteUrl.replace(/\/+$/, "")}/escola/dependentes`, label: "Analisar o pedido" };
+  const queue = { url: `${siteUrl.replace(/\/+$/, "")}/instituicao/dependentes`, label: "Analisar o pedido" };
   const { html, text } = page(siteUrl, copy.title, copy.lines, kind === "dependent_rejected" ? undefined : kind === "dependent_requested" ? queue : login);
   return { subject: copy.title, html, text };
 }
@@ -255,7 +255,7 @@ function accountClosureCancelledMail(data: Record<string, string>, siteUrl: stri
 /** D153: the month's report is ready. A link to the statistics page of the area, no attachment, no names and no numbers. */
 function monthlyReportMail(data: Record<string, string>, siteUrl: string): NoticeMail | null {
   const month = oneLine(data.month, 40);
-  const path = data.area === "escola" ? "/escola/estatisticas" : data.area === "parceiro" ? "/parceiro/estatisticas" : null;
+  const path = data.area === "escola" ? "/instituicao/estatisticas" : data.area === "parceiro" ? "/parceiro/estatisticas" : null;
   if (!month || !path) return null;
   const title = `O relatório de ${month} do Izcool pass está pronto`;
   const lines = [`O relatório mensal com os números de ${month} já pode ser baixado em PDF.`, "Entre no Izcool pass, abra Estatísticas e escolha Baixar relatório do mês."];

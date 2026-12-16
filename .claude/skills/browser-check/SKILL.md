@@ -12,7 +12,7 @@ Screenshots caught bugs that 500+ tests missed (a form field silently dropped, a
 1. The app must already run on port 3000 (`npm run build` then `npm run start`, or `npm run dev`). This skill builds nothing. If the build fails with `EPERM ... .next`, see "This machine" in CLAUDE.md.
 2. Run the script (from the repo root):
    ```
-   node scripts/browser-check.mjs --as coordenacao --routes /escola,/escola/membros --widths 390,1280 --out "$TEMP/bc" --above-fold "Confirmar"
+   node scripts/browser-check.mjs --as coordenacao --routes /instituicao,/instituicao/membros --widths 390,1280 --out "$TEMP/bc" --above-fold "Confirmar"
    ```
    - `--as`: `aluno | coordenacao | loja | admin | rede | secretaria | multi | public` (default `public`, no login).
    - `--routes`: comma list of paths. `--widths` default `390,1280`. `--out` is a folder; use the scratchpad or `$TEMP`, never the repo.

@@ -127,7 +127,7 @@ describe("day-1 notices", () => {
       const { admin, owner, suspended, revoked } = await world(tx);
       const first = await queueNoticesSql(executorFor(tx), notice("2026-10", "outubro de 2026"));
       expect(first).toBeGreaterThanOrEqual(2);
-      expect(await inbox(tx, admin)).toEqual([{ title: "Relatório de outubro de 2026 pronto", deep_link: "/escola/estatisticas" }]);
+      expect(await inbox(tx, admin)).toEqual([{ title: "Relatório de outubro de 2026 pronto", deep_link: "/instituicao/estatisticas" }]);
       expect(await inbox(tx, owner)).toEqual([{ title: "Relatório de outubro de 2026 pronto", deep_link: "/parceiro/estatisticas" }]);
       expect(await inbox(tx, suspended)).toEqual([]);
       expect(await inbox(tx, revoked)).toEqual([]);

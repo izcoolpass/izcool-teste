@@ -45,7 +45,7 @@ export function storePainelSummary(f: StorePainelFacts, nps: NpsRow | null): Sto
   return {
     uses: { thisMonth: f.usesThisMonth, lastMonth: f.usesLastMonth, variation: growth(f.usesThisMonth, f.usesLastMonthToDate), savedThisMonthCents: f.savedThisMonthCents, href: "/parceiro/historico" },
     offers: { active: f.activeOffers, awaitingApproval: f.offersAwaitingApproval, href: "/parceiro/ofertas" },
-    partnerships: { active: f.activePartnerships, pendingInvites: f.pendingInvites, href: "/parceiro/escolas" },
+    partnerships: { active: f.activePartnerships, pendingInvites: f.pendingInvites, href: "/parceiro/instituicoes" },
     attendants: { active: f.activeAttendants, href: "/parceiro/equipe" },
     nps: nps ? { score: nps.score, answers: nps.answers, href: "/parceiro/estatisticas" } : null,
     lastUses: { rows: f.lastUses, href: "/parceiro/historico" },
@@ -99,22 +99,22 @@ export interface SchoolPainelSummary {
 export function schoolPainelSummary(f: SchoolPainelFacts, q: SchoolQueueCounts, t: ClientTerms, moderatesOffers: boolean): SchoolPainelSummary {
   const byKind: SchoolPainelSummary["members"]["byKind"] =
     t.kind === "company"
-      ? [{ kind: "employee", label: t.Employees, count: f.students + f.employees, href: "/escola/funcionarios" }]
+      ? [{ kind: "employee", label: t.Employees, count: f.students + f.employees, href: "/instituicao/membros" }]
       : [
-          { kind: "student", label: t.Students, count: f.students, href: "/escola/alunos" },
-          { kind: "employee", label: t.Employees, count: f.employees, href: "/escola/funcionarios" },
+          { kind: "student", label: t.Students, count: f.students, href: "/instituicao/membros?tipo=student" },
+          { kind: "employee", label: t.Employees, count: f.employees, href: "/instituicao/membros?tipo=employee" },
         ];
-  if (f.dependents > 0) byKind.push({ kind: "dependent", label: "Dependentes", count: f.dependents, href: "/escola/dependentes" });
+  if (f.dependents > 0) byKind.push({ kind: "dependent", label: "Dependentes", count: f.dependents, href: "/instituicao/dependentes" });
   return {
     members: { byKind, counted: f.students + f.employees, limit: f.memberLimit },
-    activation: { activated: f.activatedCards, active: f.activeCards, rate: f.activeCards > 0 ? f.activatedCards / f.activeCards : null, href: "/escola/estatisticas" },
+    activation: { activated: f.activatedCards, active: f.activeCards, rate: f.activeCards > 0 ? f.activatedCards / f.activeCards : null, href: "/instituicao/estatisticas" },
     queues: {
-      photos: { count: q.photos, href: "/escola/moderacao" },
-      changeRequests: { count: q.changeRequests, href: "/escola/solicitacoes" },
-      dependentRequests: { count: q.dependentRequests, href: "/escola/dependentes" },
-      offersToReview: moderatesOffers ? { count: q.offersToReview, href: "/escola/ofertas" } : null,
+      photos: { count: q.photos, href: "/instituicao/fotos" },
+      changeRequests: { count: q.changeRequests, href: "/instituicao/solicitacoes" },
+      dependentRequests: { count: q.dependentRequests, href: "/instituicao/dependentes" },
+      offersToReview: moderatesOffers ? { count: q.offersToReview, href: "/instituicao/ofertas" } : null,
     },
-    partners: { active: f.activePartners, href: "/escola/parceiros" },
-    uses: { thisMonth: f.usesThisMonth, savedThisMonthCents: f.savedThisMonthCents, href: "/escola/estatisticas" },
+    partners: { active: f.activePartners, href: "/instituicao/parceiros" },
+    uses: { thisMonth: f.usesThisMonth, savedThisMonthCents: f.savedThisMonthCents, href: "/instituicao/estatisticas" },
   };
 }

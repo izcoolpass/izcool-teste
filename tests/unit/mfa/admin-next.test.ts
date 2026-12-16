@@ -9,7 +9,7 @@ describe("safeAdminNext", () => {
   });
 
   it("falls back to /admin for anything outside the admin area", () => {
-    for (const bad of ["/escola", "/adminx", "/", "https://evil.example/admin", "//evil.example", "/\evil.example", "javascript:alert(1)", "admin", "", null, undefined]) {
+    for (const bad of ["/instituicao", "/adminx", "/", "https://evil.example/admin", "//evil.example", "/\evil.example", "javascript:alert(1)", "admin", "", null, undefined]) {
       expect(safeAdminNext(bad)).toBe("/admin");
     }
   });
@@ -21,20 +21,20 @@ describe("safeAdminNext", () => {
   });
 
   it("rejects dot segments and control characters", () => {
-    expect(safeAdminNext("/admin/../escola")).toBe("/admin");
+    expect(safeAdminNext("/admin/../instituicao")).toBe("/admin");
     expect(safeAdminNext("/admin/x\r\nSet-Cookie: a=b")).toBe("/admin");
   });
 });
 
 describe("safeAppNext (D154)", () => {
   it("keeps an internal path of any area, with its query", () => {
-    expect(safeAppNext("/escola/alunos?status=ativo", "/escola")).toBe("/escola/alunos?status=ativo");
+    expect(safeAppNext("/instituicao/membros?status=ativo", "/instituicao")).toBe("/instituicao/membros?status=ativo");
     expect(safeAppNext("/parceiro/conta", "/parceiro")).toBe("/parceiro/conta");
   });
 
   it("falls back to home for the verification pages, the admin area, traversal and anything external", () => {
-    for (const bad of ["/verificacao", "/verificacao/ativar?next=/escola", "/admin", "/admin/contas", "/escola/../admin", "https://evil.example/escola", "//evil.example", "", null, undefined]) {
-      expect(safeAppNext(bad, "/escola")).toBe("/escola");
+    for (const bad of ["/verificacao", "/verificacao/ativar?next=/instituicao", "/admin", "/admin/contas", "/instituicao/../admin", "https://evil.example/instituicao", "//evil.example", "", null, undefined]) {
+      expect(safeAppNext(bad, "/instituicao")).toBe("/instituicao");
     }
   });
 

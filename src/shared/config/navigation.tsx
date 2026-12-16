@@ -1,4 +1,4 @@
-import { BadgeDollarSign, BarChart3, Bell, Briefcase, Building2, Camera, CreditCard, FileText, Globe, GraduationCap, History, Image as ImageIcon, Inbox, KeyRound, LayoutDashboard, MapPin, Megaphone, Network, ScanLine, School, ScrollText, Settings, ShieldAlert, ShieldCheck, Store, Ticket, UserRound, UserRoundX, UserSearch, Users, UsersRound, Wallet } from "lucide-react";
+import { BadgeDollarSign, BarChart3, Bell, Briefcase, Building2, Camera, CreditCard, FileText, Globe, History, Inbox, KeyRound, LayoutDashboard, MapPin, Megaphone, Network, ScanLine, School, ScrollText, Settings, ShieldAlert, ShieldCheck, Store, Ticket, UserRound, UserRoundX, UserSearch, Users, UsersRound, Wallet } from "lucide-react";
 import type { ReactNode } from "react";
 import type { Area } from "@/shared/domain/access";
 import type { ClientKind } from "@/shared/domain/client-terms";
@@ -9,17 +9,18 @@ import type { NavGroup, NavItem } from "@/shared/ui/shell/nav-link";
  * profile that sees the entry (the modules count them, scoped by the active profile).
  */
 export const PENDING_ROUTE = {
-  photos: "/escola/moderacao",
-  changeRequests: "/escola/solicitacoes",
-  dependentRequests: "/escola/dependentes",
-  offersToReview: "/escola/ofertas",
-  partnershipInvites: "/parceiro/escolas",
+  // D171: one entry stands for the three member queues; its mark is their sum.
+  photos: "/instituicao/moderacao",
+  changeRequests: "/instituicao/moderacao",
+  dependentRequests: "/instituicao/moderacao",
+  offersToReview: "/instituicao/ofertas",
+  partnershipInvites: "/parceiro/instituicoes",
   offersReturned: "/parceiro/ofertas",
   storesAwaiting: "/admin/parceiros",
   closureRequests: "/admin/encerramentos", // D163
   ownPhoto: "/carteirinha/foto",
   unreadNotifications: "/carteirinha/notificacoes", // D145
-  unreadSchool: "/escola/notificacoes", // D155: the staff inboxes
+  unreadSchool: "/instituicao/notificacoes", // D155: the staff inboxes
   unreadNetwork: "/rede/notificacoes",
   unreadStore: "/parceiro/notificacoes",
 } as const satisfies Record<string, NavItem["href"]>;
@@ -36,7 +37,7 @@ export function pendingByHref(work: PendingWork): PendingByHref {
   const byHref: Record<string, number> = {};
   for (const kind of Object.keys(PENDING_ROUTE) as PendingKind[]) {
     const count = Math.trunc(Number(work[kind] ?? 0));
-    if (count > 0) byHref[PENDING_ROUTE[kind]] = count;
+    if (count > 0) byHref[PENDING_ROUTE[kind]] = (byHref[PENDING_ROUTE[kind]] ?? 0) + count;
   }
   return byHref;
 }
@@ -66,72 +67,64 @@ export const NAV_BY_AREA: Record<Area, readonly NavGroup[]> = {
     {
       title: "Rede",
       items: [
-        { href: "/admin/escolas", label: "Instituições", icon: <Building2 /> },
+        { href: "/admin/instituicoes", label: "Instituições", icon: <Building2 /> },
         { href: "/admin/redes", label: "Redes", icon: <Network /> },
         { href: "/admin/parceiros", label: "Parceiros", icon: <Store /> },
         { href: "/admin/contas", label: "Contas", icon: <UserSearch /> },
         { href: "/admin/encerramentos", label: "Encerramentos", icon: <UserRoundX /> },
-        { href: "/admin/avisos", label: "Avisos", icon: <Megaphone /> },
+        { href: "/admin/notificacoes", label: "Notificações", icon: <Megaphone /> },
       ],
     },
     {
       title: "Financeiro",
       items: [
-        { href: "/admin/financeiro", label: "Financeiro", icon: <Wallet /> },
+        { href: "/admin/financeiro", label: "Financeiro", icon: <Wallet />, exact: true },
         { href: "/admin/estatisticas", label: "Estatísticas", icon: <BarChart3 /> },
-        { href: "/admin/planos", label: "Planos e valores", icon: <BadgeDollarSign /> },
+        { href: "/admin/financeiro/planos", label: "Planos e valores", icon: <BadgeDollarSign /> },
       ],
     },
     {
-      title: "Site e marca",
-      items: [
-        { href: "/admin/site", label: "Página do site", icon: <Globe /> },
-        { href: "/admin/marca", label: "Ícones do site e do app", icon: <ImageIcon /> },
-      ],
+      title: "Site",
+      items: [{ href: "/admin/site", label: "Site e marca", icon: <Globe /> }],
     },
     {
       title: "Segurança e conformidade",
       items: [
-        { href: "/admin/seguranca", label: "Segurança", icon: <ShieldAlert /> },
-        { href: "/admin/auditoria", label: "Auditoria", icon: <ScrollText /> },
-        { href: "/admin/documentos", label: "Documentos", icon: <FileText /> },
-        { href: "/admin/retencao", label: "Retenção de dados", icon: <ShieldCheck /> },
+        { href: "/admin/seguranca", label: "Segurança", icon: <ShieldAlert />, except: ["/admin/seguranca/auditoria", "/admin/seguranca/documentos", "/admin/seguranca/retencao"] },
+        { href: "/admin/seguranca/auditoria", label: "Auditoria", icon: <ScrollText /> },
+        { href: "/admin/seguranca/documentos", label: "Documentos", icon: <FileText /> },
+        { href: "/admin/seguranca/retencao", label: "Retenção de dados", icon: <ShieldCheck /> },
       ],
     },
   ],
   rede: [{ items: [{ href: "/rede", label: "Minhas unidades", icon: <LayoutDashboard />, exact: true }, { href: "/rede/notificacoes", label: "Notificações", icon: <Bell /> }] }],
   escola: [
-    { items: [{ href: "/escola", label: "Painel", icon: <LayoutDashboard />, exact: true }] },
+    { items: [{ href: "/instituicao", label: "Painel", icon: <LayoutDashboard />, exact: true }] },
     {
       title: "Cadastro",
-      items: [
-        { href: "/escola/alunos", label: "Alunos", icon: <GraduationCap /> },
-        { href: "/escola/funcionarios", label: "Funcionários", icon: <Briefcase /> },
-      ],
+      items: [{ href: "/instituicao/membros", label: "Membros", icon: <Users /> }],
     },
     {
       title: "Para analisar",
       items: [
-        { href: "/escola/moderacao", label: "Fotos", icon: <Camera /> },
-        { href: "/escola/solicitacoes", label: "Solicitações", icon: <Inbox /> },
-        { href: "/escola/dependentes", label: "Dependentes", icon: <Users /> },
+        { href: "/instituicao/moderacao", label: "Moderação", icon: <Inbox />, also: ["/instituicao/fotos", "/instituicao/solicitacoes", "/instituicao/dependentes"] },
       ],
     },
     {
       title: "Lojas e benefícios",
       items: [
-        { href: "/escola/parceiros", label: "Lojas parceiras", icon: <Store /> },
-        { href: "/escola/ofertas", label: "Ofertas das lojas", icon: <Ticket /> },
+        { href: "/instituicao/parceiros", label: "Lojas parceiras", icon: <Store /> },
+        { href: "/instituicao/ofertas", label: "Ofertas das lojas", icon: <Ticket /> },
       ],
     },
     {
       title: "Escola",
       items: [
-        { href: "/escola/estatisticas", label: "Estatísticas", icon: <BarChart3 /> },
-        { href: "/escola/avisos", label: "Avisos", icon: <Megaphone /> },
-        { href: "/escola/notificacoes", label: "Notificações", icon: <Bell /> },
-        { href: "/escola/codigos", label: "Códigos de ativação", icon: <KeyRound /> },
-        { href: "/escola/config", label: "Configurações", icon: <Settings /> },
+        { href: "/instituicao/estatisticas", label: "Estatísticas", icon: <BarChart3 /> },
+        { href: "/instituicao/avisos", label: "Avisos", icon: <Megaphone /> },
+        { href: "/instituicao/notificacoes", label: "Notificações", icon: <Bell /> },
+        { href: "/instituicao/codigos", label: "Códigos de ativação", icon: <KeyRound /> },
+        { href: "/instituicao/configuracoes", label: "Configurações", icon: <Settings /> },
       ],
     },
   ],
@@ -149,7 +142,7 @@ export const NAV_BY_AREA: Record<Area, readonly NavGroup[]> = {
       title: "Benefícios",
       items: [
         { href: "/parceiro/ofertas", label: "Ofertas", icon: <Ticket /> },
-        { href: "/parceiro/escolas", label: "Instituições parceiras", icon: <School /> },
+        { href: "/parceiro/instituicoes", label: "Instituições parceiras", icon: <School /> },
       ],
     },
     {
@@ -188,7 +181,7 @@ export const NAV_BY_AREA: Record<Area, readonly NavGroup[]> = {
  * registry) and the last group is "Empresa". Every other area and every school keep NAV_BY_AREA.
  */
 const COMPANY_PANEL: readonly NavGroup[] = NAV_BY_AREA.escola.flatMap((group): NavGroup[] => {
-  if (group.title === "Cadastro") return [{ ...group, items: [{ href: "/escola/funcionarios", label: "Colaboradores", icon: <Briefcase /> }] }];
+  if (group.title === "Cadastro") return [{ ...group, items: [{ href: "/instituicao/membros", label: "Colaboradores", icon: <Briefcase /> }] }];
   if (group.title === "Escola") return [{ ...group, title: "Empresa" }];
   return [group];
 });

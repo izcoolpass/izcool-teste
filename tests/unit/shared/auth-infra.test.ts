@@ -73,13 +73,13 @@ describe("request helpers", () => {
   });
 
   it("keeps only the pathname for events (INPUT-2)", () => {
-    expect(withoutQuery("/escola/membros?q=52998224725")).toBe("/escola/membros");
-    expect(withoutQuery("/escola/membros#x")).toBe("/escola/membros");
-    expect(withoutQuery("/escola")).toBe("/escola");
+    expect(withoutQuery("/instituicao/membros?q=52998224725")).toBe("/instituicao/membros");
+    expect(withoutQuery("/instituicao/membros#x")).toBe("/instituicao/membros");
+    expect(withoutQuery("/instituicao")).toBe("/instituicao");
   });
 
   it("accepts only internal return paths", () => {
-    expect(safeReturnPath("/escola/alunos?p=2")).toBe("/escola/alunos?p=2");
+    expect(safeReturnPath("/instituicao/membros?p=2")).toBe("/instituicao/membros?p=2");
     for (const bad of ["//evil.com", "/\\evil.com", "https://evil.com", "escola", "/a\u0000b", null]) expect(safeReturnPath(bad)).toBeNull();
   });
 });

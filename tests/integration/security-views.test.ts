@@ -10,7 +10,7 @@ import { testUserIds } from "./support/auth-users";
 import { sql, withRollback, type Tx } from "./support/db";
 import { createAccount, createSchool, hex64 } from "./support/fixtures";
 
-/** D118 — the readers behind /admin/seguranca and /admin/auditoria, and the alert outbox row. Every test rolls back. */
+/** D118 — the readers behind /admin/seguranca and /admin/seguranca/auditoria, and the alert outbox row. Every test rolls back. */
 let users: string[] = [];
 beforeAll(async () => {
   users = await testUserIds();

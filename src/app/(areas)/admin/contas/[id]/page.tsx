@@ -22,7 +22,7 @@ export default async function AccountDetailPage({ params }: PageProps<"/admin/co
       <BackLink href="/admin/contas">Contas</BackLink>
       <PageHeader title={account.fullName} description={<AccountStatusBadge status={account.status} />}
         actions={
-          <ButtonLink href={`/admin/avisos?conta=${account.id}` as Route} variant="secondary">
+          <ButtonLink href={`/admin/notificacoes?conta=${account.id}` as Route} variant="secondary">
             <Megaphone aria-hidden />
             Mandar aviso
           </ButtonLink>

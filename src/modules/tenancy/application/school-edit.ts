@@ -6,7 +6,7 @@ import type { TenancyActor } from "./ports";
 /**
  * D133 — the super admin edits a school's data as support, with a reason of at least 10 characters.
  * Only changed fields are written; one transaction holds the update and its audit row. The branding
- * the coordination keeps in /escola/config (logo, color, value capture) is not part of this form.
+ * the coordination keeps in /instituicao/configuracoes (logo, color, value capture) is not part of this form.
  */
 export async function adminEditSchool(deps: SchoolEditDeps, actor: TenancyActor, raw: Record<string, string>): Promise<Result<{ changed: string[] }>> {
   if (!actor.isSuperAdmin) return fail("FORBIDDEN");

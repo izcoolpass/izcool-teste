@@ -40,10 +40,10 @@ export function SchoolQueues({ photos, changeRequests, offersToReview, dependent
   return (
     <Section id="o-que-espera" title="O que espera por você">
       <StatGrid columns={offersToReview === null ? 3 : 4}>
-        <QueueCard href="/escola/moderacao" label="Fotos para aprovar" count={photos} icon={<ImageIcon aria-hidden />} />
-        <QueueCard href="/escola/solicitacoes" label="Pedidos de correção" count={changeRequests} icon={<PencilLine aria-hidden />} />
-        {offersToReview === null ? null : <QueueCard href="/escola/ofertas" label="Ofertas para aprovar" count={offersToReview} icon={<BadgePercent aria-hidden />} />}
-        <QueueCard href="/escola/dependentes" label="Dependentes para aprovar" count={dependentRequests} icon={<UsersRound aria-hidden />} />
+        <QueueCard href="/instituicao/fotos" label="Fotos para aprovar" count={photos} icon={<ImageIcon aria-hidden />} />
+        <QueueCard href="/instituicao/solicitacoes" label="Pedidos de correção" count={changeRequests} icon={<PencilLine aria-hidden />} />
+        {offersToReview === null ? null : <QueueCard href="/instituicao/ofertas" label="Ofertas para aprovar" count={offersToReview} icon={<BadgePercent aria-hidden />} />}
+        <QueueCard href="/instituicao/dependentes" label="Dependentes para aprovar" count={dependentRequests} icon={<UsersRound aria-hidden />} />
       </StatGrid>
     </Section>
   );

@@ -78,9 +78,9 @@ describe("login (US2.1, V29)", () => {
 
   it("follows `next` only when it is an internal path", async () => {
     const { deps } = fakeDeps({ store: { accountByEmail: async () => ({ id: ACCOUNT, status: "active", email: "maria@escola.com" }) }, session: { signInWithPassword: async () => "ok" } });
-    const good = await login(deps, { identifier: "maria@escola.com", password: "x", remember: true, next: "/escola/alunos" }, REQUEST);
+    const good = await login(deps, { identifier: "maria@escola.com", password: "x", remember: true, next: "/instituicao/membros" }, REQUEST);
     const evil = await login(deps, { identifier: "maria@escola.com", password: "x", remember: true, next: "//evil.com" }, REQUEST);
-    expect(good).toEqual({ success: true, data: { redirectTo: "/escola/alunos" } });
+    expect(good).toEqual({ success: true, data: { redirectTo: "/instituicao/membros" } });
     expect(evil).toEqual({ success: true, data: { redirectTo: "/escolher-perfil" } });
   });
 

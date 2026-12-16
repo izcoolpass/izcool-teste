@@ -82,12 +82,12 @@ andamento semana a semana está no [ROADMAP.md](ROADMAP.md); o que ainda não fo
 | `/validar`, `/validar/registros` | `/parceiro/balcao` (aparelho do dono) e `/balcao/<código>` (aparelho do atendente), cada um com `/registros` |
 | `/parceiro/beneficios`, `/parceiro/promocoes` | `/parceiro/ofertas` |
 | `/parceiro` dashboard | `/parceiro` e `/parceiro/estatisticas` |
-| `/escola/relatorios`, `/escola` dashboard | `/escola` e `/escola/estatisticas` |
-| `/escola/comunicacao` | `/escola/avisos` (só na caixa do app, sem push nem e-mail em massa) |
-| — | `/escola/funcionarios`, `/escola/codigos`, `/escola/dependentes`, `/escola/ofertas` |
+| `/escola/relatorios`, `/escola` dashboard | `/instituicao` e `/instituicao/estatisticas` |
+| `/escola/comunicacao` | `/instituicao/avisos` (só na caixa do app, sem push nem e-mail em massa) |
+| — | `/instituicao/membros`, `/instituicao/codigos`, `/instituicao/dependentes`, `/instituicao/ofertas` |
 | `/admin/usuarios` | `/admin/contas` |
-| `/admin/config` | `/admin/planos`, `/admin/marca`, `/admin/site`, `/admin/documentos` |
-| — | `/admin/redes`, `/admin/estatisticas`, `/admin/seguranca`, `/admin/retencao` |
+| `/admin/config` | `/admin/financeiro/planos`, `/admin/site`, `/admin/seguranca/documentos` |
+| — | `/admin/redes`, `/admin/estatisticas`, `/admin/seguranca`, `/admin/seguranca/retencao` |
 | `/` landing | site em `izcool.com.br` (D124) |
 | `/e/[slug]` | ⏳ backlog |
 

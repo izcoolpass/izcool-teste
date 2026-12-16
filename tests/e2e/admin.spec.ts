@@ -39,12 +39,12 @@ test("super admin creates a school with its coordinator, then activates it", asy
   await expect(page.getByText("Situação da instituição atualizada.").locator("visible=true").first()).toBeVisible();
   await expect(page.getByText("Ativa", { exact: true }).locator("visible=true").first()).toBeVisible();
 
-  await page.goto(`/admin/escolas?q=${encodeURIComponent(name)}`);
+  await page.goto(`/admin/instituicoes?q=${encodeURIComponent(name)}`);
   await expect(page.getByRole("link", { name }).locator("visible=true").first()).toBeVisible();
 });
 
 test("duplicate identifiers come back as field errors", async ({ page }) => {
-  await page.goto("/admin/escolas/nova");
+  await page.goto("/admin/instituicoes/nova");
   await page.getByLabel("Nome", { exact: true }).fill("Colégio Demo A");
   await page.getByLabel("Identificador").fill("escola-demo-a");
   await page.getByLabel("Prefixo do código da carteirinha").fill("DEMOA");
@@ -65,7 +65,7 @@ test("the network admin sees only the network's units, read-only", async ({ page
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Minhas unidades");
   await expect(page.getByText("Colégio Demo A").locator("visible=true").first()).toBeVisible();
   await expect(page.getByText(/Colégio E2E/)).toHaveCount(0);
-  await page.goto("/admin/escolas");
+  await page.goto("/admin/instituicoes");
   await expect(page).toHaveURL(/\/acesso-negado$/);
 });
 });
@@ -84,7 +84,7 @@ test.use(sessionOf("ADMIN"));
 test.skip(!hasRole("ADMIN"), "E2E_ADMIN_* not set");
 
 test("filters update the list in place, without reloading the page", async ({ page }) => {
-  await page.goto("/admin/escolas");
+  await page.goto("/admin/instituicoes");
   await page.evaluate(() => ((window as unknown as { __noReload: boolean }).__noReload = true));
   await page.getByLabel("Buscar", { exact: true }).fill("Demo A");
   await expect(page).toHaveURL(/\/admin\/escolas\?q=Demo\+A$/);

@@ -7,15 +7,17 @@ const hrefsOf = (area: (typeof AREAS)[number]) => NAV_BY_AREA[area].flatMap((g) 
 
 describe("pendingByHref", () => {
   it("maps each kind of waiting work to its entry and drops what is not waiting", () => {
-    expect(pendingByHref({ photos: 3, changeRequests: 0, offersToReview: 12 })).toEqual({ "/escola/moderacao": 3, "/escola/ofertas": 12 });
-    expect(pendingByHref({ partnershipInvites: 1, offersReturned: 2 })).toEqual({ "/parceiro/escolas": 1, "/parceiro/ofertas": 2 });
+    expect(pendingByHref({ photos: 3, changeRequests: 0, offersToReview: 12 })).toEqual({ "/instituicao/moderacao": 3, "/instituicao/ofertas": 12 });
+    // D171: the three member queues share one entry, marked with their sum.
+    expect(pendingByHref({ photos: 3, changeRequests: 2, dependentRequests: 1 })).toEqual({ "/instituicao/moderacao": 6 });
+    expect(pendingByHref({ partnershipInvites: 1, offersReturned: 2 })).toEqual({ "/parceiro/instituicoes": 1, "/parceiro/ofertas": 2 });
     expect(pendingByHref({ ownPhoto: 1 })).toEqual({ "/carteirinha/foto": 1 });
     expect(pendingByHref({})).toEqual({});
   });
 
   it("treats anything that is not a positive whole number as no mark", () => {
     expect(pendingByHref({ photos: -2, changeRequests: Number.NaN, offersToReview: 0.4, storesAwaiting: 2.9 })).toEqual({ "/admin/parceiros": 2 });
-    expect(pendingByHref({ photos: "4" as unknown as number, changeRequests: null as unknown as number })).toEqual({ "/escola/moderacao": 4 });
+    expect(pendingByHref({ photos: "4" as unknown as number, changeRequests: null as unknown as number })).toEqual({ "/instituicao/moderacao": 4 });
   });
 
   it("every marked route is an entry of exactly one area's menu", () => {
@@ -40,14 +42,12 @@ describe("withBadges", () => {
 
   it("marks only the entries where work can wait, for each area", () => {
     expect(marked("escola")).toEqual([
-      ["/escola/moderacao", "mark:/escola/moderacao"],
-      ["/escola/solicitacoes", "mark:/escola/solicitacoes"],
-      ["/escola/dependentes", "mark:/escola/dependentes"],
-      ["/escola/ofertas", "mark:/escola/ofertas"],
-      ["/escola/notificacoes", "mark:/escola/notificacoes"],
+      ["/instituicao/moderacao", "mark:/instituicao/moderacao"],
+      ["/instituicao/ofertas", "mark:/instituicao/ofertas"],
+      ["/instituicao/notificacoes", "mark:/instituicao/notificacoes"],
     ]);
     expect(marked("rede").map(([href]) => href)).toEqual(["/rede/notificacoes"]);
-    expect(marked("parceiro").map(([href]) => href)).toEqual(["/parceiro/ofertas", "/parceiro/escolas", "/parceiro/notificacoes"]);
+    expect(marked("parceiro").map(([href]) => href)).toEqual(["/parceiro/ofertas", "/parceiro/instituicoes", "/parceiro/notificacoes"]);
     expect(marked("admin").map(([href]) => href)).toEqual(["/admin/parceiros", "/admin/encerramentos"]);
     expect(marked("membro").map(([href]) => href)).toEqual(["/carteirinha/notificacoes", "/carteirinha/foto"]);
   });

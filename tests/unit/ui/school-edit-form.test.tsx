@@ -11,7 +11,7 @@ const school = {
   plans: [{ id: "p1", name: "Básico", maxMembers: 500 }], networks: [],
 };
 const render = (initialTab?: string) =>
-  renderToStaticMarkup(<SchoolEditForm school={school} action={async () => null} doneHref="/admin/escolas" initialTab={initialTab} dependents={<p>switches</p>} />);
+  renderToStaticMarkup(<SchoolEditForm school={school} action={async () => null} doneHref="/admin/instituicoes" initialTab={initialTab} dependents={<p>switches</p>} />);
 
 describe("school edit form: tabs keep every field mounted", () => {
   it("posts the fields of hidden tabs with the one form", () => {

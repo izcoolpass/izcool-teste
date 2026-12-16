@@ -1,5 +1,5 @@
 /**
- * D143 — the words a screen uses for a client of each kind. Only the words change: routes (`/escola`), code
+ * D143 — the words a screen uses for a client of each kind. Only the words change: routes (`/instituicao`), code
  * and data stay the same. In a company, students and employees are both "colaboradores" and the
  * coordination is the "RH". The admin and the site, which see every kind together, say "instituição".
  */

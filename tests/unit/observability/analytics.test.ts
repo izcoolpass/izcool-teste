@@ -67,8 +67,8 @@ describe("posthogAnalytics (server adapter)", () => {
 
 describe("sanitizeAnalyticsUrl (pageviews)", () => {
   it.each([
-    ["https://app.izcool.app/escola?busca=maria&cpf=12345678909#x", "https://app.izcool.app/escola"],
-    ["/escola/alunos/22222222-2222-4222-8222-222222222222", "/escola/alunos/:id"],
+    ["https://app.izcool.app/instituicao?busca=maria&cpf=12345678909#x", "https://app.izcool.app/instituicao"],
+    ["/instituicao/membros/22222222-2222-4222-8222-222222222222", "/instituicao/membros/:id"],
     ["/api/fotos/22222222-2222-4222-8222-222222222222?x=1", "/api/fotos/:id"],
     ["/conta/12345678909/dados", "/conta/:id/dados"],
     ["https://app.izcool.app/ativar/AbCdEfGhIjKlMnOpQrStUvWxYz012345", "https://app.izcool.app/ativar/:id"],

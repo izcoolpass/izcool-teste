@@ -41,7 +41,7 @@ export const partnershipStepDone = (statuses: OnboardingFacts["partnerships"]) =
 
 export function storeOnboarding(f: OnboardingFacts): Onboarding {
   const steps: OnboardingStep[] = [
-    { id: "partnership", label: "Aceitar o convite de uma instituição", href: "/parceiro/escolas", done: partnershipStepDone(f.partnerships), hint: "Uma escola ou empresa precisa convidar a loja. Quando o convite chegar, aceite aqui." },
+    { id: "partnership", label: "Aceitar o convite de uma instituição", href: "/parceiro/instituicoes", done: partnershipStepDone(f.partnerships), hint: "Uma escola ou empresa precisa convidar a loja. Quando o convite chegar, aceite aqui." },
     { id: "profile", label: "Completar o perfil da loja", href: "/parceiro/perfil", done: Boolean(f.phone || f.whatsapp), hint: "Informe um telefone ou o WhatsApp para quem tem a carteirinha falar com a loja." },
     { id: "address", label: "Cadastrar o endereço", href: "/parceiro/enderecos", done: f.locations > 0, hint: "Cadastre rua, número, bairro e os horários de funcionamento." },
     { id: "staff", label: "Cadastrar um atendente com PIN", href: "/parceiro/equipe", done: f.activeStaff > 0, hint: "Cada atendente tem um PIN de 4 números para abrir o turno no balcão." },

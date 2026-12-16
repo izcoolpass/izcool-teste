@@ -50,7 +50,7 @@ function ApprovedRow({ d, kind, remove }: { d: ApprovedDependent; kind: ClientKi
     <li className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex min-w-0 flex-col gap-0.5">
         <span className="flex flex-wrap items-center gap-2 font-semibold">
-          <Link href={`/escola/dependentes/${d.memberId}` as Route} className="inline-flex min-h-11 items-center text-brand-text underline-offset-4 hover:underline">{d.fullName}</Link>
+          <Link href={`/instituicao/dependentes/${d.memberId}` as Route} className="inline-flex min-h-11 items-center text-brand-text underline-offset-4 hover:underline">{d.fullName}</Link>
           <Badge tone="success" icon={<CircleCheck aria-hidden />}>Aprovado</Badge>
         </span>
         <span className="tabular text-label-sm text-muted-foreground">CPF {d.maskedCpf} · {relationshipText(d.relationship, d.relationshipNote)} de {d.holderName} ({memberKindWord(t, d.holderKind)})</span>

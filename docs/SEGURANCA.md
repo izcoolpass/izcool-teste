@@ -66,7 +66,7 @@ obrigação legal, e ela sobrevive sem apontar para um cadastro que existe.
 **A conta de acesso sai quando ficou sem uso (D101).** `erase_member` devolve as contas dos cartões
 apagados que não têm outra carteirinha nem outro papel; depois do commit o app apaga o usuário no
 Auth, o que leva `accounts` (nome e e-mail) por cascata. Quem tem outro cartão ou papel mantém o
-login. Falha no Auth é contada e mostrada em `/admin/retencao`.
+login. Falha no Auth é contada e mostrada em `/admin/seguranca/retencao`.
 
 ### A lápide, e o que ela assume
 
@@ -85,7 +85,7 @@ separação que sustenta a afirmação.
 
 ### Quem aperta o botão
 
-`/admin/retencao`, só super admin (o caso de uso confere o perfil e a função confere de novo que o
+`/admin/seguranca/retencao`, só super admin (o caso de uso confere o perfil e a função confere de novo que o
 autor é super admin ativo; nenhuma sessão consegue executar as funções):
 
 - **Prazo vencido:** a lista dos cadastros fora do prazo — escola, código, tipo, fim do vínculo e

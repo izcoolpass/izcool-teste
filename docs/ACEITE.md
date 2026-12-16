@@ -55,7 +55,7 @@ skill `test-data`). O que não pode ser apagado (histórico de uso) fica registr
 1. Em `/login`, entre como super admin.
 2. **Escolas → Nova escola**, com o e-mail real da coordenação (no teste: `voce+coord@gmail.com`).
 
-**Esperado:** a escola aparece em `/admin/escolas` como "Independente". Na página da escola, a
+**Esperado:** a escola aparece em `/admin/instituicoes` como "Independente". Na página da escola, a
 coordenação aparece com "Convite na fila de envio" e, em até 1 minuto, "Convite enviado".
 **Com rede:** ainda não há tela para criar rede (PILOTO.md §9). Se o piloto não usa rede, anote
 "não se aplica".
@@ -85,7 +85,7 @@ coordenação aparece com "Convite na fila de envio" e, em até 1 minuto, "Convi
 
 **Esperado:**
 - os termos abrem em nova aba (correção de 2026-11-21);
-- cai em `/escola`;
+- cai em `/instituicao`;
 - em nenhum momento o link apareceu na tela do super admin.
 
 **Automatizado:** `tests/integration/identity.test.ts`.
@@ -111,7 +111,7 @@ normal.
 ## Parte B — Coordenação, secretaria e alunos
 
 ### 7. Configurações da escola
-1. Coordenação: **Configurações** (`/escola/config`): logo, WhatsApp da secretaria e modo de moderação
+1. Coordenação: **Configurações** (`/instituicao/configuracoes`): logo, WhatsApp da secretaria e modo de moderação
    das ofertas (manual ou automático).
 
 **Esperado:** o logo aparece na carteirinha e no painel; a mudança fica salva ao recarregar.
@@ -143,7 +143,7 @@ não captura a carteirinha, porque ela só é ligada quando o dono da caixa abre
 **Automatizado:** `tests/unit/counter/domain.test.ts` e os testes de integração do balcão.
 
 ### 11. Recusar com motivo → aluno reenvia → aprovar libera
-1. Coordenação: **Moderação** (`/escola/moderacao`), recuse a foto com um motivo.
+1. Coordenação: **Moderação** (`/instituicao/fotos`), recuse a foto com um motivo.
 2. Aluno: **Minha foto** mostra o motivo; envie outra.
 3. Coordenação: aprove.
 
@@ -152,7 +152,7 @@ não captura a carteirinha, porque ela só é ligada quando o dono da caixa abre
 
 ### 12. Aluno pede correção de dados
 1. Aluno: **Meus dados** (`/carteirinha/dados`) → peça a correção do nome.
-2. Coordenação: **Solicitações** (`/escola/solicitacoes`) → aprove (ou recuse com motivo).
+2. Coordenação: **Solicitações** (`/instituicao/solicitacoes`) → aprove (ou recuse com motivo).
 
 **Esperado:** o aluno vê o resultado; aprovado, o nome muda na carteirinha.
 
@@ -178,7 +178,7 @@ nem as lojas, ofertas ou fotos da B.
    WhatsApp) e **Endereços** (rua, número, bairro, cidade, UF e horários; o horário da segunda pode ser
    repetido nos outros dias).
 3. **Ofertas → Nova:** 20%, de segunda a sexta, 11h–15h, 1 uso por dia.
-4. Se a escola modera ofertas no modo manual: coordenação aprova em **Ofertas** (`/escola/ofertas`).
+4. Se a escola modera ofertas no modo manual: coordenação aprova em **Ofertas** (`/instituicao/ofertas`).
 5. **Atendentes:** cadastre um atendente com PIN de 4 números.
 
 **Esperado:**

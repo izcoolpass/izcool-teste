@@ -9,8 +9,6 @@ import type { DependentBond } from "../infrastructure/dependent-detail-queries";
 import { InviteDependentAccessButton, ReactivateDependentButton } from "./dependent-access-actions";
 import { RemoveDependentButton } from "./remove-dependent-button";
 
-const HOLDER_BASE = { student: "/escola/alunos", employee: "/escola/funcionarios" } as const;
-
 /** D144 — "Vínculo de dependente": who the holder is, how they are related, the slot and the CPF lock, plus the way to remove. */
 export function DependentBondCard({ bond, memberId, name, kind, remove, reactivate, invite }: {
   bond: DependentBond;
@@ -24,7 +22,7 @@ export function DependentBondCard({ bond, memberId, name, kind, remove, reactiva
   const t = clientTerms(kind);
   const rows: ReadonlyArray<[string, React.ReactNode]> = [
     ["Titular", (
-      <Link key="holder" href={`${HOLDER_BASE[bond.holderKind]}/${bond.holderId}` as Route} className="inline-flex min-h-11 items-center text-brand-text underline-offset-4 hover:underline">
+      <Link key="holder" href={`/instituicao/membros/${bond.holderId}` as Route} className="inline-flex min-h-11 items-center text-brand-text underline-offset-4 hover:underline">
         {bond.holderName} <span className="ml-1 font-normal text-muted-foreground">({memberKindWord(t, bond.holderKind)})</span>
       </Link>
     )],

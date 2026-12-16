@@ -34,29 +34,29 @@ describe("proxy (M3)", () => {
   it("leaves the Sentry tunnel and the PostHog proxy out of the pipeline, but not look-alike paths", () => {
     const pattern = new RegExp(`^${config.matcher[0] as string}$`);
     for (const path of ["/monitoring", "/monitoring/envelope", "/ingest/e", "/ingest/static/array.js", "/brand/zeca.svg", "/brand/og-image.png"]) expect(pattern.test(path), path).toBe(false);
-    for (const path of ["/monitoringx", "/ingestao", "/escola", "/api/health", "/", "/brandx", "/site"]) expect(pattern.test(path), path).toBe(true);
+    for (const path of ["/monitoringx", "/ingestao", "/instituicao", "/api/health", "/", "/brandx", "/site"]) expect(pattern.test(path), path).toBe(true);
   });
 
   it("applies the security headers to prefetches, without the Auth refresh", async () => {
-    const response = await proxy(request("/escola", PREFETCH));
+    const response = await proxy(request("/instituicao", PREFETCH));
     expect(response.headers.get("Content-Security-Policy")).toContain("'nonce-");
     expect(response.headers.get("Cache-Control")).toBe("private, no-store");
     expect(response.headers.get("X-Robots-Tag")).toBe("noindex, nofollow");
     expect(refresh).not.toHaveBeenCalled();
 
-    await proxy(request("/escola"));
+    await proxy(request("/instituicao"));
     expect(refresh).toHaveBeenCalledTimes(1);
   });
 
   it("never forwards a client-sent x-pathname or x-nonce", async () => {
-    const response = await proxy(request("/escola", { ...PREFETCH, "x-pathname": "/forjado", "x-nonce": "forjado" }));
-    expect(response.headers.get("x-middleware-request-x-pathname")).toBe("/escola");
+    const response = await proxy(request("/instituicao", { ...PREFETCH, "x-pathname": "/forjado", "x-nonce": "forjado" }));
+    expect(response.headers.get("x-middleware-request-x-pathname")).toBe("/instituicao");
     expect(response.headers.get("x-middleware-request-x-nonce")).not.toBe("forjado");
   });
 
   it("keeps the maintenance gate for prefetches", async () => {
     env.MAINTENANCE_MODE = "on";
-    const response = await proxy(request("/escola", PREFETCH));
+    const response = await proxy(request("/instituicao", PREFETCH));
     expect(response.status).toBe(503);
     expect(response.headers.get("Retry-After")).toBe("600");
   });
@@ -70,7 +70,7 @@ describe("proxy (M3)", () => {
     });
 
     it("404s non-admin routes on the admin host and marks every response noindex", async () => {
-      const blocked = await proxy(hostRequest("admin.test", "/escola"));
+      const blocked = await proxy(hostRequest("admin.test", "/instituicao"));
       expect(blocked.status).toBe(404);
       expect(blocked.headers.get("X-Robots-Tag")).toBe("noindex, nofollow");
       const root = await proxy(hostRequest("admin.test", "/"));
@@ -89,7 +89,7 @@ describe("proxy (M3)", () => {
     });
 
     it("ignores X-Forwarded-Host", async () => {
-      const response = await proxy(hostRequest("app.test", "/escola", { "x-forwarded-host": "admin.test" }));
+      const response = await proxy(hostRequest("app.test", "/instituicao", { "x-forwarded-host": "admin.test" }));
       expect(response.status).not.toBe(404);
     });
 
@@ -127,7 +127,7 @@ describe("proxy (M3)", () => {
     });
 
     it("a client-sent x-surface never reaches the app", async () => {
-      const forged = await proxy(new NextRequest("https://app.test/escola", { headers: { cookie: "sb-abc-auth-token=x", "x-surface": "site" } }));
+      const forged = await proxy(new NextRequest("https://app.test/instituicao", { headers: { cookie: "sb-abc-auth-token=x", "x-surface": "site" } }));
       expect(forged.headers.get("x-middleware-request-x-surface")).toBeNull();
     });
 

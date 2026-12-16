@@ -38,7 +38,7 @@ const ADMIN_HOST_PATHS = [
 ] as const;
 
 /** D157: the area pages and image routes a support-mode window shows on the admin address (only with a valid `up_imp` cookie). */
-const IMPERSONATION_VIEW_PATHS = ["/escola", "/rede", "/parceiro", "/carteirinha", "/api/fotos", "/api/logos", "/api/lojas", "/api/brand-icon"] as const;
+const IMPERSONATION_VIEW_PATHS = ["/instituicao", "/rede", "/parceiro", "/carteirinha", "/api/fotos", "/api/logos", "/api/parceiros", "/api/brand-icon"] as const;
 
 /** Lowercase hostname without port; null when the value is not a usable host. */
 export function normalizeHost(value: string | null | undefined): string | null {
@@ -100,7 +100,7 @@ const MARKETING_PASSTHROUGH = ["/brand", "/icons", "/api/health", "/api/brand-ic
 /** D124: app pages a visitor may reach by typing them on the marketing address; they go to the app address, path and query kept. */
 export const APP_PATHS_ON_MARKETING = [
   "/login", "/ativar", "/esqueci-senha", "/redefinir-senha", "/convite", "/auth", "/link-expirado", "/termos", "/acesso-negado",
-  "/muitas-tentativas", "/escolher-perfil", "/conta", "/aceite", "/avisos", "/escola", "/rede", "/parceiro", "/carteirinha", "/verificacao",
+  "/muitas-tentativas", "/escolher-perfil", "/conta", "/aceite", "/avisos", "/instituicao", "/rede", "/parceiro", "/carteirinha", "/verificacao",
 ] as const;
 
 export function isSitePath(pathname: string): boolean {

@@ -53,7 +53,7 @@ describe("partnership notice (D142)", () => {
       expect(await as(tx, w.adminA, (e) => changePartnershipSql(e, w.partnership, "school", to("paused"), REASON))).toEqual({ from: "active", to: "paused" });
       const sent = await notices(tx, w);
       expect(sent).toHaveLength(1);
-      expect(sent[0]).toMatchObject({ account_id: w.ownerA, school_id: w.schoolA, deep_link: "/parceiro/escolas", title: `Parceria pausada: ${w.school}` });
+      expect(sent[0]).toMatchObject({ account_id: w.ownerA, school_id: w.schoolA, deep_link: "/parceiro/instituicoes", title: `Parceria pausada: ${w.school}` });
       expect(sent[0]!.body).toContain(`A escola ${w.school} pausou a parceria em `);
       expect(sent[0]!.body).toContain(`Motivo: ${REASON}.`);
       expect(sent[0]!.body).toMatch(/\d{2}\/\d{2}\/\d{4} às \d{2}:\d{2}/);
@@ -71,7 +71,7 @@ describe("partnership notice (D142)", () => {
       await as(tx, w.ownerA, (e) => changePartnershipSql(e, w.partnership, "partner", to("paused"), REASON));
       const sent = await notices(tx, w);
       expect(sent.map((n) => n.account_id)).toEqual([w.adminA]);
-      expect(sent[0]).toMatchObject({ deep_link: "/escola/parceiros", title: `Parceria pausada pela loja ${w.store}` });
+      expect(sent[0]).toMatchObject({ deep_link: "/instituicao/parceiros", title: `Parceria pausada pela loja ${w.store}` });
       expect(sent[0]!.body).toContain(`Motivo: ${REASON}.`);
       const [row] = await tx`select status_changed_by from app.partnerships where id = ${w.partnership}`;
       expect(row!.status_changed_by).toBe("partner");

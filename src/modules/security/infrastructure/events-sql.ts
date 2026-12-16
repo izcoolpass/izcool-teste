@@ -4,7 +4,7 @@ import { periodWindow, type AuditFilters, type SecurityFilters, type Severity } 
 import type { ActorRef, AuditRow, FilterOptions, SecurityEventDetail, SecurityEventRow, SecuritySummary } from "../application/read-models";
 
 /**
- * Read queries for /admin/seguranca and /admin/auditoria. They take an executor so the integration
+ * Read queries for /admin/seguranca and /admin/seguranca/auditoria. They take an executor so the integration
  * tests run them inside the rolled-back harness transaction. One statement per screen (joins, no
  * per-row lookups). Keyset pagination resolves the cursor row inside SQL: a timestamp read back
  * through JS has lost its microseconds and would skip or repeat rows.

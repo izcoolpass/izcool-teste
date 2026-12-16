@@ -77,7 +77,7 @@ async function prepare() {
   const [approved] = await sql`select id from app.member_photos where member_id = ${cardId} and is_current and status = 'approved'`;
 
   const groups = [
-    { login: escola, pages: ["/escola", "/escola/alunos", `/escola/alunos/${cardId}`, "/escola/moderacao"] },
+    { login: escola, pages: ["/instituicao", "/instituicao/membros", `/instituicao/membros/${cardId}`, "/instituicao/fotos"] },
     { login: rede, pages: ["/rede"] },
     { login: aluno, pages: ["/carteirinha", "/carteirinha/historico", "/carteirinha/foto", `/api/fotos/${approved.id}`] },
   ];
@@ -89,7 +89,7 @@ async function prepare() {
       sql`select count(*)::int as total from app.members where school_id = ${volume.id}`,
     ]);
     const tag = ` (volume ${total})`;
-    groups.push({ login: big, tag, pages: ["/escola", "/escola/alunos", "/escola/alunos?page=60", ...(someone ? [`/escola/alunos/${someone.id}`] : [])] });
+    groups.push({ login: big, tag, pages: ["/instituicao", "/instituicao/membros", "/instituicao/membros?page=60", ...(someone ? [`/instituicao/membros/${someone.id}`] : [])] });
   }
   return groups;
 }

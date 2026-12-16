@@ -55,7 +55,7 @@ export async function removePartnerLogo(deps: PartnersDeps, actor: PartnerActor)
 }
 
 /**
- * The bytes behind `/api/lojas/<store>/<file>`: only the CURRENT logo of a store the viewer may
+ * The bytes behind `/api/parceiros/<store>/<file>`: only the CURRENT logo of a store the viewer may
  * read (RLS). Anything else is NOT_FOUND, like an address that does not exist.
  */
 export async function partnerLogoFile(

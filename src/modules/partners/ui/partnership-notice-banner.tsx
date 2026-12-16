@@ -12,7 +12,7 @@ export function PartnershipNoticeBanner({ notices }: { notices: readonly StorePa
     <Alert
       tone="warning"
       title={only ? only.title : `${lines.length} parcerias pausadas ou encerradas`}
-      action={<ButtonLink href="/parceiro/escolas" size="sm" variant="secondary">Ver instituições parceiras</ButtonLink>}
+      action={<ButtonLink href="/parceiro/instituicoes" size="sm" variant="secondary">Ver instituições parceiras</ButtonLink>}
     >
       {only ? (
         <p>{only.detail}</p>

@@ -35,7 +35,7 @@ describe("hostDecision (D119)", () => {
 
   it("single mode never intervenes", () => {
     expect(hostDecision("single", "/admin", "production")).toEqual({ action: "next" });
-    expect(hostDecision("single", "/escola", "production")).toEqual({ action: "next" });
+    expect(hostDecision("single", "/instituicao", "production")).toEqual({ action: "next" });
   });
 
   it("admin host serves /admin/** and the session pages", () => {
@@ -46,18 +46,18 @@ describe("hostDecision (D119)", () => {
 
   it("admin host sends the root to /admin and 404s everything else", () => {
     expect(decide("admin", "/")).toEqual({ action: "redirect", to: "/admin" });
-    for (const path of ["/escola", "/rede/x", "/carteirinha", "/administrador", "/adminx", "/loginx", "/ativar", "/termos", "/api/cron/purge", "/api/fotos/1", "/contas"]) {
+    for (const path of ["/instituicao", "/rede/x", "/carteirinha", "/administrador", "/adminx", "/loginx", "/ativar", "/termos", "/api/cron/purge", "/api/fotos/1", "/contas"]) {
       expect(decide("admin", path), path).toEqual({ action: "notFound" });
     }
   });
 
   it("D157: with the support-mode cookie the admin host also opens the person's area and image routes, and nothing else", () => {
     const withCookie = (path: string) => hostDecision("admin", path, "production", ADMIN, "", undefined, undefined, true);
-    for (const path of ["/escola", "/escola/membros/1", "/rede", "/parceiro/ofertas", "/carteirinha", "/api/fotos/1", "/api/logos/1", "/api/lojas/1", "/api/brand-icon"]) {
+    for (const path of ["/instituicao", "/instituicao/membros/1", "/rede", "/parceiro/ofertas", "/carteirinha", "/api/fotos/1", "/api/logos/1", "/api/parceiros/1", "/api/brand-icon"]) {
       expect(withCookie(path), path).toEqual({ action: "next" });
     }
     for (const path of ["/escolax", "/ativar", "/api/cron/purge", "/termos", "/contas"]) expect(withCookie(path), path).toEqual({ action: "notFound" });
-    expect(isImpersonationViewPath("/escola/x")).toBe(true);
+    expect(isImpersonationViewPath("/instituicao/x")).toBe(true);
     expect(isImpersonationViewPath("/admin/contas")).toBe(false);
   });
 
@@ -68,7 +68,7 @@ describe("hostDecision (D119)", () => {
   });
 
   it("app host leaves everything else alone, including look-alike paths", () => {
-    for (const path of ["/", "/login", "/escola", "/administrador", "/adminx"]) expect(decide("app", path), path).toEqual({ action: "next" });
+    for (const path of ["/", "/login", "/instituicao", "/administrador", "/adminx"]) expect(decide("app", path), path).toEqual({ action: "next" });
   });
 
   it("redirects to the origin of an admin URL that has a trailing slash or path", () => {
@@ -78,14 +78,14 @@ describe("hostDecision (D119)", () => {
   it("other hosts (previews) open everything outside production", () => {
     for (const env of ["local", "test"] as const) {
       expect(decide("other", "/admin", env)).toEqual({ action: "next" });
-      expect(decide("other", "/escola", env)).toEqual({ action: "next" });
+      expect(decide("other", "/instituicao", env)).toEqual({ action: "next" });
     }
   });
 
   it("other hosts in production behave as app without admin, and never redirect to the real admin", () => {
     expect(decide("other", "/admin")).toEqual({ action: "notFound" });
     expect(decide("other", "/admin/contas", "production", "?x=1")).toEqual({ action: "notFound" });
-    expect(decide("other", "/escola")).toEqual({ action: "next" });
+    expect(decide("other", "/instituicao")).toEqual({ action: "next" });
     expect(decide("other", "/")).toEqual({ action: "next" });
   });
 });
@@ -110,14 +110,14 @@ describe("adminMfaRequired (D120)", () => {
 
 describe("demoDecision (D121)", () => {
   it("answers 404 for /admin and below only in demo mode", () => {
-    for (const path of ["/admin", "/admin/", "/admin/escolas", "/admin/a/b"]) {
+    for (const path of ["/admin", "/admin/", "/admin/instituicoes", "/admin/a/b"]) {
       expect(demoDecision(true, path), path).toEqual({ action: "notFound" });
       expect(demoDecision(false, path), path).toBeNull();
     }
   });
 
   it("has no opinion about other paths", () => {
-    for (const path of ["/", "/login", "/administrador", "/escola/admin"]) expect(demoDecision(true, path), path).toBeNull();
+    for (const path of ["/", "/login", "/administrador", "/instituicao/admin"]) expect(demoDecision(true, path), path).toBeNull();
   });
 });
 
@@ -158,7 +158,7 @@ describe("marketing address (D124)", () => {
   it("marketing address sends app pages to the app address, keeping path and query", () => {
     expect(decide("marketing", "/login")).toEqual({ action: "redirect", to: "https://app.izcool.com.br/login" });
     expect(decide("marketing", "/ativar", "production", "?a=1")).toEqual({ action: "redirect", to: "https://app.izcool.com.br/ativar?a=1" });
-    expect(decide("marketing", "/escola/alunos")).toEqual({ action: "redirect", to: "https://app.izcool.com.br/escola/alunos" });
+    expect(decide("marketing", "/instituicao/membros")).toEqual({ action: "redirect", to: "https://app.izcool.com.br/instituicao/membros" });
     for (const path of APP_PATHS_ON_MARKETING) expect(decide("marketing", path), path).toMatchObject({ action: "redirect" });
   });
 
@@ -192,13 +192,13 @@ describe("marketing address (D124)", () => {
   });
 
   it("the app address keeps everything as before, marketing paths included (they are not app routes)", () => {
-    for (const path of ["/", "/login", "/escola", "/alunos", "/contato"]) expect(decide("app", path), path).toEqual({ action: "next" });
+    for (const path of ["/", "/login", "/instituicao", "/alunos", "/contato"]) expect(decide("app", path), path).toEqual({ action: "next" });
     expect(decide("app", "/admin")).toEqual({ action: "redirect", to: "https://admin.izcool.com.br/admin" });
   });
 
   it("does not change any decision when no marketing address is set", () => {
     for (const kind of ["app", "other", "single"] as const) {
-      for (const path of ["/", "/login", "/escola", "/alunos"]) expect(decide(kind, path, "production", "", null), `${kind} ${path}`).toEqual({ action: "next" });
+      for (const path of ["/", "/login", "/instituicao", "/alunos"]) expect(decide(kind, path, "production", "", null), `${kind} ${path}`).toEqual({ action: "next" });
     }
   });
 });

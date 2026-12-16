@@ -13,11 +13,11 @@ const input = (path: string, cookie?: string) => ({
 
 describe("decideMaintenance", () => {
   it("passes everything when disabled", () => {
-    expect(decideMaintenance({ ...input("/escola"), enabled: false })).toEqual({ kind: "pass" });
+    expect(decideMaintenance({ ...input("/instituicao"), enabled: false })).toEqual({ kind: "pass" });
   });
 
   it("blocks with Retry-After when enabled", () => {
-    expect(decideMaintenance(input("/escola"))).toEqual({ kind: "block", retryAfterSeconds: 600 });
+    expect(decideMaintenance(input("/instituicao"))).toEqual({ kind: "block", retryAfterSeconds: 600 });
   });
 
   it("never blocks the maintenance page itself", () => {
@@ -25,7 +25,7 @@ describe("decideMaintenance", () => {
   });
 
   it("exchanges a valid token for a hashed cookie and strips it from the URL", () => {
-    const decision = decideMaintenance(input(`/escola?manutencao=${token}&q=1`));
+    const decision = decideMaintenance(input(`/instituicao?manutencao=${token}&q=1`));
     expect(decision.kind).toBe("grant-bypass");
     if (decision.kind !== "grant-bypass") return;
     expect(decision.cookieValue).toBe(sha256Hex(token));
@@ -33,10 +33,10 @@ describe("decideMaintenance", () => {
   });
 
   it("rejects a wrong token", () => {
-    expect(decideMaintenance(input("/escola?manutencao=wrong")).kind).toBe("block");
+    expect(decideMaintenance(input("/instituicao?manutencao=wrong")).kind).toBe("block");
   });
 
   it("passes with a valid bypass cookie", () => {
-    expect(decideMaintenance(input("/escola", sha256Hex(token))).kind).toBe("pass");
+    expect(decideMaintenance(input("/instituicao", sha256Hex(token))).kind).toBe("pass");
   });
 });

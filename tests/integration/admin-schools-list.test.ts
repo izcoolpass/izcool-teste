@@ -9,7 +9,7 @@ import { testUserIds } from "./support/auth-users";
 import { asUser, sql, withRollback, type Tx } from "./support/db";
 import { assignRole, createAccount, createMember, createNetwork, createSchool } from "./support/fixtures";
 
-/** D168: filters and sort of /admin/escolas, as the super admin. Other institutions may exist in the database. */
+/** D168: filters and sort of /admin/instituicoes, as the super admin. Other institutions may exist in the database. */
 afterAll(async () => {
   await closeDatabase();
   await sql.end({ timeout: 2 });

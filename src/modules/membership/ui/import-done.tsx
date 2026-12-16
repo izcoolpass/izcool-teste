@@ -42,7 +42,7 @@ export function ImportDone({ summary, kind, listHref, onRestart, terms: t }: { s
           </li>
         </ul>
         <div className="mt-4 flex flex-wrap gap-2">
-          {summary.created > 0 ? <ButtonLink href={"/escola/codigos" as Route}>Gerar códigos de ativação</ButtonLink> : null}
+          {summary.created > 0 ? <ButtonLink href={"/instituicao/codigos" as Route}>Gerar códigos de ativação</ButtonLink> : null}
           <ButtonLink href={listHref} variant="secondary">
             Ver a lista de {people}
           </ButtonLink>

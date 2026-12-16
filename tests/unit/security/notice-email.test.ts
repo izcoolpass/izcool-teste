@@ -21,8 +21,8 @@ describe("email.notice payload", () => {
 
 describe("buildNotice", () => {
   it("alert: pt-BR subject with the path and a link by code", () => {
-    const mail = buildNotice({ kind: "alert", to: "a@b.co", data: { kind: "app.error", label: "Erro do servidor", severity: "warning", path: "/escola/x", message: "Erro", digest: "abc123" } }, SITE)!;
-    expect(mail.subject).toBe("[Izcool pass] Erro do servidor: /escola/x");
+    const mail = buildNotice({ kind: "alert", to: "a@b.co", data: { kind: "app.error", label: "Erro do servidor", severity: "warning", path: "/instituicao/x", message: "Erro", digest: "abc123" } }, SITE)!;
+    expect(mail.subject).toBe("[Izcool pass] Erro do servidor: /instituicao/x");
     expect(mail.html).toContain('src="https://app.izcool.com.br/brand/email-logo-600.png"');
     expect(mail.html).toContain('href="https://app.izcool.com.br/admin/seguranca?code=abc123"');
     expect(mail.text).toContain("https://app.izcool.com.br/admin/seguranca?code=abc123");
