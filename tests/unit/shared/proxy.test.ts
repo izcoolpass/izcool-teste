@@ -121,9 +121,9 @@ describe("proxy (M3)", () => {
 
     it("answers www the same way and sends app pages to the app address", async () => {
       expect((await proxy(siteRequest("www.izcool.test", "/"))).headers.get("x-middleware-rewrite")).toBe("https://www.izcool.test/site");
-      const login = await proxy(siteRequest("izcool.test", "/login?next=%2Fescola"));
+      const login = await proxy(siteRequest("izcool.test", "/login?next=%2Finstituicao"));
       expect(login.status).toBe(307);
-      expect(login.headers.get("location")).toBe("https://app.test/login?next=%2Fescola");
+      expect(login.headers.get("location")).toBe("https://app.test/login?next=%2Finstituicao");
     });
 
     it("a client-sent x-surface never reaches the app", async () => {

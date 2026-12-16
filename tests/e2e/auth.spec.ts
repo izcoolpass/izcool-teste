@@ -18,7 +18,7 @@ async function signIn(page: Page, email: string, password: string, next?: string
 
 test("protected areas redirect anonymous visitors to login with `next`", async ({ page }) => {
   await page.goto("/instituicao");
-  await expect(page).toHaveURL(/\/login\?next=%2Fescola/);
+  await expect(page).toHaveURL(/\/login\?next=%2Finstituicao/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Boas-vindas ao Izcool pass");
 });
 

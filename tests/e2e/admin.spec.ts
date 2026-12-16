@@ -27,7 +27,7 @@ test("super admin creates a school with its coordinator, then activates it", asy
   await page.getByLabel("E-mail").fill(`coord-${tag}@example.com`);
   await page.getByRole("button", { name: "Cadastrar instituição e convidar o responsável" }).click();
 
-  await expect(page).toHaveURL(/\/admin\/escolas\/[0-9a-f-]{36}\?criada=1$/);
+  await expect(page).toHaveURL(/\/admin\/instituicoes\/[0-9a-f-]{36}\?criada=1$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(name);
   await expect(page.getByText("Em teste")).toBeVisible();
   await expect(page.getByText(`coord-${tag}@example.com`)).toBeVisible();
@@ -87,7 +87,7 @@ test("filters update the list in place, without reloading the page", async ({ pa
   await page.goto("/admin/instituicoes");
   await page.evaluate(() => ((window as unknown as { __noReload: boolean }).__noReload = true));
   await page.getByLabel("Buscar", { exact: true }).fill("Demo A");
-  await expect(page).toHaveURL(/\/admin\/escolas\?q=Demo\+A$/);
+  await expect(page).toHaveURL(/\/admin\/instituicoes\?q=Demo\+A$/);
   await expect(page.getByText("Colégio Demo A").locator("visible=true").first()).toBeVisible();
   await expect(page.getByText("Colégio Demo B")).toHaveCount(0);
   expect(await page.evaluate(() => (window as unknown as { __noReload?: boolean }).__noReload)).toBe(true);
@@ -100,7 +100,7 @@ test("on phones the panel has a menu drawer and a bottom bar", async ({ page, is
   const shortcuts = page.getByRole("navigation", { name: "Atalhos" });
   await expect(shortcuts.getByRole("link")).toHaveCount(4);
   await shortcuts.getByRole("link", { name: "Instituições" }).click();
-  await expect(page).toHaveURL(/\/admin\/escolas$/);
+  await expect(page).toHaveURL(/\/admin\/instituicoes$/);
   await page.getByRole("button", { name: "Abrir menu" }).click();
   const drawer = page.getByRole("dialog", { name: "Menu" });
   await expect(drawer.getByRole("link", { name: "Parceiros" })).toBeVisible();
