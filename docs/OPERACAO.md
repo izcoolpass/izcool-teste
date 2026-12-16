@@ -165,6 +165,9 @@ pasta por bucket (`member-photos`, `school-logos`, `partner-logos`).
    **Número da versão (D172).** Antes de um envio, o assistente abre um PR de versão: roda
    `npm version AAAA.M.N --no-git-tag-version` (ano, mês e número do envio no mês: `2026.12.1`, `2026.12.2`) e
    escreve no [CHANGELOG.md](../CHANGELOG.md) o que mudou. Você valida e faz o merge como nos outros PRs.
+   **O que o CI roda.** PR com código: tudo. PR só de documentação, ou um merge com os mesmos arquivos que o PR já testou: só a
+   busca por segredos, em menos de 1 minuto; os outros testes aparecem como "skipped", e isso é o esperado. Branch `docs/…` também
+   não gera preview na Vercel. No repositório `izcool` (produção) roda tudo, sempre.
 2. **Frase-chave.** Para promover para produção você escreve na conversa, literalmente:
 
    ```text

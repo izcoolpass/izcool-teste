@@ -68,7 +68,7 @@ supabase/migrations/ SQL-first migrations = source of truth (D75). Never edit an
 - Keep domain logic pure and unit-tested.
 
 ## Commands
-- `npm run verify`: typecheck, lint, boundaries, unit tests. Must pass before every commit.
+- `npm run verify`: typecheck, lint, boundaries, unit tests. Must pass before every commit that changes code.
 - `npm run test:integration`: needs a local or allow-listed test DB (every test rolls back).
 - `npm run db:migrate` / `db:status`: apply/list migrations (refuses non-test targets; production needs
   `--production`, `MIGRATE_PRODUCTION_REF`, an interactive terminal and the AGENTS.md passphrase typed at the prompt).
@@ -101,6 +101,8 @@ supabase/migrations/ SQL-first migrations = source of truth (D75). Never edit an
   Label new PRs `aguardando-validação`; the owner switches them to `validado` or `não-enviar-ainda`.
 - Stage by explicit path and read `git status --short` before every commit. Never `git add -A`,
   `git add .` or `git commit -a` (the owner keeps credential notes like `login.txt` in the root).
+- Do not open a PR only for validation totals, ticks or small notes: commit them on the next code branch. A docs-only PR is
+  for a document that stands alone; name its branch `docs/…` (no CI run beyond the secret scan, no Vercel preview).
 - Commit as `izcoolpass` (AGENTS.md). Never force-push.
 - Always ask the owner before pushing a branch or opening a PR. The owner merges: Claude never runs
   `gh pr merge`; after CI it reports the result and the link.
@@ -111,7 +113,7 @@ supabase/migrations/ SQL-first migrations = source of truth (D75). Never edit an
   with `login.txt`, `.env*` (except `.env.example`) or a file over 1 MB staged.
 
 **Definition of done**
-1. `npm run verify`, `npm run test:integration` and `npm run build` pass.
+1. `npm run verify`, `npm run test:integration` and `npm run build` pass (docs-only changes: none of them).
 2. Every changed screen was opened at 390 px and 1280 px with the seed logins (skill `browser-check`) and
    the screenshots were looked at.
 3. Larger rounds: Opus review done, blockers fixed.
