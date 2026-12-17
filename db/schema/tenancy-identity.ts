@@ -109,6 +109,22 @@ export const roleAssignments = app.table("role_assignments", {
   updatedAt: updatedAt(),
 });
 
+/** D175 — a person with an active account is invited to a role; the role row is written only on acceptance. Privileged writes only. */
+export const roleInvitations = app.table("role_invitations", {
+  id: uuid().primaryKey().defaultRandom(),
+  accountId: uuid().notNull(),
+  role: appRole().notNull(),
+  networkId: uuid(),
+  schoolId: uuid(),
+  partnerId: uuid(),
+  /** pending · accepted · declined · revoked (CHECK in the database). "Expired" = pending past expiresAt. */
+  status: text().notNull().default("pending"),
+  expiresAt: timestamp({ withTimezone: true }).notNull().default(sql`now() + interval '7 days'`),
+  invitedBy: uuid(),
+  createdAt: createdAt(),
+  decidedAt: timestamp({ withTimezone: true }),
+});
+
 /** D163 — a staff account asks to be closed (D161). Privileged connection only; one open request per account. */
 export const accountClosureRequests = app.table("account_closure_requests", {
   id: uuid().primaryKey().defaultRandom(),

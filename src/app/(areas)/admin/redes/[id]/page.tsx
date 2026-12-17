@@ -3,11 +3,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { requireActor } from "@/modules/identity";
-import { inviteStatuses, NetworkAdminsCard, networkAdminDetail, NetworkStatusBadge, RenameNetworkDialog, SchoolStatusBadge } from "@/modules/tenancy";
+import { inviteStatuses, NetworkAdminsCard, networkAdminDetail, NetworkStatusBadge, PendingInvitations, pendingRoleInvitations, RenameNetworkDialog, SchoolStatusBadge } from "@/modules/tenancy";
 import { Alert } from "@/shared/ui/alert";
 import { Card, CardHeader } from "@/shared/ui/card";
 import { formatDate } from "@/shared/ui/format";
 import { BackLink, PageHeader } from "@/shared/ui/navigation";
+import { resendRoleInvitationAction, revokeInviteAction } from "../../actions";
 import { addNetworkAdminAction, correctNetworkAdminEmailAction, removeNetworkAdminAction, renameNetworkAction, resendNetworkInviteAction } from "../actions";
 
 export const metadata: Metadata = { title: "Rede" };
@@ -19,6 +20,7 @@ export default async function NetworkDetailPage({ params, searchParams }: PagePr
   const network = await networkAdminDetail({ accountId: actor.accountId }, id.data);
   if (!network) notFound();
   const invites = new Map((await inviteStatuses(network.adminRows.map((a) => a.accountId))).map((i) => [i.accountId, i]));
+  const pending = await pendingRoleInvitations({ accountId: actor.accountId }, "network", network.id);
   const justCreated = (await searchParams).criada === "1";
 
   return (
@@ -60,8 +62,10 @@ export default async function NetworkDetailPage({ params, searchParams }: PagePr
         networkId={network.id}
         admins={network.adminRows}
         invites={invites}
-        actions={{ add: addNetworkAdminAction, remove: removeNetworkAdminAction, resend: resendNetworkInviteAction, correctEmail: correctNetworkAdminEmailAction }}
-      />
+        actions={{ add: addNetworkAdminAction, remove: removeNetworkAdminAction, resend: resendNetworkInviteAction, correctEmail: correctNetworkAdminEmailAction, cancel: revokeInviteAction }}
+      >
+        <PendingInvitations scope="network" scopeId={network.id} invitations={pending} resend={resendRoleInvitationAction} cancel={revokeInviteAction} />
+      </NetworkAdminsCard>
     </div>
   );
 }

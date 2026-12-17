@@ -1,13 +1,14 @@
 import { SubmitForm } from "@/modules/identity";
-import { AddManagerDialog, CoordinatorEmailDialog, INVITE_LABEL, inviteStatuses, type SchoolDetail } from "@/modules/tenancy";
+import { AddManagerDialog, CancelInviteDialog, CoordinatorEmailDialog, INVITE_LABEL, inviteStatuses, PendingInvitations, pendingRoleInvitations, type SchoolDetail } from "@/modules/tenancy";
 import { clientTerms } from "@/shared/domain/client-terms";
 import { Badge } from "@/shared/ui/badge";
 import { Card, CardHeader } from "@/shared/ui/card";
-import { addManagerAction, correctCoordinatorEmailAction, resendInviteAction } from "../../actions";
+import { addManagerAction, correctCoordinatorEmailAction, resendInviteAction, resendRoleInvitationAction, revokeInviteAction } from "../../actions";
 
 /** The coordination and the office (RH in a company), with the state of each invite. */
-export async function SchoolTeam({ school }: { school: SchoolDetail }) {
+export async function SchoolTeam({ accountId, school }: { accountId: string; school: SchoolDetail }) {
   const t = clientTerms(school.kind);
+  const pending = await pendingRoleInvitations({ accountId }, "school", school.id);
   const invites = new Map((await inviteStatuses(school.staff.map((s) => s.accountId))).map((i) => [i.accountId, i]));
   return (
     <Card aria-labelledby="equipe">
@@ -34,11 +35,13 @@ export async function SchoolTeam({ school }: { school: SchoolDetail }) {
                     <SubmitForm action={resendInviteAction} fields={{ schoolId: school.id, accountId: m.accountId }} label="Reenviar convite" variant="secondary" size="sm" block={false} successMessage="Convite colocado na fila de envio." />
                   </>
                 ) : null}
+                {m.accountStatus === "invited" ? <CancelInviteDialog scope="school" scopeId={school.id} accountId={m.accountId} fullName={m.fullName} action={revokeInviteAction} /> : null}
               </div>
             </li>
           );
         })}
       </ul>
+      <PendingInvitations scope="school" scopeId={school.id} invitations={pending} resend={resendRoleInvitationAction} cancel={revokeInviteAction} />
     </Card>
   );
 }

@@ -3,6 +3,7 @@ import type { SQL } from "drizzle-orm";
 import { PgDialect } from "drizzle-orm/pg-core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createNetworkInput } from "@/modules/tenancy/domain/network";
+import { acceptRoleInvitationSql } from "@/modules/tenancy/infrastructure/role-invitation-sql";
 import { findInvitedAdmin, networkScope, replaceInvitedEmailSql, requeueInvitedSql } from "@/modules/tenancy/infrastructure/invite-scope-sql";
 import { addNetworkAdminSql, insertNetworkWithAdmin, removeNetworkAdminSql, renameNetworkSql } from "@/modules/tenancy/infrastructure/network-admin-sql";
 import { listNetworks, networkAdminDetail } from "@/modules/tenancy/infrastructure/network-admin-queries";
@@ -75,7 +76,14 @@ describe("network administrators (D146)", () => {
       expect(await removeNetworkAdminSql(ex, networkId, first, "Único administrador da rede")).toBe("last_admin");
 
       await createAccount(tx, second, "active");
+      // D175: an ACTIVE account is invited; the role exists only after it accepts.
       expect(await addNetworkAdminSql(ex, networkId, { adminName: "Segundo", adminEmail: "x@unipass.test" }, { accountId: second, isNew: false, needsInvite: false }, actor)).toBe("ok");
+      expect(await addNetworkAdminSql(ex, networkId, { adminName: "Segundo", adminEmail: "x@unipass.test" }, { accountId: second, isNew: false, needsInvite: false }, actor)).toBe("already_invited");
+      expect(await tx`select 1 from app.role_assignments where network_id = ${networkId} and status = 'active'`).toHaveLength(1);
+      const [invitation] = await tx<{ id: string }[]>`select id from app.role_invitations where account_id = ${second} and network_id = ${networkId} and status = 'pending'`;
+      await tx`select set_config('request.jwt.claim.sub', ${second}, true)`;
+      expect(await acceptRoleInvitationSql(ex, invitation!.id, second)).toBe("ok");
+      await tx`select set_config('request.jwt.claim.sub', ${actor}, true)`;
       expect(await addNetworkAdminSql(ex, networkId, { adminName: "Segundo", adminEmail: "x@unipass.test" }, { accountId: second, isNew: false, needsInvite: false }, actor)).toBe("already_admin");
       expect(await tx`select 1 from app.role_assignments where network_id = ${networkId} and status = 'active'`).toHaveLength(2);
 
@@ -86,7 +94,7 @@ describe("network administrators (D146)", () => {
       expect((await tx`select status from app.outbox where dedupe_key = ${`invite:${first}:${networkId}`}`)[0]).toEqual({ status: "failed" });
       expect(await removeNetworkAdminSql(ex, networkId, second, "Agora é o último da rede")).toBe("last_admin");
 
-      expect(await addNetworkAdminSql(ex, networkId, { adminName: "Primeira", adminEmail: "y@unipass.test" }, { accountId: first, isNew: false, needsInvite: false }, actor)).toBe("ok");
+      expect(await addNetworkAdminSql(ex, networkId, { adminName: "Primeira", adminEmail: "y@unipass.test" }, { accountId: first, isNew: false, needsInvite: true }, actor)).toBe("ok"); // still 'invited': D175 keeps the activation flow
       expect((await tx`select status from app.role_assignments where account_id = ${first} and network_id = ${networkId}`)[0]).toEqual({ status: "active" });
       // A suspended administrator does not count: removing the only one who can log in is refused.
       await tx`update app.accounts set status = 'suspended' where id = ${second}`;

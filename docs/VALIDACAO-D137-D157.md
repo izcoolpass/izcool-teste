@@ -7,6 +7,12 @@ no computador. Marque `[x]` no que passou; anote ao lado o que falhou e mande pa
 Quando tudo estiver marcado: troque a etiqueta para `validado` e siga o [OPERACAO.md](OPERACAO.md) §4
 (migrations de produção primeiro, depois `git push producao main`).
 
+## GENERAL ADJUSTMENTS
+- [] quando dentro das informações dos membros (/instituicao/membros/[id]), não mostra o email do aluno para as contas admin da instituição, mesmo que a conta dele esteja ativa e ele mesmo confirmou o email. Fix it. Contas admin da instituição devem conseguir ver as informações de contato do membro, para quando necessário podem assim o fazer. Se a LGPD tiver algo contra isso, ou que pode vir a ser um problema, fazer como do CPF em que tem o botão 'Mostrar Completo' e registra as infos.
+- [] ainda sobre informações dos membros (instituicao/membros/[id]), em Matrícula deixar uma tag de aviso que os dados ainda não foram informados completamente. Em mouse-hover mostrar mensagem de que esses dados ajudam em agrupamento de membros, e faciliam em encontrar eles nas tabelas e listas. Não obrigatório, mas importante.
+- [] 
+
+
 ### Legenda
 
 - `[X]` / `[x]`: validado pelo dono. Não mexi em nenhum.
@@ -27,10 +33,12 @@ Quando tudo estiver marcado: troque a etiqueta para `validado` e siga o [OPERACA
 ### Por onde começar
 
 1. Teste a D174 e os 2 itens que faltam da D171 (Moderação e Modo suporte) no site de testes.
+>> CHECKED
 2. Teste as fotos num Samsung e num Motorola (D170).
+>> CHECKED
 3. Teste o que é novo: os itens `[~]` dos pedidos gerais, "Novidades de 15 e 16/12" e "Reteste das correções".
+>> CHECKED
 4. Faça as seções que faltam agrupadas por login, para não entrar e sair toda hora:
-
 | Login (senhas em `login.txt`) | Seções |
 |---|---|
 | Super admin (`seed-admin`) | D137, D142, D146, D155, D163, D165 |
@@ -39,6 +47,7 @@ Quando tudo estiver marcado: troque a etiqueta para `validado` e siga o [OPERACA
 | Aluno (`seed-aluno`, `seed-multi`) | D140, D145, D150, D152 |
 | Conta criada para o teste | D148, D163 (concluir) |
 | Celular de verdade | D150, D155 (push), D156, D170 |
+
 
 5. Só depois: "Antes de enviar à produção", no fim do arquivo.
 
@@ -170,20 +179,25 @@ flowchart TD
 >> CHECKED OKAY
 
 ### Moderação e fotos
-- [~] na página */moderacao para fotos, ter um botão de atualização sem precisar clicar em F5; faça uma lista de outros links que também precisem dessa atualização por botão. — _feito: D168: botão Atualizar em Fotos e nas outras telas listadas em DECISIONS.md, D168; falta o dono testar_
+- [x] na página */moderacao para fotos, ter um botão de atualização sem precisar clicar em F5; faça uma lista de outros links que também precisem dessa atualização por botão. — _feito: D168: botão Atualizar em Fotos e nas outras telas listadas em DECISIONS.md, D168; falta o dono testar_
   - **Como testar:** login da coordenação → Fotos → "Atualizar": aparece "Página atualizada". O mesmo botão está em Solicitações, Dependentes, Ofertas e Lojas parceiras; na loja, em Histórico, Ofertas, Instituições parceiras e Meus registros; no admin, em Segurança, Auditoria e Encerramentos; e nas caixas de Notificações.
 - [~] Computadores Sansung ou Motorola que tenham acesso ao google fotos como principal, ai escolher a foto eles não aparecem fotos antigas. Nossos sistema tem como fazer com que o acesso as fotos sejam da galeria do celular e não outros sistemas? Assim o usuário acessa o que tem no celular dele. Também permitir que o usuário tire uma foto diretamente do Izcool.; Provavelmente teremos que pedir acesso as funções do celular, o usuário confirmação a permissão. — _feito: D170, botões "Tirar foto" e "Escolher da galeria" na página Foto; falta o dono testar num Samsung e num Motorola_
-  - **Como testar:** abra o site de testes num Samsung e num Motorola, entre como aluno e vá em Foto. (1) "Tirar foto" abre a câmera e volta com a prévia; (2) "Escolher da galeria" (ou "Escolher outra", se já houver prévia) mostra as fotos antigas do aparelho; (3) escolher um vídeo mostra "Este arquivo não é uma foto". No iPhone, repita 1 e 2.
+>> READ BELLOW
+  - **Como testar:** abra o site de testes num Samsung e num Motorola, entre como aluno e vá em Foto. (1) "Tirar foto" abre a câmera e volta com a prévia; >> CHECKED (2) "Escolher da galeria" (ou "Escolher outra", se já houver prévia) mostra as fotos antigas do aparelho; >> CHECKED (3) escolher um vídeo mostra "Este arquivo não é uma foto". >> CHECKED, BUT THE ERROR SHOWS 2 TIMES, AS A TOAST AND THE ERROR CARD, ROMEVE THE ERROR CARD, SHOW ONLY THE TOAST ON THIS.  No iPhone, repita 1 e 2. >> NOT CHECKED
+>> Precisamos de processamento de imagem, para reduzir tamanho em bytes. Processar imagens para .webp, que esta atualmente é o formato mais utilizado, mas também estamos vendo uma crescente uso do JPEG XL (JXL) como nova alternativa. Look into this, what would cost us, in time for the end user and processes, to implement  jpegxl for default and fallback to webp, when not supported. also what are the benefits, if any.
+>> Na aba de imagens, precisamos também de um botão de cancelar novo envio de imagem. O sistema fica mostrando a foto escolhida mesmo trocando de tela e se fizer logoff. Logoff e +1min sem envio deve já cancelar automaticamente. se ainda dentro do app botão de cancelamento. Você pode dar sugestões.
 
 ---
 
 ## Mapa de links (revisado em 16/12/2026)
 
 Conferido com as rotas que existem no código. **Programado na D171**, que muda a D143 (ela deixava `/escola` igual para escola e empresa).
+>> CHECKED OKAY
 
 ### Links que mudam (44 de 140)
 
 Lista gerada a partir das rotas do código e conferida por script: nenhuma rota ficou de fora, nenhum link novo repete um link antigo, nenhum redirecionamento passa por dois passos, e não sobra nenhum `/escola/`.
+>> CHECKED OKAY
 
 **Super admin**
 
@@ -246,6 +260,7 @@ Lista gerada a partir das rotas do código e conferida por script: nenhuma rota 
 | `/api/lojas/[partnerId]/[file]` (logo do parceiro, interno) | `/api/parceiros/[partnerId]/[file]` |
 
 `?tipo=student` abre a lista só com alunos; `?tipo=employee`, só com funcionários. São os mesmos valores que a aba Contas do admin já usa.
+>> CHECKED OKAY
 
 ### Links que ficam iguais (96 de 140)
 
@@ -263,11 +278,17 @@ Lista gerada a partir das rotas do código e conferida por script: nenhuma rota 
 **Membros, em `/instituicao/membros`**
 
 - **Escola:** alunos, funcionários e dependentes aprovados numa lista só, com o filtro Tipo.
+>> CHECKED
 - **Empresa:** a mesma página, chamada "Colaboradores", com o filtro Tipo em Colaboradores e Dependentes.
+>> CHECKED
 - **Estatísticas separadas por tipo:** Alunos, Funcionários e Dependentes, cada um com ativos, total e com acesso ativo.
+>> CHECKED
 - **Limite do plano:** um cartão à parte, que diz "Dependentes não contam no limite". É a regra de hoje (D144): só alunos e funcionários ativos contam.
+>> CHECKED
 - **Dependentes na lista:** a linha mostra de quem a pessoa é dependente e abre a ficha em `/instituicao/dependentes/[id]`. Não há cadastro nem planilha de dependentes, porque quem pede é o titular. Pedidos ainda não aprovados ficam só na Moderação.
+>> 
 - **Cadastrar e importar:** na escola, a pessoa escolhe antes aluno ou funcionário, porque os campos e a planilha são diferentes.
+>> CHECKED
 
 **Moderação, em `/instituicao/moderacao`**
 
@@ -275,6 +296,7 @@ Lista gerada a partir das rotas do código e conferida por script: nenhuma rota 
 - As filas continuam em páginas próprias: `/instituicao/fotos`, `/instituicao/solicitacoes` (correção de dados e pedido de responsável) e `/instituicao/dependentes` (pedidos, aprovados, vagas e histórico).
 - As quatro páginas têm as mesmas abas no topo, com os números, para passar de uma fila a outra.
 - No menu fica uma entrada, "Moderação", com o total esperando. Ofertas das lojas continua separada, porque é sobre lojas.
+>> CHECKED
 
 ### Como foi feito
 
@@ -290,12 +312,14 @@ Lista gerada a partir das rotas do código e conferida por script: nenhuma rota 
 
 ## D137 — Alertas verificados, primeiros passos, Termos do cadastro
 
-- [ ] `/admin/seguranca` → um evento → "Marcar como verificado" com motivo (10 a 300) → sai dos contadores de `/admin`
+- [X] `/admin/seguranca` → um evento → "Marcar como verificado" com motivo (10 a 300) → sai dos contadores de `/admin`
 >> Preciso que você gere um erro para eu poder testar isso.
 > ↳ **Assistente:** dá para gerar pela tela, sem mexer no banco. (1) Para o contador de críticos: entre como dono da loja e ative a verificação em duas etapas (o mesmo teste da D154); isso registra um evento crítico. (2) Entre como super admin: `/admin` mostra o alerta em "Pede atenção". (3) Abra o evento em Segurança → "Marcar como verificado" → escreva um motivo de 10 letras ou mais: o contador diminui. Para um evento comum, use "Enviar ao suporte" em qualquer mensagem de erro que mostre "Mais informações".
+>> CHECKED
 - [X] Escola e loja com todos os passos feitos → o cartão "Primeiros passos" some
 >> Primeiros passos sumiram, mas agora a página de Painel fica sem informações, basicamente uma tela morta; vamos trazer algumas informações resumos para esta tela, assim as principais informações que o Dono da Loja precisa fica de fácil visualização e acesso; e uma forma dele também ir visualizar os dados completos nas páginas correspondentes.
 > ↳ **Assistente:** resumo na tela de Painel da loja e da escola feito, commits b5bbe10 e 2d8a578; falta o dono testar.
+>> CHECKED
 - [X] Link "Ler os Termos" do formulário de senha → `/termos?origem=cadastro` sem o link "Entrar"
 - [X] Escola → Configurações → trocar a cor e salvar → a cor nova continua no formulário
 
@@ -306,6 +330,7 @@ Lista gerada a partir das rotas do código e conferida por script: nenhuma rota 
 >> Se eu tentar cadastrar um aluno com CPF errado, todas as informações já digitadas no formulário somem; consertar!
 >> Na mesma tela de cadastro, mostrar um botão de 'Cancelar', que também volta para a tela de 'Alunos'; é um complemento ao breadcrumbs que já temos nesta tela.
 > ↳ **Assistente:** campos preservados em 34 formulários (D162, 8e62a1d; antes 3709648) e botão 'Cancelar' no formulário de aluno (member-form, 3709648); falta o dono testar.
+>> CHECKED
 - [X] Funcionário continua sem validade
 >> Sim pois a validade dele é indefinida, e é pausada ou cancelada pela empresa/escola quando ele sai; Então é um trabalho manual realmente das empresas/escolas;
 - [X] Planilha com aluno novo sem validade → recebe 31/12; aluno existente mantém a sua
@@ -314,6 +339,7 @@ Lista gerada a partir das rotas do código e conferida por script: nenhuma rota 
 >> Quando estiver na etapa 2, de prévia, troque nome para "Revisão", e nesta tela, não mostrar o card de importação de documento, ele deve ficar apenas na etapa 1 'Arquivo'; acrescentar botão voltar.
 >> Também ajustar a tela da etapa 3, 'Importação', para condizer com informações que fazem sentido para esta etapa do processo
 > ↳ **Assistente:** importação com seções recolhíveis (Ajustes automáticos, Linhas que não serão importadas), etapas Arquivo, Revisão e Importação e botão Voltar, commit 3709648; falta o dono testar. Conferi no código em 16/12: as listas mostram 25 linhas por vez, com "Anterior" e "Próxima".
+>> CHECKED
 
 ## D139 — Balcão por link da loja + código pessoal
 
@@ -323,18 +349,22 @@ Lista gerada a partir das rotas do código e conferida por script: nenhuma rota 
 >> Só de clicar em F5 para atualizar a pagina, já voltou apenas no PIN; mesmo sendo janela anônima.
 >> Mensagem de erro de PIN tem textos errônios, pois fala de escola e coordenação, sendo que é para falar com o responsável da loja que tem acesso para informar PIN ou gerar novo PIN para o usuário; mensagem também deve ser ajustar para quando em telas de computador, ele esta mostrando, mesmo no computador, como se fosse em um celular;
 > ↳ **Assistente:** mensagens do balcão reescritas apontando para o responsável da loja (D159, d5dce85 e be73cde); não conferi o caso do F5 voltando só ao PIN nem o layout de computador; falta o dono testar.
+>> CHECKED
 - [X] "Outro atendente? Use o seu código" funciona no mesmo aparelho
 >> A tela abre para informar o código de ativação novamente.
 >> Testei PIN errado no computador que tava registrado com código de ativação; o usuário recebeu mensagem genérica de não poder acessar, CONSERTAR ISSO, ele precisa saber com clareza o que aconteceu;
 > ↳ **Assistente:** recusas explicadas (aparelho não liberado, PIN errado com tentativas que restam, bloqueio com horário), D159; falta o dono testar.
+>> CHECKED
 >> Quando coloca novo código de ativação, todos os PIN funcionaram para acesso, isso esta certo! Os códigos de ativação devem ativar o computador, e os PIN são usados no dia a dia; com isso, acho que podemos ter apenas 01 Código de Ativação, que é do Admin da loja, e ele que ativa os computadores para poderem acessar, e o Atendente fica apenas com o seu PIN para decorar como código. 
 > ↳ **Assistente:** um código de ativação por loja, atendente só com PIN: D159, commits d5dce85 e be73cde.
+>> CHECKED
 - [X] "Trocar link" → o link antigo deixa de abrir e o aparelho sai
 - [X] Gerar o código de novo → o aparelho daquele atendente sai
 - [X] Loja pausada → o link não abre o balcão
 >> Link realmente fica inválido, não da para acessar. Só que a mensagem de aviso de erro que esta muito genérica e não informa que a loja esta Pausada. E não pode oferecer descontos ao clientes; Acrescentar também um texto de como pode informar ao cliente o problema que aconteceu. Deixar em tom leve, e de fácil entendimento para que não passe constrangimento no atendimento. Sugerir até mesmo ainda ofertar o desconto, mas que o cliente deve confirmar no aplicativo se a parceria ainda esta valendo, e que se não, no próximo atendimento não terá esse desconto (melhore meu texto acima). O atendimento precisa saber com clareza os 'próximos passos' dele
 > ↳ **Assistente:** tela própria de loja pausada com o que dizer ao cliente: D159; conferi o texto em 16/12: diz o que falar ao cliente e que dar ou não o desconto hoje é decisão da loja, sem registro no izcool pass; falta o dono testar.
->> Reativação da loja já aceita os códigos novamente!
+>> Não consegui achar onde fazer esse teste. E quando errei a com um aluno (KPR-RRHQX), https://teste.izcool.com.br/balcao/9rkxa5zkap, de propósito ele não acusou nada, só uma frase genérica para o atendente. "Foto ainda não aprovada. Não conceder o desconto. A pessoa envia a foto pelo app e a instituição aprova."; Seria bom revermos também os casos de conceder o desconto por 'cortesia' e com direcionamento do que o balcão falar ao cliente, e também envia um aviso/notificação para a instituicao sobre este problema com esse usuário em específico, para que seja tomadas as devidas medidas com o membro, ensinando ele o que deve fazer.
+
 ```mermaid
 flowchart TD
   L["Link da loja /balcao/código"] --> S{"Loja pausada ou link trocado?"}
@@ -353,13 +383,13 @@ flowchart TD
 Proposta do dono já implementada pela D159: um único código de ativação por loja (do dono da loja) libera os aparelhos, e o atendente só decora o PIN.
 
 - [X] Pelo link não se chega a nenhuma tela do painel do dono
+>> CHECKED
 
 ## D140 — Aluno em duas escolas
 
 > **Como testar:** use um CPF com carteirinha ativa e foto aprovada em duas escolas, e uma loja com parceria ativa nas duas. O login `seed-multi` tem mais de um perfil; se ele não tiver duas carteirinhas, cadastre o mesmo CPF como aluno na segunda escola.
 
 Use um CPF com carteirinha em duas escolas.
-
 - [ ] App → Benefícios mostra as ofertas das duas escolas, cada uma com o nome da escola
 - [ ] Balcão → busca por CPF → aparece a lista para escolher a carteirinha
 - [ ] Escolher uma → veredito normal; "Trocar carteirinha" volta para a lista
@@ -378,9 +408,10 @@ Use um CPF com carteirinha em duas escolas.
 - [X] Escola → pausar uma parceria e depois reativar
 >> Funcionou, mas a Loja não recebe uma informação da pausa; motivos, ou mesmo texto na página de painel ao entrar no login, o sistema só volta a mostrar o card de primeiros passos, que quando clico para aceitar convite, mostra que estamos pausados de parceria com a instituição; isso precisa de um fluxo melhor, e informações mais claras;
 > ↳ **Assistente:** aviso de pausa ou fim com motivo e faixa no painel da loja: D142, commits 1c39b01 e 2d8a578; falta o dono testar.
-- [ ] (coordenação pausa uma parceria, espera alguns minutos e reativa; depois abra como super admin) `/admin/estatisticas` → bloco "Pausas das parcerias" conta a volta e mostra a lista das pausadas agora com "desde"
+- [x] (coordenação pausa uma parceria, espera alguns minutos e reativa; depois abra como super admin) `/admin/estatisticas` → bloco "Pausas das parcerias" conta a volta e mostra a lista das pausadas agora com "desde"
 >> Revisar no códigos se todos os registros estão sendo capturados. Se os tipos de estatísticas que queremos estão sendo enviados para os ADMIN, e se os textos dos cards explicam com clareza realmente o que esta sendo mostrado.
 > ↳ **Assistente:** revisão das estatísticas de pausa: commit 1c39b01; falta o dono conferir os textos dos cards.
+>> CHECKED
 
 ```mermaid
 flowchart LR
@@ -392,7 +423,7 @@ flowchart LR
 ```
 
 ## D143 — Escola ou Empresa
->> OKAY
+>> OKAY, CHECKED
 
 - [X] Super admin → editar um cliente → tipo "Empresa" (pede motivo)
 - [X] Entrar como coordenação dessa empresa → as telas dizem "colaborador", "RH", "gestor de RH", e o menu mostra "Colaboradores"
@@ -409,20 +440,25 @@ flowchart LR
 - [X] Coordenação → fila → aprovar o menor → ele aparece na troca de perfil do titular
 >> Aprovação escola funciona;
 >> Aparece na troca de perfil
-- [ ] Aprovar o adulto → chega o convite de login no e-mail dele
-  - **Como testar:** como titular, peça um dependente de 18 anos ou mais com um e-mail seu que ainda não tem conta. Como coordenação, aprove em Dependentes. O convite chega nesse e-mail, e o link nunca aparece na tela.
+- [x] Aprovar o adulto → chega o convite de login no e-mail dele
+  - **Como testar:** como titular, peça um dependente de 18 anos ou mais com um e-mail seu que ainda não tem conta. Como coordenação, aprove em Dependentes. O convite chega nesse e-mail, e o link nunca aparece na tela. 
+>> CHECKED
 - [X] Recusar exige motivo
 >> Recusar e remoção pediram motivo.
 >> A tela de aprovação de dependentes, não mostra em nenhum momento histórico da instituição; PRECISAMOS acrescentar isso! Assim a escola consegue ter um controle mais fácil de como estão acontecendo as coisas na instituição.
 > ↳ **Assistente:** histórico da instituição na tela de dependentes: D160, commits 6600fd1 e 75b2981; falta o dono testar.
->> Usuário principal não receber notificação da remoção, e motivo, do dependente dele por parte da instituição.
+>> CHECKED
+>> [X] Usuário principal não receber notificação da remoção, e motivo, do dependente dele por parte da instituição.
 > ↳ **Assistente:** aviso ao titular com motivo e quem removeu (o papel): D160; falta o dono testar.
+>> CHECKED
 - [X] O mesmo CPF não pode ser pedido duas vezes na mesma escola
->> Erro aparece quando solicitado com mesmo cpf, tudo certo; problema: o aviso é genérico e não explica o que o usuário deve fazer e qual foi exatamente o erro;
+>> [X] Erro aparece quando solicitado com mesmo cpf, tudo certo; problema: o aviso é genérico e não explica o que o usuário deve fazer e qual foi exatamente o erro;
 > ↳ **Assistente:** erro curto de CPF repetido junto ao campo (D160 e D162, 8e62a1d); falta o dono testar.
+>> CHECKED
 - [X] Remover dependente (titular ou escola) com motivo → a vaga fica travada
->> Funciona; mas o admin global e admin escola/empresa podem receber um parecer e pedido para que a vaga volte. Pense em critérios para isso; eles também decidem se esta opção fica liberada para os usuários enviarem o pedido; mas a opção individual para eles já existe, seria só liberar o usuário de visualizar o formulário de pedido para enviar ele.
+>> [X] Funciona; mas o admin global e admin escola/empresa podem receber um parecer e pedido para que a vaga volte. Pense em critérios para isso; eles também decidem se esta opção fica liberada para os usuários enviarem o pedido; mas a opção individual para eles já existe, seria só liberar o usuário de visualizar o formulário de pedido para enviar ele.
 > ↳ **Assistente:** pedido para liberar vaga, desligado por padrão, só a partir de 30 dias, a instituição decide: D160; falta o dono testar.
+>> CHECKED, MAS VAMOS TROCAR DE 30 DIAS PARA 7 DIAS. E ELE SÓ PODE FAZER ESSE PEDIDO 1 VEZ A CADA X MESES (HOJE 6 MESES) EM QUE A INSTITUIÇÃO CONFIGURAR COMO PADRÃO. INSTITUIÇÃO TAMBÉM PODE CONFIGURAR OS 7 DIAS DE TROCA PARA OUTROS. O que acha? Qual sua sugestão? Qual melhor regra de negócios?
 - [X] Suspender o titular → o dependente é suspenso junto; reativar → volta junto
 
 ## D145 — Caixa de notificações do membro
@@ -433,10 +469,12 @@ flowchart LR
 >> Problema: contas novas mostram notificações antigas envidas.
 >> Melhorar sistema com regras de negócios já usadas pela maioria dos aplicativos, e o que é usado como standard!!
 > ↳ **Assistente:** caixa de notificações passou a seguir o perfil ativo (5de7a89); conferi no código em 16/12: no perfil de um dependente ou filho, a pessoa só vê avisos gerais posteriores ao início do vínculo; falta o dono testar.
+>> not checked
 - [X] "Marcar como lida" e "Marcar todas como lidas" funcionam
->> Aparece botão abrir nas notificações, e esse botão não faz nada. Remover ele.
+>> [x] Aparece botão abrir nas notificações, e esse botão não faz nada. Remover ele.
 > ↳ **Assistente:** botão 'Abrir' removido, commit 5de7a89; falta o dono testar.
-- [ ] Aprovar ou recusar a foto, a correção, o dependente e suspender ou reativar → chega o aviso automático
+>> CHECKED
+- [x] Aprovar ou recusar a foto, a correção, o dependente e suspender ou reativar → chega o aviso automático
 - [X] Carteirinha de menor → o responsável também recebe ("Carteirinha de <nome>")
 - [X] Coordenação → mandar um aviso para todos, só alunos, só funcionários ou só dependentes → mostra a contagem antes
 - [ ] O 4º aviso da escola na mesma semana é recusado
@@ -446,13 +484,20 @@ flowchart LR
 > **Como testar:** super admin → Redes. Use e-mails seus, como `voce+rede1@…`, para ver os convites chegarem. "Reenviar convite" e "Corrigir e-mail" só aparecem enquanto a pessoa não ativou a conta.
 
 - [X] `/admin/redes` lista as redes com nome, situação, unidades e administradores
-- [X] "Nova rede": nome, identificador e e-mail da primeira administradora → a rede aparece na lista
+- [] "Nova rede": nome, identificador e e-mail da primeira administradora → a rede aparece na lista
+>> O email da primeira administradora não esta aparecendo na primeira tabela em */admin/redes; a lista de administradores apenas aparece dentro das informações */admin/redes/[id];
+>> Aproveitando que estamos olhando sobre as redes, configurar mais infos relevantes para Admin nas páginas. Faça suas sugestões
 - [ ] O e-mail novo recebe o convite; com o e-mail de uma conta já ativa, só ganha o papel (sem convite)
-- [ ] Identificador repetido → erro no campo
-- [ ] `/admin/redes/[id]` → renomear com motivo (mínimo 10 caracteres) → o nome muda
+>> Realmente hoje acontece isso. Mas acho que você me entendeu errado, a pessoa já tem uma conta ela não recebe o convite de ativação, mas precisamos de um email de aceite de convite para ser administrador da rede. E a lista de convite também pode ser revogada depois de enviada, pois o email pode acabar sendo enviado errado.
+- [x] Identificador repetido → erro no campo
+>> CHECKED. Mas ela mostra 3 mensagens de erros, uma form-inline, toast e card de erro; retirar o card de erro, deixar o form-inline e toast também.
+- [x] `/admin/redes/[id]` → renomear com motivo (mínimo 10 caracteres) → o nome muda
 - [ ] Adicionar administrador, reenviar convite e corrigir e-mail (só enquanto convidado)
+>> revisar acima, não esta acontecendo
 - [ ] Remover administrador com motivo; **a última administradora não pode ser removida**
-- [ ] A administradora convidada entra e vê o painel da rede
+- [x] A administradora convidada entra e vê o painel da rede
+
+>> Pergunta: O ADMIN de Rede recebe NOTIFICAÇÕES DE TUDO, que acontece? Precisamos criar algumas coisa para que ele possa escolher quais tipos notificações ele quer receber.
 
 ## D147 — Dono da loja cancela uso
 
@@ -493,7 +538,7 @@ Entre como dono da loja e crie uma oferta de cada tipo; depois aprove como escol
 > **Como testar:** use um celular de verdade. No iPhone, instale o izcool pass na tela inicial antes. Entre como aluno → Avisos → "Ativar avisos no celular" → permita. Depois publique uma oferta relâmpago pela loja (e aprove, se precisar). Para o teto, coloque 1 em Escola → Configurações e publique duas ofertas: só a primeira manda push.
 
 - [ ] Membro → Avisos → "Ativar avisos no celular" → o celular pede permissão
-- [ ] Publicar uma oferta relâmpago → chega o push no celular do membro
+- [x] Publicar uma oferta relâmpago → chega o push no celular do membro
 - [ ] Escola → Configurações → o teto semanal de push (0 a 7) pode ser editado
 - [ ] Depois de atingir o teto, não chega mais push naquela semana (a oferta continua no catálogo)
 - [ ] Aniversário e reconquista dependem do cron diário: confira nos logs de Cron da Vercel que o `push` rodou sem erro
@@ -508,9 +553,9 @@ Entre como dono da loja e crie uma oferta de cada tipo; depois aprove como escol
 
 > **Como testar:** registre um uso aprovado no balcão (cortesia não conta), entre como esse aluno → Notificações e responda com uma nota de 0 a 10. Para a loja ver a nota, são precisas 5 respostas de contas diferentes; com menos, o certo é **não** aparecer.
 
-- [ ] Após um uso aprovado, o membro recebe "Você indicaria <loja>?" na caixa de avisos
-- [ ] Responder com 1 toque funciona; não dá para responder de novo
-- [ ] Um novo uso na mesma loja em menos de 30 dias não pergunta de novo
+- [x] Após um uso aprovado, o membro recebe "Você indicaria <loja>?" na caixa de avisos
+- [x] Responder com 1 toque funciona; não dá para responder de novo
+- [x] Um novo uso na mesma loja em menos de 30 dias não pergunta de novo
 - [ ] A loja vê o NPS só a partir de 5 respostas
 
 ## D153 — Relatório mensal em PDF
@@ -645,6 +690,18 @@ Já está no `main` (PR #82, merge em 16/12/2026): teste no site de testes.
 - [ ] **Interesse:** como aluno, busque algo que não existe e abra uma oferta. Em "Acesso e interesse", os números sobem 1.
 - [ ] **Um dia depois do merge:** o valor de ontem aparece nas métricas, e em Sistema a tarefa "Limpeza do banco" está "Em dia".
 
+## D175 — Aceite do convite de administrador
+
+Vem da sua nota da D146. Teste no preview do PR, antes do merge. Use um e-mail seu que **já tem conta ativa** no site de testes.
+
+- [ ] **Convite:** super admin → Redes → uma rede → "Adicionar administrador" com esse e-mail. Aparece "Convites aguardando resposta", e a pessoa ainda **não** vê a rede.
+- [ ] **E-mail:** chega "Convite para administrar <rede>", com o prazo de 7 dias. "Ver o convite" pede o login e abre `/convites`.
+- [ ] **Aceitar:** depois de "Aceitar convite", a rede aparece em "Como você quer entrar?".
+- [ ] **Recusar e cancelar:** em outro convite, recuse. Em mais um, cancele como super admin: `/convites` mostra "Nenhum convite pendente".
+- [ ] **Reenviar:** "Reenviar convite" manda outro e-mail e renova o prazo.
+- [ ] **Instituição e loja:** o mesmo em "Adicionar coordenação" e "Adicionar responsável".
+- [ ] **E-mail novo errado:** cadastre uma rede com um e-mail sem conta. "Cancelar convite" funciona mesmo sendo a única administradora.
+
 ## Reteste das correções que você pediu
 
 Estes pontos saíram das suas notas `>>`. O item original já está marcado, mas a correção veio depois: confira só a correção.
@@ -675,6 +732,6 @@ Estes pontos saíram das suas notas `>>`. O item original já está marcado, mas
 
 ## Antes de enviar à produção (assistente prepara, dono executa)
 
-- [ ] As 39 migrations de `20261128000100` (D139) a `20261217000100` (D174), na ordem dos nomes, aplicadas na produção **antes** do código (PILOTO §7)
+- [ ] As 40 migrations de `20261128000100` (D139) a `20261217000200` (D175), na ordem dos nomes, aplicadas na produção **antes** do código (PILOTO §7)
 - [ ] Chaves novas na Vercel de produção: `VAPID_*` (D150) e `RESEND_API_KEY` (D148)
 - [ ] Dados criados só para estes testes apagados no banco de teste (skill `test-data`)

@@ -94,6 +94,8 @@ export async function concludeClosureSql(tx: SqlExecutor, target: ClosureTarget,
   const removed = await tx.execute<{ role: string; network_id: string | null; school_id: string | null; partner_id: string | null }>(sql`
     update app.role_assignments set status = 'revoked' where account_id = ${target.accountId}::uuid and status = 'active'
     returning role, network_id, school_id, partner_id`);
+  // D175: an invitation still waiting for an answer is taken back with the roles.
+  await tx.execute(sql`update app.role_invitations set status = 'revoked', decided_at = now() where account_id = ${target.accountId}::uuid and status = 'pending'`);
   // An invite still waiting for someone who now holds no role must not go out (same rule as a network admin removal).
   await tx.execute(sql`update app.outbox set status = 'failed', processed_at = now(), last_error = 'Cancelado: o acesso foi removido.'
     where topic = 'auth.invite' and status = 'pending' and payload->>'account_id' = ${target.accountId}

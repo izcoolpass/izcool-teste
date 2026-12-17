@@ -31,6 +31,8 @@ export const RATE_LIMITS = {
   // Deleting one's own account (D148): each code request sends a mail; the code has 5 tries in the DB too.
   accountDeletionCode: { bucket: "account_deletion_code.account", limit: 3, windowSeconds: HOUR },
   accountDeletionConfirm: { bucket: "account_deletion_confirm.account", limit: 10, windowSeconds: HOUR },
+  // Accepting or declining a role invitation (D175): both write and both tell whether an id exists.
+  roleInvitationAccount: { bucket: "role_invitation.account", limit: 20, windowSeconds: 15 * MIN },
   inviteAcceptAccount: { bucket: "invite_accept.account", limit: 10, windowSeconds: 15 * MIN },
 
   // School registry (E3). Per account AND per school: the school ceiling also bounds several

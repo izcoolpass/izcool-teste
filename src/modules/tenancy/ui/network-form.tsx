@@ -45,7 +45,7 @@ export function NetworkForm({ action }: { action: Action }) {
         </div>
       </Card>
       <Alert tone="info" title="O convite vai direto para o e-mail da administradora">
-        Ninguém vê nem copia o link. Depois de cadastrar, você liga as instituições à rede ao criar ou editar cada uma.
+        Ninguém vê nem copia o link. Se a pessoa já tem conta, ela só recebe o acesso depois de aceitar o convite. Depois de cadastrar, você liga as instituições à rede ao criar ou editar cada uma.
       </Alert>
       <div className="flex justify-end">
         <Button type="submit" size="lg" loading={pending}>

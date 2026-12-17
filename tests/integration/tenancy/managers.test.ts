@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { addManagerSql, storeOwnersSql } from "@/modules/tenancy/infrastructure/manager-sql";
+import { acceptRoleInvitationSql } from "@/modules/tenancy/infrastructure/role-invitation-sql";
 import { closeDatabase } from "@/shared/infrastructure/db/connection";
 import { testUserIds } from "../support/auth-users";
 import { executorFor } from "../support/counter";
@@ -48,7 +49,13 @@ describe("second person in charge (D165)", () => {
       await assignRole(tx, users[1]!, "partner_owner", { partnerId: partner });
       await tx`update app.role_assignments set status = 'revoked' where account_id = ${users[1]!}`;
       expect(await storeOwnersSql(executorFor(tx), partner)).toHaveLength(0);
+      // D175: the returning person (active account) is invited again; the old row comes back only on acceptance.
       expect(await addManagerSql(executorFor(tx), "partner", partner, WHO, { accountId: users[1]!, isNew: false, needsInvite: false }, actor)).toBe("ok");
+      expect(await storeOwnersSql(executorFor(tx), partner)).toHaveLength(0);
+      const [invitation] = await tx<{ id: string }[]>`select id from app.role_invitations where account_id = ${users[1]!} and partner_id = ${partner} and status = 'pending'`;
+      await tx`select set_config('request.jwt.claim.sub', ${users[1]!}, true)`;
+      expect(await acceptRoleInvitationSql(executorFor(tx), invitation!.id, users[1]!)).toBe("ok");
+      await tx`select set_config('request.jwt.claim.sub', ${actor}, true)`;
       expect(await asUser(tx, actor, (sp) => storeOwnersSql(executorFor(sp), partner))).toMatchObject([{ accountId: users[1]!, accountStatus: "active" }]);
     }));
 

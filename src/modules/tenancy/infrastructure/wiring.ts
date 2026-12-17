@@ -9,10 +9,12 @@ import type { NetworkReportDeps } from "../application/network-report";
 import type { SchoolEditDeps } from "../application/edit-ports";
 import type { NetworkDeps } from "../application/network-ports";
 import type { TenancyActor, TenancyDeps } from "../application/ports";
+import type { RoleInvitationDeps } from "../application/role-invitation-ports";
 import type { SettingsActor, SettingsDeps } from "../application/settings-ports";
 import { privilegedAuthUsers } from "./privileged-auth-users";
 import { networkSchools } from "./network-queries";
 import { logoFiles } from "./privileged-logo-files";
+import { privilegedRoleInvitationStore } from "./privileged-role-invitations";
 import { privilegedNetworkStore } from "./privileged-network-store";
 import { privilegedSchoolStore } from "./privileged-school-store";
 import { schoolEditStore } from "./school-edit-store";
@@ -33,6 +35,11 @@ export function tenancyDeps(): TenancyDeps {
 export function networkDeps(): NetworkDeps {
   const { outbox, authUsers, demo } = tenancyDeps();
   return { store: privilegedNetworkStore, authUsers, outbox, ...(demo === undefined ? {} : { demo }) };
+}
+
+/** D175: accepting, declining, renewing and taking back role invitations. */
+export function roleInvitationDeps(): RoleInvitationDeps {
+  return { store: privilegedRoleInvitationStore, limiter: rateLimiter, events: securityEvents, outbox: tenancyDeps().outbox };
 }
 
 export function tenancyActor(actor: Actor): TenancyActor {

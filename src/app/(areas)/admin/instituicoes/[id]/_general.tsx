@@ -61,7 +61,7 @@ export async function SchoolGeneral({ accountId, school }: { accountId: string; 
           <Facts school={school} dependents={dependents} />
         </div>
       </Card>
-      <SchoolTeam school={school} />
+      <SchoolTeam accountId={accountId} school={school} />
     </>
   );
 }

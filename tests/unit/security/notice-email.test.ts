@@ -135,3 +135,23 @@ describe("guardian_linked notice (D134)", () => {
     expect(mail.text).toContain("responsável por Ana, Bia e Caio");
   });
 });
+
+describe("role invitation mail (D175)", () => {
+  const data = { invitationId: "x", scopeName: "Escola <Alfa>", access: "Coordenar a escola: carteirinhas", deadline: "24/12/2026" };
+
+  it("names the scope, the access and the last day, links to /convites without a token, escapes values", () => {
+    const mail = buildNotice({ kind: "role_invitation", to: "a@b.co", data }, SITE)!;
+    expect(mail.subject).toBe("Convite para administrar Escola <Alfa>");
+    expect(mail.html).toContain("Escola &lt;Alfa&gt;");
+    expect(mail.text).toContain("O último dia para aceitar é 24/12/2026.");
+    expect(mail.text).toContain("Nada muda na sua conta enquanto você não aceitar");
+    expect(mail.text).toContain("Ver o convite: https://app.izcool.com.br/convites");
+    expect(mail.text).not.toContain("?");
+  });
+
+  it("is dropped when a value is missing or the date is malformed", () => {
+    expect(buildNotice({ kind: "role_invitation", to: "a@b.co", data: { ...data, scopeName: "" } }, SITE)).toBeNull();
+    expect(buildNotice({ kind: "role_invitation", to: "a@b.co", data: { ...data, deadline: "amanhã" } }, SITE)).toBeNull();
+    expect(buildNotice({ kind: "role_invitation", to: "a@b.co", data: { ...data, access: "" } }, SITE)).toBeNull();
+  });
+});

@@ -1,6 +1,8 @@
 import { sql } from "drizzle-orm";
 import type { SqlExecutor } from "@/shared/infrastructure/db/executor";
 import type { CreateSchoolInput } from "../domain/school";
+import { grantRoleSql } from "./role-grant-sql";
+import { inviteToRoleSql, viaInvitation } from "./role-invitation-sql";
 import { findInvitedAdmin, maskEmail, replaceInvitedEmailSql, schoolScope } from "./invite-scope-sql";
 
 /**
@@ -25,8 +27,9 @@ export async function insertSchoolWithCoordinator(
     await tx.execute(sql`insert into app.accounts (id, full_name, email, status)
       values (${coordinator.accountId}, ${input.coordinatorName}, ${input.coordinatorEmail}, 'invited') on conflict (id) do nothing`);
   }
-  await tx.execute(sql`insert into app.role_assignments (account_id, role, school_id, granted_by)
-    values (${coordinator.accountId}, 'school_admin', ${school.id}, ${actorAccountId})`);
+  // D175: an existing active account is invited and holds the role only after accepting.
+  if (viaInvitation(coordinator)) await inviteToRoleSql(tx, "school", school.id, coordinator.accountId, actorAccountId);
+  else await grantRoleSql(tx, "school", school.id, coordinator.accountId, actorAccountId);
   if (coordinator.needsInvite) {
     await tx.execute(sql`insert into app.outbox (topic, payload, dedupe_key) values ('auth.invite',
       ${JSON.stringify({ account_id: coordinator.accountId, email: input.coordinatorEmail, full_name: input.coordinatorName })}::text::jsonb,

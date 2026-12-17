@@ -2,6 +2,8 @@ import { sql } from "drizzle-orm";
 import type { SqlExecutor } from "@/shared/infrastructure/db/executor";
 import type { AdminAccount } from "../application/network-ports";
 import type { CreateNetworkInput } from "../domain/network";
+import { grantRoleSql } from "./role-grant-sql";
+import { inviteToRoleSql, viaInvitation } from "./role-invitation-sql";
 
 const audit = (tx: SqlExecutor, action: string, networkId: string, before: object | null, after: object | null, justification: string | null = null) =>
   tx.execute(sql`select app.write_audit(${action}, 'network', ${networkId}::uuid, null, null,
@@ -27,8 +29,9 @@ export async function insertNetworkWithAdmin(tx: SqlExecutor, input: CreateNetwo
   const [network] = await tx.execute<{ id: string }>(sql`insert into app.networks (name, slug) values (${input.name}, ${input.slug}) returning id`);
   if (!network) throw new Error("network insert returned no row");
   await ensureAdminAccount(tx, admin, { name: input.adminName, email: input.adminEmail }, `invite:${admin.accountId}:${network.id}`);
-  await tx.execute(sql`insert into app.role_assignments (account_id, role, network_id, granted_by)
-    values (${admin.accountId}, 'network_admin', ${network.id}, ${actorAccountId})`);
+  // D175: an existing active account is invited and holds the role only after accepting.
+  if (viaInvitation(admin)) await inviteToRoleSql(tx, "network", network.id, admin.accountId, actorAccountId);
+  else await grantRoleSql(tx, "network", network.id, admin.accountId, actorAccountId);
   await audit(tx, "network.create", network.id, null, { name: input.name, slug: input.slug, admin: admin.accountId });
   return { networkId: network.id };
 }
@@ -39,15 +42,19 @@ async function lockNetwork(tx: SqlExecutor, networkId: string): Promise<boolean>
   return rows.length > 0;
 }
 
-export async function addNetworkAdminSql(tx: SqlExecutor, networkId: string, who: { adminName: string; adminEmail: string }, admin: AdminAccount, actorAccountId: string): Promise<"ok" | "not_found" | "already_admin"> {
+export async function addNetworkAdminSql(tx: SqlExecutor, networkId: string, who: { adminName: string; adminEmail: string }, admin: AdminAccount, actorAccountId: string): Promise<"ok" | "not_found" | "already_admin" | "already_invited"> {
   if (!(await lockNetwork(tx, networkId))) return "not_found";
   const [existing] = await tx.execute<{ id: string; status: string }>(sql`
     select id, status::text as status from app.role_assignments where account_id = ${admin.accountId}::uuid and role = 'network_admin' and network_id = ${networkId}::uuid`);
   if (existing?.status === "active") return "already_admin";
+  // D175: an existing active account is invited and holds the role only after accepting.
+  if (viaInvitation(admin)) {
+    const invited = await inviteToRoleSql(tx, "network", networkId, admin.accountId, actorAccountId);
+    return invited === "already_invited" ? invited : "ok";
+  }
   await ensureAdminAccount(tx, admin, { name: who.adminName, email: who.adminEmail }, null);
   // The unique scope index also covers revoked rows: a returning administrator gets the old row back.
-  if (existing) await tx.execute(sql`update app.role_assignments set status = 'active', granted_by = ${actorAccountId}::uuid where id = ${existing.id}::uuid`);
-  else await tx.execute(sql`insert into app.role_assignments (account_id, role, network_id, granted_by) values (${admin.accountId}, 'network_admin', ${networkId}, ${actorAccountId})`);
+  await grantRoleSql(tx, "network", networkId, admin.accountId, actorAccountId);
   await audit(tx, "network.admin_add", networkId, null, { accountId: admin.accountId });
   return "ok";
 }
