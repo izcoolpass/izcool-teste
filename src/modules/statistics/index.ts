@@ -22,6 +22,8 @@ export { MetricVisibilityForm } from "./ui/metric-visibility-form";
 // Infrastructure
 export { ownStatisticsActor, reportDeps, sendMonthlyReportNotices, statisticsActor, statisticsDeps } from "./infrastructure/wiring";
 
+export { sendNetworkSummaries } from "./infrastructure/privileged-network-summary";
+
 export { adminPushStatistics, ownPushStatistics } from "./infrastructure/privileged-push-store";
 
 // UI

@@ -28,11 +28,8 @@ ponto de chamada. Ligar significa escrever o adaptador e configurar a variável.
 
 ### Notas da validação de 17/12/2026: planos aprovados, um PR cada, nesta ordem
 
-O item 1 (aceite do convite de administrador) é a D175; o 2 (e-mail do membro na ficha), a D176; o 3 (foto), a D177; o 4 (recusa no balcão), a D178; o 5 (encerramento), a D179; o 6 (vaga de dependente), a D180.
+O item 1 (aceite do convite de administrador) é a D175; o 2 (e-mail do membro na ficha), a D176; o 3 (foto), a D177; o 4 (recusa no balcão), a D178; o 5 (encerramento), a D179; o 6 (vaga de dependente), a D180; o 7 (redes), a D181.
 
-- **7. Redes: mais informações e avisos.** Lista com e-mail de quem administra, convites pendentes, membros ativos e instituições com
-  problema; na página, membros contra o limite e mudanças recentes. Avisos que a rede liga e desliga: instituição pausada ou reativada,
-  limite perto do fim e resumo do mês. Só números, nunca nomes (D99).
 - **Não fazer agora: JPEG XL.** As fotos já são WebP (35 KB em média no teste). Rever quando a biblioteca de imagens (sharp) aceitar o formato.
 
 ### 📊 Métricas: gráficos e histórico (as 4 etapas depois da coleta, pedido do dono em 2026-12-16)

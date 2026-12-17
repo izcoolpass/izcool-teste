@@ -151,3 +151,36 @@ export interface NetworkAdminDetail extends NetworkRow {
   schools: Array<{ id: string; name: string; status: "trial" | "active" | "suspended" | "cancelled" }>;
   adminRows: NetworkAdminRow[];
 }
+
+/** D181 - one unit of a network as the super admin sees it: active cards against the limit, and what needs attention. */
+export interface NetworkUnitHealth {
+  id: string;
+  networkId: string;
+  name: string;
+  status: SchoolStatus;
+  members: number;
+  memberLimit: number;
+  activated: number;
+  stalePhotos: number;
+  ageDays: number;
+}
+
+/** D181 - a row of the super admin's list of networks. */
+export interface NetworkOverviewRow extends NetworkRow {
+  /** E-mails of the administrators whose account is active. */
+  adminEmails: string[];
+  /** Accounts still `invited` plus role invitations waiting for an answer. */
+  pendingInvites: number;
+  members: number;
+  memberLimit: number;
+  /** Units suspended or with at least one alert. */
+  problemUnits: number;
+}
+
+/** D181 - the head of a network's page: its units' numbers. */
+export interface NetworkHealth {
+  units: NetworkUnitHealth[];
+  members: number;
+  memberLimit: number;
+  problemUnits: number;
+}

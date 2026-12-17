@@ -7,11 +7,13 @@ import { isDemoMode } from "@/shared/infrastructure/env";
 import { log } from "@/shared/infrastructure/logger";
 import type { NetworkReportDeps } from "../application/network-report";
 import type { SchoolEditDeps } from "../application/edit-ports";
+import type { NetworkNoticeActor, NetworkNoticePrefsDeps } from "../application/network-notice-prefs";
 import type { NetworkDeps } from "../application/network-ports";
 import type { TenancyActor, TenancyDeps } from "../application/ports";
 import type { RoleInvitationDeps } from "../application/role-invitation-ports";
 import type { SettingsActor, SettingsDeps } from "../application/settings-ports";
 import { privilegedAuthUsers } from "./privileged-auth-users";
+import { networkNoticePrefsStore } from "./network-notice-prefs-store";
 import { networkSchools } from "./network-queries";
 import { logoFiles } from "./privileged-logo-files";
 import { privilegedRoleInvitationStore } from "./privileged-role-invitations";
@@ -73,4 +75,13 @@ export function settingsActor(actor: Actor): SettingsActor {
 /** D133: what the super admin's school edit needs. */
 export function schoolEditDeps(): SchoolEditDeps {
   return { edits: schoolEditStore };
+}
+
+/** D181: the administrator's switches for the notices; the network comes from the active profile, never from input. */
+export function networkNoticeDeps(): NetworkNoticePrefsDeps {
+  return { store: networkNoticePrefsStore, limiter: rateLimiter };
+}
+
+export function networkNoticeActor(actor: Actor): NetworkNoticeActor {
+  return { accountId: actor.accountId, networkId: actor.profile.kind === "role" && actor.profile.role === "network_admin" ? actor.profile.networkId : null };
 }

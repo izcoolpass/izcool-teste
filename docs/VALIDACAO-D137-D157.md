@@ -753,6 +753,16 @@ Teste no preview do PR, com a coordenação e um titular.
 - [ ] **Espera:** como titular, remova um dependente aprovado. Na vaga travada aparece a data a partir da qual pode pedir.
 - [ ] **Secretaria:** não vê o formulário das regras.
 
+## D181 — Redes: informações e avisos
+
+Teste no preview do PR, como super admin e como quem administra uma rede.
+
+- [ ] **Lista:** super admin → Redes. Aparecem o e-mail de quem administra, os membros contra o limite e as instituições com problema.
+- [ ] **Página da rede:** cada instituição mostra membros e limite; "Mudanças recentes" mostra o que você acabou de mudar.
+- [ ] **Escolher avisos:** entre como a rede → Notificações → "O que você quer receber". Desligue um, salve e recarregue: continua desligado.
+- [ ] **Instituição pausada:** como super admin, suspenda uma instituição da rede e depois reative. A rede recebe os dois avisos, com o nome da instituição e nenhum nome de pessoa.
+- [ ] **Limite e resumo do mês:** saem nas rotinas diárias (o resumo, no começo do mês); não dá para testar na hora.
+
 ## Reteste das correções que você pediu
 
 Estes pontos saíram das suas notas `>>`. O item original já está marcado, mas a correção veio depois: confira só a correção.

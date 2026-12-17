@@ -2,6 +2,8 @@
  * What makes a unit of a network "need attention" on the network panel (D94). Pure: the read model
  * supplies the counts, this decides. The same thresholds as the platform overview where they overlap.
  */
+import type { SchoolStatus } from "./school";
+
 export const ATTENTION = {
   /** Active cards at or above this share of the plan's limit. */
   capacityRatio: 0.9,
@@ -43,4 +45,20 @@ export function unitAlerts(u: UnitHealthInput): UnitAlert[] {
     alerts.push({ kind: "low_activation", ratio });
   }
   return alerts;
+}
+
+/** D181 — a unit counts as "with a problem" when it is suspended or has an alert; a cancelled unit is closed, so it never does. */
+export function unitHasProblem(u: UnitHealthInput & { status: SchoolStatus }): boolean {
+  return u.status === "suspended" || (u.status !== "cancelled" && unitAlerts(u).length > 0);
+}
+
+/** D181 — a network's totals for the super admin: units, active cards against the sum of the limits, units with a problem. A cancelled unit is closed and counts nowhere. */
+export function networkFigures(units: ReadonlyArray<UnitHealthInput & { status: SchoolStatus }>): { units: number; members: number; memberLimit: number; problems: number } {
+  const open = units.filter((u) => u.status !== "cancelled");
+  return {
+    units: open.length,
+    members: open.reduce((sum, u) => sum + u.members, 0),
+    memberLimit: open.reduce((sum, u) => sum + u.memberLimit, 0),
+    problems: open.filter(unitHasProblem).length,
+  };
 }

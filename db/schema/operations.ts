@@ -55,6 +55,31 @@ export const counterPhotoNotices = app.table("counter_photo_notices", {
   notifiedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
 });
 
+/** D181 — which notices a network administrator wants, per network. No row = all on. A session reads and writes only its own rows. */
+export const networkNoticePrefs = app.table("network_notice_prefs", {
+  accountId: uuid().notNull(),
+  networkId: uuid().notNull(),
+  unitStatus: boolean().notNull().default(true),
+  capacity: boolean().notNull().default(true),
+  monthlySummary: boolean().notNull().default(true),
+  updatedAt: updatedAt(),
+}, (t) => [primaryKey({ columns: [t.accountId, t.networkId] })]);
+
+/** D181 — institutions already told that they are near the member limit; cleared when they drop below it. No session access. */
+export const networkCapacityNotices = app.table("network_capacity_notices", {
+  schoolId: uuid().primaryKey(),
+  networkId: uuid().notNull(),
+  notifiedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+});
+
+/** D181 — marker of the month's network summary, one row per month, account and network. No session access. */
+export const networkMonthlyNotices = app.table("network_monthly_notices", {
+  reportMonth: date().notNull(),
+  accountId: uuid().notNull(),
+  networkId: uuid().notNull(),
+  createdAt: createdAt(),
+}, (t) => [primaryKey({ columns: [t.reportMonth, t.accountId, t.networkId] })]);
+
 export const redemptionAttempts = app.table("redemption_attempts", {
   id: bigint({ mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
   createdAt: createdAt(),

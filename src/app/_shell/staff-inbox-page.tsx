@@ -1,6 +1,7 @@
 import { BellOff } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { requireActor } from "@/modules/identity";
 import { inboxScopeOf, InboxList, listInbox, MarkAllReadButton, NOTIFICATIONS_PAGE_SIZE, pageOf, PushToggle, vapidPublicKey } from "@/modules/notifications";
 import type { Area } from "@/shared/domain/access";
@@ -12,11 +13,13 @@ import { PageHeader, Pagination } from "@/shared/ui/navigation";
 type Action = (state: FormState, data: FormData) => Promise<FormState>;
 
 /** D155 — the inbox of a staff area (escola, rede, parceiro): same list, mark-read and device switch as the member's, without promotions. */
-export async function StaffInboxPage({ area, basePath, searchParams, actions }: {
+export async function StaffInboxPage({ area, basePath, searchParams, actions, preferences }: {
   area: Extract<Area, "escola" | "rede" | "parceiro">;
   basePath: string;
   searchParams: Promise<{ page?: string | string[] | undefined }>;
   actions: { markRead: Action; savePush: Action; removePush: Action };
+  /** D181: a card to choose which notices arrive (only the rede area passes one). */
+  preferences?: ReactNode;
 }) {
   const actor = await requireActor(area);
   const page = pageOf((await searchParams).page);
@@ -36,6 +39,7 @@ export async function StaffInboxPage({ area, basePath, searchParams, actions }: 
         description="Comunicados da plataforma e avisos desta conta. Abrir esta página não marca nada como lido."
         actions={inbox.unread > 0 ? <Badge tone="info">{inbox.unread === 1 ? "1 não lido" : `${inbox.unread} não lidos`}</Badge> : undefined}
       />
+      {preferences}
       {publicKey ? <PushToggle publicKey={publicKey} promotionsOn staff save={actions.savePush} remove={actions.removePush} /> : null}
       {inbox.unread > 0 ? (
         <div>

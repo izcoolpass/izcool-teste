@@ -4,10 +4,10 @@ import { Card, CardHeader } from "./card";
 import { formatDate, formatTime } from "./format";
 
 /** D133 — "Alterações": who changed this record, when, what (old → new) and why. */
-export function ChangeHistoryCard({ id = "alteracoes", entries, empty }: { id?: string; entries: readonly ChangeEntry[]; empty: string }) {
+export function ChangeHistoryCard({ id = "alteracoes", entries, empty, title = "Alterações", description = "As últimas 20 mudanças, da mais recente para a mais antiga." }: { id?: string; entries: readonly ChangeEntry[]; empty: string; title?: string; description?: string }) {
   return (
     <Card aria-labelledby={id}>
-      <CardHeader id={id} title="Alterações" description="As últimas 20 mudanças, da mais recente para a mais antiga." />
+      <CardHeader id={id} title={title} description={description} />
       {entries.length === 0 ? (
         <p className="mt-4 flex items-center gap-2 text-body-md text-muted-foreground">
           <History aria-hidden className="size-4" />

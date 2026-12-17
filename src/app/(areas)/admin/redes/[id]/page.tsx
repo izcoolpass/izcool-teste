@@ -1,11 +1,10 @@
-import type { Metadata, Route } from "next";
-import Link from "next/link";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { requireActor } from "@/modules/identity";
-import { inviteStatuses, NetworkAdminsCard, networkAdminDetail, NetworkStatusBadge, PendingInvitations, pendingRoleInvitations, RenameNetworkDialog, SchoolStatusBadge } from "@/modules/tenancy";
+import { inviteStatuses, NetworkAdminsCard, networkAdminDetail, networkChanges, networkHealth, NetworkStatusBadge, NetworkStats, NetworkUnitsCard, PendingInvitations, pendingRoleInvitations, RenameNetworkDialog, toNetworkChangeEntry } from "@/modules/tenancy";
 import { Alert } from "@/shared/ui/alert";
-import { Card, CardHeader } from "@/shared/ui/card";
+import { ChangeHistoryCard } from "@/shared/ui/change-history";
 import { formatDate } from "@/shared/ui/format";
 import { BackLink, PageHeader } from "@/shared/ui/navigation";
 import { resendRoleInvitationAction, revokeInviteAction } from "../../actions";
@@ -20,7 +19,10 @@ export default async function NetworkDetailPage({ params, searchParams }: PagePr
   const network = await networkAdminDetail({ accountId: actor.accountId }, id.data);
   if (!network) notFound();
   const invites = new Map((await inviteStatuses(network.adminRows.map((a) => a.accountId))).map((i) => [i.accountId, i]));
-  const pending = await pendingRoleInvitations({ accountId: actor.accountId }, "network", network.id);
+  const viewer = { accountId: actor.accountId };
+  const [pending, health, changes] = await Promise.all([pendingRoleInvitations(viewer, "network", network.id), networkHealth(viewer, network.id), networkChanges(viewer, network.id)]);
+  const activeAdmins = network.adminRows.filter((a) => a.accountStatus === "active").length;
+  const pendingInvites = network.adminRows.filter((a) => a.accountStatus === "invited").length + pending.filter((p) => !p.expired).length;
   const justCreated = (await searchParams).criada === "1";
 
   return (
@@ -41,23 +43,8 @@ export default async function NetworkDetailPage({ params, searchParams }: PagePr
           O convite da administradora foi para a fila de envio. Acompanhe a entrega abaixo.
         </Alert>
       ) : null}
-      <Card aria-labelledby="unidades">
-        <CardHeader id="unidades" title="Unidades" description="Para ligar ou desligar uma instituição desta rede, use o campo Rede ao cadastrar ou editar a instituição." />
-        {network.schools.length === 0 ? (
-          <p className="mt-3 text-body-md text-muted-foreground">Nenhuma instituição nesta rede ainda.</p>
-        ) : (
-          <ul className="mt-3 flex flex-col divide-y divide-border">
-            {network.schools.map((s) => (
-              <li key={s.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-                <Link href={`/admin/instituicoes/${s.id}` as Route} className="font-semibold text-foreground no-underline hover:underline">
-                  {s.name}
-                </Link>
-                <SchoolStatusBadge status={s.status} />
-              </li>
-            ))}
-          </ul>
-        )}
-      </Card>
+      <NetworkStats health={health} admins={activeAdmins} pendingInvites={pendingInvites} />
+      <NetworkUnitsCard units={health.units} />
       <NetworkAdminsCard
         networkId={network.id}
         admins={network.adminRows}
@@ -66,6 +53,10 @@ export default async function NetworkDetailPage({ params, searchParams }: PagePr
       >
         <PendingInvitations scope="network" scopeId={network.id} invitations={pending} resend={resendRoleInvitationAction} cancel={revokeInviteAction} />
       </NetworkAdminsCard>
+      <ChangeHistoryCard
+        id="mudancas" title="Mudanças recentes" description="As últimas 10 mudanças da rede e das instituições dela, da mais recente para a mais antiga."
+        entries={changes.map(toNetworkChangeEntry)} empty="Nenhuma mudança registrada ainda."
+      />
     </div>
   );
 }

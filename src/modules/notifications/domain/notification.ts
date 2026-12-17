@@ -58,7 +58,7 @@ export function internalLink(link: string | null): string | null {
 }
 
 /** Kinds written only for staff accounts (counter courtesy, D153 monthly report, store partnership, offline uses): never in the member inbox. */
-export const STAFF_ONLY_KINDS = ["courtesy_granted", "monthly_report", "partnership_changed", "offline_invalidated", "dependent_slot_requested", "counter_photo_refused"] as const;
+export const STAFF_ONLY_KINDS = ["courtesy_granted", "monthly_report", "partnership_changed", "offline_invalidated", "dependent_slot_requested", "counter_photo_refused", "network_unit_status", "network_capacity", "network_monthly_summary"] as const;
 
 /**
  * Which notices the active profile sees (D145, owner validation 2026-12-11). Notices about one card carry its

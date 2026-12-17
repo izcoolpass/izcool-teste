@@ -66,3 +66,17 @@ export { inviteToRoleSql, viaInvitation } from "./infrastructure/role-invitation
 export { roleInvitationDeps } from "./infrastructure/wiring";
 export { CancelInviteDialog } from "./ui/network-dialogs";
 export { PendingInvitations } from "./ui/pending-invitations";
+
+// D181 · more about networks for the super admin, and notices a network administrator can switch on and off
+export type { NetworkHealth, NetworkOverviewRow, NetworkUnitHealth } from "./application/read-models";
+export { networkFigures, unitHasProblem } from "./domain/network-health";
+export { toNetworkChangeEntry, type NetworkChange } from "./domain/network-changes";
+export { listNetworkOverview, networkChanges, networkHealth, unitHealthRows } from "./infrastructure/network-overview-queries";
+export { notifyNetworkCapacity } from "./infrastructure/privileged-network-notices";
+export { networkNoticePrefs } from "./infrastructure/network-notice-prefs-store";
+export { networkNoticeActor, networkNoticeDeps } from "./infrastructure/wiring";
+export { saveNetworkNoticePrefs } from "./application/network-notice-prefs";
+export { ALL_NOTICES_ON, type NetworkNoticePrefs } from "./domain/network-notice-prefs";
+export { AdminsCell, MembersCell, ProblemsCell } from "./ui/network-overview-cells";
+export { NetworkStats, NetworkUnitsCard } from "./ui/network-overview-cards";
+export { NetworkNoticePrefsCard } from "./ui/network-notice-prefs-card";
