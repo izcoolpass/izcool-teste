@@ -8,7 +8,7 @@ export { JUSTIFICATION_MAX, KIND_LABEL as ERASURE_KIND_LABEL, RETENTION_BATCH, R
 // Use cases
 export { changeMemberStatus, createMember } from "./application/members";
 export { adminEditMember, editMember } from "./application/member-edit";
-export { authorizeCpfSearch, revealMemberCpf, revealRequestedCpf } from "./application/cpf-access";
+export { authorizeCpfSearch, revealMemberCpf, revealMemberEmail, revealRequestedCpf } from "./application/cpf-access";
 export { applyImport, previewImport, type ImportSummary } from "./application/imports";
 export { issueActivationCodes, type CodeBatch } from "./application/activation-codes";
 export { requestChange, reviewChangeRequest } from "./application/change-requests";
@@ -46,7 +46,9 @@ export { ChangeRequestForm } from "./ui/change-request-form";
 export { ChangeRequestReview } from "./ui/change-request-review";
 export { CHANGE_REQUEST_STATUS_LABEL, ChangeRequestStatusBadge } from "./ui/change-request-status";
 export { CardNotice } from "./ui/card-notice";
-export { CpfReveal } from "./ui/cpf-reveal";
+export { missingLinkData } from "./domain/missing-data";
+export { IncompleteDataTag } from "./ui/incomplete-data-tag";
+export { CpfReveal, EmailReveal } from "./ui/cpf-reveal";
 export { ErasureRequestForm } from "./ui/erasure-request-form";
 export { DeleteAccount } from "./ui/delete-account";
 export { accountDeletionDeps } from "./infrastructure/privileged-account-deletion";

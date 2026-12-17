@@ -12,6 +12,7 @@ export function memberEditValues(m: MemberDetail): MemberEditFormValues {
     cpfMasked: m.cpfMasked,
     birthDate: day(m.birthDate),
     email: m.email ?? "",
+    loginEmail: m.loginEmailMasked ?? m.email ?? "",
     phone: m.phone ? formatBrPhone(m.phone) : "",
     enrollmentCode: m.enrollmentCode ?? "",
     course: m.course ?? "",

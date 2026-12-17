@@ -703,6 +703,16 @@ Vem da sua nota da D146. Teste no preview do PR, antes do merge. Use um e-mail s
 - [ ] **Loja nova convidada pela instituição:** coordenação → Lojas parceiras → convide uma loja com o e-mail de uma conta ativa que não tem carteirinha, loja nem outro acesso (por exemplo, alguém removido de uma rede). A pessoa só entra no painel da loja depois de aceitar. E-mail já usado em outro acesso continua recusado.
 - [ ] **E-mail novo errado:** cadastre uma rede com um e-mail sem conta. "Cancelar convite" funciona mesmo sendo a única administradora.
 
+## D176 — E-mail do membro e "Dados incompletos"
+
+Vem das suas notas em "GENERAL ADJUSTMENTS". Teste no preview do PR, com o login da coordenação.
+
+- [ ] **E-mail escondido:** Membros → alguém com "Acesso ativo". Aparece "E-mail (login da pessoa)" escondido, como `an***@gmail.com`.
+- [ ] **Mostrar completo:** o e-mail aparece, com "Esta consulta fica registrada na auditoria.", e some depois de 30 segundos. Como super admin, a Auditoria mostra "E-mail consultado".
+- [ ] **Quem ainda não ativou:** continua o e-mail que a instituição digitou, aberto, ou "—" se não há.
+- [ ] **Editar:** em quem já ativou, o campo "E-mail (login da pessoa)" não fica mais vazio.
+- [ ] **Dados incompletos:** um aluno sem matrícula, curso ou turma mostra a etiqueta em Matrícula. No computador, passe o mouse; no celular, toque. Preencha tudo: a etiqueta some.
+
 ## Reteste das correções que você pediu
 
 Estes pontos saíram das suas notas `>>`. O item original já está marcado, mas a correção veio depois: confira só a correção.

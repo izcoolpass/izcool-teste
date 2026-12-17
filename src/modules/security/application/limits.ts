@@ -74,6 +74,9 @@ export const RATE_LIMITS = {
   // Full CPF reveal: audited, and fails closed.
   cpfRevealAccount: { bucket: "cpf_reveal.account", limit: 20, windowSeconds: HOUR },
   cpfRevealSchool: { bucket: "cpf_reveal.school", limit: 200, windowSeconds: HOUR },
+  // Login e-mail reveal (D176): same budget, own buckets.
+  emailRevealAccount: { bucket: "email_reveal.account", limit: 20, windowSeconds: HOUR },
+  emailRevealSchool: { bucket: "email_reveal.school", limit: 200, windowSeconds: HOUR },
   // CSV import (US3.3): each apply can touch thousands of rows.
   memberImportAccount: { bucket: "member_import.account", limit: 20, windowSeconds: HOUR },
   memberImportSchool: { bucket: "member_import.school", limit: 60, windowSeconds: HOUR },

@@ -67,7 +67,7 @@ export default async function AdminMemberPage({ params }: PageProps<"/admin/inst
               ["Código da carteirinha", member.memberCode],
               ["CPF", <span key="cpf" className="tabular">{member.cpfMasked}</span>],
               ["Data de nascimento", day(member.birthDate)],
-              ["E-mail", member.email],
+              ["E-mail", member.loginEmailMasked ?? member.email],
               ["Celular", member.phone ? formatBrPhone(member.phone) : null],
               ["Cadastrado em", formatDate(member.createdAt)],
             ]}

@@ -55,6 +55,16 @@ export async function revealCpfSql(tx: SqlExecutor, schoolId: string, memberId: 
   return row.cpf_ciphertext;
 }
 
+/** The login e-mail of the account behind one card of this school, with the `member.email_reveal` audit in the same transaction. */
+export async function revealEmailSql(tx: SqlExecutor, schoolId: string, memberId: string): Promise<string | null> {
+  const [row] = await tx.execute<{ email: string }>(sql`
+    select a.email::text as email from app.members m join app.accounts a on a.id = m.account_id
+     where m.id = ${memberId} and m.school_id = ${schoolId}`);
+  if (!row) return null;
+  await tx.execute(sql`select app.write_audit('member.email_reveal', 'member', ${memberId}::uuid, ${schoolId}::uuid, null, null, null, null)`);
+  return row.email;
+}
+
 /** The Postgres error behind a failed statement. Drizzle wraps driver errors (DrizzleQueryError); the cause is the real one. */
 export function pgErrorOf(error: unknown): { code?: string; hint?: string; constraint_name?: string } {
   return ((error as { cause?: unknown })?.cause ?? error) as { code?: string; hint?: string; constraint_name?: string };

@@ -3,7 +3,7 @@ import { sql } from "drizzle-orm";
 import { executorOf } from "@/shared/infrastructure/db/executor";
 import { withUserTransaction } from "@/shared/infrastructure/db/session";
 import type { MembershipActor, MembershipStore } from "../application/ports";
-import { insertMemberSql, membershipErrorOf, revealCpfSql, setMemberStatusSql } from "./member-sql";
+import { insertMemberSql, membershipErrorOf, revealCpfSql, revealEmailSql, setMemberStatusSql } from "./member-sql";
 
 const identity = (actor: MembershipActor) => ({ accountId: actor.accountId, requestIp: actor.requestIp ?? undefined });
 
@@ -38,6 +38,10 @@ export const memberStore: MembershipStore = {
 
   async revealCpf(schoolId, memberId, actor) {
     return withUserTransaction(identity(actor), (tx) => revealCpfSql(executorOf(tx), schoolId, memberId));
+  },
+
+  async revealEmail(schoolId, memberId, actor) {
+    return withUserTransaction(identity(actor), (tx) => revealEmailSql(executorOf(tx), schoolId, memberId));
   },
 
   async setStatus(schoolId, memberId, status, reason, actor) {

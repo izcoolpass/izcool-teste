@@ -3,7 +3,7 @@ import type { SQL } from "drizzle-orm";
 import { PgDialect } from "drizzle-orm/pg-core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { memberInput } from "@/modules/membership/domain/member";
-import { insertMemberSql, membershipErrorOf, revealCpfSql, setMemberStatusSql } from "@/modules/membership/infrastructure/member-sql";
+import { insertMemberSql, membershipErrorOf, revealCpfSql, revealEmailSql, setMemberStatusSql } from "@/modules/membership/infrastructure/member-sql";
 import { closeDatabase } from "@/shared/infrastructure/db/connection";
 import type { SqlExecutor } from "@/shared/infrastructure/db/executor";
 import { testUserIds } from "../support/auth-users";
@@ -136,5 +136,28 @@ describe("full CPF reveal (audited)", () => {
       const { id } = await createMember(tx, w.schoolB);
       expect(await asUser(tx, w.staffA, (sp) => revealCpfSql(executorFor(sp), w.schoolB, id))).toBeNull();
       expect(await tx`select 1 from app.audit_logs where entity_id = ${id} and action = 'member.cpf_reveal'`).toHaveLength(0);
+    }));
+});
+
+describe("login e-mail reveal (audited, D176)", () => {
+  it("returns the account e-mail of an own-school activated card and writes one member.email_reveal row", () =>
+    withRollback(async (tx) => {
+      const w = await world(tx);
+      const { id } = await createMember(tx, w.schoolA, { accountId: w.staffB });
+      const [account] = await tx`select email::text as email from app.accounts where id = ${w.staffB}`;
+      const email = await asUser(tx, w.staffA, (sp) => revealEmailSql(executorFor(sp), w.schoolA, id));
+      expect(email).toBe(account!.email);
+      const rows = await tx`select actor_account_id, school_id from app.audit_logs where entity_id = ${id} and action = 'member.email_reveal'`;
+      expect(rows).toEqual([{ actor_account_id: w.staffA, school_id: w.schoolA }]);
+    }));
+
+  it("another school's card and a card without an account reveal nothing and leave no audit row", () =>
+    withRollback(async (tx) => {
+      const w = await world(tx);
+      const other = await createMember(tx, w.schoolB, { accountId: w.staffB });
+      const bare = await createMember(tx, w.schoolA);
+      expect(await asUser(tx, w.staffA, (sp) => revealEmailSql(executorFor(sp), w.schoolB, other.id))).toBeNull();
+      expect(await asUser(tx, w.staffA, (sp) => revealEmailSql(executorFor(sp), w.schoolA, bare.id))).toBeNull();
+      expect(await tx`select 1 from app.audit_logs where action = 'member.email_reveal' and entity_id in (${other.id}, ${bare.id})`).toHaveLength(0);
     }));
 });

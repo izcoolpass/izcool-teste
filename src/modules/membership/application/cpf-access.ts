@@ -26,6 +26,21 @@ export async function revealMemberCpf(deps: MembershipDeps, actor: MembershipAct
   return ok({ cpf: formatCpf(deps.cpf.open(sealed)) });
 }
 
+const EMAIL_REVEAL_RULES = { account: RATE_LIMITS.emailRevealAccount, school: RATE_LIMITS.emailRevealSchool };
+
+/** D176: the login e-mail of the person behind one card, for support. Same audit and fail-closed budget as the CPF reveal. */
+export async function revealMemberEmail(deps: MembershipDeps, actor: MembershipActor, raw: { memberId: string }): Promise<Result<{ email: string }>> {
+  const schoolId = actor.schoolId;
+  if (!schoolId) return fail("FORBIDDEN");
+  const parsed = revealInput.safeParse(raw);
+  if (!parsed.success) return failFromZod(parsed.error);
+  const limited = await throttle(deps, { ...actor, schoolId }, EMAIL_REVEAL_RULES, "email_reveal", { failClosed: true });
+  if (limited) return limited;
+  const email = await deps.store.revealEmail(schoolId, parsed.data.memberId, actor);
+  if (!email) return fail("NOT_FOUND");
+  return ok({ email });
+}
+
 const requestRevealInput = z.object({ requestId: z.uuid() });
 
 /**

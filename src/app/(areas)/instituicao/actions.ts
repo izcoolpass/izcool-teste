@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { redirect } from "next/navigation";
 import { requireActor, type FormState } from "@/modules/identity";
-import { applyImport, changeMemberStatus, createMember, editMember, memberEditDeps, issueActivationCodes, membershipActor, membershipDeps, previewImport, revealMemberCpf, revealRequestedCpf, reviewChangeRequest, reviewPhoto, stashCpfSearch, type CodeBatchState, type ImportState } from "@/modules/membership";
+import { applyImport, changeMemberStatus, createMember, editMember, memberEditDeps, issueActivationCodes, membershipActor, membershipDeps, previewImport, revealMemberCpf, revealMemberEmail, revealRequestedCpf, reviewChangeRequest, reviewPhoto, stashCpfSearch, type CodeBatchState, type ImportState } from "@/modules/membership";
 import { addGuardian, guardianActor, guardianshipDeps, resendGuardianInvite, revokeGuardian } from "@/modules/guardianship";
 import { deliverPendingPush } from "@/modules/notifications";
 import { offerModerator, offersDeps, reviewBenefit } from "@/modules/offers";
@@ -42,6 +42,12 @@ export async function editMemberAction(_: FormState, data: FormData): Promise<Fo
 export async function revealCpfAction(_: Result<{ cpf: string }> | null, data: FormData): Promise<Result<{ cpf: string }>> {
   const actor = membershipActor(await requireActor("escola"));
   return revealMemberCpf(membershipDeps(), actor, { memberId: formText(data, "memberId") });
+}
+
+/** Audited reveal of the login e-mail behind a card (D176). */
+export async function revealEmailAction(_: Result<{ email: string }> | null, data: FormData): Promise<Result<{ email: string }>> {
+  const actor = membershipActor(await requireActor("escola"));
+  return revealMemberEmail(membershipDeps(), actor, { memberId: formText(data, "memberId") });
 }
 
 /** A full CPF typed in the search goes to a short-lived cookie, never into the URL (INPUT-2). */

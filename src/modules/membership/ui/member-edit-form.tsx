@@ -28,6 +28,8 @@ export interface MemberEditFormValues {
   cpfMasked: string;
   birthDate: string;
   email: string;
+  /** The login e-mail (masked) the read-only block shows; never posted. */
+  loginEmail: string;
   phone: string;
   enrollmentCode: string;
   course: string;
@@ -109,7 +111,7 @@ export function MemberEditForm({ kind, values, identityLocked, admin, action, do
               <ReadOnly label="Nome completo" value={values.fullName} />
               <ReadOnly label="CPF" value={values.cpfMasked} />
               <ReadOnly label="Data de nascimento" value={values.birthDate} />
-              <ReadOnly label="E-mail (login da pessoa)" value={values.email} />
+              <ReadOnly label="E-mail (login da pessoa)" value={values.loginEmail} />
             </dl>
           </>
         ) : (

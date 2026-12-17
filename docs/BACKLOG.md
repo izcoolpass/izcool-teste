@@ -28,11 +28,8 @@ ponto de chamada. Ligar significa escrever o adaptador e configurar a variável.
 
 ### Notas da validação de 17/12/2026: planos aprovados, um PR cada, nesta ordem
 
-O item 1 (aceite do convite de administrador) é a D175.
+O item 1 (aceite do convite de administrador) é a D175; o 2 (e-mail do membro na ficha), a D176.
 
-- **2. E-mail do membro na ficha.** Ativar pelo código liga a conta, mas não copia o e-mail para `members.email`. Mostrar o e-mail da conta,
-  escondido, com "Mostrar" registrado na auditoria, como o CPF. Junto: etiqueta "Dados incompletos" em Matrícula, com a explicação também
-  por toque e teclado. Incluir na revisão jurídica (D43).
 - **3. Foto: cancelar e mensagens.** Botão "Cancelar"; sair da conta apaga o rascunho; rascunho não enviado vence em 10 minutos. A foto
   aprovada nunca muda. Recusa de arquivo só como toast. Corrigir: quando o servidor recusa a foto, o motivo não aparece ("Confira os campos
   destacados"). Na rede nova, erro no campo e toast, sem o cartão.

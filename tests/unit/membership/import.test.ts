@@ -240,7 +240,7 @@ describe("preview → apply (dry run required)", () => {
   function deps(): MembershipDeps {
     const empty: Snapshot = { byDigest: new Map(), emailOwners: new Map(), missingActive: [], activeCount: 0, memberLimit: 10 };
     return {
-      store: { schoolToday: vi.fn(async () => TODAY), holderByCpf: vi.fn(), insertMember: vi.fn(), setStatus: vi.fn(), revealCpf: vi.fn() },
+      store: { schoolToday: vi.fn(async () => TODAY), holderByCpf: vi.fn(), insertMember: vi.fn(), setStatus: vi.fn(), revealCpf: vi.fn(), revealEmail: vi.fn() },
       cpf: { digest: digestOf, seal: (c) => `sealed-${c}`, open: (s) => s },
       limiter: { hit: vi.fn(async () => ({ allowed: true, retryAfterSeconds: 0 })) },
       events: { record: vi.fn(async () => undefined) },
