@@ -9,15 +9,15 @@ export {
 // Use cases (called by thin Server Action adapters in src/app)
 export { decideDependent, inviteDependentAccess, reactivateDependent, removeDependentAsPlatform, removeDependentAsStaff, removeOwnDependent, requestDependent } from "./application/dependents";
 export { setDependentsEnabled } from "./application/enable";
-export { decideSlotRelease, requestSlotRelease, setSlotRequestsEnabled } from "./application/slot-requests";
+export { decideSlotRelease, requestSlotRelease, saveSlotRules } from "./application/slot-requests";
 export type { HolderActor, OwnDependent, OwnDependentsView, PendingDependent, PlatformActor, SlotDecider, StaffActor } from "./application/ports";
 export { HISTORY_EVENT_LABEL, type DependentActorRole, type DependentHistoryEvent } from "./domain/notices";
-export { historyPageInput, type SlotRequestEligibility } from "./domain/slot-request";
+export { historyPageInput, type SlotRequestEligibility, type SlotRules } from "./domain/slot-request";
 
 // Reads and wiring
 export { dependentBond, listHolderDependents, type DependentBond, type HolderDependent, type HolderDependents } from "./infrastructure/dependent-detail-queries";
 export { dependentsEnabledOf, listApprovedDependents, listOwnDependents, listPendingDependents, type ApprovedDependent } from "./infrastructure/dependent-queries";
-export { listDependentHistory, listPendingSlotReleases, slotRequestsEnabledOf, type DependentHistoryPage, type DependentHistoryRow, type PendingSlotRelease } from "./infrastructure/history-queries";
+export { listDependentHistory, listPendingSlotReleases, slotRulesOf, type DependentHistoryPage, type DependentHistoryRow, type PendingSlotRelease } from "./infrastructure/history-queries";
 export { listOwnSlotReleases, type OwnSlotRelease } from "./infrastructure/privileged-dependent-store";
 
 // UI

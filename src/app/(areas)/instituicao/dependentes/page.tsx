@@ -1,7 +1,7 @@
 import type { Metadata, Route } from "next";
 import {
   ApprovedDependents, DependentHistory, dependentsStaffActor, historyPageInput, listApprovedDependents, listDependentHistory, listPendingDependents, listPendingSlotReleases, PendingDependents,
-  slotDeciderActor, SlotReleaseQueue, slotRequestsEnabledOf, SlotRequestsSwitch,
+  slotDeciderActor, SlotReleaseQueue, slotRulesOf, SlotRequestsSwitch,
 } from "@/modules/dependents";
 import { requireActor } from "@/modules/identity";
 import { clientTerms } from "@/shared/domain/client-terms";
@@ -10,7 +10,7 @@ import { Card, CardHeader } from "@/shared/ui/card";
 import { PageHeader } from "@/shared/ui/navigation";
 import { Tabs } from "@/shared/ui/tabs";
 import { ModerationTabs } from "../_moderacao/moderation-tabs";
-import { decideDependentAction, decideSlotReleaseAction, removeDependentAsStaffAction, setSlotRequestsEnabledAction } from "./actions";
+import { decideDependentAction, decideSlotReleaseAction, removeDependentAsStaffAction, saveSlotRulesAction } from "./actions";
 
 export const metadata: Metadata = { title: "Dependentes" };
 
@@ -28,24 +28,24 @@ export default async function SchoolDependentsPage({ searchParams }: PageProps<"
   const query = await searchParams;
   const { page } = historyPageInput.parse({ page: query.page });
   const tab = TABS.find((x) => x === query.tab) ?? "pedidos";
-  const [pending, approved, slots, slotSwitch, history] = schoolId
+  const [pending, approved, slots, slotRules, history] = schoolId
     ? await Promise.all([
         listPendingDependents(viewer, schoolId), listApprovedDependents(viewer, schoolId), listPendingSlotReleases(viewer, schoolId),
-        slotRequestsEnabledOf(viewer, schoolId), listDependentHistory(viewer, schoolId, kind, page),
+        slotRulesOf(viewer, schoolId), listDependentHistory(viewer, schoolId, kind, page),
       ])
-    : [[], [], [], false, { rows: [], page: 1, hasMore: false }];
+    : [[], [], [], null, { rows: [], page: 1, hasMore: false }];
 
   const slotTab = (
     <div className="flex flex-col gap-6">
-      {isAdmin ? (
+      {isAdmin && slotRules ? (
         <Card aria-labelledby="permitir-pedidos">
           <CardHeader
             id="permitir-pedidos"
-            title="Permitir pedidos para liberar vaga"
-            description="Depois de uma remoção, a vaga fica travada até o fim dos 6 meses. Com esta opção ligada, o titular pode pedir uma vez por trava, 30 dias depois da remoção, para você liberar a vaga antes."
+            title="Pedidos para liberar vaga"
+            description="Depois de uma remoção, a vaga fica travada por 6 meses. Com esta opção ligada, o titular pode pedir que você libere a vaga antes. Você decide cada pedido."
           />
           <div className="mt-4">
-            <SlotRequestsSwitch enabled={slotSwitch} action={setSlotRequestsEnabledAction} />
+            <SlotRequestsSwitch rules={slotRules} action={saveSlotRulesAction} />
           </div>
         </Card>
       ) : null}

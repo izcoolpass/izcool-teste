@@ -67,6 +67,10 @@ export const schoolSettings = app.table("school_settings", {
   dependentsEnabled: boolean().notNull().default(false),
   /** D160: the holder may ask to free a locked slot; the institution's admin or the super admin turns it on. */
   dependentSlotRequestsEnabled: boolean().notNull().default(false),
+  /** D180: days after a removal (or a refusal) before the holder may ask; 7, 15 or 30 (CHECK in the database). */
+  dependentSlotWaitDays: smallint().notNull().default(7),
+  /** D180: one approved release per holder every M months; 1, 3, 6 or 12 (CHECK in the database). */
+  dependentSlotLimitMonths: smallint().notNull().default(6),
   valueCaptureMode: valueCaptureMode().notNull().default("estimated"),
   promoApprovalMode: promoApprovalMode().notNull().default("auto"),
   monthlyPromoCap: smallint().notNull().default(4),

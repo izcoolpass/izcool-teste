@@ -1,16 +1,16 @@
 import { formatWait, RATE_LIMITS, type RateRule } from "@/modules/security";
 import { clientTerms } from "@/shared/domain/client-terms";
+import { formatDate } from "@/shared/ui/format";
 import { fail, failFromZod, ok, type Result } from "@/shared/kernel/result";
-import { decideSlotReleaseInput, platformSlotSwitchInput, requestSlotReleaseInput, schoolSlotSwitchInput } from "../domain/slot-request";
+import { decideSlotReleaseInput, platformSlotRulesInput, requestSlotReleaseInput, schoolSlotRulesInput, slotWaitText, type SlotRules } from "../domain/slot-request";
 import type { HolderActor, ScopedDecider, SlotDecider, SlotRequestDeps } from "./ports";
 
 /**
- * D160 — after a removal the slot stays locked (D10). The holder may ask the institution to free it once per
- * lock, 30 days or more after the removal, with a written reason, when the institution allows it. The
- * institution's admin or the super admin decides; either answer reaches the holder's inbox.
+ * D160/D180 — after a removal the slot stays locked (D10). The holder may ask the institution to free it, with a
+ * written reason, when the institution allows it, after its wait and inside its limit. The institution's admin
+ * or the super admin decides; either answer reaches the holder's inbox.
  */
 
-const day = (iso: string) => iso.slice(0, 10).split("-").reverse().join("/");
 const OWN_FAMILY = "Você não decide pedidos que envolvem a sua própria família. Peça a outra pessoa da equipe.";
 
 async function throttle(deps: SlotRequestDeps, actor: { accountId: string; requestIp: string | null; schoolId: string | null }, rules: RateRule[], event: string): Promise<Result<never> | null> {
@@ -40,10 +40,11 @@ export async function requestSlotRelease(deps: SlotRequestDeps, actor: HolderAct
       return fail("PRECONDITION_FAILED", { message: `Esta ${t.org} não recebe pedidos para liberar vagas.` });
     case "not_locked":
       return fail("PRECONDITION_FAILED", { message: "Esta vaga não está travada por uma remoção." });
+    case "request_pending":
+      return fail("CONFLICT", { message: slotWaitText(outcome, formatDate) ?? "" });
+    case "limit_reached":
     case "too_soon":
-      return fail("PRECONDITION_FAILED", { message: `O pedido pode ser feito 30 dias depois da remoção, a partir de ${day(outcome.from)}.` });
-    case "already_requested":
-      return fail("CONFLICT", { message: "Já existe um pedido para liberar esta vaga. Cada trava aceita um pedido." });
+      return fail("PRECONDITION_FAILED", { message: slotWaitText(outcome, formatDate) ?? "" });
     case "holder_inactive":
     case "not_found":
       return fail("NOT_FOUND", { message: "Esta vaga não foi encontrada." });
@@ -78,27 +79,30 @@ export async function decideSlotRelease(deps: SlotRequestDeps, actor: SlotDecide
       return fail("FORBIDDEN", { message: OWN_FAMILY });
     case "already_decided":
       return fail("CONFLICT", { message: "Este pedido não está mais aguardando." });
+    case "limit_reached":
+      return fail("PRECONDITION_FAILED", { message: "Este titular já teve uma vaga liberada dentro do limite. Recuse o pedido ou mude o limite em Pedidos de vaga." });
     case "not_found":
       return fail("NOT_FOUND", { message: "Este pedido não foi encontrado." });
   }
 }
 
 /**
- * The per-institution switch of the request form (starts off). The institution's admin turns it for their own
- * school; the super admin for any, with a reason, audited as a support edit (D144 pattern).
+ * The rules of the request form: the switch (starts off), the wait after a removal or refusal and the limit of
+ * approved releases. The institution's admin saves them for their own school; the super admin for any, with a
+ * reason, audited as a support edit (D144 pattern).
  */
-export async function setSlotRequestsEnabled(deps: SlotRequestDeps, actor: SlotDecider, raw: Record<string, string>): Promise<Result<{ enabled: boolean }>> {
-  if (!actor.by) return fail("FORBIDDEN", { message: `Só ${clientTerms(actor.clientKind).theAdmin} muda esta opção.` });
-  const parsed = actor.by === "platform" ? platformSlotSwitchInput.safeParse(raw) : schoolSlotSwitchInput.safeParse(raw);
+export async function saveSlotRules(deps: SlotRequestDeps, actor: SlotDecider, raw: Record<string, string>): Promise<Result<SlotRules>> {
+  if (!actor.by) return fail("FORBIDDEN", { message: `Só ${clientTerms(actor.clientKind).theAdmin} muda estas regras.` });
+  const parsed = actor.by === "platform" ? platformSlotRulesInput.safeParse(raw) : schoolSlotRulesInput.safeParse(raw);
   if (!parsed.success) return failFromZod(parsed.error);
-  const input = parsed.data as { enabled: boolean; schoolId?: string; reason?: string };
-  const decider = scoped(actor, input.schoolId);
+  const { schoolId, reason, ...rules } = parsed.data as SlotRules & { schoolId?: string; reason?: string };
+  const decider = scoped(actor, schoolId);
   if (!decider) return fail("FORBIDDEN");
   const limited = await throttle(deps, decider, [RATE_LIMITS.supportActionAdmin], "support_action");
   if (limited) return limited;
 
-  const outcome = await deps.store.setSwitch(decider, input.enabled, input.reason ?? null);
+  const outcome = await deps.store.setRules(decider, rules, reason ?? null);
   if (outcome === "not_found") return fail("NOT_FOUND");
   if (outcome === "unchanged") return fail("PRECONDITION_FAILED", { message: "Nada mudou." });
-  return ok({ enabled: input.enabled });
+  return ok(rules);
 }

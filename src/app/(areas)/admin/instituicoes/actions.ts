@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import {
-  decideSlotRelease, dependentDeps, enableDeps, removeDependentAsPlatform, setDependentsEnabled, setSlotRequestsEnabled, dependentsPlatformActor, slotDeciderActor, slotRequestDeps,
+  decideSlotRelease, dependentDeps, enableDeps, removeDependentAsPlatform, setDependentsEnabled, saveSlotRules, dependentsPlatformActor, slotDeciderActor, slotRequestDeps,
 } from "@/modules/dependents";
 import { requireActor, type FormState } from "@/modules/identity";
 import { adminEditMember, memberEditDeps, platformActor } from "@/modules/membership";
@@ -34,7 +34,7 @@ export async function adminEditSchoolAction(_: FormState, data: FormData): Promi
 export async function setDependentsEnabledAction(_: FormState, data: FormData): Promise<FormState> {
   const actor = dependentsPlatformActor(await requireActor("admin"));
   const schoolId = formText(data, "schoolId");
-  const result = await setDependentsEnabled(enableDeps(), actor, formTexts(data, ["schoolId", "enabled", "reason"]));
+  const result = await setDependentsEnabled(enableDeps(), actor, formTexts(data, ["schoolId", "enabled", "waitDays", "limitMonths", "reason"]));
   if (result.success) revalidatePath(`/admin/instituicoes/${schoolId}`, "layout");
   return result;
 }
@@ -55,10 +55,10 @@ export async function decideSlotReleaseAsPlatformAction(_: FormState, data: Form
   return result;
 }
 
-/** D160 - the super admin turns the slot release form on or off for one institution; the reason is mandatory and audited. */
-export async function setSlotRequestsEnabledAsPlatformAction(_: FormState, data: FormData): Promise<FormState> {
+/** D160 - the super admin saves the rules of the slot release form of one institution; the reason is mandatory and audited. */
+export async function saveSlotRulesAsPlatformAction(_: FormState, data: FormData): Promise<FormState> {
   const actor = slotDeciderActor(await requireActor("admin"));
-  const result = await setSlotRequestsEnabled(slotRequestDeps(), actor, formTexts(data, ["schoolId", "enabled", "reason"]));
+  const result = await saveSlotRules(slotRequestDeps(), actor, formTexts(data, ["schoolId", "enabled", "waitDays", "limitMonths", "reason"]));
   if (result.success) revalidatePath(`/admin/instituicoes/${formText(data, "schoolId")}`, "layout");
   return result;
 }

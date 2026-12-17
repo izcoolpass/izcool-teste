@@ -744,6 +744,15 @@ Teste no preview do PR.
 - [ ] **Com outra pessoa:** numa instituição com duas pessoas ativas na coordenação, o aviso não aparece.
 - [ ] **Secretaria:** o aviso nunca aparece.
 
+## D180 — Liberar vaga de dependente
+
+Teste no preview do PR, com a coordenação e um titular.
+
+- [ ] **Regras:** Dependentes → Pedidos de vaga. Ligue, escolha a espera (7, 15 ou 30 dias) e o limite (1, 3, 6 ou 12 meses) e salve. Recarregue: continua como você deixou.
+- [ ] **Super admin:** na edição da instituição, as mesmas regras pedem um motivo e aparecem em Alterações.
+- [ ] **Espera:** como titular, remova um dependente aprovado. Na vaga travada aparece a data a partir da qual pode pedir.
+- [ ] **Secretaria:** não vê o formulário das regras.
+
 ## Reteste das correções que você pediu
 
 Estes pontos saíram das suas notas `>>`. O item original já está marcado, mas a correção veio depois: confira só a correção.
@@ -758,7 +767,7 @@ Estes pontos saíram das suas notas `>>`. O item original já está marcado, mas
 - [ ] **Dependentes, histórico (D160):** coordenação → Dependentes → aba Histórico mostra pedidos, aprovações, recusas e remoções.
 - [ ] **Dependentes, remoção (D160):** remova um dependente como coordenação. O titular recebe um aviso com o motivo e "a coordenação", sem o nome da pessoa.
 - [ ] **Dependentes, CPF repetido (D160, D162):** peça um dependente com um CPF já usado. O erro aparece no campo, explica o que conferir, e nada é apagado.
-- [ ] **Dependentes, liberar vaga (D160):** a opção começa desligada. Ligue como coordenação ou super admin: o titular só pode pedir 30 dias depois da remoção, então hoje confira que a opção liga e que a tela explica o prazo.
+- [ ] **Dependentes, liberar vaga (D160):** a opção começa desligada. Ligue como coordenação ou super admin: a espera agora é a da D180 (7, 15 ou 30 dias), então confira que a opção liga e que a tela explica o prazo.
 - [ ] **Notificações (D145):** não há mais o botão "Abrir" que não fazia nada, e o perfil de um dependente novo não mostra avisos gerais antigos.
 
 ## Novidades de 15 e 16/12 sem item próprio

@@ -1,6 +1,7 @@
 import type { AcceptedPlan, KnownAccount } from "@/modules/guardianship";
 import type { RateLimiter, SecurityEventSink } from "@/modules/security";
 import type { ClientKind } from "@/shared/domain/client-terms";
+import type { SlotRequestEligibility, SlotRules } from "../domain/slot-request";
 import type { DependentDraft, DependentRelationship, DependentStatus, SlotView } from "../domain/dependent";
 
 /** The holder (student or employee card) acting for their own dependents. Ids come from the session, never from input. */
@@ -139,18 +140,18 @@ export type ScopedDecider = SlotDecider & { by: "institution" | "platform"; scho
 
 export type SlotRequestOutcome =
   | { kind: "created"; requestId: string }
-  | { kind: "not_found" | "holder_inactive" | "switch_off" | "not_locked" | "already_requested" }
-  | { kind: "too_soon"; from: string };
-export type SlotDecisionOutcome = "ok" | "not_found" | "already_decided" | "own_household";
+  | { kind: "not_found" | "holder_inactive" }
+  | Exclude<SlotRequestEligibility, { kind: "eligible" }>;
+export type SlotDecisionOutcome = "ok" | "not_found" | "already_decided" | "own_household" | "limit_reached";
 export type SlotSwitchOutcome = "ok" | "unchanged" | "not_found";
 
 export interface SlotRequestStore {
-  /** ONE transaction: lock the holder's slot, check the D160 rules, insert the request (the lock's end read in SQL), audit `dependent_slot.requested`. */
+  /** ONE transaction: lock the holder's slot, check the D180 rules (holder row locked first), insert the request (the lock's end read in SQL), audit `dependent_slot.requested`. */
   request(holder: ScopedHolder, slotIndex: number, reason: string): Promise<SlotRequestOutcome>;
   /** ONE transaction: lock the pending request of THIS school, D99, decide, free the slot on approval, audit `dependent_slot.decided`, notify the holder. */
   decide(decider: ScopedDecider, requestId: string, decision: "approve" | "reject", reason: string | null): Promise<SlotDecisionOutcome>;
-  /** ONE transaction as the decider's own session (RLS, column grant): the switch and its audit. */
-  setSwitch(decider: ScopedDecider, enabled: boolean, reason: string | null): Promise<SlotSwitchOutcome>;
+  /** ONE transaction as the decider's own session (RLS, column grant): the three rules and their audit row. */
+  setRules(decider: ScopedDecider, rules: SlotRules, reason: string | null): Promise<SlotSwitchOutcome>;
 }
 
 export interface SlotRequestDeps {

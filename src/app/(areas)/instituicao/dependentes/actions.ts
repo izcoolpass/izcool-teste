@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { requireActor, type FormState } from "@/modules/identity";
 import {
-  decideDependent, decideSlotRelease, dependentDeps, dependentsStaffActor, inviteDependentAccess, reactivateDependent, removeDependentAsStaff, setSlotRequestsEnabled,
+  decideDependent, decideSlotRelease, dependentDeps, dependentsStaffActor, inviteDependentAccess, reactivateDependent, removeDependentAsStaff, saveSlotRules,
   slotDeciderActor, slotRequestDeps,
 } from "@/modules/dependents";
 import { formTexts } from "@/shared/kernel/form-data";
@@ -46,10 +46,10 @@ export async function decideSlotReleaseAction(_: FormState, data: FormData): Pro
   return result;
 }
 
-/** D160 — the coordination (RH) turns the slot release form on or off for its own school. */
-export async function setSlotRequestsEnabledAction(_: FormState, data: FormData): Promise<FormState> {
+/** D160 — the coordination (RH) saves the rules of the slot release form for its own school. */
+export async function saveSlotRulesAction(_: FormState, data: FormData): Promise<FormState> {
   const actor = slotDeciderActor(await requireActor("escola"));
-  const result = await setSlotRequestsEnabled(slotRequestDeps(), actor, formTexts(data, ["enabled"]));
+  const result = await saveSlotRules(slotRequestDeps(), actor, formTexts(data, ["enabled", "waitDays", "limitMonths"]));
   if (result.success) revalidatePath("/instituicao", "layout");
   return result;
 }

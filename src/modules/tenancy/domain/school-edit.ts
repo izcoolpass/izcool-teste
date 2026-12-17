@@ -126,12 +126,16 @@ const SCHOOL_SPEC: ChangeSpec = {
   titles: { "support.school_update": "Dados da instituição editados", "school.status": "Situação da instituição alterada" },
   labels: {
     kind: "Tipo", name: "Nome", city: "Cidade", state: "UF", plan: "Plano", network: "Rede", whatsapp: "WhatsApp da secretaria",
-    member_limit: "Limite de membros", dependents_enabled: "Dependentes", slug: "Identificador", member_code_prefix: "Prefixo da carteirinha", status: "Situação",
+    member_limit: "Limite de membros", dependents_enabled: "Dependentes", dependent_slot_requests_enabled: "Pedidos para liberar vaga",
+    dependent_slot_wait_days: "Espera para pedir vaga", dependent_slot_limit_months: "Limite de liberações de vaga", slug: "Identificador", member_code_prefix: "Prefixo da carteirinha", status: "Situação",
   },
   personal: new Set(["whatsapp"]),
   format: (key, value) => {
     if (value === null || value === undefined || value === "") return key === "network" ? "Independente" : "vazio";
     if (key === "dependents_enabled") return value === "true" ? "Ligados" : "Desligados";
+    if (key === "dependent_slot_requests_enabled") return value === "true" ? "Ligados" : "Desligados";
+    if (key === "dependent_slot_wait_days") return `${value} dias`;
+    if (key === "dependent_slot_limit_months") return value === "1" ? "1 por mês" : `1 a cada ${value} meses`;
     if (key === "kind") return CLIENT_KIND_LABEL[value as ClientKind] ?? String(value);
     return key === "status" ? (SCHOOL_STATUS_LABEL[value as SchoolStatus] ?? String(value)) : String(value);
   },

@@ -3,7 +3,7 @@ import { sql } from "drizzle-orm";
 import type { ClientKind } from "@/shared/domain/client-terms";
 import { withUserTransaction, type SessionIdentity } from "@/shared/infrastructure/db/session";
 import { historyActorLabel, historyActorOf, historyEventOf, type DependentActorRole, type DependentHistoryEvent } from "../domain/notices";
-import { HISTORY_PAGE_SIZE } from "../domain/slot-request";
+import { HISTORY_PAGE_SIZE, SLOT_LIMIT_MONTHS_DEFAULT, SLOT_WAIT_DAYS_DEFAULT, type SlotRules } from "../domain/slot-request";
 
 /**
  * D160 — the institution's history of dependents, read from the audit rows as the viewer's session: RLS lets the
@@ -98,11 +98,13 @@ export async function listPendingSlotReleases(viewer: SessionIdentity, schoolId:
   }));
 }
 
-/** Whether the request form is on for this school (the switch on the dependents page and in the admin). */
-export async function slotRequestsEnabledOf(viewer: SessionIdentity, schoolId: string): Promise<boolean> {
+/** The rules of the request form for this school (the form on the dependents page and in the admin); defaults when the row is missing. */
+export async function slotRulesOf(viewer: SessionIdentity, schoolId: string): Promise<SlotRules> {
   const [row] = await withUserTransaction(viewer, (tx) =>
-    tx.execute<{ enabled: boolean }>(sql`select dependent_slot_requests_enabled as enabled from app.school_settings where school_id = ${schoolId}`),
+    tx.execute<{ enabled: boolean; wait_days: number; limit_months: number }>(sql`
+      select dependent_slot_requests_enabled as enabled, dependent_slot_wait_days::int as wait_days, dependent_slot_limit_months::int as limit_months
+        from app.school_settings where school_id = ${schoolId}`),
     { readOnly: true },
   );
-  return row?.enabled ?? false;
+  return row ? { enabled: row.enabled, waitDays: row.wait_days, limitMonths: row.limit_months } : { enabled: false, waitDays: SLOT_WAIT_DAYS_DEFAULT, limitMonths: SLOT_LIMIT_MONTHS_DEFAULT };
 }

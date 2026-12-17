@@ -1,14 +1,14 @@
 import type { Metadata, Route } from "next";
 import { notFound } from "next/navigation";
 import { z } from "zod";
-import { dependentsEnabledOf, DependentsSwitch, slotRequestsEnabledOf, SlotRequestsSwitch } from "@/modules/dependents";
+import { dependentsEnabledOf, DependentsSwitch, slotRulesOf, SlotRequestsSwitch } from "@/modules/dependents";
 import { requireActor } from "@/modules/identity";
 import { SchoolEditForm, schoolEditStore } from "@/modules/tenancy";
 import { CLIENT_KIND_LABEL } from "@/shared/domain/client-terms";
 import { Badge } from "@/shared/ui/badge";
 import { Card, CardHeader } from "@/shared/ui/card";
 import { BackLink, PageHeader } from "@/shared/ui/navigation";
-import { adminEditSchoolAction, setDependentsEnabledAction, setSlotRequestsEnabledAsPlatformAction } from "../../actions";
+import { adminEditSchoolAction, setDependentsEnabledAction, saveSlotRulesAsPlatformAction } from "../../actions";
 
 export const metadata: Metadata = { title: "Editar instituição" };
 
@@ -20,7 +20,7 @@ export default async function AdminEditSchoolPage({ params, searchParams }: Page
   const school = await schoolEditStore.view({ accountId: actor.accountId }, id.data);
   if (!school) notFound();
   const viewer = { accountId: actor.accountId };
-  const [dependents, slotRequests, query] = await Promise.all([dependentsEnabledOf(viewer, school.id), slotRequestsEnabledOf(viewer, school.id), searchParams]);
+  const [dependents, slotRules, query] = await Promise.all([dependentsEnabledOf(viewer, school.id), slotRulesOf(viewer, school.id), searchParams]);
   const doneHref = `/admin/instituicoes/${school.id}` as Route;
 
   return (
@@ -55,10 +55,10 @@ export default async function AdminEditSchoolPage({ params, searchParams }: Page
               <CardHeader
                 id="pedidos-vaga"
                 title="Pedidos para liberar vaga"
-                description="Com a opção ligada, o titular pode pedir uma vez por trava, 30 dias depois de uma remoção, que a vaga travada seja liberada antes do fim dos 6 meses. A coordenação ou o RH da instituição também pode ligar e desligar."
+                description="Depois de uma remoção, a vaga fica travada por 6 meses. Com a opção ligada, o titular pode pedir que a instituição libere a vaga antes, depois da espera e dentro do limite escolhidos aqui. A coordenação ou o RH da instituição também muda estas regras."
               />
               <div className="mt-4">
-                <SlotRequestsSwitch schoolId={school.id} enabled={slotRequests} action={setSlotRequestsEnabledAsPlatformAction} />
+                <SlotRequestsSwitch schoolId={school.id} rules={slotRules} action={saveSlotRulesAsPlatformAction} />
               </div>
             </Card>
           </>

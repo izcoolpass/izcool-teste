@@ -7,7 +7,7 @@ import type { ApproveOutcome, DependentStore, HolderActor, InviteOutcome, Reques
 import type { SlotRequestEligibility } from "../domain/slot-request";
 import { approveDependentSql, inviteContactSql, inviteDependentSql, pendingContactSql, reactivateDependentSql, rejectDependentSql, removeDependentSql } from "./decision-sql";
 import { requestDependentSql } from "./dependent-sql";
-import { decideSlotReleaseSql, eligibilityOf, requestSlotReleaseSql, setSlotSwitchSql, slotFactsSql } from "./slot-request-sql";
+import { decideSlotReleaseSql, eligibilityOf, requestSlotReleaseSql, setSlotRulesSql, slotFactsSql } from "./slot-request-sql";
 
 function emailTaken(error: unknown): boolean {
   const e = ((error as { cause?: unknown })?.cause ?? error) as { code?: string; constraint_name?: string };
@@ -91,14 +91,14 @@ export const privilegedSlotRequestStore: SlotRequestStore = {
     try {
       return await withSystemTransaction(context(holder, "dependent: slot request"), (tx) => requestSlotReleaseSql(executorOf(tx), holder, slotIndex, reason));
     } catch (error) {
-      // A concurrent request for the same lock (one per lock, one pending per slot).
-      if (uniqueViolation(error)) return { kind: "already_requested" };
+      // The backstop of the holder lock: a concurrent request got in first (one pending per holder).
+      if (uniqueViolation(error)) return { kind: "request_pending" };
       throw error;
     }
   },
   decide: (decider, requestId, decision, reason) =>
     withSystemTransaction(context(decider, "dependent: slot decision"), (tx) => decideSlotReleaseSql(executorOf(tx), decider, requestId, decision, reason)),
-  setSwitch: (decider, enabled, reason) => withUserTransaction(identity(decider), (tx) => setSlotSwitchSql(executorOf(tx), decider, enabled, reason)),
+  setRules: (decider, rules, reason) => withUserTransaction(identity(decider), (tx) => setSlotRulesSql(executorOf(tx), decider, rules, reason)),
 };
 
 export interface OwnSlotRelease {
@@ -107,7 +107,7 @@ export interface OwnSlotRelease {
   lockedUntil: string | null;
   /** Whether the form may be offered for this slot, and why not. */
   eligibility: SlotRequestEligibility;
-  /** The request made for the running lock, if any. */
+  /** The newest request made for the running lock, if any (a refusal may be followed by a new request). */
   request: { status: "pending" | "approved" | "rejected"; reason: string; decisionReason: string | null; createdAt: string } | null;
 }
 
@@ -128,8 +128,10 @@ export async function listOwnSlotReleases(actor: HolderActor): Promise<OwnSlotRe
           from app.dependent_slot_requests r
           join app.dependent_slots s on s.id = r.slot_id
          where r.holder_member_id = ${holder.memberId} and r.school_id = ${holder.schoolId}
-           and exists (select 1 from app.members h where h.id = r.holder_member_id and h.account_id = ${holder.accountId})`),
+           and exists (select 1 from app.members h where h.id = r.holder_member_id and h.account_id = ${holder.accountId})
+         order by r.created_at`),
     ]);
+    // Oldest first, so the newest request of a lock wins.
     const current = new Map(requests.filter((r) => r.current).map((r) => [r.slot_id, r]));
     return facts
       .filter((f) => f.locked_until !== null && !f.live)
