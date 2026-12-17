@@ -13,7 +13,7 @@ type PhotoStatus = "draft" | "pending" | "approved" | "rejected";
 async function photo(tx: Tx, school: string, memberId: string, status: PhotoStatus, o: { current?: boolean; ageHours?: number } = {}) {
   await tx`set local session_replication_role = replica`;
   await tx`insert into app.member_photos (member_id, school_id, storage_path, status, is_current, rejection_reason, submitted_at, created_at)
-    values (${memberId}, ${school}, ${`${memberId}/${randomUUID()}.webp`}, ${status}::app.photo_status, ${o.current ?? true}, ${status === "rejected" ? "baixa_qualidade" : null}, now(),
+    values (${memberId}, ${school}, ${`${memberId}/${randomUUID()}.webp`}, ${status}::app.photo_status, ${o.current ?? status !== "rejected"}, ${status === "rejected" ? "baixa_qualidade" : null}, case when ${status} <> 'draft' then now() end,
             now() - make_interval(hours => ${o.ageHours ?? 0}))`;
   await tx`set local session_replication_role = origin`;
 }
@@ -52,8 +52,8 @@ describe("notifyMissingPhotoSql", () => {
         await createAccount(tx, u);
         await assignRole(tx, u, "school_admin", { schoolId: school });
       }
-      const m = await createMember(tx, w.school, { accountId: users[3]! });
       await createAccount(tx, users[3]!);
+      const m = await createMember(tx, w.school, { accountId: users[3]! });
       await photo(tx, w.school, m.id, "rejected");
 
       expect(await notify(tx, m.id)).toBe(true);
@@ -81,6 +81,17 @@ describe("notifyMissingPhotoSql", () => {
       const m = await createMember(tx, w.school);
       expect(await notify(tx, m.id)).toBe(true);
       expect((await tx`select kind::text as kind from app.notifications where account_id = ${users[0]!}`).map((n) => n.kind)).toEqual(["counter_photo_refused"]);
+    }));
+
+  it("a dependent's notice opens the dependent's own page", () =>
+    withRollback(async (tx) => {
+      const users = await testUserIds();
+      const w = await counterWorld(tx);
+      await createAccount(tx, users[0]!);
+      await assignRole(tx, users[0]!, "school_admin", { schoolId: w.school });
+      const d = await createMember(tx, w.school, { kind: "dependent" });
+      expect(await notify(tx, d.id)).toBe(true);
+      expect((await tx`select deep_link from app.notifications where account_id = ${users[0]!}`)[0]!.deep_link).toBe(`/instituicao/dependentes/${d.id}`);
     }));
 
   it("sends nothing when the photo is approved or the card is suspended", () =>

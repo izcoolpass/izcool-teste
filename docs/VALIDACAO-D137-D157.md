@@ -724,6 +724,18 @@ Vem das suas notas sobre a foto. Teste no preview do PR, com o login de um aluno
 - [ ] **Rede nova:** como super admin, crie uma rede com um identificador que já existe. O erro fica no campo e no aviso, sem o cartão.
 - [ ] **Planilha recusada:** Membros → Importar, com um arquivo que não serve. O motivo aparece junto do arquivo.
 
+## D178 — Recusa no balcão por falta de foto
+
+Vem das suas notas sobre o balcão. Teste no preview do PR, com o balcão da loja, um aluno e a coordenação.
+
+- [ ] **Nunca enviou:** no balcão, consulte alguém sem foto. Aparece "Foto ainda não enviada", a frase para dizer à pessoa e o próximo passo.
+- [ ] **Esperando:** a pessoa envia a foto; consulte de novo. Aparece "Foto esperando aprovação".
+- [ ] **Recusada:** recuse a foto como coordenação; consulte de novo. Aparece "A escola pediu outra foto", sem o motivo.
+- [ ] **Aviso à pessoa:** em Avisos, "Envie a foto".
+- [ ] **Aviso à instituição:** em Notificações, "Desconto recusado por falta de foto aprovada"; "Abrir ficha" leva à pessoa certa.
+- [ ] **Sem repetição:** consulte a mesma pessoa várias vezes. Não chega outro aviso por 7 dias.
+- [ ] **Cortesia:** sem foto aprovada, o botão de cortesia não aparece.
+
 ## Reteste das correções que você pediu
 
 Estes pontos saíram das suas notas `>>`. O item original já está marcado, mas a correção veio depois: confira só a correção.
