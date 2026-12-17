@@ -59,7 +59,7 @@ skill `test-data`). O que não pode ser apagado (histórico de uso) fica registr
 coordenação aparece com "Convite na fila de envio" e, em até 1 minuto, "Convite enviado".
 **Com rede:** ainda não há tela para criar rede (PILOTO.md §9). Se o piloto não usa rede, anote
 "não se aplica".
-**Automatizado:** `tests/integration/tenancy.test.ts`, `tests/integration/rls-isolation.test.ts`.
+**Automatizado:** `tests/integration/tenancy/tenancy.test.ts`, `tests/integration/core/rls-isolation.test.ts`.
 
 ### 2. Reenviar convite manda UM e-mail (correção de 2026-11-21)
 1. Na página da escola, clique em **Reenviar convite** 3 vezes seguidas.
@@ -88,7 +88,7 @@ coordenação aparece com "Convite na fila de envio" e, em até 1 minuto, "Convi
 - cai em `/instituicao`;
 - em nenhum momento o link apareceu na tela do super admin.
 
-**Automatizado:** `tests/integration/identity.test.ts`.
+**Automatizado:** `tests/integration/identity/identity.test.ts`.
 
 ### 5. Login com e sem ponto no Gmail (D114) [P]
 1. Saia (menu → **Sair**).
@@ -133,7 +133,7 @@ normal.
 
 **Esperado:** a carteirinha mostra que a foto aguarda aprovação. Um e-mail digitado errado no passo 3
 não captura a carteirinha, porque ela só é ligada quando o dono da caixa abre o link.
-**Automatizado:** `tests/integration/identity.test.ts`, `tests/integration/member-photos.test.ts`.
+**Automatizado:** `tests/integration/identity/identity.test.ts`, `tests/integration/people/member-photos.test.ts`.
 
 ### 10. Foto pendente vê o catálogo, mas não valida
 1. Com a foto ainda não aprovada, o aluno abre **Benefícios**.
@@ -148,7 +148,7 @@ não captura a carteirinha, porque ela só é ligada quando o dono da caixa abre
 3. Coordenação: aprove.
 
 **Esperado:** o motivo aparece para o aluno; a foto nova entra na fila; aprovada, o balcão aceita.
-**Automatizado:** `tests/integration/member-photos.test.ts`.
+**Automatizado:** `tests/integration/people/member-photos.test.ts`.
 
 ### 12. Aluno pede correção de dados
 1. Aluno: **Meus dados** (`/carteirinha/dados`) → peça a correção do nome.
@@ -161,12 +161,12 @@ não captura a carteirinha, porque ela só é ligada quando o dono da caixa abre
 2. Importe: confira o resumo e confirme. Importe **o mesmo arquivo** de novo.
 
 **Esperado:** a primeira mostra 50 novos; a segunda, 0 novos e 50 sem mudança.
-**Automatizado:** `tests/integration/member-import.test.ts`.
+**Automatizado:** `tests/integration/people/member-import.test.ts`.
 
 ### 14. Escola A não enxerga nada da escola B
 Com as duas escolas dos itens 1 e 3: a coordenação da A não encontra, na busca, o CPF de um aluno da B,
 nem as lojas, ofertas ou fotos da B.
-**Automatizado:** `tests/integration/rls-isolation.test.ts`, `tests/integration/db-defense.test.ts`.
+**Automatizado:** `tests/integration/core/rls-isolation.test.ts`, `tests/integration/core/db-defense.test.ts`.
 
 ---
 
@@ -186,7 +186,7 @@ nem as lojas, ofertas ou fotos da B.
 - a oferta aparece em **Benefícios** do aluno, com dias, horário e limite;
 - PIN fraco (`1234`, `0000`) é recusado.
 
-**Automatizado:** `tests/integration/partner-network.test.ts`, `tests/integration/offers.test.ts`.
+**Automatizado:** `tests/integration/offers/partner-network.test.ts`, `tests/integration/offers/offers.test.ts`.
 
 ### 16. PIN → CPF → tela verde com foto grande em menos de 2 s → confirma com valor [P]
 1. Loja: **Balcão** (`/parceiro/balcao`). O atendente digita o PIN.

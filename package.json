@@ -13,7 +13,7 @@
     "typecheck": "next typegen && tsc --noEmit",
     "lint": "eslint .",
     "boundaries": "depcruise src --config .dependency-cruiser.cjs",
-    "test": "vitest run --project unit",
+    "test": "vitest run --project unit --project components",
     "test:integration": "vitest run --project integration",
     "db:studio": "drizzle-kit studio",
     "test:e2e": "playwright test",

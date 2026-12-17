@@ -68,12 +68,14 @@ supabase/migrations/ SQL-first migrations = source of truth (D75). Never edit an
 - Keep domain logic pure and unit-tested.
 
 ## Commands
-- `npm run verify`: typecheck, lint, boundaries, unit tests. Must pass before every commit that changes code.
-- `npm run test:integration`: needs a local or allow-listed test DB (every test rolls back).
+- `npm run verify`: typecheck, lint, boundaries, unit and component tests (about 1 min). Must pass before every commit that changes code.
+- `npm run test:integration -- tests/integration/<group>/`: needs a local or allow-listed test DB (every test rolls
+  back). Run the groups the change needs (table in the `ship-round` skill); without a path it runs all of them,
+  about 15 min here against 2.5 min in CI.
 - `npm run db:migrate` / `db:status`: apply/list migrations (refuses non-test targets; production needs
   `--production`, `MIGRATE_PRODUCTION_REF`, an interactive terminal and the AGENTS.md passphrase typed at the prompt).
 - New SQL function? Add it to `lock_down_functions()` allowlist if sessions call it, and to
-  `tests/integration/db-privileges.test.ts`.
+  `tests/integration/core/db-privileges.test.ts`.
 - `npm run dev` / `npm run build`.
 - `node scripts/gen-keys.mjs`: generates the secrets for `.env.local`.
 
@@ -113,7 +115,8 @@ supabase/migrations/ SQL-first migrations = source of truth (D75). Never edit an
   with `login.txt`, `.env*` (except `.env.example`) or a file over 1 MB staged.
 
 **Definition of done**
-1. `npm run verify`, `npm run test:integration` and `npm run build` pass (docs-only changes: none of them).
+1. `npm run verify` and the MUST checks of the change (table in the `ship-round` skill) pass here; the PR's CI, which
+   runs every test and the build, is green before the owner merges (docs-only changes: none of them).
 2. Every changed screen was opened at 390 px and 1280 px with the seed logins (skill `browser-check`) and
    the screenshots were looked at.
 3. Larger rounds: Opus review done, blockers fixed.

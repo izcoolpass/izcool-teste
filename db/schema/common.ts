@@ -2,7 +2,7 @@ import { customType, pgSchema, timestamp } from "drizzle-orm/pg-core";
 
 /**
  * Typed mirror of supabase/migrations (the SQL is the source of truth — D75). Tables live in the
- * non-exposed `app` schema (D63). tests/integration/schema-drift.test.ts fails if this file and the
+ * non-exposed `app` schema (D63). tests/integration/core/db-privileges.test.ts fails if this file and the
  * database disagree on tables, columns or nullability.
  */
 export const app = pgSchema("app");
