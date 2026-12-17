@@ -26,7 +26,7 @@ function Slots({ slots, dependents, releases, org, requestRelease }: { slots: re
   const names = new Map(dependents.map((d) => [d.memberId, d.fullName]));
   const bySlot = new Map(releases.map((r) => [r.slotIndex, r]));
   return (
-    <ul aria-label="Vagas de dependentes" className="grid gap-3 md:grid-cols-2">
+    <ul aria-label="Vagas de dependentes" className="flex flex-col gap-3">
       {slots.map((slot) => {
         const release = slot.state === "locked" ? bySlot.get(slot.index) : undefined;
         return (

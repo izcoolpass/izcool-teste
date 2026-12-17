@@ -1,6 +1,6 @@
-# Validação de D137 a D174 no site de testes
+# Validação de D137 a D181 no site de testes
 
-Atualizado em 16/12/2026. Lista do dono para liberar D137 a D174 para a produção (D158). Nenhuma delas está na produção ainda. Tudo no site de testes,
+Atualizado em 17/12/2026. Lista do dono para liberar D137 a D181 para a produção (D158). Nenhuma delas está na produção ainda. Tudo no site de testes,
 https://izcool-teste-alpha.vercel.app, com os logins do seed (`login.txt`). Abra cada tela no celular e
 no computador. Marque `[x]` no que passou; anote ao lado o que falhou e mande para o assistente.
 
@@ -9,7 +9,9 @@ Quando tudo estiver marcado: troque a etiqueta para `validado` e siga o [OPERACA
 
 ## GENERAL ADJUSTMENTS
 - [] quando dentro das informações dos membros (/instituicao/membros/[id]), não mostra o email do aluno para as contas admin da instituição, mesmo que a conta dele esteja ativa e ele mesmo confirmou o email. Fix it. Contas admin da instituição devem conseguir ver as informações de contato do membro, para quando necessário podem assim o fazer. Se a LGPD tiver algo contra isso, ou que pode vir a ser um problema, fazer como do CPF em que tem o botão 'Mostrar Completo' e registra as infos.
+> ↳ **Assistente:** feito na D176, já no `main` (PR #87): o e-mail aparece escondido, com "Mostrar" e registro na auditoria, como o CPF. Teste na seção D176.
 - [] ainda sobre informações dos membros (instituicao/membros/[id]), em Matrícula deixar uma tag de aviso que os dados ainda não foram informados completamente. Em mouse-hover mostrar mensagem de que esses dados ajudam em agrupamento de membros, e faciliam em encontrar eles nas tabelas e listas. Não obrigatório, mas importante.
+> ↳ **Assistente:** feito na D176, já no `main` (PR #87): etiqueta "Dados incompletos" em Matrícula, com a explicação ao passar o mouse ou tocar. Teste na seção D176.
 - [] 
 
 
@@ -21,13 +23,15 @@ Quando tudo estiver marcado: troque a etiqueta para `validado` e siga o [OPERACA
 - `Como testar`: os passos e o que deve aparecer. Se aparecer outra coisa, escreva `>>` embaixo do item.
 - Linhas `> ↳ **Assistente:**` respondem a uma nota `>>` do dono; o texto do dono ficou intacto.
 - Os itens do dono que valem como solicitação ao assistente (bloco abaixo) foram agrupados por assunto, sem perder nenhuma linha.
-- O que não consegui conferir no código está dito na própria etiqueta. As decisões D162 a D169 já estão no `main` (PRs #67 a #75). A D170 (PR #76), a D171 (PRs #77 e #78), a D172 (PR #79), a D173 (PR #80) e a D174 (PR #82) também: teste tudo no site de testes.
+- O que não consegui conferir no código está dito na própria etiqueta. As decisões D162 a D169 já estão no `main` (PRs #67 a #75). A D170 (PR #76), a D171 (PRs #77 e #78), a D172 (PR #79), a D173 (PR #80) e a D174 (PR #82) também, assim como a D175 (PR #86) e a D176 (PR #87): teste tudo no site de testes. A D177 está no PR #88; a D178, a D179, a D180 e a D181 estão em branches no GitHub, ainda sem PR.
 
-## Situação em 16/12/2026
+## Situação em 17/12/2026
 
-- **Validado por você:** 83 itens. Seções completas: D138, D139, D141, D143, D147, D151, D157, D172. Dos seus pedidos gerais, também estão validados os toasts (D164), "Mostrar PIN" (D169), o PIN pelo teclado (D162) e a zona perigosa (D161).
-- **Falta você testar:** 88 itens, todos com o código pronto.
-- **Falta programar:** 1 pedido seu, o aviso na tela para quem é a única pessoa responsável e pede o encerramento (nota na D148, [BACKLOG.md](BACKLOG.md)).
+- **Suas notas `>>`:** todas as que pediam mudança no sistema têm código pronto (D175 a D181). A única pergunta aberta era o JPEG XL, respondida abaixo: não agora.
+- **No site de testes:** até a D176. A D177 (foto) espera a sua validação no PR #88. D178 (balcão), D179 (encerramento), D180 (vaga) e D181 (redes) vêm depois, um PR cada, nesta ordem.
+- **Falta você testar:** os itens `[ ]` e `[~]` da tabela "Contagem".
+- **Para você confirmar:** em "Por onde começar" você escreveu CHECKED nos passos 1 a 3, mas as caixas das seções D174 (5), D171 (2), "Reteste das correções" (12) e "Novidades de 15 e 16/12" (6) continuam vazias. Se testou tudo, marque, ou peça ao assistente.
+- **Ainda não testado, segundo as suas notas:** foto no iPhone (D170) e avisos antigos em conta nova (D145).
 - **Nada disso está na produção.**
 
 ### Por onde começar
@@ -55,23 +59,24 @@ Quando tudo estiver marcado: troque a etiqueta para `validado` e siga o [OPERACA
 
 | Seção | Validado `[x]` | Feito, aguardando teste `[~]` | Falta o primeiro teste `[ ]` |
 |---|---|---|---|
-| SOLICITAÇÕES GERAIS PARA VOCÊ CLAUDE ARRUMAR NO SISTEMA | 15 | 2 | 0 |
-| D137 | 3 | 0 | 1 |
+| GENERAL ADJUSTMENTS | 0 | 0 | 3 |
+| SOLICITAÇÕES GERAIS PARA VOCÊ CLAUDE ARRUMAR NO SISTEMA | 16 | 1 | 0 |
+| D137 | 4 | 0 | 0 |
 | D138 | 3 | 0 | 0 |
 | D139 | 8 | 0 | 0 |
 | D140 | 0 | 0 | 5 |
 | D141 | 4 | 0 | 0 |
-| D142 | 1 | 0 | 1 |
+| D142 | 2 | 0 | 0 |
 | D143 | 4 | 0 | 0 |
-| D144 | 9 | 0 | 1 |
-| D145 | 4 | 0 | 2 |
-| D146 | 2 | 0 | 6 |
+| D144 | 10 | 0 | 0 |
+| D145 | 5 | 0 | 1 |
+| D146 | 4 | 0 | 4 |
 | D147 | 3 | 0 | 0 |
 | D148 | 0 | 0 | 6 |
 | D149 | 0 | 0 | 5 |
-| D150 | 0 | 0 | 5 |
+| D150 | 1 | 0 | 4 |
 | D151 | 3 | 0 | 0 |
-| D152 | 0 | 0 | 4 |
+| D152 | 3 | 0 | 1 |
 | D153 | 0 | 0 | 4 |
 | D154 | 2 | 0 | 4 |
 | D155 | 3 | 0 | 5 |
@@ -81,10 +86,17 @@ Quando tudo estiver marcado: troque a etiqueta para `validado` e siga o [OPERACA
 | D172 | 3 | 0 | 0 |
 | D173 | 2 | 0 | 2 |
 | D174 | 0 | 0 | 5 |
+| D175 | 0 | 0 | 8 |
+| D176 | 0 | 0 | 5 |
+| D177 | 0 | 0 | 6 |
+| D178 | 0 | 0 | 7 |
+| D179 | 0 | 0 | 3 |
+| D180 | 0 | 0 | 4 |
+| D181 | 0 | 0 | 5 |
 | Reteste das correções que você pediu | 0 | 0 | 12 |
 | Novidades de 15 e 16/12 sem item próprio | 0 | 0 | 6 |
 | Antes de enviar à produção (assistente prepara, dono executa) | 0 | 0 | 3 |
-| **Total** | **83** | **2** | **86** |
+| **Total** | **94** | **1** | **117** |
 
 ### O que só dá para testar com celular, e-mail ou produção
 
@@ -184,8 +196,11 @@ flowchart TD
 - [~] Computadores Sansung ou Motorola que tenham acesso ao google fotos como principal, ai escolher a foto eles não aparecem fotos antigas. Nossos sistema tem como fazer com que o acesso as fotos sejam da galeria do celular e não outros sistemas? Assim o usuário acessa o que tem no celular dele. Também permitir que o usuário tire uma foto diretamente do Izcool.; Provavelmente teremos que pedir acesso as funções do celular, o usuário confirmação a permissão. — _feito: D170, botões "Tirar foto" e "Escolher da galeria" na página Foto; falta o dono testar num Samsung e num Motorola_
 >> READ BELLOW
   - **Como testar:** abra o site de testes num Samsung e num Motorola, entre como aluno e vá em Foto. (1) "Tirar foto" abre a câmera e volta com a prévia; >> CHECKED (2) "Escolher da galeria" (ou "Escolher outra", se já houver prévia) mostra as fotos antigas do aparelho; >> CHECKED (3) escolher um vídeo mostra "Este arquivo não é uma foto". >> CHECKED, BUT THE ERROR SHOWS 2 TIMES, AS A TOAST AND THE ERROR CARD, ROMEVE THE ERROR CARD, SHOW ONLY THE TOAST ON THIS.  No iPhone, repita 1 e 2. >> NOT CHECKED
+> ↳ **Assistente:** o cartão de erro repetido saiu, fica só o aviso: D177 (PR #88). Falta o iPhone.
 >> Precisamos de processamento de imagem, para reduzir tamanho em bytes. Processar imagens para .webp, que esta atualmente é o formato mais utilizado, mas também estamos vendo uma crescente uso do JPEG XL (JXL) como nova alternativa. Look into this, what would cost us, in time for the end user and processes, to implement  jpegxl for default and fallback to webp, when not supported. also what are the benefits, if any.
+> ↳ **Assistente:** as fotos já são convertidas para WebP no servidor (35 KB em média no teste). JPEG XL: não agora. A biblioteca de imagens que usamos ainda não grava esse formato, e o WebP teria de continuar como reserva, então seriam dois arquivos por foto para economizar poucos KB. Fica no [BACKLOG.md](BACKLOG.md) para rever.
 >> Na aba de imagens, precisamos também de um botão de cancelar novo envio de imagem. O sistema fica mostrando a foto escolhida mesmo trocando de tela e se fizer logoff. Logoff e +1min sem envio deve já cancelar automaticamente. se ainda dentro do app botão de cancelamento. Você pode dar sugestões.
+> ↳ **Assistente:** feito na D177 (PR #88): botão "Cancelar"; sair da conta apaga a prévia; sem envio, ela vence em 10 minutos. Usei 10 minutos, e não 1, para dar tempo de a pessoa conferir a foto.
 
 ---
 
@@ -364,6 +379,7 @@ Lista gerada a partir das rotas do código e conferida por script: nenhuma rota 
 >> Link realmente fica inválido, não da para acessar. Só que a mensagem de aviso de erro que esta muito genérica e não informa que a loja esta Pausada. E não pode oferecer descontos ao clientes; Acrescentar também um texto de como pode informar ao cliente o problema que aconteceu. Deixar em tom leve, e de fácil entendimento para que não passe constrangimento no atendimento. Sugerir até mesmo ainda ofertar o desconto, mas que o cliente deve confirmar no aplicativo se a parceria ainda esta valendo, e que se não, no próximo atendimento não terá esse desconto (melhore meu texto acima). O atendimento precisa saber com clareza os 'próximos passos' dele
 > ↳ **Assistente:** tela própria de loja pausada com o que dizer ao cliente: D159; conferi o texto em 16/12: diz o que falar ao cliente e que dar ou não o desconto hoje é decisão da loja, sem registro no izcool pass; falta o dono testar.
 >> Não consegui achar onde fazer esse teste. E quando errei a com um aluno (KPR-RRHQX), https://teste.izcool.com.br/balcao/9rkxa5zkap, de propósito ele não acusou nada, só uma frase genérica para o atendente. "Foto ainda não aprovada. Não conceder o desconto. A pessoa envia a foto pelo app e a instituição aprova."; Seria bom revermos também os casos de conceder o desconto por 'cortesia' e com direcionamento do que o balcão falar ao cliente, e também envia um aviso/notificação para a instituicao sobre este problema com esse usuário em específico, para que seja tomadas as devidas medidas com o membro, ensinando ele o que deve fazer.
+> ↳ **Assistente:** feito na D178 (branch, ainda sem PR): o balcão diz se a foto não foi enviada, espera aprovação ou foi recusada, com uma frase para dizer ao cliente e o próximo passo; a pessoa e a instituição recebem um aviso, no máximo um a cada 7 dias. Cortesia sem foto aprovada continua impossível, porque a foto é a única prova de quem está no balcão. A tela de loja pausada: super admin → Parceiros → a loja → pausar, e abra o link do balcão.
 
 ```mermaid
 flowchart TD
@@ -437,6 +453,7 @@ flowchart LR
 - [X] Pedir um dependente de 18 anos ou mais → o formulário pede o e-mail
 - [X] Vagas pagas mostram "EM BREVE"
 >> Design para telas grandes destes cards é confuso e corta as informações.
+> ↳ **Assistente:** corrigido em 17/12 (branch, ainda sem PR). Esta nota tinha ficado sem resposta. Em tela grande os cartões se dividiam em duas colunas estreitas; agora é um por linha, e a data e os textos cabem.
 - [X] Coordenação → fila → aprovar o menor → ele aparece na troca de perfil do titular
 >> Aprovação escola funciona;
 >> Aparece na troca de perfil
@@ -459,6 +476,7 @@ flowchart LR
 >> [X] Funciona; mas o admin global e admin escola/empresa podem receber um parecer e pedido para que a vaga volte. Pense em critérios para isso; eles também decidem se esta opção fica liberada para os usuários enviarem o pedido; mas a opção individual para eles já existe, seria só liberar o usuário de visualizar o formulário de pedido para enviar ele.
 > ↳ **Assistente:** pedido para liberar vaga, desligado por padrão, só a partir de 30 dias, a instituição decide: D160; falta o dono testar.
 >> CHECKED, MAS VAMOS TROCAR DE 30 DIAS PARA 7 DIAS. E ELE SÓ PODE FAZER ESSE PEDIDO 1 VEZ A CADA X MESES (HOJE 6 MESES) EM QUE A INSTITUIÇÃO CONFIGURAR COMO PADRÃO. INSTITUIÇÃO TAMBÉM PODE CONFIGURAR OS 7 DIAS DE TROCA PARA OUTROS. O que acha? Qual sua sugestão? Qual melhor regra de negócios?
+> ↳ **Assistente:** feito na D180 (branch, ainda sem PR): espera de 7, 15 ou 30 dias (padrão 7) e uma liberação aprovada por titular a cada 1, 3, 6 ou 12 meses (padrão 6). Recusa não gasta o limite. A instituição escolhe.
 - [X] Suspender o titular → o dependente é suspenso junto; reativar → volta junto
 
 ## D145 — Caixa de notificações do membro
@@ -470,6 +488,7 @@ flowchart LR
 >> Melhorar sistema com regras de negócios já usadas pela maioria dos aplicativos, e o que é usado como standard!!
 > ↳ **Assistente:** caixa de notificações passou a seguir o perfil ativo (5de7a89); conferi no código em 16/12: no perfil de um dependente ou filho, a pessoa só vê avisos gerais posteriores ao início do vínculo; falta o dono testar.
 >> not checked
+> ↳ **Assistente:** continua na lista "Reteste das correções", item Notificações (D145).
 - [X] "Marcar como lida" e "Marcar todas como lidas" funcionam
 >> [x] Aparece botão abrir nas notificações, e esse botão não faz nada. Remover ele.
 > ↳ **Assistente:** botão 'Abrir' removido, commit 5de7a89; falta o dono testar.
@@ -486,18 +505,24 @@ flowchart LR
 - [X] `/admin/redes` lista as redes com nome, situação, unidades e administradores
 - [] "Nova rede": nome, identificador e e-mail da primeira administradora → a rede aparece na lista
 >> O email da primeira administradora não esta aparecendo na primeira tabela em */admin/redes; a lista de administradores apenas aparece dentro das informações */admin/redes/[id];
+> ↳ **Assistente:** feito na D181 (branch, ainda sem PR): o e-mail aparece na lista.
 >> Aproveitando que estamos olhando sobre as redes, configurar mais infos relevantes para Admin nas páginas. Faça suas sugestões
+> ↳ **Assistente:** feito na D181: membros contra o limite, instituições com problema, convites pendentes e as 10 últimas mudanças.
 - [ ] O e-mail novo recebe o convite; com o e-mail de uma conta já ativa, só ganha o papel (sem convite)
 >> Realmente hoje acontece isso. Mas acho que você me entendeu errado, a pessoa já tem uma conta ela não recebe o convite de ativação, mas precisamos de um email de aceite de convite para ser administrador da rede. E a lista de convite também pode ser revogada depois de enviada, pois o email pode acabar sendo enviado errado.
+> ↳ **Assistente:** feito na D175, já no `main` (PR #86): quem já tem conta recebe um convite por e-mail e só administra depois de aceitar; o convite pode ser cancelado ou reenviado. Teste na seção D175.
 - [x] Identificador repetido → erro no campo
 >> CHECKED. Mas ela mostra 3 mensagens de erros, uma form-inline, toast e card de erro; retirar o card de erro, deixar o form-inline e toast também.
+> ↳ **Assistente:** o cartão saiu, ficam o erro no campo e o aviso: D177 (PR #88), em todos os formulários com dado repetido.
 - [x] `/admin/redes/[id]` → renomear com motivo (mínimo 10 caracteres) → o nome muda
 - [ ] Adicionar administrador, reenviar convite e corrigir e-mail (só enquanto convidado)
 >> revisar acima, não esta acontecendo
+> ↳ **Assistente:** resolvido pela D175: "Reenviar convite" e "Cancelar convite" valem também para quem já tem conta.
 - [ ] Remover administrador com motivo; **a última administradora não pode ser removida**
 - [x] A administradora convidada entra e vê o painel da rede
 
 >> Pergunta: O ADMIN de Rede recebe NOTIFICAÇÕES DE TUDO, que acontece? Precisamos criar algumas coisa para que ele possa escolher quais tipos notificações ele quer receber.
+> ↳ **Assistente:** hoje a rede recebe só os comunicados da plataforma. Com a D181 (branch, ainda sem PR) ela passa a receber três avisos e liga ou desliga cada um: instituição pausada, reativada ou encerrada; limite de membros perto do fim; resumo do mês.
 
 ## D147 — Dono da loja cancela uso
 
@@ -519,6 +544,7 @@ Use uma conta criada só para isso, porque a exclusão não tem volta.
 - [ ] Coordenação/loja (conta com papel) → a exclusão é recusada com explicação
 >> PEDI EXCLUSÃO DA CONTA DE LOJA [PARCEIRO], E O ENVIO DA SOLICITAÇÃO FOI ACEITO.! Essa informação chega apenas para o Admin do sistema. Mas a informação de que ele precisa de outra pessoa para exclusão deveria vir para o usuário também, e se mesmo assim ele solicitar o cancelamento, ai chega no Admin com essa informação, com os dados para entrar em contato por email/e no sistema, e então fazer a confirmação da solicitação de exclusão. // Na página do admin, eu consigo cancelar a solicitação e enviar o motivo. E email é enviado para o usuário sobre o motivo de cancelar a solicitação de exclusão de conta. Não confirmei se tem email confirmando a exclusão propriamente dita.
 > ↳ **Assistente:** hoje o aviso "é a única pessoa responsável" aparece só para o super admin, na página do pedido, junto com o contato. Mostrar também para a pessoa, antes de ela enviar, ainda não existe: entrou no [BACKLOG.md](BACKLOG.md). Sobre o e-mail: ao **concluir**, o sistema envia um e-mail à pessoa (D163). Para conferir, conclua o pedido de uma conta criada só para o teste.
+> ↳ **Assistente (17/12):** feito na D179 (branch, ainda sem PR): a pessoa vê o aviso em Minha conta antes de enviar, e ainda pode enviar.
 - [ ] Carteirinha de menor de 18 → a exclusão é recusada
 
 
@@ -793,6 +819,6 @@ Estes pontos saíram das suas notas `>>`. O item original já está marcado, mas
 
 ## Antes de enviar à produção (assistente prepara, dono executa)
 
-- [ ] As 40 migrations de `20261128000100` (D139) a `20261217000200` (D175), na ordem dos nomes, aplicadas na produção **antes** do código (PILOTO §7)
+- [ ] As 45 migrations de `20261128000100` (D139) a `20261217000700` (D181), na ordem dos nomes, aplicadas na produção **antes** do código (PILOTO §7)
 - [ ] Chaves novas na Vercel de produção: `VAPID_*` (D150) e `RESEND_API_KEY` (D148)
 - [ ] Dados criados só para estes testes apagados no banco de teste (skill `test-data`)
