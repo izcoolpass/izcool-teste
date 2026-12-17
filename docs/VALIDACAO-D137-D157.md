@@ -700,6 +700,7 @@ Vem da sua nota da D146. Teste no preview do PR, antes do merge. Use um e-mail s
 - [ ] **Recusar e cancelar:** em outro convite, recuse. Em mais um, cancele como super admin: `/convites` mostra "Nenhum convite pendente".
 - [ ] **Reenviar:** "Reenviar convite" manda outro e-mail e renova o prazo.
 - [ ] **Instituição e loja:** o mesmo em "Adicionar coordenação" e "Adicionar responsável".
+- [ ] **Loja nova convidada pela instituição:** coordenação → Lojas parceiras → convide uma loja com o e-mail de uma conta ativa que não tem carteirinha, loja nem outro acesso (por exemplo, alguém removido de uma rede). A pessoa só entra no painel da loja depois de aceitar. E-mail já usado em outro acesso continua recusado.
 - [ ] **E-mail novo errado:** cadastre uma rede com um e-mail sem conta. "Cancelar convite" funciona mesmo sendo a única administradora.
 
 ## Reteste das correções que você pediu

@@ -62,6 +62,7 @@ export { acceptRoleInvitation, declineRoleInvitation, resendRoleInvitation, revo
 export type { MyRoleInvitation, PendingRoleInvitation } from "./application/role-invitation-ports";
 export { ROLE_INVITATION_LABEL, type InvitationRole, type InvitationScope } from "./domain/role-invitation";
 export { myRoleInvitations, pendingRoleInvitations } from "./infrastructure/role-invitation-queries";
+export { inviteToRoleSql, viaInvitation } from "./infrastructure/role-invitation-sql";
 export { roleInvitationDeps } from "./infrastructure/wiring";
 export { CancelInviteDialog } from "./ui/network-dialogs";
 export { PendingInvitations } from "./ui/pending-invitations";

@@ -271,7 +271,7 @@ function roleInvitationMail(data: Record<string, string>, siteUrl: string): Noti
   if (!scope || !access || !/^\d{2}\/\d{2}\/\d{4}$/.test(deadline)) return null;
   const title = `Convite para administrar ${scope}`;
   const lines = [
-    `A equipe do Izcool pass convidou você para administrar ${scope}.`,
+    `Você recebeu um convite para administrar ${scope} no Izcool pass.`,
     `Acesso: ${access}.`,
     "Nada muda na sua conta enquanto você não aceitar. Para decidir, entre no Izcool pass com este e-mail e aceite ou recuse o convite.",
     `O último dia para aceitar é ${deadline}.`,
