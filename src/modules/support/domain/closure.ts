@@ -30,6 +30,15 @@ const WHAT_TO_DO: Record<SoleAdminScope["role"], (name: string) => string> = {
 };
 export const soleAdminMessage = (scope: SoleAdminScope): string => WHAT_TO_DO[scope.role](scope.name ?? "—");
 
+const TO_THE_PERSON: Record<SoleAdminScope["role"], (name: string) => string> = {
+  super_admin: () => "Você é o único super admin ativo da plataforma.",
+  network_admin: (name) => `Você é a única pessoa ativa que administra a rede ${name}.`,
+  school_admin: (name) => `Você é a única pessoa ativa na coordenação ou no RH de ${name}.`,
+  partner_owner: (name) => `Você é a única pessoa ativa responsável pela loja ${name}.`,
+};
+/** D179 — the same rule, said to the person who wants to leave. */
+export const soleAdminSelfMessage = (scope: SoleAdminScope): string => TO_THE_PERSON[scope.role](scope.name ?? "—");
+
 export const closureProgressInput = z.object({
   accountId: z.uuid(),
   requestId: z.uuid(),

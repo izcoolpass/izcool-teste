@@ -736,6 +736,14 @@ Vem das suas notas sobre o balcão. Teste no preview do PR, com o balcão da loj
 - [ ] **Sem repetição:** consulte a mesma pessoa várias vezes. Não chega outro aviso por 7 dias.
 - [ ] **Cortesia:** sem foto aprovada, o botão de cortesia não aparece.
 
+## D179 — Encerramento: a única pessoa responsável
+
+Teste no preview do PR.
+
+- [ ] **Única responsável:** entre como dono de uma loja sem outro responsável → Minha conta → Encerrar a conta. O aviso com o nome da loja aparece antes do formulário.
+- [ ] **Com outra pessoa:** numa instituição com duas pessoas ativas na coordenação, o aviso não aparece.
+- [ ] **Secretaria:** o aviso nunca aparece.
+
 ## Reteste das correções que você pediu
 
 Estes pontos saíram das suas notas `>>`. O item original já está marcado, mas a correção veio depois: confira só a correção.

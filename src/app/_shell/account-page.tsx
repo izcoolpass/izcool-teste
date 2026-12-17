@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { GuardianClaim } from "@/modules/guardianship";
 import { AccountClosure, accountClosureDeps, accountClosureStatus, accountDeletionBlocker, accountDeletionDeps, DeleteAccount } from "@/modules/membership";
 import { AccountEmail, accountProfileDeps, AccountProfileForm, formatEmailChangeDate, nextEmailChangeAt, NewPasswordForm, profileKey, profileLabel, readAccountProfile, requireActor } from "@/modules/identity";
+import { ownSoleAdminNotes, supportDeps } from "@/modules/support";
 import { APP_VERSION } from "@/shared/config/version";
 import type { Area } from "@/shared/domain/access";
 import { formatBrPhone } from "@/shared/domain/phone";
@@ -30,6 +31,7 @@ export async function AccountPage({ area, emailOutcome, after }: { area: Area; e
   const nextEmailChange = nextEmailChangeAt(account.emailChangedAt, new Date());
   const self = { accountId: actor.accountId, requestIp: actor.requestIp };
   const [deletion, closure] = await Promise.all([accountDeletionBlocker(accountDeletionDeps(), self), accountClosureStatus(accountClosureDeps(), self)]);
+  const soleOf = closure.eligible ? await ownSoleAdminNotes(supportDeps(), actor.accountId) : [];
   return (
     <div className="@container flex flex-col gap-6">
       <PageHeader title="Minha conta" description="Seus dados, os perfis que você usa e a senha de acesso." />
@@ -98,7 +100,7 @@ export async function AccountPage({ area, emailOutcome, after }: { area: Area; e
               title="Encerrar a conta"
               description="Contas com acesso de equipe são encerradas pela equipe da izcool, porque envolvem o contrato e os dados da instituição ou da loja. Envie o pedido e a equipe entra em contato."
             >
-              <AccountClosure status={closure} name={account.fullName} email={account.email} action={requestAccountClosureAction} withdraw={withdrawAccountClosureAction} />
+              <AccountClosure status={closure} soleOf={soleOf} name={account.fullName} email={account.email} action={requestAccountClosureAction} withdraw={withdrawAccountClosureAction} />
             </Section>
           ) : (
             <Section id="excluir" title="Excluir conta" description="Apaga a sua conta e todos os seus dados de uma vez. Pedimos um código enviado ao seu e-mail para confirmar.">

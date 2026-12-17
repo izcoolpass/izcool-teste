@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { fail, ok, type Result } from "@/shared/kernel/result";
-import { closureProgressInput, soleAdminMessage } from "../domain/closure";
+import { closureProgressInput, soleAdminMessage, soleAdminSelfMessage } from "../domain/closure";
 import { adminPasswordSchema, reasonSchema } from "../domain/support";
 import type { ClosureDetail, ClosurePage } from "./closure-ports";
 import { confirmAdmin, openAction, recordSupportEvent } from "./guard";
@@ -65,4 +65,9 @@ export async function concludeClosure(deps: SupportDeps, actor: SupportActor, ra
   await recordSupportEvent(deps, actor, "closure_conclude", target.accountId, { papeis: outcome.rolesRemoved });
   deps.deliverSoon();
   return ok({ rolesRemoved: outcome.rolesRemoved });
+}
+
+/** D179 — what only the signed-in person is in charge of, in their own words; `accountId` comes from the session, never from input. */
+export async function ownSoleAdminNotes(deps: { closures: Pick<SupportDeps["closures"], "soleAdminOf"> }, accountId: string): Promise<string[]> {
+  return (await deps.closures.soleAdminOf(accountId)).map(soleAdminSelfMessage);
 }

@@ -10,7 +10,7 @@ export { changeEmailAssisted } from "./application/email-change";
 export { accountDetail, echoable, listAccounts, searchAccounts, type AccountSearchOutcome } from "./application/read";
 export { startSupportView, viewableProfiles } from "./application/impersonation";
 export { unlockAttempts } from "./application/unlock";
-export { cancelClosure, closureDetail, concludeClosure, listClosures, updateClosure } from "./application/closures";
+export { cancelClosure, closureDetail, concludeClosure, listClosures, ownSoleAdminNotes, updateClosure } from "./application/closures";
 export type { AccountDetail, AccountPage, AccountSummary, SupportActor, SupportDeps, SupportStore } from "./application/ports";
 
 // Wiring
