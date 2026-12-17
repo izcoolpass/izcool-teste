@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { RateCheck } from "@/modules/security";
-import { authorizeCpfSearch, revealMemberCpf } from "@/modules/membership/application/cpf-access";
+import { authorizeCpfSearch, revealMemberCpf, revealMemberEmail } from "@/modules/membership/application/cpf-access";
 import { changeMemberStatus, createMember } from "@/modules/membership/application/members";
 import type { MembershipDeps, MembershipStore } from "@/modules/membership/application/ports";
 import { canTransition, memberInput } from "@/modules/membership/domain/member";
@@ -27,6 +27,7 @@ function deps(overrides: Partial<MembershipStore> = {}, verdicts: Record<string,
       insertMember: vi.fn(async () => ({ memberId: MEMBER })),
       setStatus: vi.fn(async () => "ok" as const),
       revealCpf: vi.fn(async () => "v1:k1:iv:body:tag"),
+      revealEmail: vi.fn(async () => "ana.souza@mail.com"),
       ...overrides,
     },
     cpf: { digest: vi.fn(() => "d".repeat(64)), seal: vi.fn(() => "v1:k1:iv:body:tag"), open: vi.fn(() => "52998224725") },
@@ -222,5 +223,24 @@ describe("revealMemberCpf", () => {
     expect(limited.store.revealCpf).not.toHaveBeenCalled();
     expect(await revealMemberCpf(deps(), STAFF, { memberId: "x" })).toMatchObject({ error: { code: "VALIDATION_FAILED" } });
     expect(await revealMemberCpf(deps({ revealCpf: vi.fn(async () => null) }), STAFF, { memberId: MEMBER })).toMatchObject({ error: { code: "NOT_FOUND" } });
+  });
+});
+
+describe("revealMemberEmail", () => {
+  it("returns the login e-mail of a card in the actor's school, through the audited store call", async () => {
+    const d = deps();
+    expect(await revealMemberEmail(d, STAFF, { memberId: MEMBER })).toEqual({ success: true, data: { email: "ana.souza@mail.com" } });
+    expect(vi.mocked(d.store.revealEmail).mock.calls[0]!.slice(0, 2)).toEqual([SCHOOL, MEMBER]);
+    expect(vi.mocked(d.limiter.hit).mock.calls[0]![1]).toEqual({ failClosed: true });
+    expect(vi.mocked(d.limiter.hit).mock.calls[0]![0].map((c) => c.rule.bucket)).toEqual(["email_reveal.account", "email_reveal.school"]);
+  });
+
+  it("refuses without a school, over the limit, for a bad id, and for a card without an account or another school's", async () => {
+    expect(await revealMemberEmail(deps(), NO_SCHOOL, { memberId: MEMBER })).toMatchObject({ error: { code: "FORBIDDEN" } });
+    const limited = deps({}, { email_reveal: false });
+    expect(await revealMemberEmail(limited, STAFF, { memberId: MEMBER })).toMatchObject({ error: { code: "RATE_LIMITED" } });
+    expect(limited.store.revealEmail).not.toHaveBeenCalled();
+    expect(await revealMemberEmail(deps(), STAFF, { memberId: "x" })).toMatchObject({ error: { code: "VALIDATION_FAILED" } });
+    expect(await revealMemberEmail(deps({ revealEmail: vi.fn(async () => null) }), STAFF, { memberId: MEMBER })).toMatchObject({ error: { code: "NOT_FOUND" } });
   });
 });

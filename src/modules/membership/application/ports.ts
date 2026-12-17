@@ -44,6 +44,8 @@ export interface MembershipStore {
   setStatus(schoolId: string, memberId: string, status: MemberStatus, reason: string, actor: MembershipActor): Promise<StatusOutcome>;
   /** ONE transaction: the sealed CPF of a card in this school + the `member.cpf_reveal` audit; null when not visible. */
   revealCpf(schoolId: string, memberId: string, actor: MembershipActor): Promise<string | null>;
+  /** ONE transaction: the login e-mail of the account behind a card of this school + the `member.email_reveal` audit; null when there is no card or no account. */
+  revealEmail(schoolId: string, memberId: string, actor: MembershipActor): Promise<string | null>;
 }
 
 export interface ImportRequestMeta {

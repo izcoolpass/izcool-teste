@@ -6,7 +6,7 @@ import { z } from "zod";
 import { HolderDependentsCard, listHolderDependents } from "@/modules/dependents";
 import { GuardiansCard, memberGuardians } from "@/modules/guardianship";
 import { requireActor } from "@/modules/identity";
-import { editHistory, MemberEditHistoryCard, memberDetail, memberUsage, MemberStatusBadge, MemberStatusDialog, MemberUsageCard, membershipActor, type MemberDetail } from "@/modules/membership";
+import { editHistory, MemberEditHistoryCard, memberDetail, memberUsage, IncompleteDataTag, missingLinkData, MemberStatusBadge, MemberStatusDialog, MemberUsageCard, membershipActor, type MemberDetail } from "@/modules/membership";
 import { clientTerms } from "@/shared/domain/client-terms";
 import { Alert } from "@/shared/ui/alert";
 import { ButtonLink } from "@/shared/ui/button-link";
@@ -73,7 +73,8 @@ export async function MemberDetailPage({ params, searchParams }: {
       <PersonalDataCard member={member} />
       <Card aria-labelledby="vinculo">
         <CardHeader id="vinculo" title={kind === "student" ? "Matrícula" : "Vínculo"} description={member.closedAt ? `Vínculo encerrado em ${formatDate(member.closedAt)}.` : undefined} />
-        <div className="mt-4">
+        <div className="mt-4 flex flex-col gap-4">
+          {!member.closedAt ? <IncompleteDataTag missing={missingLinkData(member)} /> : null}
           <Facts rows={linkRows(member)} />
         </div>
       </Card>

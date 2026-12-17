@@ -53,6 +53,8 @@ export interface MemberDetail extends MemberRow {
   kind: RegistrableKind;
   birthDate: string;
   email: string | null;
+  /** D176: the login e-mail of the linked account, masked; the full one only through the audited reveal. `email` stays members.email. */
+  loginEmailMasked: string | null;
   phone: string | null;
   createdAt: string;
   closedAt: string | null;

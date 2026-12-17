@@ -18,7 +18,7 @@ const SELF = { accountId: "33333333-3333-4333-8333-333333333333", requestIp: nul
 function deps(overrides: Partial<MembershipDeps> = {}, exhausted: string[] = []): MembershipDeps {
   let n = 0;
   return {
-    store: { schoolToday: vi.fn(), holderByCpf: vi.fn(), insertMember: vi.fn(), setStatus: vi.fn(), revealCpf: vi.fn() },
+    store: { schoolToday: vi.fn(), holderByCpf: vi.fn(), insertMember: vi.fn(), setStatus: vi.fn(), revealCpf: vi.fn(), revealEmail: vi.fn() },
     cpf: { digest: vi.fn((c: string) => `digest-${c}`), seal: vi.fn((c: string) => `sealed-${c}`), open: vi.fn() },
     limiter: {
       hit: vi.fn(async (checks: readonly RateCheck[]) => ({ allowed: !checks.some((c) => exhausted.includes(c.rule.bucket.split(".")[0]!)), retryAfterSeconds: 60 })),

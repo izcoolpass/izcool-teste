@@ -5,6 +5,7 @@ import { likePattern } from "@/shared/infrastructure/db/like";
 import { withUserTransaction, type SessionIdentity } from "@/shared/infrastructure/db/session";
 import type { DependentMemberDetail, MemberDetail, MemberPage, MemberRow, PhotoState } from "../application/read-models";
 import { PAGE_SIZE, type ListMembersQuery, type MemberKind, type MemberSortKey, type MemberStatus, type PhotoFilter, type RegistrableKind } from "../domain/member";
+import { maskEmail } from "@/modules/guardianship";
 import { cpfProtector, maskedCpfOf } from "./cpf-crypto";
 import { erasedAtInSchool } from "./privileged-erasure-lookup";
 
@@ -136,7 +137,7 @@ export async function listMembers(viewer: SessionIdentity, schoolId: string, kin
 }
 
 type DetailRecord = RowRecord & {
-  kind: RegistrableKind; cpf_digest: string; birth_date: string; email: string | null; phone: string | null; created_at: string;
+  kind: RegistrableKind; cpf_digest: string; birth_date: string; email: string | null; phone: string | null; created_at: string; login_email: string | null;
   closed_at: string | null; enrollment_code: string | null; course: string | null; class_group: string | null;
   job_title: string | null; department: string | null;
 };
@@ -144,10 +145,11 @@ type DetailRecord = RowRecord & {
 async function detailRow(viewer: SessionIdentity, schoolId: string, memberId: string, kindFilter: SQL): Promise<DetailRecord | undefined> {
   const [r] = await withUserTransaction(viewer, (tx) =>
     tx.execute<DetailRecord>(sql`
-      select ${SELECT_ROW}, m.cpf_digest, m.birth_date::text as birth_date, m.email::text as email, m.phone,
+      select ${SELECT_ROW}, m.cpf_digest, m.birth_date::text as birth_date, m.email::text as email, m.phone, acc.email::text as login_email,
              m.created_at::text as created_at, m.closed_at::text as closed_at,
              sd.enrollment_code, sd.course, sd.class_group, ed.job_title, ed.department
       ${FROM_MEMBERS}
+      left join app.accounts acc on acc.id = m.account_id
        where m.id = ${memberId} and m.school_id = ${schoolId} and ${kindFilter}`),
   );
   return r;
@@ -156,7 +158,7 @@ async function detailRow(viewer: SessionIdentity, schoolId: string, memberId: st
 async function toDetail(schoolId: string, r: DetailRecord): Promise<MemberDetail> {
   return {
     ...toRow(r),
-    kind: r.kind, birthDate: r.birth_date, email: r.email, phone: r.phone, createdAt: r.created_at, closedAt: r.closed_at,
+    kind: r.kind, birthDate: r.birth_date, email: r.email, loginEmailMasked: r.login_email ? maskEmail(r.login_email) : null, phone: r.phone, createdAt: r.created_at, closedAt: r.closed_at,
     enrollmentCode: r.enrollment_code, course: r.course, classGroup: r.class_group, jobTitle: r.job_title, department: r.department,
     previouslyErasedAt: await erasedAtInSchool(schoolId, r.cpf_digest),
   };

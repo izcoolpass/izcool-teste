@@ -145,7 +145,7 @@ function deps(outcome: unknown = { changed: ["class_group"] }, exhausted: string
     }),
   };
   const d = {
-    store: { schoolToday: vi.fn(async () => TODAY), holderByCpf: vi.fn(), insertMember: vi.fn(), setStatus: vi.fn(), revealCpf: vi.fn() },
+    store: { schoolToday: vi.fn(async () => TODAY), holderByCpf: vi.fn(), insertMember: vi.fn(), setStatus: vi.fn(), revealCpf: vi.fn(), revealEmail: vi.fn() },
     cpf: { digest, seal: vi.fn((c: string) => `sealed-${c}`), open: vi.fn(() => "52998224725") },
     limiter: { hit: vi.fn(async (checks: readonly RateCheck[]) => ({ allowed: !checks.some((c) => exhausted.includes(c.rule.bucket.split(".")[0]!)), retryAfterSeconds: 60 })) },
     events: { record: vi.fn(async () => undefined) },
