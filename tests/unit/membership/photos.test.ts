@@ -2,7 +2,7 @@ import sharp from "sharp";
 import { describe, expect, it, vi } from "vitest";
 import type { RateCheck } from "@/modules/security";
 import type { MembershipDeps, PhotoStore } from "@/modules/membership/application/ports";
-import { photoFile, reviewPhoto, submitPhoto, uploadPhoto } from "@/modules/membership/application/photos";
+import { cancelPhotoDraft, photoFile, reviewPhoto, submitPhoto, uploadPhoto } from "@/modules/membership/application/photos";
 import { cardState } from "@/modules/membership/domain/card";
 import { PHOTO_BROWSER_CACHE_SECONDS, photoQueueQuery, photoReviewInput, photoUrl, sniffImageType } from "@/modules/membership/domain/photo";
 import { toPortraitWebp } from "@/shared/infrastructure/image/portrait";
@@ -43,6 +43,8 @@ function deps(photos: Partial<PhotoStore> = {}, exhausted: string[] = []) {
       put: vi.fn(async () => undefined),
       remove: vi.fn(async () => undefined),
       purgeRetired: vi.fn(async () => 0),
+      discardDrafts: vi.fn(async () => undefined),
+      discardHouseholdDrafts: vi.fn(async () => undefined),
       read: vi.fn(async (): Promise<Uint8Array<ArrayBuffer> | null> => WEBP_OUT),
     },
     images: { portrait: vi.fn(async () => ({ webp: WEBP_OUT })) },
@@ -121,7 +123,8 @@ describe("uploadPhoto (US4.2)", () => {
 describe("submitPhoto and reviewPhoto", () => {
   it("the member confirms only a live draft", async () => {
     expect((await submitPhoto(deps(), SELF, { photoId: PHOTO })).success).toBe(true);
-    expect(await submitPhoto(deps({ submit: vi.fn(async () => "draft_expired" as const) }), SELF, { photoId: PHOTO })).toMatchObject({ error: { message: expect.stringContaining("expirou") } });
+    expect(await submitPhoto(deps({ submit: vi.fn(async () => "draft_expired" as const) }), SELF, { photoId: PHOTO })).toMatchObject({ error: { message: "Esta prévia venceu ou foi cancelada. Escolha a foto de novo." } });
+    expect(await submitPhoto(deps({ submit: vi.fn(async () => "not_found" as const) }), SELF, { photoId: PHOTO })).toMatchObject({ error: { code: "NOT_FOUND", message: "Esta prévia venceu ou foi cancelada. Escolha a foto de novo." } });
     expect(await submitPhoto(deps(), SELF, { photoId: "nope" })).toMatchObject({ error: { code: "VALIDATION_FAILED" } });
   });
 
@@ -168,6 +171,33 @@ describe("server image pipeline (V16)", () => {
   });
 });
 
+describe("cancelPhotoDraft (D177)", () => {
+  it("refuses a profile with no card, before the limiter and the storage", async () => {
+    const d = deps();
+    expect(await cancelPhotoDraft(d, { ...SELF, memberId: null })).toMatchObject({ error: { code: "FORBIDDEN" } });
+    expect(d.limiter.hit).not.toHaveBeenCalled();
+    expect(d.photoFiles.discardDrafts).not.toHaveBeenCalled();
+  });
+
+  it("is paced with the submit rules", async () => {
+    const d = deps({}, ["photo_submit"]);
+    expect(await cancelPhotoDraft(d, SELF)).toMatchObject({ error: { code: "RATE_LIMITED" } });
+    expect(d.photoFiles.discardDrafts).not.toHaveBeenCalled();
+  });
+
+  it("discards the drafts of the session's own card only", async () => {
+    const d = deps();
+    expect(await cancelPhotoDraft(d, SELF)).toEqual({ success: true, data: null });
+    expect(d.photoFiles.discardDrafts).toHaveBeenCalledExactlyOnceWith(MEMBER);
+  });
+
+  it("is idempotent: with nothing to cancel it is still a success", async () => {
+    const d = deps();
+    expect((await cancelPhotoDraft(d, SELF)).success).toBe(true);
+    expect((await cancelPhotoDraft(d, SELF)).success).toBe(true);
+  });
+});
+
 describe("photo files (D90)", () => {
   const VIEWER = { accountId: SELF.accountId, requestIp: null, memberId: MEMBER, schoolId: null };
 
@@ -176,7 +206,7 @@ describe("photo files (D90)", () => {
     expect(await photoFile(d, VIEWER, { photoId: PHOTO })).toEqual({ success: true, data: { webp: WEBP_OUT, cacheSeconds: 86_400 } });
     expect(d.photos.viewable).toHaveBeenCalledWith(VIEWER, PHOTO);
     expect(d.photoFiles.read).toHaveBeenCalledWith(`${MEMBER}/${FILE_ID}.webp`);
-    expect(PHOTO_BROWSER_CACHE_SECONDS).toEqual({ approved: 86_400, pending: 21_600, draft: 21_600 });
+    expect(PHOTO_BROWSER_CACHE_SECONDS).toEqual({ approved: 86_400, pending: 21_600, draft: 600 });
     expect(photoUrl(PHOTO)).toBe(`/api/fotos/${PHOTO}`);
   });
 

@@ -2,6 +2,9 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PhotoUploader } from "@/modules/membership/ui/photo-uploader";
+import { toastStore } from "@/shared/ui/toast-store";
+
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -21,12 +24,13 @@ beforeEach(() => {
 afterEach(() => {
   act(() => root.unmount());
   host.remove();
+  toastStore.clear();
   vi.restoreAllMocks();
 });
 
 function open(userAgent: string) {
   vi.spyOn(navigator, "userAgent", "get").mockReturnValue(userAgent);
-  act(() => root.render(<PhotoUploader upload={upload} submit={upload} draft={null} hasPhoto={false} />));
+  act(() => root.render(<PhotoUploader upload={upload} submit={upload} cancel={upload} draft={null} hasPhoto={false} />));
   return {
     labels: [...host.querySelectorAll("button")].map((b) => b.textContent),
     inputs: [...host.querySelectorAll<HTMLInputElement>("input[type=file]")],
@@ -58,7 +62,9 @@ describe("photo pickers (D170)", () => {
     const { inputs } = open(ANDROID);
     Object.defineProperty(inputs[1]!, "files", { value: [new File(["x"], "video.mp4", { type: "video/mp4" })] });
     await act(async () => inputs[1]!.dispatchEvent(new Event("change", { bubbles: true })));
-    expect(host.textContent).toContain("Este arquivo não é uma foto");
+    // D177: a refusal is a toast only (spoken), never a card on the page.
+    expect(toastStore.getSnapshot()[0]).toMatchObject({ tone: "error", title: "Não foi possível usar esta foto", description: expect.stringContaining("Este arquivo não é uma foto"), silent: undefined });
+    expect(host.querySelector("[role=alert]")).toBeNull();
     expect(upload).not.toHaveBeenCalled();
   });
 });

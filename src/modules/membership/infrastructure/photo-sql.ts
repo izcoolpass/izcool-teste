@@ -1,7 +1,7 @@
 import { sql } from "drizzle-orm";
 import type { SqlExecutor } from "@/shared/infrastructure/db/executor";
 import type { MemberCard, PhotoReviewOutcome, PhotoViewer, SubmitOutcome } from "../application/ports";
-import type { PhotoReviewInput, ViewablePhotoStatus } from "../domain/photo";
+import { DRAFT_TTL_MINUTES, type PhotoReviewInput, type ViewablePhotoStatus } from "../domain/photo";
 
 /**
  * Member photos (US4.2/US4.3, D89) inside the caller's transaction, as the caller's own session:
@@ -23,6 +23,7 @@ export async function submitDraftSql(tx: SqlExecutor, card: MemberCard, photoId:
   const rows = await tx.execute(sql`
     update app.member_photos set status = 'pending'
      where id = ${photoId} and member_id = ${card.memberId} and school_id = ${card.schoolId} and status = 'draft' and is_current
+       and created_at > now() - make_interval(mins => ${DRAFT_TTL_MINUTES}::int)
     returning id`);
   return rows.length > 0 ? "ok" : "not_found";
 }
@@ -32,6 +33,7 @@ export async function viewablePhotoSql(tx: SqlExecutor, viewer: PhotoViewer, pho
   const [row] = await tx.execute<{ storage_path: string; status: ViewablePhotoStatus }>(sql`
     select storage_path, status::text as status from app.member_photos
      where id = ${photoId} and file_deleted_at is null and status in ('approved', 'pending', 'draft')
+       and (status <> 'draft' or created_at > now() - make_interval(mins => ${DRAFT_TTL_MINUTES}::int))
        and ((${viewer.memberId}::uuid is not null and member_id = ${viewer.memberId}::uuid)
          or (${viewer.schoolId}::uuid is not null and school_id = ${viewer.schoolId}::uuid and status <> 'draft'))`);
   return row ? { path: row.storage_path, status: row.status } : null;

@@ -190,6 +190,15 @@ describe("member mark: the own photo", () => {
       expect(await own(tx, w.card1)).toBe(0); // the old refusal is behind the approval
     }));
 
+  it("an unsent draft marks the tab only for 10 minutes (D177)", () =>
+    withRollback(async (tx) => {
+      const w = await world(tx);
+      const id = await draft(tx, w.card1);
+      expect(await own(tx, w.card1)).toBe(1);
+      await tx`update app.member_photos set created_at = now() - interval '11 minutes' where id = ${id}`;
+      expect(await own(tx, w.card1)).toBe(0);
+    }));
+
   it("a card that is not active is never marked", () =>
     withRollback(async (tx) => {
       const w = await world(tx);

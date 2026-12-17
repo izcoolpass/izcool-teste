@@ -31,7 +31,7 @@ function deps(overrides: Partial<MembershipDeps> = {}, exhausted: string[] = [])
     requests: { create: vi.fn(async () => "ok" as const), approve: vi.fn(async () => "ok" as const), reject: vi.fn(async () => "ok" as const), revealRequestedCpf: vi.fn(async () => null) },
     requestedValue: { seal: vi.fn((v: string) => `rv-${v}`), open: vi.fn((s: string) => s.replace(/^rv-/, "")) },
     photos: { createDraft: vi.fn(), submit: vi.fn(), review: vi.fn(), viewable: vi.fn() },
-    photoFiles: { put: vi.fn(), remove: vi.fn(), purgeRetired: vi.fn(async () => 0), read: vi.fn() },
+    photoFiles: { put: vi.fn(), remove: vi.fn(), purgeRetired: vi.fn(async () => 0), discardDrafts: vi.fn(), discardHouseholdDrafts: vi.fn(), read: vi.fn() },
     images: { portrait: vi.fn() },
     newId: () => "66666666-6666-4666-8666-666666666666",
     hash: () => "h",

@@ -166,10 +166,14 @@ export interface PhotoFiles {
   remove(paths: readonly string[]): Promise<void>;
   /**
    * Deletes the files of rejected or replaced photos and of drafts that were replaced or are older
-   * than DRAFT_TTL_DAYS, and records it (draft rows go entirely). Never throws: a failure is logged
+   * than DRAFT_TTL_MINUTES, and records it (draft rows go entirely). Never throws: a failure is logged
    * and the daily job retries. Returns how many files went.
    */
   purgeRetired(memberId?: string): Promise<number>;
+  /** D177 — deletes the unsent draft(s) of one card (files, then rows); never touches a pending or approved photo. Throws on a Storage failure. */
+  discardDrafts(memberId: string): Promise<void>;
+  /** D177 — the same for every card the login opens (own, wards', minor dependents'), for the logout. Throws on a Storage failure. */
+  discardHouseholdDrafts(accountId: string): Promise<void>;
   /** The file's bytes, or null when it is not in the bucket. */
   read(path: string): Promise<Uint8Array<ArrayBuffer> | null>;
 }

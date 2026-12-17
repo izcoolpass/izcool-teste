@@ -7,7 +7,7 @@ import { isDemoMode } from "@/shared/infrastructure/env";
 import { Alert } from "@/shared/ui/alert";
 import { Card, CardHeader } from "@/shared/ui/card";
 import { PageHeader } from "@/shared/ui/navigation";
-import { submitPhotoAction, uploadPhotoAction } from "../actions";
+import { cancelPhotoAction, submitPhotoAction, uploadPhotoAction } from "../actions";
 import { wardFirstName } from "../_copy";
 
 export const metadata: Metadata = { title: "Minha foto" };
@@ -39,7 +39,7 @@ export default async function MyPhotoPage() {
           <CardHeader id="enviar" title={hasPhoto ? "Trocar a foto" : child ? `Enviar a foto de ${child}` : "Enviar sua foto"} />
           <div className="mt-4 flex flex-col gap-6">
             {photos.draft ? null : <PhotoGuide />}
-            <PhotoUploader upload={uploadPhotoAction} submit={submitPhotoAction} draft={photos.draft} hasPhoto={hasPhoto} org={t.org} />
+            <PhotoUploader upload={uploadPhotoAction} submit={submitPhotoAction} cancel={cancelPhotoAction} draft={photos.draft} hasPhoto={hasPhoto} org={t.org} />
           </div>
         </Card>
       ) : (

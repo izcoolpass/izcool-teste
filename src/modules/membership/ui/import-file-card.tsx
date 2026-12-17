@@ -16,10 +16,12 @@ interface FileCardProps {
   updateSuspended: boolean;
   onUpdateSuspended: (on: boolean) => void;
   onFile: (file: File | null) => void;
+  /** The server refused the file: its reason shows under the drop zone (a field-only refusal has no card). */
+  fileErrors?: string[] | undefined;
 }
 
 /** US3.3 step 1 "Arquivo": how to import and the CSV itself. */
-export function ImportFileCard({ kind, terms: t, templateHref, mode, onMode, updateSuspended, onUpdateSuspended, onFile }: FileCardProps) {
+export function ImportFileCard({ kind, terms: t, templateHref, mode, onMode, updateSuspended, onUpdateSuspended, onFile, fileErrors }: FileCardProps) {
   return (
     <Card>
       <div className="flex flex-col gap-5">
@@ -50,7 +52,7 @@ export function ImportFileCard({ kind, terms: t, templateHref, mode, onMode, upd
           </p>
         </div>
         <DropZone name="file" accept={[".csv", "text/csv", "application/vnd.ms-excel", "text/plain"]} maxBytes={MAX_IMPORT_BYTES}
-          title="Escolher arquivo CSV" hint="ou arraste aqui · até 2 MB" formatError="Envie a planilha salva como CSV." onFile={onFile} />
+          title="Escolher arquivo CSV" hint="ou arraste aqui · até 2 MB" formatError="Envie a planilha salva como CSV." onFile={onFile} errors={fileErrors} />
       </div>
     </Card>
   );

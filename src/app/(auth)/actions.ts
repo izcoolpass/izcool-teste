@@ -2,7 +2,9 @@
 
 import type { Route } from "next";
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import {
   acceptInvite,
   accountProfileDeps,
@@ -16,6 +18,7 @@ import {
   requestEmailChange,
   requestRecovery,
   requireActor,
+  sessionState,
   resetPassword,
   selectProfile,
   startActivation,
@@ -23,10 +26,12 @@ import {
   type FormState,
 } from "@/modules/identity";
 import { counterDeps, endShift } from "@/modules/counter";
-import { accountClosureDeps, accountDeletionDeps, confirmAccountDeletion, requestAccountClosure, requestAccountDeletionCode, withdrawAccountClosure } from "@/modules/membership";
+import { accountClosureDeps, accountDeletionDeps, confirmAccountDeletion, discardHouseholdDrafts, requestAccountClosure, requestAccountDeletionCode, withdrawAccountClosure } from "@/modules/membership";
 import { AREAS } from "@/shared/domain/access";
 import { serverEnv } from "@/shared/infrastructure/env";
 import { currentHostKind } from "@/shared/infrastructure/http/current-host";
+import { IMPERSONATING_HEADER } from "@/shared/infrastructure/http/impersonation-cookie";
+import { log } from "@/shared/infrastructure/logger";
 import { requestContext } from "@/shared/infrastructure/http/request-context";
 import { formChecked, formText } from "@/shared/kernel/form-data";
 import { ok, type Result } from "@/shared/kernel/result";
@@ -145,7 +150,20 @@ export async function updateAccountProfileAction(_: FormState, data: FormData): 
   return ok(result.data);
 }
 
+/** Reads who is signing out BEFORE the session ends, and discards that login's photo drafts after the response. Never fails the logout. */
+async function scheduleDraftDiscard(): Promise<void> {
+  try {
+    const state = await sessionState(); // never requireActor: it redirects
+    if (state.kind === "anonymous" || state.kind === "revoked" || (await headers()).get(IMPERSONATING_HEADER) === "1") return; // support mode is read only
+    const { accountId } = state.claims;
+    after(() => discardHouseholdDrafts(accountId).catch((e: unknown) => log.warn("photo draft discard at logout failed", { reason: e instanceof Error ? e.message : "unknown" })));
+  } catch (e) {
+    log.warn("photo draft discard was not scheduled", { reason: e instanceof Error ? e.message : "unknown" });
+  }
+}
+
 export async function signOutAction(): Promise<FormState> {
+  await scheduleDraftDiscard(); // D177: unsent photo previews do not outlive the session
   // A store's shift must not outlive the session on a shared tablet (the cookie names an attendant).
   await endShift(counterDeps());
   await endSession();

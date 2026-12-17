@@ -3,7 +3,7 @@ import { sql } from "drizzle-orm";
 import { withUserTransaction, type SessionIdentity } from "@/shared/infrastructure/db/session";
 import type { OwnPhotos, QueuedPhoto } from "../application/read-models";
 import type { RegistrableKind } from "../domain/member";
-import { DRAFT_TTL_DAYS, photoUrl, type RejectionReason } from "../domain/photo";
+import { DRAFT_TTL_MINUTES, photoUrl, type RejectionReason } from "../domain/photo";
 
 /**
  * Read side of member photos, as the viewer's session (RLS) and filtered explicitly. Photos are
@@ -24,6 +24,7 @@ export async function ownPhotos(viewer: SessionIdentity, memberId: string): Prom
       with cur as (
         select id, status, created_at, submitted_at, reviewed_at
           from app.member_photos where member_id = ${memberId} and is_current
+           and (status <> 'draft' or created_at > now() - make_interval(mins => ${DRAFT_TTL_MINUTES}::int))
       ),
       last_rejected as (
         select id, reviewed_at, rejection_reason, rejection_note
@@ -36,7 +37,7 @@ export async function ownPhotos(viewer: SessionIdentity, memberId: string): Prom
       )
       select status::text as kind, id,
              (case status when 'approved' then reviewed_at when 'pending' then submitted_at
-                          else created_at + make_interval(days => ${DRAFT_TTL_DAYS}::int) end)::text as at,
+                          else created_at + make_interval(mins => ${DRAFT_TTL_MINUTES}::int) end)::text as at,
              null as reason, null as note
         from cur
       union all

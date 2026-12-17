@@ -9,6 +9,7 @@ const UPLOAD_RULES = { account: RATE_LIMITS.photoUploadAccount, school: RATE_LIM
 const SUBMIT_RULES = { account: RATE_LIMITS.photoSubmitAccount, school: RATE_LIMITS.photoSubmitSchool };
 const REVIEW_RULES = { account: RATE_LIMITS.memberWriteAccount, school: RATE_LIMITS.memberWriteSchool };
 
+const PREVIEW_GONE = "Esta prévia venceu ou foi cancelada. Escolha a foto de novo.";
 const CARD_INACTIVE = "Sua carteirinha não está ativa. Fale com a escola antes de enviar a foto.";
 const photoError = (message: string) => fail("VALIDATION_FAILED", { message, fields: { photo: [message] } });
 
@@ -59,12 +60,22 @@ export async function submitPhoto(deps: MembershipDeps, self: MemberSelf, raw: {
   if (!parsed.success) return failFromZod(parsed.error);
 
   const outcome = await deps.photos.submit(card, parsed.data.photoId);
-  if (outcome === "not_found") return fail("NOT_FOUND", { message: "Esta prévia não existe mais. Envie a foto de novo." });
-  if (outcome === "draft_expired") return fail("PRECONDITION_FAILED", { message: "Esta prévia expirou. Envie a foto de novo." });
+  if (outcome === "not_found") return fail("NOT_FOUND", { message: PREVIEW_GONE });
+  if (outcome === "draft_expired") return fail("PRECONDITION_FAILED", { message: PREVIEW_GONE });
   if (outcome === "card_inactive") return fail("PRECONDITION_FAILED", { message: CARD_INACTIVE });
   await deps.photoFiles.purgeRetired(card.memberId);
   deps.analytics?.track("photo_submitted", { school_id: card.schoolId });
   return ok({ photoId: parsed.data.photoId });
+}
+
+/** D177 — "Cancelar": the member throws their own unsent preview away. Idempotent: no draft is still a success. */
+export async function cancelPhotoDraft(deps: MembershipDeps, self: MemberSelf): Promise<Result<null>> {
+  const card = cardOf(self);
+  if (!card) return fail("FORBIDDEN");
+  const limited = await throttle(deps, card, SUBMIT_RULES, "photo_cancel");
+  if (limited) return limited;
+  await deps.photoFiles.discardDrafts(card.memberId);
+  return ok(null);
 }
 
 /** US4.3 — school staff approve or reject a pending photo of their own school. Audited. */
