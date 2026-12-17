@@ -25,7 +25,7 @@ export async function SchoolTeam({ accountId, school }: { accountId: string; sch
                 </p>
                 {invite?.lastError ? <p className="text-label-sm font-normal text-denied">{invite.lastError}</p> : null}
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 {m.accountStatus === "active" ? <Badge tone="success">Conta ativa</Badge> : null}
                 {m.accountStatus === "suspended" ? <Badge tone="danger">Conta suspensa</Badge> : null}
                 {m.accountStatus === "invited" ? <Badge tone={invite ? INVITE_LABEL[invite.status].tone : "warning"}>{invite ? INVITE_LABEL[invite.status].text : "Convite pendente"}</Badge> : null}
@@ -33,9 +33,9 @@ export async function SchoolTeam({ accountId, school }: { accountId: string; sch
                   <>
                     <CoordinatorEmailDialog schoolId={school.id} accountId={m.accountId} fullName={m.fullName} email={m.email} action={correctCoordinatorEmailAction} />
                     <SubmitForm action={resendInviteAction} fields={{ schoolId: school.id, accountId: m.accountId }} label="Reenviar convite" variant="secondary" size="sm" block={false} successMessage="Convite colocado na fila de envio." />
+                    <CancelInviteDialog scope="school" scopeId={school.id} accountId={m.accountId} fullName={m.fullName} action={revokeInviteAction} />
                   </>
                 ) : null}
-                {m.accountStatus === "invited" ? <CancelInviteDialog scope="school" scopeId={school.id} accountId={m.accountId} fullName={m.fullName} action={revokeInviteAction} /> : null}
               </div>
             </li>
           );
