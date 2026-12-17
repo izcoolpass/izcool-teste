@@ -5,7 +5,7 @@ import type { AudienceGroup } from "@/shared/domain/audience";
 import type { ClientKind } from "@/shared/domain/client-terms";
 import type { CounterTarget } from "../domain/identifier";
 import type { Shift } from "../domain/shift";
-import type { CourtesyReason, DenyDetail, DenyReason, OfferKind } from "../domain/verdict";
+import type { CourtesyReason, DenyDetail, DenyReason, MissingPhoto, OfferKind } from "../domain/verdict";
 import type { Saving } from "../domain/savings";
 import type { OfferTerms } from "@/modules/offers";
 import type { OfferChangeFacts } from "../domain/offer-change";
@@ -75,6 +75,8 @@ export interface LookupCard {
   timeZone: string;
   validUntil: string | null;
   photoId: string | null;
+  /** Why there is no approved photo (never the reviewer's reason); null when there is one. */
+  missingPhoto: MissingPhoto | null;
   /** Every card-level reason that stops a discount, in the order they are told. Empty = the card is fine. */
   problems: DenyReason[];
   /** This visit would be the Nth at this store (previous approved uses + 1). */
@@ -199,6 +201,8 @@ export interface CounterDeps {
   analytics?: Analytics;
   /** D174 — daily totals, never a person. Optional so tests can omit it. */
   metrics?: MetricCounter;
+  /** D178 — tells the person and the institution about a refusal for the photo, after the answer. Optional so tests can omit it. */
+  photoNotices?: { send(memberIds: string[]): void };
 }
 
 // ---------------------------------------------------------------------------------------------

@@ -1,5 +1,5 @@
 import { dateTimeLabel } from "@/shared/domain/date-time";
-import type { DenyDetail, DenyReason } from "./verdict";
+import type { DenyDetail, DenyReason, MissingPhoto } from "./verdict";
 
 /**
  * What the red screen says (§5.5): the reason first and plain, never accusing the person in front
@@ -43,4 +43,16 @@ export function denyText(reason: DenyReason, options: { nextAt?: Date | null; ti
     return { title: base.title, hint: `${NO_DISCOUNT} Volta a valer em ${dateTimeLabel(options.nextAt, options.timeZone)}.` };
   }
   return base;
+}
+
+/** What the red screen says when the photo is the card's only problem: why, what to tell the person, and the next step. `org` is "escola"/"empresa". */
+export function missingPhotoText(state: MissingPhoto, org: string): DenyText & { say: string; next: string } {
+  switch (state) {
+    case "never_sent":
+      return { title: "Foto ainda não enviada", hint: NO_DISCOUNT, say: `Sua carteirinha ainda está sem foto. É só enviar pelo app, e a ${org} confere.`, next: `A pessoa abre o app, entra em Foto e envia. O desconto vale depois que a ${org} aprovar.` };
+    case "pending":
+      return { title: "Foto esperando aprovação", hint: NO_DISCOUNT, say: `Sua foto já foi enviada e está esperando a ${org} aprovar. Assim que ela aprovar, o desconto vale.`, next: `A pessoa não precisa enviar de novo. Quem aprova é a ${org}.` };
+    case "rejected":
+      return { title: `A ${org} pediu outra foto`, hint: NO_DISCOUNT, say: `A ${org} pediu uma foto nova. O motivo está no app, em Foto.`, next: `A pessoa envia outra foto pelo app. O desconto vale depois que a ${org} aprovar.` };
+  }
 }
