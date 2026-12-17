@@ -1,6 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "regions": ["gru1"],
+  "ignoreCommand": "bash scripts/docs-only.sh --vercel",
   "crons": [
     { "path": "/api/cron/outbox", "schedule": "0 7 * * *" },
     { "path": "/api/cron/maintenance", "schedule": "17 6 * * *" },
