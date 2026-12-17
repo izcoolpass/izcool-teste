@@ -99,7 +99,7 @@ export function SchoolForm({ action, options }: { action: Action; options: FormO
       </Card>
 
       <Alert tone="info" title="O convite vai direto para o e-mail do responsável">
-        Ninguém vê nem copia o link. A instituição começa em teste; você ativa quando o contrato estiver assinado.
+        Ninguém vê nem copia o link. Se a pessoa já tem conta, ela só recebe o acesso depois de aceitar o convite. A instituição começa em teste; você ativa quando o contrato estiver assinado.
       </Alert>
       <div className="flex justify-end">
         <Button type="submit" size="lg" loading={pending}>

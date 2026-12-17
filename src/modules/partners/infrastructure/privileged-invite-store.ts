@@ -1,5 +1,6 @@
 import "server-only";
 import { sql } from "drizzle-orm";
+import { inviteToRoleSql, viaInvitation } from "@/modules/tenancy";
 import { executorOf, type SqlExecutor } from "@/shared/infrastructure/db/executor";
 import { withSystemTransaction } from "@/shared/infrastructure/db/privileged";
 import type { InviteStore, SchoolCoordinator } from "../application/ports";
@@ -15,7 +16,7 @@ const context = (school: SchoolCoordinator, purpose: string) => ({ actorAccountI
 
 const json = (value: object) => sql`${JSON.stringify(value)}::text::jsonb`;
 
-/** New store: partner (ACTIVE: the school vouches for it, D102), owner account when new, owner role, ACTIVE parceria, invite. */
+/** New store: partner (ACTIVE: the school vouches for it, D102), owner account when new, owner role, ACTIVE parceria, invite. D175: an owner whose account is already active gets the role only after accepting. */
 export async function insertStoreWithOwner(
   tx: SqlExecutor,
   input: InviteStoreInput,
@@ -31,11 +32,16 @@ export async function insertStoreWithOwner(
     await tx.execute(sql`insert into app.accounts (id, full_name, email, status)
       values (${owner.accountId}, ${input.tradeName}, ${input.ownerEmail}, 'invited') on conflict (id) do nothing`);
   }
-  await tx.execute(sql`insert into app.role_assignments (account_id, role, partner_id, granted_by)
-    values (${owner.accountId}, 'partner_owner', ${partner.id}, ${school.accountId})`);
+  const invited = viaInvitation(owner);
+  if (!invited) {
+    await tx.execute(sql`insert into app.role_assignments (account_id, role, partner_id, granted_by)
+      values (${owner.accountId}, 'partner_owner', ${partner.id}, ${school.accountId})`);
+  }
   const [partnership] = await tx.execute<{ id: string }>(sql`
     insert into app.partnerships (school_id, partner_id, status, invited_by, started_at)
     values (${school.schoolId}, ${partner.id}, 'active', ${school.accountId}, now()) returning id`);
+  // After the parceria: the audit needs the store inside the school's scope.
+  if (invited) await inviteToRoleSql(tx, "partner", partner.id, owner.accountId, school.accountId);
   if (owner.needsInvite) {
     await tx.execute(sql`insert into app.outbox (topic, payload, dedupe_key) values ('auth.invite',
       ${json({ account_id: owner.accountId, email: input.ownerEmail, full_name: input.tradeName })},
@@ -66,19 +72,24 @@ export async function inviteExistingStoreSql(tx: SqlExecutor, partnerId: string,
   return "ok";
 }
 
+/** The account behind an e-mail and the stores it answers for (D175: also the ones waiting for its acceptance). */
+export async function ownerLookupSql(tx: SqlExecutor, email: string): Promise<Awaited<ReturnType<InviteStore["ownerLookup"]>>> {
+  const [row] = await tx.execute<{ id: string; status: "invited" | "active" | "suspended"; partner_ids: string[]; other_roles: boolean }>(sql`
+    select a.id, a.status::text as status,
+           -- D175: a store waiting for this person's acceptance counts, or a second school would create it twice.
+           array(select ra.partner_id from app.role_assignments ra
+                  where ra.account_id = a.id and ra.role = 'partner_owner' and ra.status = 'active'
+                 union
+                 select ri.partner_id from app.role_invitations ri
+                  where ri.account_id = a.id and ri.role = 'partner_owner' and ri.status = 'pending') as partner_ids,
+           (exists (select 1 from app.role_assignments ra where ra.account_id = a.id and ra.status = 'active' and ra.role <> 'partner_owner')
+            or exists (select 1 from app.members m where m.account_id = a.id)) as other_roles
+      from app.accounts a where a.email_canonical = app_private.canonical_email(${email}::text)`);
+  return row ? { accountId: row.id, status: row.status, partnerIds: row.partner_ids, otherRoles: row.other_roles } : null;
+}
+
 export const privilegedInviteStore: InviteStore = {
-  async ownerLookup(email) {
-    const [row] = await withSystemTransaction({ actorAccountId: null, purpose: "partner invite: owner lookup" }, (tx) =>
-      tx.execute<{ id: string; status: "invited" | "active" | "suspended"; partner_ids: string[]; other_roles: boolean }>(sql`
-        select a.id, a.status::text as status,
-               coalesce((select array_agg(distinct ra.partner_id) from app.role_assignments ra
-                          where ra.account_id = a.id and ra.role = 'partner_owner' and ra.status = 'active'), '{}') as partner_ids,
-               (exists (select 1 from app.role_assignments ra where ra.account_id = a.id and ra.status = 'active' and ra.role <> 'partner_owner')
-                or exists (select 1 from app.members m where m.account_id = a.id)) as other_roles
-          from app.accounts a where a.email_canonical = app_private.canonical_email(${email}::text)`),
-    );
-    return row ? { accountId: row.id, status: row.status, partnerIds: row.partner_ids, otherRoles: row.other_roles } : null;
-  },
+  ownerLookup: (email) => withSystemTransaction({ actorAccountId: null, purpose: "partner invite: owner lookup" }, (tx) => ownerLookupSql(executorOf(tx), email)),
 
   inviteNew: (input, owner, school) => withSystemTransaction(context(school, "partner invite: new store"), (tx) => insertStoreWithOwner(executorOf(tx), input, owner, school)),
 

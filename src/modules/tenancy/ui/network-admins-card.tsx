@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { SubmitForm } from "@/modules/identity";
 import { Badge } from "@/shared/ui/badge";
 import { Card, CardHeader } from "@/shared/ui/card";
@@ -5,16 +6,18 @@ import type { FormState } from "@/shared/ui/form-status";
 import type { InviteStatus, NetworkAdminRow } from "../application/read-models";
 import { CoordinatorEmailDialog } from "./coordinator-email-dialog";
 import { INVITE_LABEL } from "./invite-label";
-import { AddNetworkAdminDialog, RemoveNetworkAdminDialog } from "./network-dialogs";
+import { AddNetworkAdminDialog, CancelInviteDialog, RemoveNetworkAdminDialog } from "./network-dialogs";
 
 type Action = (state: FormState, data: FormData) => Promise<FormState>;
 
 /** D146 — the network's administrators with the invite state and the super admin's actions. Actions come from the route. */
-export function NetworkAdminsCard({ networkId, admins, invites, actions }: {
+export function NetworkAdminsCard({ networkId, admins, invites, actions, children }: {
   networkId: string;
   admins: readonly NetworkAdminRow[];
   invites: ReadonlyMap<string, InviteStatus>;
-  actions: { add: Action; remove: Action; resend: Action; correctEmail: Action };
+  actions: { add: Action; remove: Action; resend: Action; correctEmail: Action; cancel: Action };
+  /** The pending invitations (D175), listed after the people. */
+  children?: ReactNode;
 }) {
   return (
     <Card aria-labelledby="administradores">
@@ -40,12 +43,17 @@ export function NetworkAdminsCard({ networkId, admins, invites, actions }: {
                 {invited && a.otherRoles === 0 ? (
                   <CoordinatorEmailDialog schoolId={networkId} scopeField="networkId" accountId={a.accountId} fullName={a.fullName} email={a.email} action={actions.correctEmail} />
                 ) : null}
-                <RemoveNetworkAdminDialog networkId={networkId} accountId={a.accountId} fullName={a.fullName} action={actions.remove} />
+                {invited ? (
+                  <CancelInviteDialog scope="network" scopeId={networkId} accountId={a.accountId} fullName={a.fullName} action={actions.cancel} />
+                ) : (
+                  <RemoveNetworkAdminDialog networkId={networkId} accountId={a.accountId} fullName={a.fullName} action={actions.remove} />
+                )}
               </div>
             </li>
           );
         })}
       </ul>
+      {children}
     </Card>
   );
 }

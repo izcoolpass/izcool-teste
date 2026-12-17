@@ -47,6 +47,7 @@ export const ROUTE_ACCESS: readonly RouteRule[] = [
   { prefix: "/convite", access: SESSION },
   { prefix: "/redefinir-senha", access: SESSION },
   { prefix: "/escolher-perfil", access: SESSION },
+  { prefix: "/convites", access: SESSION }, // D175: role invitations to accept or decline
   { prefix: "/conta", access: SESSION },
   { prefix: "/avisos", access: SESSION }, // D155: redirects to the inbox of the active area
   { prefix: "/aceite", access: SESSION }, // D126: legal documents to accept; any signed-in role

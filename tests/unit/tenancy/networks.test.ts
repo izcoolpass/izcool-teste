@@ -92,10 +92,20 @@ describe("addNetworkAdmin", () => {
     expect(d.store.addAdmin).toHaveBeenCalledWith(NETWORK, { adminName: "Paulo Dias", adminEmail: "paulo@rede.com.br" }, { accountId: ACCOUNT, isNew: true, needsInvite: true }, SUPER);
   });
 
-  it("an active account is added without an invite and without kicking the outbox", async () => {
+  // D175: an active account now gets a role invitation by e-mail (no role until it accepts), so the outbox is kicked.
+  it("an active account is passed on as such (the store invites it) and the outbox is kicked for the invitation mail", async () => {
     const d = deps({ accountByEmail: vi.fn(async () => ({ id: ACCOUNT, status: "active" as const })) });
     await addNetworkAdmin(d, SUPER, raw);
+    expect(d.store.addAdmin).toHaveBeenCalledWith(NETWORK, expect.anything(), { accountId: ACCOUNT, isNew: false, needsInvite: false }, SUPER);
+    expect(d.outbox.deliverSoon).toHaveBeenCalled();
+  });
+
+  it("a pending invitation already waiting is a field error and sends nothing", async () => {
+    const d = deps({ addAdmin: vi.fn(async () => "already_invited" as const) });
+    expect(await addNetworkAdmin(d, SUPER, raw)).toMatchObject({ success: false, error: { fields: { adminEmail: [expect.stringContaining("convite esperando")] } } });
     expect(d.outbox.deliverSoon).not.toHaveBeenCalled();
+    const m = deps({ addManager: vi.fn(async () => "already_invited" as const) });
+    expect(await addManager(m, SUPER, { scope: "partner", scopeId: NETWORK, adminName: "Paulo Dias", adminEmail: "paulo@loja.com.br" })).toMatchObject({ success: false, error: { fields: { adminEmail: [expect.stringContaining("convite esperando")] } } });
   });
 
   it("refuses someone who already administers the network and an unknown network", async () => {

@@ -3,6 +3,8 @@ import type { SqlExecutor } from "@/shared/infrastructure/db/executor";
 import type { AdminAccount } from "../application/network-ports";
 import type { ManagerScope } from "../domain/manager";
 import { ensureAdminAccount } from "./network-admin-sql";
+import { grantRoleSql } from "./role-grant-sql";
+import { inviteToRoleSql, viaInvitation } from "./role-invitation-sql";
 
 /** What each scope needs: the table to lock, the role it grants, its column and its audit action. */
 const SCOPE = {
@@ -11,16 +13,20 @@ const SCOPE = {
 } as const;
 
 /** D165 inside the caller's transaction: account when new, role (re-activated when revoked before), invite and audit. The scope row is locked, as in a closure (D163). */
-export async function addManagerSql(tx: SqlExecutor, scope: ManagerScope, scopeId: string, who: { name: string; email: string }, admin: AdminAccount, actorAccountId: string): Promise<"ok" | "not_found" | "already_admin"> {
+export async function addManagerSql(tx: SqlExecutor, scope: ManagerScope, scopeId: string, who: { name: string; email: string }, admin: AdminAccount, actorAccountId: string): Promise<"ok" | "not_found" | "already_admin" | "already_invited"> {
   const s = SCOPE[scope];
   const locked = await tx.execute(sql`select 1 from ${s.table} where id = ${scopeId}::uuid for update`);
   if (locked.length === 0) return "not_found";
   const [existing] = await tx.execute<{ id: string; status: string }>(sql`
     select id, status::text as status from app.role_assignments where account_id = ${admin.accountId}::uuid and role = ${s.role}::app.app_role and ${s.column} = ${scopeId}::uuid`);
   if (existing?.status === "active") return "already_admin";
+  // D175: an existing active account is invited and holds the role only after accepting.
+  if (viaInvitation(admin)) {
+    const invited = await inviteToRoleSql(tx, scope, scopeId, admin.accountId, actorAccountId);
+    return invited === "already_invited" ? invited : "ok";
+  }
   await ensureAdminAccount(tx, admin, who, null);
-  if (existing) await tx.execute(sql`update app.role_assignments set status = 'active', granted_by = ${actorAccountId}::uuid where id = ${existing.id}::uuid`);
-  else await tx.execute(sql`insert into app.role_assignments (account_id, role, ${s.column}, granted_by) values (${admin.accountId}::uuid, ${s.role}::app.app_role, ${scopeId}::uuid, ${actorAccountId}::uuid)`);
+  await grantRoleSql(tx, scope, scopeId, admin.accountId, actorAccountId);
   await tx.execute(sql`select app.write_audit(${s.action}, ${scope}, ${scopeId}::uuid, ${scope === "school" ? scopeId : null}::uuid, ${scope === "partner" ? scopeId : null}::uuid, null,
     ${JSON.stringify({ accountId: admin.accountId })}::text::jsonb, null)`);
   return "ok";

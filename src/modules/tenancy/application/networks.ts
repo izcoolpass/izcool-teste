@@ -6,6 +6,7 @@ import { correctInvitedEmail } from "./email-correction";
 import type { AdminAccount, NetworkDeps } from "./network-ports";
 import type { TenancyActor } from "./ports";
 
+const ALREADY_INVITED = "Já existe um convite esperando a resposta desta pessoa. Reenvie ou cancele o convite na lista.";
 const SLUG_TAKEN = "Alguns dados já estão em uso por outra rede.";
 
 /**
@@ -22,7 +23,7 @@ async function prepareAdmin(deps: NetworkDeps, name: string, email: string): Pro
   return ok({ accountId, isNew: !existing, needsInvite: existing?.status !== "active" });
 }
 
-/** D146 — a network and its first administrator, born together in one transaction; the invite leaves by email after commit (D71). */
+/** D146 — a network and its first administrator, born together in one transaction; the invite leaves by email after commit (D71). D175: an existing active account is invited and accepts at /convites. */
 export async function createNetwork(deps: NetworkDeps, actor: TenancyActor, raw: Record<string, string>): Promise<Result<{ networkId: string }>> {
   if (!actor.isSuperAdmin) return fail("FORBIDDEN");
   const parsed = createNetworkInput.safeParse(raw);
@@ -48,8 +49,9 @@ export async function addNetworkAdmin(deps: NetworkDeps, actor: TenancyActor, ra
 
   const outcome = await deps.store.addAdmin(networkId, { adminName, adminEmail }, admin.data, actor);
   if (outcome === "not_found") return fail("NOT_FOUND");
-  if (outcome === "already_admin") return fail("CONFLICT", { fields: { adminEmail: ["Esta pessoa já administra esta rede."] } });
-  if (admin.data.needsInvite) deps.outbox.deliverSoon();
+  if (outcome === "already_admin") return fail("VALIDATION_FAILED", { fields: { adminEmail: ["Esta pessoa já administra esta rede."] } });
+  if (outcome === "already_invited") return fail("VALIDATION_FAILED", { fields: { adminEmail: [ALREADY_INVITED] } });
+  deps.outbox.deliverSoon(); // the activation mail, or the role invitation of an active account (D175)
   return ok({ added: true });
 }
 
@@ -64,7 +66,8 @@ export async function addManager(deps: NetworkDeps, actor: TenancyActor, raw: Re
   const outcome = await deps.store.addManager(scope, scopeId, { name: adminName, email: adminEmail }, admin.data, actor);
   if (outcome === "not_found") return fail("NOT_FOUND");
   if (outcome === "already_admin") return fail("VALIDATION_FAILED", { fields: { adminEmail: ["Esta pessoa já tem este acesso."] } });
-  if (admin.data.needsInvite) deps.outbox.deliverSoon();
+  if (outcome === "already_invited") return fail("VALIDATION_FAILED", { fields: { adminEmail: [ALREADY_INVITED] } });
+  deps.outbox.deliverSoon(); // the activation mail, or the role invitation of an active account (D175)
   return ok({ added: true });
 }
 

@@ -26,6 +26,26 @@ ponto de chamada. Ligar significa escrever o adaptador e configurar a variável.
 
 ## 📋 Pedidos do dono, para depois
 
+### Notas da validação de 17/12/2026: planos aprovados, um PR cada, nesta ordem
+
+O item 1 (aceite do convite de administrador) é a D175.
+
+- **2. E-mail do membro na ficha.** Ativar pelo código liga a conta, mas não copia o e-mail para `members.email`. Mostrar o e-mail da conta,
+  escondido, com "Mostrar" registrado na auditoria, como o CPF. Junto: etiqueta "Dados incompletos" em Matrícula, com a explicação também
+  por toque e teclado. Incluir na revisão jurídica (D43).
+- **3. Foto: cancelar e mensagens.** Botão "Cancelar"; sair da conta apaga o rascunho; rascunho não enviado vence em 10 minutos. A foto
+  aprovada nunca muda. Recusa de arquivo só como toast. Corrigir: quando o servidor recusa a foto, o motivo não aparece ("Confira os campos
+  destacados"). Na rede nova, erro no campo e toast, sem o cartão.
+- **4. Recusa no balcão.** Dizer se a foto nunca foi enviada, espera aprovação ou foi recusada; frase para dizer ao cliente e próximo passo;
+  aviso à instituição (com link para o membro) e ao membro, no máximo um por membro a cada 7 dias. Cortesia nunca sem foto aprovada.
+- **5. Encerramento: avisar quem é a única pessoa responsável.** Ver o item abaixo.
+- **6. Liberar vaga de dependente** (muda a D160). Espera de 7 dias (a instituição escolhe 7, 15 ou 30); uma liberação **aprovada** por
+  titular a cada 6 meses (3, 6 ou 12); pedido recusado não gasta o limite, mas espera o mesmo prazo. Continua desligado por padrão.
+- **7. Redes: mais informações e avisos.** Lista com e-mail de quem administra, convites pendentes, membros ativos e instituições com
+  problema; na página, membros contra o limite e mudanças recentes. Avisos que a rede liga e desliga: instituição pausada ou reativada,
+  limite perto do fim e resumo do mês. Só números, nunca nomes (D99).
+- **Não fazer agora: JPEG XL.** As fotos já são WebP (35 KB em média no teste). Rever quando a biblioteca de imagens (sharp) aceitar o formato.
+
 ### 📊 Métricas: gráficos e histórico (as 4 etapas depois da coleta, pedido do dono em 2026-12-16)
 
 - **Por que existe:** a D174 já coleta os totais por dia. Falta mostrar a evolução no tempo: as Estatísticas ainda só comparam dois

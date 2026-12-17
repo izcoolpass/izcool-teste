@@ -2,13 +2,14 @@ import { randomUUID } from "node:crypto";
 import type { SQL } from "drizzle-orm";
 import { PgDialect } from "drizzle-orm/pg-core";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { inviteExistingStoreSql, insertStoreWithOwner } from "@/modules/partners/infrastructure/privileged-invite-store";
+import { inviteExistingStoreSql, insertStoreWithOwner, ownerLookupSql } from "@/modules/partners/infrastructure/privileged-invite-store";
 import {
   changePartnershipSql, createLocationSql, createStaffSql, removeLocationSql, setStaffPinSql, setStaffStatusSql, updateLocationSql, updateProfileSql, updateStaffSql,
 } from "@/modules/partners/infrastructure/partner-sql";
 import { conflictOf } from "@/modules/partners/infrastructure/pg-errors";
 import { partnerProfileInput } from "@/modules/partners/domain/profile";
 import type { SchoolCoordinator } from "@/modules/partners/application/ports";
+import { acceptRoleInvitationSql } from "@/modules/tenancy/infrastructure/role-invitation-sql";
 import type { SqlExecutor } from "@/shared/infrastructure/db/executor";
 import { testUserIds } from "../support/auth-users";
 import { asUser, attempt, sql, withRollback, type Tx } from "../support/db";
@@ -197,6 +198,25 @@ describe("inviting a store (US6.1, V04, D102)", () => {
       expect(ps).toEqual({ status: "active", invited_by: w.admin });
       expect((await tx`select 1 from app.outbox where topic = 'auth.invite' and payload->>'account_id' = ${owner}`)).toHaveLength(1);
       expect((await tx`select 1 from app.audit_logs where action = 'partner.invite' and school_id = ${w.school}`)).toHaveLength(1);
+    }));
+
+  it("D175: an owner whose account is active gets the store only after accepting; until then the store is not created twice", () =>
+    withRollback(async (tx) => {
+      const w = await world(tx);
+      const owner = users[4]!;
+      await createAccount(tx, owner);
+      const exec = executorFor(tx);
+      await tx`select set_config('request.jwt.claim.sub', ${w.admin}, true)`;
+      expect(await insertStoreWithOwner(exec, { tradeName: "Cantina Convite", ownerEmail: "convite@loja.test", categoryId: "alimentacao" }, { accountId: owner, isNew: false, needsInvite: false }, coordinator(w))).toBe("ok");
+      const roles = () => tx`select partner_id from app.role_assignments where account_id = ${owner} and status = 'active'`;
+      expect(await roles()).toHaveLength(0);
+      const [invitation] = await tx<{ id: string; partner_id: string }[]>`select id, partner_id from app.role_invitations where account_id = ${owner} and role = 'partner_owner' and status = 'pending' and invited_by = ${w.admin}`;
+      expect(await tx`select 1 from app.outbox where payload->>'kind' = 'role_invitation' and payload->'data'->>'invitationId' = ${invitation!.id}`).toHaveLength(1);
+      const [account] = await tx<{ email: string }[]>`select email::text as email from app.accounts where id = ${owner}`;
+      expect(await ownerLookupSql(exec, account!.email)).toMatchObject({ accountId: owner, partnerIds: [invitation!.partner_id], otherRoles: false });
+      await tx`select set_config('request.jwt.claim.sub', ${owner}, true)`;
+      expect(await acceptRoleInvitationSql(exec, invitation!.id, owner)).toBe("ok");
+      expect(await roles()).toEqual([{ partner_id: invitation!.partner_id }]);
     }));
 
   it("an unknown category creates nothing", () =>

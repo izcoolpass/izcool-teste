@@ -3,7 +3,7 @@
 Read [AGENTS.md](AGENTS.md) first (production passphrase, forbidden actions, commit identity).
 Map of all docs: [docs/README.md](docs/README.md); domain glossary: [CONTEXT.md](CONTEXT.md).
 Source of truth: `SPECKS/` (architecture, data, security findings V01–V34) → `docs/DECISIONS.md`
-(D01–D174) → `docs/PRD.md`. Visual source of truth: `docs/design-system/izcool-pass-design-system.html`
+(D01–D175) → `docs/PRD.md`. Visual source of truth: `docs/design-system/izcool-pass-design-system.html`
 (the live `:root` block) + `docs/design-system/DESIGN-SYSTEM-IA.md`; the old Stitch screens were removed (D127): layout follows the existing app screens.
 UI copy is **pt-BR** ("você", no "!"); code, comments and identifiers are English.
 
@@ -71,7 +71,8 @@ supabase/migrations/ SQL-first migrations = source of truth (D75). Never edit an
 - `npm run verify`: typecheck, lint, boundaries, unit and component tests (about 1 min). Must pass before every commit that changes code.
 - `npm run test:integration -- tests/integration/<group>/`: needs a local or allow-listed test DB (every test rolls
   back). Run the groups the change needs (table in the `ship-round` skill); without a path it runs all of them,
-  about 15 min here against 2.5 min in CI.
+  about 15 min here against 2.5 min in CI. One run at a time: two runs share the same test accounts and fail each
+  other. A bare `npx vitest run` includes it; name the project.
 - `npm run db:migrate` / `db:status`: apply/list migrations (refuses non-test targets; production needs
   `--production`, `MIGRATE_PRODUCTION_REF`, an interactive terminal and the AGENTS.md passphrase typed at the prompt).
 - New SQL function? Add it to `lock_down_functions()` allowlist if sessions call it, and to

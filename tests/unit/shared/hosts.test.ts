@@ -39,7 +39,7 @@ describe("hostDecision (D119)", () => {
   });
 
   it("admin host serves /admin/** and the session pages", () => {
-    for (const path of ["/admin", "/admin/", "/admin/contas/1", "/login", "/auth/confirm", "/esqueci-senha", "/redefinir-senha", "/conta", "/conta/senha", "/escolher-perfil", "/link-expirado", "/muitas-tentativas", "/acesso-negado", "/manutencao", "/api/health", "/monitoring/envelope", "/ingest/e", "/sentry-tunnel"]) {
+    for (const path of ["/admin", "/admin/", "/admin/contas/1", "/login", "/auth/confirm", "/esqueci-senha", "/redefinir-senha", "/conta", "/conta/senha", "/escolher-perfil", "/convites", "/link-expirado", "/muitas-tentativas", "/acesso-negado", "/manutencao", "/api/health", "/monitoring/envelope", "/ingest/e", "/sentry-tunnel"]) {
       expect(decide("admin", path), path).toEqual({ action: "next" });
     }
   });

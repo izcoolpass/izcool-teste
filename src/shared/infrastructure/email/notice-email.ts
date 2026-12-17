@@ -4,7 +4,7 @@ import { clientTerms } from "@/shared/domain/client-terms";
 /** Outcome of one delivery attempt, as the outbox worker settles it. `code` tags a failure the operator should see as an event. */
 export type NoticeOutcome = { kind: "sent" } | { kind: "retry"; error: string } | { kind: "failed"; error: string; code?: "not_configured" };
 
-export const NOTICE_KINDS = ["alert", "support_email_changed", "support_account_suspended", "support_account_reactivated", "support_signed_out", "mfa_changed", "site_contact", "guardian_linked", "guardian_request_approved", "guardian_request_rejected", "dependent_requested", "dependent_approved", "dependent_rejected", "dependent_linked", "account_deletion_code", "monthly_report", "account_closure_request", "account_closure_cancelled", "account_closure_concluded"] as const;
+export const NOTICE_KINDS = ["alert", "support_email_changed", "support_account_suspended", "support_account_reactivated", "support_signed_out", "mfa_changed", "site_contact", "guardian_linked", "guardian_request_approved", "guardian_request_rejected", "dependent_requested", "dependent_approved", "dependent_rejected", "dependent_linked", "account_deletion_code", "monthly_report", "account_closure_request", "account_closure_cancelled", "account_closure_concluded", "role_invitation"] as const;
 
 /** `email.notice` rows in `app.outbox`: who gets it (one address or a short list), what it is, and the values the template needs. */
 export const noticePayload = z.object({
@@ -263,6 +263,24 @@ function monthlyReportMail(data: Record<string, string>, siteUrl: string): Notic
   return { subject: title, html, text };
 }
 
+/** D175: an existing account is invited to a role. No token: signing in as the account at /convites is the proof; nothing changes until it accepts. */
+function roleInvitationMail(data: Record<string, string>, siteUrl: string): NoticeMail | null {
+  const scope = oneLine(data.scopeName, 120);
+  const access = oneLine(data.access, 200);
+  const deadline = oneLine(data.deadline, 10);
+  if (!scope || !access || !/^\d{2}\/\d{2}\/\d{4}$/.test(deadline)) return null;
+  const title = `Convite para administrar ${scope}`;
+  const lines = [
+    `Você recebeu um convite para administrar ${scope} no Izcool pass.`,
+    `Acesso: ${access}.`,
+    "Nada muda na sua conta enquanto você não aceitar. Para decidir, entre no Izcool pass com este e-mail e aceite ou recuse o convite.",
+    `O último dia para aceitar é ${deadline}.`,
+    "Se você não esperava este convite, ignore este e-mail: nada será alterado.",
+  ];
+  const { html, text } = page(siteUrl, title, lines, { url: `${siteUrl.replace(/\/+$/, "")}/convites`, label: "Ver o convite" });
+  return { subject: title, html, text };
+}
+
 /** pt-BR subject and body for a notice. Every interpolated value is HTML-escaped; null when a required value is missing. */
 export function buildNotice(payload: NoticePayload, siteUrl: string): NoticeMail | null {
   switch (payload.kind) {
@@ -293,6 +311,8 @@ export function buildNotice(payload: NoticePayload, siteUrl: string): NoticeMail
       return accountClosureRequestMail(payload.data, siteUrl);
     case "account_closure_cancelled":
       return accountClosureCancelledMail(payload.data, siteUrl);
+    case "role_invitation":
+      return roleInvitationMail(payload.data, siteUrl);
     default:
       return accountNotice(payload.kind, siteUrl);
   }

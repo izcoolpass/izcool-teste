@@ -1,6 +1,6 @@
 "use client";
 
-import { Pencil, UserMinus, UserPlus } from "lucide-react";
+import { MailX, Pencil, UserMinus, UserPlus } from "lucide-react";
 import { useActionState, useState, type ReactNode } from "react";
 import { Button } from "@/shared/ui/button";
 import { FormError, fieldErrors, type FormState } from "@/shared/ui/form-status";
@@ -14,7 +14,7 @@ import type { ManagerScope } from "../domain/manager";
 type Action = (state: FormState, data: FormData) => Promise<FormState>;
 
 /** One dialog, one action: hidden ids, the fields as children, a toast when it works. The server re-checks everything. */
-function ActionDialog({ trigger, title, description, icon, tone, submitLabel, variant = "primary", ids, action, successMessage, children }: {
+export function ActionDialog({ trigger, title, description, icon, tone, submitLabel, variant = "primary", ids, action, successMessage, children }: {
   trigger: ReactNode;
   title: string;
   description?: string;
@@ -101,13 +101,13 @@ export function AddNetworkAdminDialog({ networkId, action }: { networkId: string
     <ActionDialog
       trigger={<><UserPlus aria-hidden />Adicionar administrador</>}
       title="Adicionar administrador"
-      description="Quem já tem conta recebe o acesso sem novo convite."
+      description="Quem já tem conta recebe um e-mail e só tem o acesso depois de aceitar. Os outros recebem o convite para criar a conta."
       icon={<UserPlus />}
       tone="brand"
       submitLabel="Adicionar"
       ids={{ networkId }}
       action={action}
-      successMessage="Administrador adicionado."
+      successMessage="Convite enviado por e-mail."
     >
       {personFields}
     </ActionDialog>
@@ -139,15 +139,35 @@ export function AddManagerDialog({ scope, scopeId, title, action }: { scope: Man
     <ActionDialog
       trigger={<><UserPlus aria-hidden />{title}</>}
       title={title}
-      description="Quem já tem conta recebe o acesso sem novo convite. Os outros recebem um convite por e-mail."
+      description="Quem já tem conta recebe um e-mail e só tem o acesso depois de aceitar. Os outros recebem o convite para criar a conta."
       icon={<UserPlus />}
       tone="brand"
       submitLabel="Adicionar"
       ids={{ scope, scopeId }}
       action={action}
-      successMessage="Pessoa adicionada."
+      successMessage="Convite enviado por e-mail."
     >
       {personFields}
+    </ActionDialog>
+  );
+}
+
+/** D175 — withdraws an invitation (or the invite of an account never activated). No reason is asked. */
+export function CancelInviteDialog({ scope, scopeId, accountId, fullName, action }: { scope: ManagerScope | "network"; scopeId: string; accountId: string; fullName: string; action: Action }) {
+  return (
+    <ActionDialog
+      trigger="Cancelar convite"
+      title="Cancelar convite"
+      description={`${fullName} não vai receber esse acesso e o convite deixa de valer.`}
+      icon={<MailX />}
+      tone="danger"
+      variant="danger"
+      submitLabel="Cancelar convite"
+      ids={{ scope, scopeId, accountId }}
+      action={action}
+      successMessage="Convite cancelado."
+    >
+      {() => null}
     </ActionDialog>
   );
 }

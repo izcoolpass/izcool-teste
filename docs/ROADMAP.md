@@ -118,11 +118,11 @@ códigos para o suporte) em formulários e telas de erro; cadeia de auditoria ex
 ## Próximos passos (lista do dono, atualizada em 2026-12-16)
 
 **Agora**
-1. Produção espera a ordem do dono: D137 a D174 ainda não foram publicadas, e **a validação do dono está em
+1. Produção espera a ordem do dono: D137 a D175 ainda não foram publicadas, e **a validação do dono está em
    andamento** (2026-12-16). Pelo D158, primeiro o dono valida no site de testes
    ([VALIDACAO-D137-D157.md](VALIDACAO-D137-D157.md)); só depois o envio. Produção tem as migrações até
-   `20261124000200`; antes do código ela precisa das 39 seguintes, de `20261128000100` (D139) a
-   `20261217000100` (D174), na ordem dos nomes. Chaves novas na Vercel de produção: `VAPID_*` (D150) e
+   `20261124000200`; antes do código ela precisa das 40 seguintes, de `20261128000100` (D139) a
+   `20261217000200` (D175), na ordem dos nomes. Chaves novas na Vercel de produção: `VAPID_*` (D150) e
    `RESEND_API_KEY` (D148). **Importante, depois do envio:** tornar definitivos os links antigos da D171, com a
    produção estável ([BACKLOG.md](BACKLOG.md)).
    **Lembrete para o resumo do envio (o assistente repete ao dono junto do `git push producao main`):** criar o
@@ -130,6 +130,8 @@ códigos para o suporte) em formulários e telas de erro; cadeia de auditoria ex
    ([OPERACAO.md](OPERACAO.md) §4, passo 8).
    **Feito no código (D174):** coleta das métricas por dia e a escolha de quem vê o quê. Migração `20261217000100` aplicada no TESTE;
    **produção ainda não**. **Próximas etapas:** os gráficos, em 4 PRs ([BACKLOG.md](BACKLOG.md), "Métricas: gráficos e histórico").
+   **Feito no código (D175):** quem já tem conta aceita o convite antes de administrar. Migração `20261217000200` aplicada no TESTE;
+   **produção ainda não**. **Próximas:** as notas 2 a 7 da validação de 17/12, um PR cada ([BACKLOG.md](BACKLOG.md), "Notas da validação").
 2. **Feito pelo dono:** SMTP próprio no Supabase, projeto Vercel `izcool-teste` e domínio do site.
 3. **Lembrar o dono depois:** D122, a demonstração com fotos e logos e o balcão de ponta a ponta.
 4. Dependabot: o dono fechou os PRs #29, #30 e #31 no `izcool-teste`. O Dependabot abre de novo quando sair
