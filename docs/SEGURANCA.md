@@ -112,5 +112,5 @@ descoberto no meio de um pedido do titular.
 
 ## 7. Testes
 
-`tests/integration/retention.test.ts` cobre o prazo, a lápide, os dependentes, o histórico que fica e
+`tests/integration/infra/retention.test.ts` cobre o prazo, a lápide, os dependentes, o histórico que fica e
 a recusa a quem não é super admin.

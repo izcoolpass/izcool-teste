@@ -38,7 +38,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
  * One setup statement switches the role (`set_config('role', …)`, as Supabase's Data API does) and
  * is sent BEFORE `work` starts, without waiting for its answer: postgres.js keeps the order of the
  * statements on the transaction's connection, so `work`'s first query travels pipelined right
- * behind it and already runs as `authenticated` (tests/integration/db-session.test.ts pins this).
+ * behind it and already runs as `authenticated` (tests/integration/infra/db-session.test.ts pins this).
  * If the setup fails, the transaction is aborted and its error is the one thrown.
  *
  * D157: in a support-mode request the setup also turns `transaction_read_only` on, so the database itself
