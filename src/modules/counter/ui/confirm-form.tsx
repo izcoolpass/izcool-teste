@@ -39,7 +39,7 @@ function OfferChoice({ card, value, onChange }: { card: LookupCardView; value: s
   );
 }
 
-/** The second step (US8.3): confirm the use with the photo checked and, when it applies, the purchase. */
+/** The second step (US8.3): confirm the use with the photo checked (a courtesy for a card without one has nothing to check, D183) and, when it applies, the purchase. */
 export function ConfirmForm({ card, method, courtesy, action, onResult }: { card: LookupCardView; method: Method; courtesy: boolean; action: ConfirmAction; onResult: (use: UseResult) => void }) {
   const first = card.offers.find((o) => o.verdict.ok)?.benefitId ?? "";
   const [benefit, setBenefit] = useState(first);
@@ -60,10 +60,12 @@ export function ConfirmForm({ card, method, courtesy, action, onResult }: { card
       <div className="flex flex-col gap-3">
         <MaskedField mask="brl" name="purchase" label="Valor da compra (R$)" optional={!real} errors={fieldErrors(state, "purchase")}
           description={real ? `A ${clientTerms(card.clientKind).org} pede o valor real para calcular o desconto.` : "Opcional. Sem valor, a economia é estimada pelo ticket médio da loja."} />
-        <div>
-          <Checkbox name="photoChecked" value="on">Conferi o rosto com a foto</Checkbox>
-          {fieldErrors(state, "photoChecked")?.map((e) => <p key={e} role="alert" className="mt-1 text-label-sm text-denied">{e}</p>)}
-        </div>
+        {courtesy && card.missingPhoto ? null : (
+          <div>
+            <Checkbox name="photoChecked" value="on">Conferi o rosto com a foto</Checkbox>
+            {fieldErrors(state, "photoChecked")?.map((e) => <p key={e} role="alert" className="mt-1 text-label-sm text-denied">{e}</p>)}
+          </div>
+        )}
       </div>
       <FormError state={state} title="Não foi possível registrar" />
       <Button type="submit" variant="approved" size="counter" loading={pending} isDisabled={benefit === ""}>

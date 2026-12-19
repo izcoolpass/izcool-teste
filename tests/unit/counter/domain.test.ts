@@ -59,12 +59,14 @@ describe("card-level problems (US8.2, D08, D18)", () => {
     expect(cardProblems(card({ dependentApproved: false, holderActive: false }))).toEqual([]);
   });
 
-  it("a courtesy covers only suspension and an expired card, alone or together, never the photo", () => {
+  it("a courtesy covers a missing photo (D183), suspension and an expired card, alone or together, and nothing else", () => {
     expect(courtesyFor([])).toBeNull();
     expect(courtesyFor(["aluno_suspenso"])).toBe("aluno_suspenso");
     expect(courtesyFor(["carteirinha_vencida"])).toBe("carteirinha_vencida");
     expect(courtesyFor(["aluno_suspenso", "carteirinha_vencida"])).toBe("aluno_suspenso");
-    expect(courtesyFor(["foto_pendente", "aluno_suspenso"])).toBeNull();
+    expect(courtesyFor(["foto_pendente"])).toBe("foto_pendente");
+    expect(courtesyFor(["foto_pendente", "aluno_suspenso"])).toBe("foto_pendente");
+    expect(courtesyFor(["foto_pendente", "matricula_cancelada"])).toBeNull();
     expect(courtesyFor(["matricula_cancelada"])).toBeNull();
     expect(courtesyFor(["escola_inativa"])).toBeNull();
   });

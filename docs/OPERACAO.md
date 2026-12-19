@@ -394,7 +394,7 @@ Escola Horizonte Centro e usam a loja Café Aroma.
 | Cortesia | 111.444.777-35 | Vermelho com cortesia: carteirinha vencida |
 | Cortesia | 222.333.444-05 | Vermelho com cortesia: aluno suspenso |
 | Limite atingido | 333.444.555-08 | Vermelho: já usou hoje a oferta de 1 por dia |
-| Foto pendente | 444.555.666-19 | Vermelho: a foto ainda não foi aprovada (sem cortesia) |
+| Foto pendente | 444.555.666-19 | Vermelho com cortesia: a foto ainda não foi aprovada |
 | Aniversário | 555.666.777-20 | Verde, com a oferta de aniversário (o mês é recalculado a cada recriação) |
 | Primeira visita | 666.777.888-30 | Verde, com a oferta de primeira visita |
 

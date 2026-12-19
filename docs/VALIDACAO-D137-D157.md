@@ -732,9 +732,9 @@ Vem das suas notas sobre o balcão. Teste no preview do PR, com o balcão da loj
 - [ ] **Esperando:** a pessoa envia a foto; consulte de novo. Aparece "Foto esperando aprovação".
 - [ ] **Recusada:** recuse a foto como coordenação; consulte de novo. Aparece "A escola pediu outra foto", sem o motivo.
 - [ ] **Aviso à pessoa:** em Avisos, "Envie a foto".
-- [ ] **Aviso à instituição:** em Notificações, "Desconto recusado por falta de foto aprovada"; "Abrir ficha" leva à pessoa certa.
+- [ ] **Aviso à instituição:** em Notificações, "Carteirinha sem foto aprovada no balcão"; "Abrir ficha" leva à pessoa certa.
 - [ ] **Sem repetição:** consulte a mesma pessoa várias vezes. Não chega outro aviso por 7 dias.
-- [ ] **Cortesia:** sem foto aprovada, o botão de cortesia não aparece.
+- [ ] **Cortesia (D183):** sem foto aprovada, aparece "Conceder cortesia única", com a frase para dizer à pessoa e sem a caixa de conferir a foto. Conceda e consulte de novo: aparece que já foi usada, sem o botão.
 
 ## Reteste das correções que você pediu
 

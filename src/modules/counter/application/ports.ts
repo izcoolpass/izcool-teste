@@ -84,6 +84,8 @@ export interface LookupCard {
   lastVisitAt: string | null;
   /** One administrative problem the attendant may waive once (US8.4), and the card has not used it yet. */
   courtesy: CourtesyReason | null;
+  /** D183: a courtesy would cover these problems, but this person already used theirs. */
+  courtesyUsed: boolean;
   /** How the school records what a use saved: the typed purchase is required in "real" mode (D15). */
   valueMode: "estimated" | "real";
   offers: OfferLine[];
@@ -95,7 +97,7 @@ export interface ConfirmRequest {
   memberId: string;
   benefitId: string;
   method: Method;
-  /** The attendant says they compared the face with the photo. Required. */
+  /** The attendant says they compared the face with the photo. Required whenever the card has an approved one. */
   photoChecked: boolean;
   purchaseCents: number | null;
   courtesy: boolean;
@@ -107,7 +109,7 @@ export type UseResult =
   | { approved: false; reason: DenyReason; nextAt: string | null; detail: DenyDetail | null };
 
 /** Or the request itself cannot be honoured. */
-export type ConfirmOutcome = UseResult | { rejected: "courtesy_used" | "purchase_too_high" | "purchase_required" | "benefit_not_found" | "no_shift" };
+export type ConfirmOutcome = UseResult | { rejected: "courtesy_used" | "photo_unchecked" | "purchase_too_high" | "purchase_required" | "benefit_not_found" | "no_shift" };
 
 export interface RecentUse {
   id: string;

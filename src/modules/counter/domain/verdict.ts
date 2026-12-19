@@ -51,8 +51,8 @@ export function cardProblems(c: CardFacts): DenyReason[] {
   return out;
 }
 
-/** The only problems the attendant may waive once per person (US8.4): administrative ones, never the photo. */
-export const COURTESY_REASONS = ["aluno_suspenso", "carteirinha_vencida"] as const;
+/** The only problems the attendant may waive, once per person whatever the problem (US8.4); D183 added the missing photo. */
+export const COURTESY_REASONS = ["foto_pendente", "aluno_suspenso", "carteirinha_vencida"] as const;
 export type CourtesyReason = (typeof COURTESY_REASONS)[number];
 
 /** The reason a courtesy would cover, or null when something else (or nothing) stops the card. */

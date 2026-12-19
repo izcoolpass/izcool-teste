@@ -125,11 +125,12 @@ export interface ConfirmExtra {
   who?: Attendant;
   purchaseCents?: number | null;
   courtesy?: boolean;
+  photoChecked?: boolean;
 }
 
 export const confirmUse = (tx: Tx, w: Pick<CounterWorld, "device" | "ana">, memberId: string, benefitId: string, extra: ConfirmExtra = {}): Promise<ConfirmOutcome> =>
   confirmSql(executorFor(tx), w.device, extra.who ?? w.ana, {
-    memberId, benefitId, method: "member_code", photoChecked: true, purchaseCents: extra.purchaseCents ?? null, courtesy: extra.courtesy ?? false,
+    memberId, benefitId, method: "member_code", photoChecked: extra.photoChecked ?? true, purchaseCents: extra.purchaseCents ?? null, courtesy: extra.courtesy ?? false,
   });
 
 export const verdictOf = (c: LookupCard, benefitId: string) => c.offers.find((o) => o.benefitId === benefitId)!.verdict;
