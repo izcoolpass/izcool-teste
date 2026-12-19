@@ -157,6 +157,8 @@ export async function confirmSql(tx: SqlExecutor, device: CounterDevice, attenda
   const now = new Date(card.db_now);
   const problems = cardProblems(cardFactsOf(card));
   const waived = request.courtesy ? courtesyFor(problems) : null;
+  // D183: without the photo check only a card with no approved photo goes on (it may have been approved since the lookup).
+  if (card.photo_id && !request.photoChecked) return { rejected: "photo_unchecked" };
   if (waived && (await courtesyUsed(tx, card.id))) return { rejected: "courtesy_used" };
   if (problems.length > 0 && !waived) return { approved: false, reason: problems[0]!, nextAt: null, detail: null };
   const verdict = benefitVerdict(offerFactsOf(offer, card), now);
@@ -173,7 +175,7 @@ export async function confirmSql(tx: SqlExecutor, device: CounterDevice, attenda
                                  purchase_amount, discount_amount, saved_amount, value_mode, photo_confirmed, courtesy, courtesy_reason)
     values (${card.school_id}, ${device.partnerId}, ${attendant.locationId}, ${offer.id}, ${card.id}, ${card.kind}::app.member_kind, ${card.member_code}, ${attendant.id},
             ${request.method}::app.redemption_method, 'approved', ${request.purchaseCents === null ? null : money(request.purchaseCents)}::numeric,
-            ${money(saving.savedCents)}::numeric, ${money(saving.savedCents)}::numeric, ${saving.mode}::app.value_mode, true, ${waived !== null}, ${waived}::app.deny_reason)
+            ${money(saving.savedCents)}::numeric, ${money(saving.savedCents)}::numeric, ${saving.mode}::app.value_mode, ${card.photo_id !== null}, ${waived !== null}, ${waived}::app.deny_reason)
     returning id`);
   if (!row) throw new Error("redemption insert returned no row");
   await tx.execute(sql`update app.benefits set redemptions_count = redemptions_count + 1 where id = ${offer.id}`);
@@ -186,10 +188,11 @@ async function grantCourtesy(tx: SqlExecutor, schoolId: string, redemptionId: st
   // The partition key is copied inside SQL: a created_at read back through JS would lose its microseconds.
   await tx.execute(sql`insert into app.courtesy_grants (member_id, redemption_id, redemption_created_at)
     select r.member_id, r.id, r.created_at from app.redemptions r where r.id = ${redemptionId}`);
+  const body = `Uma loja parceira concedeu a cortesia única a uma carteirinha ${reason === "foto_pendente" ? "sem foto aprovada" : "com pendência administrativa"}. Confira a situação.`;
   await tx.execute(sql`
     insert into app.notifications (account_id, school_id, kind, title, body, deep_link)
     select ra.account_id, ${schoolId}, 'courtesy_granted', 'Cortesia concedida no balcão',
-           'Uma loja parceira concedeu a cortesia única a uma carteirinha com pendência administrativa. Confira a situação.', '/instituicao'
+           ${body}, '/instituicao'
       from app.role_assignments ra join app.accounts a on a.id = ra.account_id and a.status = 'active'
      where ra.school_id = ${schoolId} and ra.role = 'school_admin' and ra.status = 'active'`);
   await tx.execute(sql`select app.write_audit('redemption.courtesy', 'redemption', ${redemptionId}::uuid, ${schoolId}::uuid, ${partnerId}::uuid, null,

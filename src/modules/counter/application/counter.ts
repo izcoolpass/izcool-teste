@@ -157,13 +157,15 @@ const confirmInput = z.object({
   memberId: z.uuid(),
   benefitId: z.uuid(),
   method: z.enum(["cpf", "member_code"]),
-  photoChecked: z.literal("on", { error: "Confirme que conferiu a foto." }),
+  photoChecked: z.enum(["on", ""]).default(""),
   purchase: z.string().max(20),
   courtesy: z.boolean(),
-});
+  // D183: only a courtesy may come without it, and the database refuses that too when the card has a photo.
+}).refine((v) => v.photoChecked === "on" || v.courtesy, { path: ["photoChecked"], error: "Confirme que conferiu a foto." });
 
 const CONFIRM_MESSAGE = {
   courtesy_used: "Esta pessoa já usou a cortesia. Não conceder o desconto.",
+  photo_unchecked: "Esta carteirinha tem foto aprovada. Consulte de novo e confira o rosto com a foto.",
   purchase_too_high: "O valor da compra parece alto demais. Confira e digite de novo.",
   purchase_required: "Digite o valor da compra: a instituição pede o valor real.",
   benefit_not_found: "Esta oferta não está mais disponível. Consulte de novo.",
@@ -183,7 +185,7 @@ export async function confirmUse(deps: CounterDeps, actor: CounterActor, raw: Re
     const blocked = await writeBudget(deps, d, attendant);
     if (blocked) return blocked;
     const outcome = await deps.store.confirm(d, attendant, {
-      memberId: parsed.data.memberId, benefitId: parsed.data.benefitId, method: parsed.data.method as Method, photoChecked: true, purchaseCents: purchase, courtesy: parsed.data.courtesy,
+      memberId: parsed.data.memberId, benefitId: parsed.data.benefitId, method: parsed.data.method as Method, photoChecked: parsed.data.photoChecked === "on", purchaseCents: purchase, courtesy: parsed.data.courtesy,
     });
     if ("rejected" in outcome) {
       if (outcome.rejected === "no_shift") {

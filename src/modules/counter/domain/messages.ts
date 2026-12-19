@@ -45,6 +45,14 @@ export function denyText(reason: DenyReason, options: { nextAt?: Date | null; ti
   return base;
 }
 
+/** D183: what the attendant reads, and says to the person, about the one courtesy: still available, or already used. */
+export function courtesyText(reason: DenyReason, used: boolean): { note: string; say: string } {
+  const ready = reason === "foto_pendente" ? "a foto precisa estar aprovada" : "a carteirinha precisa estar em dia";
+  return used
+    ? { note: "Já foi usada. Não dá para conceder outra.", say: `A cortesia vale uma vez só e já foi usada. Para ter o desconto, ${ready}.` }
+    : { note: "Você pode dar o desconto desta vez. É uma vez só por pessoa.", say: `Desta vez a loja pode dar o desconto como cortesia, uma única vez. Na próxima, ${ready}.` };
+}
+
 /** What the red screen says when the photo is the card's only problem: why, what to tell the person, and the next step. `org` is "escola"/"empresa". */
 export function missingPhotoText(state: MissingPhoto, org: string): DenyText & { say: string; next: string } {
   switch (state) {

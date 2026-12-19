@@ -185,6 +185,8 @@ describe("confirmUse (US8.3)", () => {
 
   it("refuses without the photo check, with a bad purchase or ids, before the store is asked", async () => {
     const d = deps();
+    expect((await confirmUse(deps(), actor, confirmForm({ photoChecked: "", courtesy: "on" }))).success).toBe(true);
+    expect(await confirmUse(deps({ confirm: { rejected: "photo_unchecked" } }), actor, confirmForm({ photoChecked: "", courtesy: "on" }))).toMatchObject({ success: false, error: { code: "PRECONDITION_FAILED" } });
     expect(await confirmUse(d, actor, confirmForm({ photoChecked: "" }))).toMatchObject({ success: false, error: { fields: { photoChecked: [expect.stringContaining("foto")] } } });
     expect(await confirmUse(d, actor, confirmForm({ purchase: "abc" }))).toMatchObject({ success: false, error: { fields: { purchase: [expect.any(String)] } } });
     expect(await confirmUse(d, actor, confirmForm({ memberId: "x" }))).toMatchObject({ success: false, error: { code: "VALIDATION_FAILED" } });

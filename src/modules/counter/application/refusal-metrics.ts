@@ -12,8 +12,9 @@ const onceOf = (memberId: string, partnerId: string, reason: DenyReason) => `${m
 export function lookupHits(cards: readonly LookupCard[], partnerId: string): MetricHit[] {
   return cards.flatMap((card): MetricHit[] => {
     const [problem] = card.problems;
-    // The attendant may still waive this one; if not, the second step counts the refusal.
-    if (card.courtesy) return [];
+    // The attendant may still waive this one; if not, the second step counts the refusal. A missing photo counts here
+    // even so (D183): the number says how many people reach the counter without one, whether or not the courtesy follows.
+    if (card.courtesy && problem !== "foto_pendente") return [];
     // D178: a refusal for the photo also says which case it was (never sent, waiting, refused), never why the school refused it.
     const photo: Record<string, string> = problem === "foto_pendente" && card.missingPhoto ? { foto: card.missingPhoto } : {};
     if (problem) return [{ metric: "balcao.recusas", schoolId: card.schoolId, partnerId, details: { motivo: problem, ...photo }, once: onceOf(card.memberId, partnerId, problem) }];

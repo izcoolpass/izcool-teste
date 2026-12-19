@@ -84,6 +84,8 @@ describe("live hits", () => {
   it("a refusal for the photo says which case it was; any other refusal does not", () => {
     const details = (problem: string, missingPhoto: LookupCard["missingPhoto"]) => lookupHits([{ ...card([problem], []), missingPhoto }], "p").map((h) => h.details);
     for (const state of ["never_sent", "pending", "rejected"] as const) expect(details("foto_pendente", state)).toEqual([{ motivo: "foto_pendente", foto: state }]);
+    // D183: still counted when the attendant may waive it.
+    expect(lookupHits([{ ...card(["foto_pendente"], []), missingPhoto: "pending", courtesy: "foto_pendente" }], "p")).toHaveLength(1);
     expect(details("matricula_cancelada", "never_sent")).toEqual([{ motivo: "matricula_cancelada" }]);
   });
 

@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { afterAll, describe, expect, it } from "vitest";
 import { cancelSql, ownerCancelSql, recentSql } from "@/modules/counter/infrastructure/counter-sql";
 import { testUserIds } from "../support/auth-users";
-import { sql, withRollback } from "../support/db";
+import { expectPgError, sql, withRollback } from "../support/db";
 import { assignRole, createAccount } from "../support/fixtures";
 import { card, confirmUse, counterWorld, executorFor, linkDependent, lookupCards, offer, redemptionIdOf, usesCounted } from "../support/counter";
 
@@ -118,11 +118,45 @@ describe("courtesy (US8.4)", () => {
       expect(await usesCounted(tx, b)).toBe(1);
     }));
 
-  it("never covers a missing photo or a cancelled enrollment; cancelling the use releases it", () =>
+  it("covers a missing photo once, shared with the other reasons, and records that no photo was checked (D183)", () =>
+    withRollback(async (tx) => {
+      const users = await testUserIds();
+      const w = await counterWorld(tx);
+      await createAccount(tx, users[0]!);
+      await assignRole(tx, users[0]!, "school_admin", { schoolId: w.school });
+      const m = await card(tx, w.school, { photo: "none" });
+      const b = await offer(tx, w, { limitRule: "unlimited" });
+      expect((await lookupCards(tx, w, { code: m.member_code }))[0]).toMatchObject({ courtesy: "foto_pendente", courtesyUsed: false });
+      expect(await confirmUse(tx, w, m.id, b)).toMatchObject({ approved: false, reason: "foto_pendente" });
+
+      const granted = await confirmUse(tx, w, m.id, b, { courtesy: true, photoChecked: false });
+      expect(granted).toMatchObject({ approved: true, courtesy: true });
+      const [r] = await tx`select courtesy_reason::text as reason, photo_confirmed from app.redemptions where id = ${redemptionIdOf(granted)}`;
+      expect(r).toEqual({ reason: "foto_pendente", photo_confirmed: false });
+      expect((await tx`select body from app.notifications where account_id = ${users[0]!} and kind = 'courtesy_granted'`)[0]!.body).toContain("sem foto aprovada");
+
+      // One per person, whatever the reason: suspended as well now, the courtesy is gone.
+      await tx`update app.members set status = 'suspended' where id = ${m.id}`;
+      expect((await lookupCards(tx, w, { code: m.member_code }))[0]).toMatchObject({ courtesy: null, courtesyUsed: true });
+      expect(await confirmUse(tx, w, m.id, b, { courtesy: true, photoChecked: false, who: w.bia })).toEqual({ rejected: "courtesy_used" });
+    }));
+
+  it("a card that has a photo never goes through without the photo check, and the database refuses to record it (D183)", () =>
     withRollback(async (tx) => {
       const w = await counterWorld(tx);
       const b = await offer(tx, w, { limitRule: "unlimited" });
-      const noPhoto = await card(tx, w.school, { photo: "none", status: "suspended" });
+      const suspended = await card(tx, w.school, { status: "suspended" });
+      const fine = await card(tx, w.school);
+      for (const m of [suspended, fine]) expect(await confirmUse(tx, w, m.id, b, { courtesy: true, photoChecked: false })).toEqual({ rejected: "photo_unchecked" });
+      const id = redemptionIdOf(await confirmUse(tx, w, fine.id, b));
+      await expectPgError(tx.savepoint((sp) => sp`update app.redemptions set photo_confirmed = false where id = ${id}`), "23514");
+    }));
+
+  it("never covers a cancelled enrollment, with or without a photo; cancelling the use releases it", () =>
+    withRollback(async (tx) => {
+      const w = await counterWorld(tx);
+      const b = await offer(tx, w, { limitRule: "unlimited" });
+      const noPhoto = await card(tx, w.school, { photo: "none", status: "cancelled" });
       const cancelled = await card(tx, w.school, { status: "cancelled" });
       expect(await confirmUse(tx, w, noPhoto.id, b, { courtesy: true })).toMatchObject({ approved: false, reason: "foto_pendente" });
       expect(await confirmUse(tx, w, cancelled.id, b, { courtesy: true })).toMatchObject({ approved: false, reason: "matricula_cancelada" });
