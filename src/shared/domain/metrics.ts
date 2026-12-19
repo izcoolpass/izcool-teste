@@ -52,7 +52,7 @@ export const METRICS = {
   "uso.parados_60d": define(USE, "stock", "school", "Já usaram, mas pararam há 60 dias", { dims: PERSON }),
 
   "balcao.consultas": define(COUNTER, "flow", "partner", "Consultas de carteirinha (com as do modo offline)", { dims: { metodo: "CPF ou código", ...RESULT } }),
-  "balcao.recusas": define(COUNTER, "live", "both", "Recusas no balcão", { dims: { motivo: "Motivo" } }),
+  "balcao.recusas": define(COUNTER, "live", "both", "Recusas no balcão", { dims: { motivo: "Motivo", foto: "Situação da foto" } }),
   "balcao.ofertas_fora": define(COUNTER, "live", "both", "Ofertas que não valiam na consulta", { dims: { motivo: "Motivo" } }),
   "balcao.offline_recusados": define(COUNTER, "flow", "both", "Registros sem internet recusados", { dims: { motivo: "Motivo" } }),
   "balcao.turnos": define(COUNTER, "live", "partner", "Turnos abertos"),
