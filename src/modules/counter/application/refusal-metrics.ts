@@ -14,7 +14,9 @@ export function lookupHits(cards: readonly LookupCard[], partnerId: string): Met
     const [problem] = card.problems;
     // The attendant may still waive this one; if not, the second step counts the refusal.
     if (card.courtesy) return [];
-    if (problem) return [{ metric: "balcao.recusas", schoolId: card.schoolId, partnerId, details: { motivo: problem }, once: onceOf(card.memberId, partnerId, problem) }];
+    // D178: a refusal for the photo also says which case it was (never sent, waiting, refused), never why the school refused it.
+    const photo: Record<string, string> = problem === "foto_pendente" && card.missingPhoto ? { foto: card.missingPhoto } : {};
+    if (problem) return [{ metric: "balcao.recusas", schoolId: card.schoolId, partnerId, details: { motivo: problem, ...photo }, once: onceOf(card.memberId, partnerId, problem) }];
     return card.offers.flatMap((o): MetricHit[] =>
       o.verdict.ok ? [] : [{ metric: "balcao.ofertas_fora", benefitId: o.benefitId, details: { motivo: o.verdict.reason }, once: `${card.memberId}|${o.benefitId}|${o.verdict.reason}` }]);
   });

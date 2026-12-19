@@ -81,6 +81,12 @@ describe("live hits", () => {
     expect(lookupHits([card([], [{ ok: true }, no])], "p")).toMatchObject([{ metric: "balcao.ofertas_fora", benefitId: "b1" }]);
   });
 
+  it("a refusal for the photo says which case it was; any other refusal does not", () => {
+    const details = (problem: string, missingPhoto: LookupCard["missingPhoto"]) => lookupHits([{ ...card([problem], []), missingPhoto }], "p").map((h) => h.details);
+    for (const state of ["never_sent", "pending", "rejected"] as const) expect(details("foto_pendente", state)).toEqual([{ motivo: "foto_pendente", foto: state }]);
+    expect(details("matricula_cancelada", "never_sent")).toEqual([{ motivo: "matricula_cancelada" }]);
+  });
+
   it("a card the attendant may still waive is not a refusal yet, and one reason on two offers is two refusals", () => {
     expect(lookupHits([{ ...card(["aluno_suspenso"], []), courtesy: "aluno_suspenso" }], "p")).toEqual([]);
     const once = (benefit: string, reason: "esgotado" | "foto_pendente") => confirmHit("m", benefit, "p", reason).once;
