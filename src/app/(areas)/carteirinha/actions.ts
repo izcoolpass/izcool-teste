@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { requireActor, type FormState } from "@/modules/identity";
-import { memberSelf, membershipDeps, requestChange, submitPhoto, uploadPhoto } from "@/modules/membership";
+import { cancelPhotoDraft, memberSelf, membershipDeps, requestChange, submitPhoto, uploadPhoto } from "@/modules/membership";
 import { formText } from "@/shared/kernel/form-data";
 import { fail } from "@/shared/kernel/result";
 
@@ -28,6 +28,14 @@ export async function uploadPhotoAction(_: FormState, data: FormData): Promise<F
 export async function submitPhotoAction(_: FormState, data: FormData): Promise<FormState> {
   const self = memberSelf(await requireActor("membro"));
   const result = await submitPhoto(membershipDeps(), self, { photoId: formText(data, "photoId") });
+  if (result.success) revalidatePath("/carteirinha", "layout");
+  return result;
+}
+
+/** D177 — "Cancelar": discards the member's own unsent preview; the approved and the pending photo stay. */
+export async function cancelPhotoAction(): Promise<FormState> {
+  const self = memberSelf(await requireActor("membro"));
+  const result = await cancelPhotoDraft(membershipDeps(), self);
   if (result.success) revalidatePath("/carteirinha", "layout");
   return result;
 }

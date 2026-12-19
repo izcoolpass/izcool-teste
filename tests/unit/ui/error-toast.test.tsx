@@ -30,4 +30,19 @@ describe("FormError toast (D164)", () => {
     mount(fail("VALIDATION_FAILED", { fields: { cpf: ["Informe um CPF válido."] } }));
     expect(titles()).toEqual(["Confira os campos destacados."]);
   });
+
+  it("D177: a conflict on a field points to the field, with no card; a conflict with _form keeps its card", () => {
+    const render = (state: FormState) => {
+      const host = document.createElement("div");
+      const root = createRoot(host);
+      act(() => root.render(<FormError state={state} title="Não foi possível salvar" />));
+      const alert = host.querySelector("[role=alert]");
+      act(() => root.unmount());
+      return alert;
+    };
+    expect(render(fail("CONFLICT", { message: "Este identificador já existe.", fields: { slug: ["Este identificador já existe."] } }))).toBeNull();
+    expect(titles()).toEqual(["Confira os campos destacados."]);
+    expect(render(fail("CONFLICT", { message: "Em uso.", fields: { slug: ["Em uso."], _form: ["Em uso."] } }))).not.toBeNull();
+    expect(render(fail("CONFLICT", { message: "Em uso." }))).not.toBeNull();
+  });
 });

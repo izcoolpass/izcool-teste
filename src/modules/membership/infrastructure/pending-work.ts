@@ -6,6 +6,7 @@ import { inboxScopeOf, unreadCountSql } from "@/modules/notifications";
 import { offersAwaitingReviewSql } from "@/modules/offers";
 import { executorOf, type SqlExecutor } from "@/shared/infrastructure/db/executor";
 import { withUserTransaction } from "@/shared/infrastructure/db/session";
+import { DRAFT_TTL_MINUTES } from "../domain/photo";
 import { memberSelf, membershipActor } from "./wiring";
 
 /**
@@ -50,7 +51,8 @@ export async function ownPhotoPendingSql(tx: SqlExecutor, memberId: string): Pro
     select count(*)::int as n
       from app.members m
      where m.id = ${memberId} and m.status = 'active'
-       and (exists (select 1 from app.member_photos d where d.member_id = m.id and d.is_current and d.status = 'draft')
+       and (exists (select 1 from app.member_photos d where d.member_id = m.id and d.is_current and d.status = 'draft'
+                       and d.created_at > now() - make_interval(mins => ${DRAFT_TTL_MINUTES}::int))
             or (not exists (select 1 from app.member_photos w where w.member_id = m.id and w.is_current and w.status = 'pending')
                 and exists (select 1 from app.member_photos r
                              where r.member_id = m.id and r.status = 'rejected'

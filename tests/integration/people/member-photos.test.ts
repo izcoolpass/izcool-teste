@@ -8,6 +8,7 @@ import { cardState } from "@/modules/membership/domain/card";
 import type { PhotoReviewInput } from "@/modules/membership/domain/photo";
 import { memberCardSql, type CardRecord } from "@/modules/membership/infrastructure/card-queries";
 import { insertDraftSql, reviewPhotoSql, submitDraftSql, viewablePhotoSql } from "@/modules/membership/infrastructure/photo-sql";
+import { ownPhotos } from "@/modules/membership/infrastructure/photo-queries";
 import { photoFiles, purgePhotoFiles } from "@/modules/membership/infrastructure/privileged-photo-files";
 import { closeDatabase } from "@/shared/infrastructure/db/connection";
 import type { SqlExecutor } from "@/shared/infrastructure/db/executor";
@@ -96,9 +97,19 @@ describe("photo drafts (US4.2, D89)", () => {
       // The replaced pending photo can no longer be decided.
       expect(await approve(tx, w, a)).toBe("replaced");
 
+      // D177: a draft is live for 10 minutes. The use case's own SQL refuses it first (not_found, like a missing one).
+      const stale = await draft(tx, w);
+      await tx`update app.member_photos set created_at = now() - interval '11 minutes' where id = ${stale}`;
+      expect(await submit(tx, w, stale)).toBe("not_found");
+      expect(await current(tx, w.card.memberId)).toContainEqual({ id: stale, status: "draft" });
+      const fresh = await draft(tx, w);
+      await tx`update app.member_photos set created_at = now() - interval '9 minutes' where id = ${fresh}`;
+      expect(await submit(tx, w, fresh)).toBe("ok");
+
+      // The trigger keeps its 5 days as a backstop for any other writer of the row.
       const old = await draft(tx, w);
       await tx`update app.member_photos set created_at = now() - interval '5 days 1 minute' where id = ${old}`;
-      await expectPgError(submit(tx, w, old), RAISED, /draft expired/);
+      await expectPgError(asUser(tx, w.holder, (sp) => sp`update app.member_photos set status = 'pending' where id = ${old}`), RAISED, /draft expired/);
     }));
 });
 
@@ -177,6 +188,17 @@ describe("photo files: who may load /api/fotos/<id> (D90)", () => {
       expect(await seen(tx, staffA, id)).toMatchObject({ status: "approved" });
     }));
 
+  it("an expired draft (10 minutes) is no longer served, not even to its holder (D177)", () =>
+    withRollback(async (tx) => {
+      const w = await world(tx);
+      const holder = viewer(w.holder, { memberId: w.card.memberId });
+      const id = await draft(tx, w);
+      await tx`update app.member_photos set created_at = now() - interval '9 minutes' where id = ${id}`;
+      expect(await seen(tx, holder, id)).toMatchObject({ status: "draft" });
+      await tx`update app.member_photos set created_at = now() - interval '11 minutes' where id = ${id}`;
+      expect(await seen(tx, holder, id)).toBeNull();
+    }));
+
   it("another member and another school get nothing, even when they claim the right scope", () =>
     withRollback(async (tx) => {
       const w = await world(tx);
@@ -251,7 +273,7 @@ describe("the member's card (US4.1, D89)", () => {
 });
 
 describe("photo files in Storage (D89)", () => {
-  it("purges replaced drafts at once and drafts older than 5 days in the daily job; reads live photos", async () => {
+  it("purges replaced drafts at once and drafts older than 10 minutes in the sweep; reads live photos", async () => {
     const [holder] = users as [string];
     // Committed on purpose: the purge runs on its own connection. Removed in `finally`.
     const { school, memberId } = await sql.begin(async (tx) => {
@@ -279,7 +301,7 @@ describe("photo files in Storage (D89)", () => {
       expect(await photoFiles.read(replaced.path)).toBeNull();
       expect(await photoFiles.read(live.path)).toEqual(webp);
 
-      await sql`update app.member_photos set created_at = now() - interval '6 days' where id = ${live.id}`;
+      await sql`update app.member_photos set created_at = now() - interval '11 minutes' where id = ${live.id}`;
       expect((await purgePhotoFiles()).purged).toBeGreaterThanOrEqual(1);
       expect(await sql`select id from app.member_photos where member_id = ${memberId}`).toEqual([]);
       expect(await photoFiles.read(live.path)).toBeNull();
@@ -290,6 +312,88 @@ describe("photo files in Storage (D89)", () => {
       await sql`delete from app.school_settings where school_id = ${school}`;
       await sql`delete from app.schools where id = ${school}`;
       await sql`delete from app.accounts where id = ${holder}`;
+    }
+  });
+});
+
+describe("discarding drafts (D177)", () => {
+  it("cancel deletes only the card's drafts; the household discard covers own, dependent and ward cards and nobody else's", async () => {
+    const [holder, stranger, staff] = users as [string, string, string];
+    // Committed on purpose: the discard runs on its own privileged connection. Removed in `finally`.
+    const w = await sql.begin(async (tx) => {
+      for (const id of [holder, stranger, staff]) await createAccount(tx, id);
+      const school = await createSchool(tx);
+      await assignRole(tx, staff, "school_staff", { schoolId: school });
+      const own = await createMember(tx, school, { kind: "employee", accountId: holder });
+      const dependent = await createMember(tx, school, { kind: "dependent" });
+      const ward = await createMember(tx, school);
+      await tx`update app.members set birth_date = current_date - interval '10 years' where id = ${ward.id}`; // a guardian opens the card of a minor only (D134)
+      const alien = await createMember(tx, school, { accountId: stranger });
+      const [slot] = await tx<{ id: string }[]>`insert into app.dependent_slots (holder_member_id, school_id, holder_kind, slot_index, slot_type)
+        values (${own.id}, ${school}, 'employee', 1, 'free') returning id`;
+      await tx`insert into app.dependent_links (member_id, school_id, slot_id, holder_member_id, relationship) values (${dependent.id}, ${school}, ${slot!.id}, ${own.id}, 'filho')`;
+      await tx`update app.dependent_links set status = 'approved', decided_at = now() where member_id = ${dependent.id}`;
+      await tx`insert into app.guardianships (school_id, member_id, guardian_account_id, guardian_name, relationship, status, activated_at)
+        values (${school}, ${ward.id}, ${holder}, 'Responsável', 'other', 'active', now())`;
+      return { school, own: own.id, dependent: dependent.id, ward: ward.id, alien: alien.id };
+    });
+    const insertPhoto = async (memberId: string) => {
+      const [row] = await sql<{ id: string }[]>`insert into app.member_photos (member_id, school_id, storage_path) values (${memberId}, ${w.school}, ${pathFor(memberId)}) returning id`;
+      return row!.id;
+    };
+    /** Runs the transition the way the member's or the staff's session does: the trigger reads the claim. */
+    const as = (account: string, work: (tx: Tx) => Promise<unknown>) =>
+      sql.begin(async (tx) => {
+        await tx`select set_config('request.jwt.claim.sub', ${account}, true)`;
+        await work(tx);
+      });
+    const left = async (memberId: string) =>
+      (await sql<{ status: string }[]>`select status::text as status from app.member_photos where member_id = ${memberId} order by status`).map((r) => r.status);
+    try {
+      // Own card: an approved photo, then a pending one, then a draft. Cancel removes only the draft.
+      const approved = await insertPhoto(w.own);
+      await as(holder, (tx) => tx`update app.member_photos set status = 'pending' where id = ${approved}`);
+      await as(staff, (tx) => tx`update app.member_photos set status = 'approved' where id = ${approved}`);
+      const pending = await insertPhoto(w.own);
+      await as(holder, (tx) => tx`update app.member_photos set status = 'pending' where id = ${pending}`);
+      await insertPhoto(w.own);
+      expect(await left(w.own)).toEqual(["approved", "draft", "pending"]);
+      const alienDraft = await insertPhoto(w.alien);
+
+      await photoFiles.discardDrafts(w.own);
+      expect(await left(w.own)).toEqual(["approved", "pending"]);
+      await photoFiles.discardDrafts(w.own); // nothing to cancel: still fine
+      expect(await left(w.own)).toEqual(["approved", "pending"]);
+      expect(await left(w.alien)).toEqual(["draft"]);
+
+      // The live listing hides an expired draft and says when a fresh one ends.
+      const stale = await insertPhoto(w.own);
+      await sql`update app.member_photos set created_at = now() - interval '11 minutes' where id = ${stale}`;
+      expect((await ownPhotos({ accountId: holder }, w.own)).draft).toBeNull();
+      await sql`update app.member_photos set created_at = now() - interval '1 minute' where id = ${stale}`;
+      const shown = (await ownPhotos({ accountId: holder }, w.own)).draft;
+      expect(shown?.id).toBe(stale);
+      expect(Date.parse(shown!.expiresAt) - Date.now()).toBeGreaterThan(8 * 60_000);
+      expect(Date.parse(shown!.expiresAt) - Date.now()).toBeLessThan(10 * 60_000);
+
+      // Logout: every card this login opens, and nobody else's.
+      await insertPhoto(w.dependent);
+      await insertPhoto(w.ward);
+      await photoFiles.discardHouseholdDrafts(holder);
+      expect(await left(w.own)).toEqual(["approved", "pending"]);
+      expect(await left(w.dependent)).toEqual([]);
+      expect(await left(w.ward)).toEqual([]);
+      expect(await sql`select id from app.member_photos where id = ${alienDraft}`).toHaveLength(1);
+    } finally {
+      await sql`delete from app.member_photos where school_id = ${w.school}`;
+      await sql`delete from app.guardianships where school_id = ${w.school}`;
+      await sql`delete from app.dependent_links where school_id = ${w.school}`;
+      await sql`delete from app.dependent_slots where school_id = ${w.school}`;
+      await sql`delete from app.members where school_id = ${w.school}`;
+      await sql`delete from app.role_assignments where school_id = ${w.school}`;
+      await sql`delete from app.school_settings where school_id = ${w.school}`;
+      await sql`delete from app.schools where id = ${w.school}`;
+      for (const id of [holder, stranger, staff]) await sql`delete from app.accounts where id = ${id}`.catch(() => undefined);
     }
   });
 });

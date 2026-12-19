@@ -50,7 +50,7 @@ export function NetworkForm({ action }: { action: Action }) {
       <div className="flex justify-end">
         <Button type="submit" size="lg" loading={pending}>
           <Network aria-hidden />
-          Cadastrar rede e convidar a administradora
+          Cadastrar e convidar
         </Button>
       </div>
     </Form>

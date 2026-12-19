@@ -7,7 +7,7 @@ import type { ClientTerms } from "@/shared/domain/client-terms";
 import type { Result } from "@/shared/kernel/result";
 import { Button } from "@/shared/ui/button";
 import { ProgressBar, Steps } from "@/shared/ui/feedback";
-import { FormError } from "@/shared/ui/form-status";
+import { FormError, fieldErrors } from "@/shared/ui/form-status";
 import { toast } from "@/shared/ui/toast-store";
 import type { ImportSummary } from "../application/imports";
 import type { RegistrableKind } from "../domain/member";
@@ -69,7 +69,7 @@ export function ImportWizard({ kind, action, templateHref, suspendedHref, listHr
           kind={kind} terms={t} templateHref={templateHref}
           mode={mode} onMode={(v) => { setMode(v); discard(); }}
           updateSuspended={updateSuspended} onUpdateSuspended={(v) => { setUpdateSuspended(v); discard(); }}
-          onFile={(f) => { setFile(f); discard(); }}
+          onFile={(f) => { setFile(f); discard(); }} fileErrors={fieldErrors(current, "file")}
         />
       </div>
       <FormError state={current} title="Não foi possível ler a planilha" />

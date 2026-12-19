@@ -12,7 +12,7 @@ export { authorizeCpfSearch, revealMemberCpf, revealMemberEmail, revealRequested
 export { applyImport, previewImport, type ImportSummary } from "./application/imports";
 export { issueActivationCodes, type CodeBatch } from "./application/activation-codes";
 export { requestChange, reviewChangeRequest } from "./application/change-requests";
-export { photoFile, reviewPhoto, submitPhoto, uploadPhoto } from "./application/photos";
+export { cancelPhotoDraft, photoFile, reviewPhoto, submitPhoto, uploadPhoto } from "./application/photos";
 export { eraseMember, retentionCandidates, runRetention, type ErasureReport, type RetentionReport } from "./application/erasure";
 export type { RetentionCandidate, RetentionList } from "./application/ports";
 export { accountDeletionBlocker, confirmAccountDeletion, requestAccountDeletionCode } from "./application/account-deletion";
@@ -38,7 +38,7 @@ export { ownPhotos, photoQueue, QUEUE_PAGE_SIZE } from "./infrastructure/photo-q
 export { memberCard } from "./infrastructure/card-queries";
 export { memberPendingWork, schoolPendingWork, type MemberPendingWork, type SchoolPendingWork } from "./infrastructure/pending-work";
 export { CPF_SEARCH_MARKER, readCpfSearch, stashCpfSearch } from "./infrastructure/cpf-search-cookie";
-export { purgePhotoFiles } from "./infrastructure/privileged-photo-files";
+export { discardHouseholdDrafts, purgePhotoFiles } from "./infrastructure/privileged-photo-files";
 
 // UI
 export { ActivationCodeForm, type CodeBatchState } from "./ui/activation-code-form";

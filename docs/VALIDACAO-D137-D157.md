@@ -713,6 +713,17 @@ Vem das suas notas em "GENERAL ADJUSTMENTS". Teste no preview do PR, com o login
 - [ ] **Editar:** em quem já ativou, o campo "E-mail (login da pessoa)" não fica mais vazio.
 - [ ] **Dados incompletos:** um aluno sem matrícula, curso ou turma mostra a etiqueta em Matrícula. No computador, passe o mouse; no celular, toque. Preencha tudo: a etiqueta some.
 
+## D177 — Foto: cancelar, prévia de 10 minutos e erros
+
+Vem das suas notas sobre a foto. Teste no preview do PR, com o login de um aluno.
+
+- [ ] **Cancelar:** Foto → escolha uma foto → "Cancelar". A prévia some e aparece "Foto cancelada."; a foto aprovada continua na carteirinha.
+- [ ] **Dez minutos:** a prévia diz até que horas vale. Deixe a página aberta até lá: ela some sozinha, com um aviso.
+- [ ] **Sair da conta:** com uma prévia aberta, saia e entre de novo. A prévia não está mais lá.
+- [ ] **Foto recusada:** envie uma foto muito pequena. O motivo aparece no aviso, sem cartão vermelho na página.
+- [ ] **Rede nova:** como super admin, crie uma rede com um identificador que já existe. O erro fica no campo e no aviso, sem o cartão.
+- [ ] **Planilha recusada:** Membros → Importar, com um arquivo que não serve. O motivo aparece junto do arquivo.
+
 ## Reteste das correções que você pediu
 
 Estes pontos saíram das suas notas `>>`. O item original já está marcado, mas a correção veio depois: confira só a correção.

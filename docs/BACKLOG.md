@@ -28,11 +28,8 @@ ponto de chamada. Ligar significa escrever o adaptador e configurar a variável.
 
 ### Notas da validação de 17/12/2026: planos aprovados, um PR cada, nesta ordem
 
-O item 1 (aceite do convite de administrador) é a D175; o 2 (e-mail do membro na ficha), a D176.
+O item 1 (aceite do convite de administrador) é a D175; o 2 (e-mail do membro na ficha), a D176; o 3 (foto), a D177.
 
-- **3. Foto: cancelar e mensagens.** Botão "Cancelar"; sair da conta apaga o rascunho; rascunho não enviado vence em 10 minutos. A foto
-  aprovada nunca muda. Recusa de arquivo só como toast. Corrigir: quando o servidor recusa a foto, o motivo não aparece ("Confira os campos
-  destacados"). Na rede nova, erro no campo e toast, sem o cartão.
 - **4. Recusa no balcão.** Dizer se a foto nunca foi enviada, espera aprovação ou foi recusada; frase para dizer ao cliente e próximo passo;
   aviso à instituição (com link para o membro) e ao membro, no máximo um por membro a cada 7 dias. Cortesia nunca sem foto aprovada.
 - **5. Encerramento: avisar quem é a única pessoa responsável.** Ver o item abaixo.

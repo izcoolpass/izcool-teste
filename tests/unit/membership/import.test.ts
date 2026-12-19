@@ -254,7 +254,7 @@ describe("preview → apply (dry run required)", () => {
       requests: { create: vi.fn(), approve: vi.fn(), reject: vi.fn(), revealRequestedCpf: vi.fn() },
       requestedValue: { seal: vi.fn(), open: vi.fn() },
       photos: { createDraft: vi.fn(), submit: vi.fn(), review: vi.fn(), viewable: vi.fn() },
-      photoFiles: { put: vi.fn(), remove: vi.fn(), purgeRetired: vi.fn(async () => 0), read: vi.fn() },
+      photoFiles: { put: vi.fn(), remove: vi.fn(), purgeRetired: vi.fn(async () => 0), discardDrafts: vi.fn(), discardHouseholdDrafts: vi.fn(), read: vi.fn() },
       images: { portrait: vi.fn() },
       newId: () => "66666666-6666-4666-8666-666666666666",
       hash: (b) => `h${b.byteLength}`,

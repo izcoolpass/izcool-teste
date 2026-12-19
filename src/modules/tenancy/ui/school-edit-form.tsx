@@ -21,7 +21,6 @@ type Action = (state: FormState, data: FormData) => Promise<FormState>;
 function refusalHelp(state: FormState): ReactNode {
   if (!state || state.success) return undefined;
   if (state.error.message === NOTHING_CHANGED_MESSAGE) return "Todos os campos estão iguais ao que já estava salvo. Altere pelo menos um dado antes de salvar, ou use “Cancelar” para voltar sem mudar nada.";
-  if (state.error.code === "CONFLICT") return "Outra instituição já usa o valor dos campos marcados em vermelho, na aba Identificação. Escolha outro identificador ou prefixo e salve de novo.";
   return undefined;
 }
 

@@ -8,8 +8,8 @@ export const PHOTO_ACCEPT = ["image/jpeg", "image/png", "image/webp"] as const;
 export const PHOTO_OUTPUT = { width: 800, height: 1000 } as const;
 /** Below this the face is too small for an attendant to compare. */
 export const PHOTO_MIN_SOURCE = { width: 320, height: 400 } as const;
-/** An unconfirmed draft is deleted after this (the daily job sweeps it). */
-export const DRAFT_TTL_DAYS = 5;
+/** D177 — an unsent draft is hidden after this and deleted (the sweep runs after uploads and daily). The DB trigger keeps its 5 days as a backstop. */
+export const DRAFT_TTL_MINUTES = 10;
 
 export { sniffImageType, type ImageType } from "@/shared/domain/image";
 
@@ -25,7 +25,7 @@ export function photoUrl(photoId: string): string {
  * D90 — how long THIS browser may keep a photo it was allowed to see (`Cache-Control: private`,
  * never a shared cache). The cost: someone who loses access keeps what they already saw that long.
  */
-export const PHOTO_BROWSER_CACHE_SECONDS = { approved: 24 * 60 * 60, pending: 6 * 60 * 60, draft: 6 * 60 * 60 } as const;
+export const PHOTO_BROWSER_CACHE_SECONDS = { approved: 24 * 60 * 60, pending: 6 * 60 * 60, draft: DRAFT_TTL_MINUTES * 60 } as const;
 export type ViewablePhotoStatus = keyof typeof PHOTO_BROWSER_CACHE_SECONDS;
 
 export const photoFileInput = z.object({ photoId: z.uuid() });
