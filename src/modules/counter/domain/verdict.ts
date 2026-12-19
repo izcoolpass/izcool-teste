@@ -13,6 +13,9 @@ export const DENY_REASONS = [
 ] as const;
 export type DenyReason = (typeof DENY_REASONS)[number];
 
+/** Why a card has no approved photo, as the counter tells the attendant (never the reviewer's reason). */
+export type MissingPhoto = "never_sent" | "pending" | "rejected";
+
 export type MemberKind = "student" | "employee" | "dependent";
 export type MemberStatus = "active" | "suspended" | "cancelled" | "graduated" | "dismissed";
 export type OfferKind = "permanente" | "relampago" | "aniversario" | "primeira_visita" | "evento" | "estoque_limitado" | "reconquista" | "horario_morto" | "progressiva";

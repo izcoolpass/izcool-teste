@@ -25,7 +25,7 @@ function deps(options: { shift?: Partial<Shift> | null; attendant?: Attendant | 
     store: {
       attendantByPin: vi.fn(async () => (options.pin === undefined ? ana : options.pin)),
       attendant: vi.fn(async () => (options.attendant === undefined ? ana : options.attendant)),
-      lookup: vi.fn(async () => options.lookup ?? ({ cards: [{ memberId: MEMBER, photoId: PHOTO, name: "Maria", code: "KNN-7F4K2", offers: [] }] } as unknown as LookupOutcome)),
+      lookup: vi.fn(async () => options.lookup ?? ({ cards: [{ memberId: MEMBER, photoId: PHOTO, name: "Maria", code: "KNN-7F4K2", problems: [], missingPhoto: null, offers: [] }] } as unknown as LookupOutcome)),
       confirm: vi.fn(async () => options.confirm ?? approved),
       cancel: vi.fn(async () => options.cancel ?? "ok"),
       recent: vi.fn(async () => []),
@@ -140,6 +140,20 @@ describe("lookupMember (US8.2)", () => {
     expect(JSON.stringify(result)).not.toContain('"photoId"');
     expect(d.store.lookup).toHaveBeenCalledWith(expect.objectContaining({ partnerId: PARTNER }), ana, { kind: "member_code", code: "KNN-7F4K2" }, { input: "input-digest", cpf: null });
     expect(d.photoLink).toHaveBeenCalledWith(PHOTO, PARTNER, STAFF);
+  });
+
+  it("tells the photo notices only when every card of the lookup is refused for the photo alone", async () => {
+    const lonely = { cards: [{ memberId: MEMBER, photoId: null, problems: ["foto_pendente"], missingPhoto: "pending", offers: [] }] } as unknown as LookupOutcome;
+    const d = deps({ lookup: lonely });
+    const send = vi.fn();
+    d.photoNotices = { send };
+    await lookupMember(d, actor, { input: "KNN-7F4K2" });
+    expect(send).toHaveBeenCalledWith([MEMBER]);
+    const fine = deps();
+    fine.photoNotices = { send };
+    send.mockClear();
+    await lookupMember(fine, actor, { input: "KNN-7F4K2" });
+    expect(send).not.toHaveBeenCalled();
   });
 
   it("a CPF is searched by the members' digest and logged by the other one", async () => {

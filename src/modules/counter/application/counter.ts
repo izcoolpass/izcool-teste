@@ -7,6 +7,7 @@ import { parsePurchase } from "../domain/savings";
 import { sameOrigin, shiftLive, type Shift } from "../domain/shift";
 import { deviceIdOf, eventWho, originOf } from "./origin";
 import { DEFAULT_TIME_ZONE } from "@/shared/domain/time-zone";
+import { photoNoticeTargets } from "../domain/photo-notice";
 import { triesLeft } from "./tries-left";
 import type { Attendant, CancelOutcome, CounterActor, CounterDeps, CounterDevice, DeviceActor, LookupCard, Method, RecentUse, UseResult } from "./ports";
 import { confirmHit, lookupHits } from "./refusal-metrics";
@@ -144,6 +145,8 @@ export async function lookupMember(deps: CounterDeps, actor: CounterActor, raw: 
       return fail("RATE_LIMITED", { message: `Muitas consultas sem resultado. Aguarde ${formatWait(outcome.blocked.retryAfterSeconds)} ou chame o responsável pela loja.`, retryAfterSeconds: outcome.blocked.retryAfterSeconds });
     }
     deps.metrics?.count(lookupHits(outcome.cards, d.partnerId));
+    const unphotographed = photoNoticeTargets(outcome.cards);
+    if (unphotographed.length > 0) deps.photoNotices?.send(unphotographed);
     return ok({
       cards: outcome.cards.map(({ photoId, schoolId: _schoolId, ...card }) => ({ ...card, photoUrl: photoId ? deps.photoLink(photoId, d.partnerId, attendant.id) : null })),
     });

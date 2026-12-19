@@ -12,6 +12,7 @@ import { counterDigests } from "./digests";
 import { counterStore } from "./privileged-counter-store";
 import { readCounterPhoto } from "./privileged-counter-photo";
 import { readPhotoLink, signPhotoLink } from "./photo-link";
+import { photoNotices } from "./privileged-photo-notices";
 import { linkStore } from "./privileged-link-store";
 import { deviceCookie, linkShiftCookie, shiftCookie } from "./shift-cookie";
 
@@ -30,6 +31,7 @@ export function counterDeps(): CounterDeps {
     events: securityEvents,
     analytics: analytics(),
     metrics: metricCounter,
+    photoNotices,
   };
 }
 

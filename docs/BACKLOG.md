@@ -28,10 +28,8 @@ ponto de chamada. Ligar significa escrever o adaptador e configurar a variável.
 
 ### Notas da validação de 17/12/2026: planos aprovados, um PR cada, nesta ordem
 
-O item 1 (aceite do convite de administrador) é a D175; o 2 (e-mail do membro na ficha), a D176; o 3 (foto), a D177.
+O item 1 (aceite do convite de administrador) é a D175; o 2 (e-mail do membro na ficha), a D176; o 3 (foto), a D177; o 4 (recusa no balcão), a D178.
 
-- **4. Recusa no balcão.** Dizer se a foto nunca foi enviada, espera aprovação ou foi recusada; frase para dizer ao cliente e próximo passo;
-  aviso à instituição (com link para o membro) e ao membro, no máximo um por membro a cada 7 dias. Cortesia nunca sem foto aprovada.
 - **5. Encerramento: avisar quem é a única pessoa responsável.** Ver o item abaixo.
 - **6. Liberar vaga de dependente** (muda a D160). Espera de 7 dias (a instituição escolhe 7, 15 ou 30); uma liberação **aprovada** por
   titular a cada 6 meses (3, 6 ou 12); pedido recusado não gasta o limite, mas espera o mesmo prazo. Continua desligado por padrão.

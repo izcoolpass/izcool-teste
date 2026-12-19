@@ -49,6 +49,12 @@ export const courtesyGrants = app.table("courtesy_grants", {
   grantedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
 });
 
+/** D178 — when a card was last told about a counter refusal for its photo (one round per 7 days). No session access. */
+export const counterPhotoNotices = app.table("counter_photo_notices", {
+  memberId: uuid().primaryKey(),
+  notifiedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+});
+
 export const redemptionAttempts = app.table("redemption_attempts", {
   id: bigint({ mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
   createdAt: createdAt(),

@@ -6,7 +6,7 @@ import type { SqlExecutor } from "@/shared/infrastructure/db/executor";
 import type { LookupCard, OfferLine, OfferVerdictView } from "../application/ports";
 import { appliedDiscount, progressiveNote } from "../domain/progressive";
 import {
-  audienceFits, benefitVerdict, cardProblems, courtesyFor, type BenefitVerdict, type CardFacts, type CourtesyReason, type DenyReason, type MemberKind, type MemberStatus, type OfferFacts, type OfferKind,
+  audienceFits, benefitVerdict, cardProblems, courtesyFor, type BenefitVerdict, type CardFacts, type CourtesyReason, type DenyReason, type MemberKind, type MissingPhoto, type MemberStatus, type OfferFacts, type OfferKind,
   type LimitRuleName,
 } from "../domain/verdict";
 
@@ -19,9 +19,19 @@ import {
 export interface CardRow {
   id: string; kind: MemberKind; status: MemberStatus; full_name: string; member_code: string; birth_date: string; valid_until: string | null;
   school_id: string; school_name: string; client_kind: ClientKind; time_zone: string; school_status: string; partnership_status: string; store_status: string;
-  link_status: string | null; holder_status: string | null; holder_kind: "student" | "employee" | null; expired: boolean; photo_id: string | null; birth_month: boolean; local_dow: number; local_minutes: number;
+  link_status: string | null; holder_status: string | null; holder_kind: "student" | "employee" | null; expired: boolean; photo_id: string | null; missing_photo: MissingPhoto | null; birth_month: boolean; local_dow: number; local_minutes: number;
   visits: number; last_visit_at: string | null; courtesy_used: boolean; value_mode: "estimated" | "real"; db_now: string;
 }
+
+/**
+ * Why a member has no approved current photo, null when there is one: 'pending' (waiting), 'rejected' (the latest
+ * non-draft photo was refused) or 'never_sent' (a draft counts as never sent). Never selects the rejection reason.
+ */
+export const missingPhotoSql = (memberId: SQL) => sql`(case
+  when exists (select 1 from app.member_photos mp where mp.member_id = ${memberId} and mp.status = 'approved' and mp.is_current) then null
+  when exists (select 1 from app.member_photos mp where mp.member_id = ${memberId} and mp.status = 'pending' and mp.is_current) then 'pending'
+  when (select mp.status::text from app.member_photos mp where mp.member_id = ${memberId} and mp.status <> 'draft' order by mp.created_at desc limit 1) = 'rejected' then 'rejected'
+  else 'never_sent' end)`;
 
 /** The card's columns with the school's clock read at `at` (`now()` for the counter, the use's own instant for an offline sync). */
 const cardColumns = (at: SQL) => sql`
@@ -30,6 +40,7 @@ const cardColumns = (at: SQL) => sql`
   ps.status::text as partnership_status, p.status::text as store_status, l.status::text as link_status, h.status::text as holder_status, h.kind::text as holder_kind,
   (m.valid_until is not null and m.valid_until < (${at} at time zone s.time_zone)::date) as expired,
   (select mp.id from app.member_photos mp where mp.member_id = m.id and mp.status = 'approved' and mp.is_current limit 1) as photo_id,
+  ${missingPhotoSql(sql`m.id`)} as missing_photo,
   (extract(month from (${at} at time zone s.time_zone)) = extract(month from m.birth_date)) as birth_month,
   extract(dow from (${at} at time zone s.time_zone))::int as local_dow,
   (extract(hour from (${at} at time zone s.time_zone)) * 60 + extract(minute from (${at} at time zone s.time_zone)))::int as local_minutes,
@@ -188,7 +199,7 @@ export function lookupCardOf(card: CardRow, offers: readonly OfferRow[]): Lookup
     });
   return {
     memberId: card.id, schoolId: card.school_id, name: card.full_name, code: card.member_code, birthDate: card.birth_date, kind: card.kind, schoolName: card.school_name, clientKind: card.client_kind, timeZone: card.time_zone,
-    validUntil: card.valid_until, photoId: card.photo_id, problems, visitNumber: card.visits + 1, lastVisitAt: card.last_visit_at,
+    validUntil: card.valid_until, photoId: card.photo_id, missingPhoto: card.missing_photo, problems, visitNumber: card.visits + 1, lastVisitAt: card.last_visit_at,
     courtesy: card.courtesy_used ? null : courtesyReason, valueMode: card.value_mode, offers: lines,
   };
 }

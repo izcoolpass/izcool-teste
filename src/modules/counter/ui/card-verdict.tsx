@@ -5,6 +5,7 @@ import { clientTerms } from "@/shared/domain/client-terms";
 import { Button } from "@/shared/ui/button";
 import type { LookupCardView } from "../application/counter";
 import type { Method, UseResult } from "../application/ports";
+import { missingPhotoText } from "../domain/messages";
 import { ConfirmForm, type ConfirmAction } from "./confirm-form";
 import { ActionCard, Approval, CardIdentity, CardPhoto, Refusal, VerdictSplit, WhoCard } from "./verdict-parts";
 
@@ -46,18 +47,25 @@ export function CardVerdict({ card, method, action, onResult, onBack, onSwitch }
   const firstDenied = card.offers.find((o) => !o.verdict.ok)?.verdict;
   const denial = !refused && firstDenied && !firstDenied.ok ? firstDenied : null;
   const reason = refused ? card.problems[0]! : (denial?.reason ?? "promocao_encerrada");
+  const photo = refused && reason === "foto_pendente" && card.missingPhoto ? missingPhotoText(card.missingPhoto, clientTerms(card.clientKind).org) : null;
   const canWaive = refused && card.courtesy !== null && usable;
 
   return (
     <VerdictSplit
       tone="red"
       verdict={
-        <Refusal reason={reason} nextAt={denial?.nextAt ?? null} detail={denial?.detail ?? null} timeZone={card.timeZone}
+        <Refusal reason={reason} {...(photo ? { text: photo } : {})} nextAt={denial?.nextAt ?? null} detail={denial?.detail ?? null} timeZone={card.timeZone}
           extra={!refused && !denial ? <p className="text-body-md">A loja não tem oferta ativa para esta {clientTerms(card.clientKind).org} agora.</p> : null} />
       }
       who={who}
       actions={
         <ActionCard tone="red" title="O que fazer">
+          {photo ? (
+            <dl className="flex flex-col gap-2 text-body-md">
+              <div><dt className="text-label-md font-semibold text-subtle-foreground">Diga à pessoa</dt><dd>“{photo.say}”</dd></div>
+              <div><dt className="text-label-md font-semibold text-subtle-foreground">Próximo passo</dt><dd>{photo.next}</dd></div>
+            </dl>
+          ) : null}
           {canWaive && !courtesy ? <Button variant="outline" size="lg" block onPress={() => setCourtesy(true)}>Conceder cortesia única</Button> : null}
           {canWaive && courtesy ? <ConfirmForm card={card} method={method} courtesy action={action} onResult={onResult} /> : null}
           {onSwitch ? <Button variant="outline" size="lg" block onPress={onSwitch}>Trocar carteirinha</Button> : null}
